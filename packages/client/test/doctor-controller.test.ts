@@ -1437,33 +1437,55 @@ describe('flying from the druid', () => {
 describe('the Christmas calendar at the druid', () => {
 	const fit = () => [{ id: 's', speciesId: 'squirrel', hp: getAnimal('squirrel').maxHp }];
 
-	it('has no tab outside December', () => {
+	const askRows = () => tabRows('ask', doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen);
+
+	it('lists no doors outside December, and the card opens on Heal as ever', () => {
 		for (const today of ['2026-11-30', '2027-01-01']) {
 			const t = setup(fit(), { today });
 			t.talk();
-			expect(doctorTabs(doctor.lands, doctor.doorsOpen)).not.toContain('calendar');
+			expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
 			expect(doctor.tab).toBe('heal');
+			expect(askRows()).toEqual([{ kind: 'reveal' }, { kind: 'bye' }]);
 			t.press('Escape');
 		}
 	});
 
-	it("opens on the calendar while today's door is shut and nobody needs the druid, on its first door waiting", () => {
+	it("opens on Ask while today's door is shut and nobody needs the druid, on its first door waiting", () => {
 		const t = setup(fit(), { today: '2026-12-05' });
 		t.talk();
-		expect(doctorTabs(doctor.lands, doctor.doorsOpen)).toContain('calendar');
-		expect(doctor.tab).toBe('calendar');
-		expect(doctor.line).toEqual({ say: 'calendarIntro', waiting: 5, all: false });
-		expect(tabRows('calendar', doctor.party, doctor.shop)[doctor.cursor]).toEqual({
-			kind: 'door',
-			door: 1
-		});
+		expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
+		expect(doctor.tab).toBe('ask');
+		expect(doctor.line).toEqual({ say: 'calendarIntro' });
+		const rows = askRows();
+		expect(rows).toHaveLength(26);
+		expect(rows[0]).toEqual({ kind: 'reveal' });
+		expect(rows.slice(1, 25).map((r) => (r.kind === 'door' ? r.door : 0))).toEqual(
+			Array.from({ length: 24 }, (_, i) => i + 1)
+		);
+		expect(rows[doctor.cursor]).toEqual({ kind: 'door', door: 1 });
 		t.press('Escape');
-		// Somebody hurt: the card opens on Heal, as ever, and the calendar is a tab away.
+		// Somebody hurt: the card opens on Heal, as ever, and the doors are a tab away.
 		const hurt = setup(hurtParty(), { today: '2026-12-05' });
 		hurt.talk();
 		expect(doctor.tab).toBe('heal');
-		hurt.press(tabKey('calendar'));
-		expect(doctor.tab).toBe('calendar');
+		hurt.press(tabKey('ask'));
+		expect(doctor.tab).toBe('ask');
+		expect(doctor.line).toEqual({ say: 'calendarIntro' });
+		expect(askRows()[doctor.cursor]).toEqual({ kind: 'door', door: 1 });
+	});
+
+	it("once every door so far is open, Ask is the druid's tip again: its line, its cursor", () => {
+		const t = setup(fit(), { today: '2026-12-01' });
+		t.talk();
+		t.run(PICK_QUIET_SECONDS);
+		t.press('Enter');
+		t.press(...answerText(doctor.puzzle!), 'Enter');
+		t.run(3);
+		t.press(optionKey(0));
+		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
+		t.press(tabKey('heal'), tabKey('ask'));
+		expect(doctor.line).toEqual({ say: 'askIntro' });
+		expect(askRows()[doctor.cursor]).toEqual({ kind: 'reveal' });
 	});
 
 	it('a door asks its puzzle; a miss asks another; the right answer shows its animal, which the book sees and the save keeps', () => {
@@ -1488,6 +1510,7 @@ describe('the Christmas calendar at the druid', () => {
 		expect([doctor.screen, doctor.puzzle, doctor.door]).toEqual(['told', null, null]);
 		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: true });
 		expect(doctor.line).toEqual({ say: 'doorOpened', door: 1, speciesId: 'robin' });
+		expect(doctor.tab).toBe('ask');
 		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
 		expect(t.authority.snapshot().seen).toContain('robin');
 		expect(t.authority.snapshot().caught).not.toContain('robin');
@@ -1499,7 +1522,7 @@ describe('the Christmas calendar at the druid', () => {
 		// Picked again, the door shows its animal again, with no puzzle and nothing sent.
 		t.run(PICK_QUIET_SECONDS);
 		const sent = t.doctorSent().length;
-		t.press(rowKey(0));
+		t.press(rowKey(1));
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(doctor.screen).toBe('told');
 		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: false });
@@ -1514,10 +1537,10 @@ describe('the Christmas calendar at the druid', () => {
 		t.run(PICK_QUIET_SECONDS);
 		t.cues.length = 0;
 		const sent = t.doctorSent().length;
-		t.press(rowKey(3));
+		t.press(rowKey(4));
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(t.cues).toEqual(['wrong']);
-		expect(doctor.shake?.row).toBe(3);
+		expect(doctor.shake?.row).toBe(4);
 		expect(doctor.line).toEqual({ say: 'doorNotYet', door: 4 });
 	});
 });

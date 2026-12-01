@@ -1843,11 +1843,9 @@ doctor:
   # the animal (facts.*). {door} is a door's number, which is its day in December; {animal} the
   # animal behind it.
   calendar:
-    # What the druid says on the tab: with a door to open, with every door so far open, and with
-    # all 24 open.
+    # In December the calendar's 24 doors are rows on the ask tab, under the druid's tip. What
+    # the druid says on the tab while a door whose day has come is still shut.
     intro: Merry Christmas! Solve a puzzle, and open a door of my calendar!
-    tomorrow: You opened every door so far! A new one opens tomorrow.
-    allOpen: You opened all 24 doors! Merry Christmas!
     # The druid's line when a door whose day has not come is picked.
     notYet: This door opens on {door} December. Come back then!
     # The door's puzzle is up, and over it.
@@ -1857,12 +1855,11 @@ doctor:
     opened: Door {door} is open! Did you know this about {animal.the}?
     # A door opened before, picked again: the same animal comes up, with no puzzle.
     again: Behind door {door} is {animal.a}. Do you remember?
-    # A door's row: its day, and at its right the animal behind it once open, "Today!" on today's
-    # door, or what it costs.
-    date: '{door} December'
+    # A door's row (as the right-hand side's title, "Door {door}"), and at its right the animal
+    # behind it once open, "Today!" on today's door, or what it costs.
     today: Today!
     cost: One puzzle
-    # The right-hand side, about the highlighted door.
+    # The right-hand side, about the highlighted door, under its title (the row's own words).
     title: Door {door}
     how: Solve one puzzle to open it. Behind it is an animal, and something amazing about it!
     later: This door opens on {door} December.
@@ -1871,8 +1868,6 @@ doctor:
     tally:
       one: '{count} door opened'
       other: '{count} doors opened'
-    # With Bye lit.
-    pick: Pick a door
     keys: ↑ ↓ choose · ← → tabs · Enter open · Esc bye
     touch: Tap a door to open it
     # Under the fact, once a door is open: the kid caught the animal already; it is new in the
@@ -1895,8 +1890,6 @@ doctor:
     ask: Ask
     # Fly to another land (#191): only where there is another land to list.
     fly: Fly
-    # The Christmas calendar: only in December.
-    calendar: Calendar
   # The player's tokens, at the top right of the card.
   tokens:
     one: '{count} {money.word}'

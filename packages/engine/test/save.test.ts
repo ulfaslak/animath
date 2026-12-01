@@ -3269,7 +3269,8 @@ describe('the calendar doors in a save', () => {
 		const doors = ['2026-12-03', '2025-12-24', '2026-12-03', '2027-12-31'];
 		const read = readSave({ ...base, doors });
 		expect(read.ok).toBe(true);
-		if (read.ok) expect(restoreGame(read.save, mint).doors).toEqual(doors.slice(0, 2).concat('2027-12-31'));
+		if (read.ok)
+			expect(restoreGame(read.save, mint).doors).toEqual(doors.slice(0, 2).concat('2027-12-31'));
 		for (const bad of ['2026-12-03', [3], ['soon'], [null], { 1: '2026-12-01' }]) {
 			expect(validateSave({ ...base, doors: bad }).ok, JSON.stringify(bad)).toBe(false);
 		}

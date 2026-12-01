@@ -1630,14 +1630,11 @@ doctor:
     touch: Tryk på rækken for at spørge
   calendar:
     intro: Glædelig jul! Løs en opgave og åbn en låge i min julekalender!
-    tomorrow: Du har åbnet alle lågerne indtil nu! I morgen åbner der en ny.
-    allOpen: Du har åbnet alle 24 låger! Glædelig jul!
     notYet: Den låge åbner den {door}. december. Kom tilbage til den tid!
     count: Løs den her, så åbner låge {door}!
     story: Låge {door}! Én opgave åbner den.
     opened: Låge {door} er åben! Vidste du det her om {animal.the}?
     again: Bag låge {door} er der {animal.a}. Kan du huske det?
-    date: '{door}. december'
     today: I dag!
     cost: Én opgave
     title: Låge {door}
@@ -1647,7 +1644,6 @@ doctor:
     tally:
       one: '{count} låge åbnet'
       other: '{count} låger åbnet'
-    pick: Vælg en låge
     keys: ↑ ↓ flyt · ← → faner · Enter åbn · Esc farvel
     touch: Tryk på en låge for at åbne den
     caught: Du har allerede fanget {animal.a}!
@@ -1662,7 +1658,6 @@ doctor:
     shop: Butik
     ask: Spørg
     fly: Flyv
-    calendar: Kalender
   tokens:
     one: '{count} {money.word}'
     other: '{count} {money.words}'

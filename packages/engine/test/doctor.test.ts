@@ -1836,8 +1836,11 @@ describe('asking the druid about an animal', () => {
 
 describe('the Christmas calendar', () => {
 	const party = partyOf(['squirrel'], ['fox', 3]);
-	const visit = (today: string | null, doors: string[] = [], book = bookOf([], ['squirrel', 'fox'])) =>
-		startDoctorVisit(party, { today, doors, book });
+	const visit = (
+		today: string | null,
+		doors: string[] = [],
+		book = bookOf([], ['squirrel', 'fox'])
+	) => startDoctorVisit(party, { today, doors, book });
 	function opening(state: DoctorState) {
 		if (state.phase.kind !== 'opening-door')
 			throw new Error(`expected a door's puzzle, phase is ${state.phase.kind}`);
@@ -1886,7 +1889,9 @@ describe('the Christmas calendar', () => {
 			const spec = getAnimal(doorAnimal(door));
 			const kinds = new Set(spec.attacks.flatMap((a) => a.kinds));
 			for (let seed = 0; seed < 5; seed++) {
-				const { puzzle } = opening(apply(visit('2026-12-24'), { type: 'open-door', door }, seed).state);
+				const { puzzle } = opening(
+					apply(visit('2026-12-24'), { type: 'open-door', door }, seed).state
+				);
 				expect(puzzle.difficulty).toBe(healingDifficulty(spec.tier));
 				expect(kinds.has(puzzle.kind)).toBe(true);
 			}

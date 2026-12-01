@@ -59,7 +59,9 @@
 	 * touch controls on, the doctor's line sits over the puzzle, so the list
 	 * has the card's height for rows a finger tall.
 	 */
-	const rows = $derived(tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands));
+	const rows = $derived(
+		tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen)
+	);
 	/**
 	 * The rows that scroll: the animals (and on set free each bundle's row)
 	 * or the items. Set free's button and Bye stay put under them.
@@ -218,15 +220,14 @@
 				return t('doctor.tabs.ask');
 			case 'fly':
 				return t('doctor.tabs.fly');
-			case 'calendar':
-				return t('doctor.tabs.calendar');
 		}
 	}
 
 	/**
 	 * What the card says under the fact about the animal behind a door: caught
 	 * already; or new in the book (when its land has a page there), then
-	 * where to look for it here, or the land it lives in.
+	 * where to look for it here (the first such line only: the fact comes
+	 * first, and the card has room for little more), or the land it lives in.
 	 */
 	function doorLines(speciesId: string, observed: boolean): string[] {
 		const animal = animalWords({ speciesId });
@@ -236,7 +237,7 @@
 		if (observed && (land === doctor.land || doctor.unlocked.includes(land))) {
 			lines.push(t('doctor.calendar.observed'));
 		}
-		if (land === doctor.land) lines.push(...whereLines(speciesId));
+		if (land === doctor.land) lines.push(...whereLines(speciesId).slice(0, 1));
 		else lines.push(t('doctor.calendar.meetIn', { animal, land: t(`lands.${land}.inLine`) }));
 		return lines;
 	}
@@ -388,7 +389,7 @@
 
 	<div class="card patients" class:asking inert={asking}>
 		<div class="tabs">
-			{#each doctorTabs(doctor.lands, doctor.doorsOpen) as tab (tab)}
+			{#each doctorTabs(doctor.lands) as tab (tab)}
 				<button
 					type="button"
 					class="tab"
@@ -551,11 +552,13 @@
 						<span class="worth">{t('doctor.ask.cost')}</span>
 					</button>
 				{:else if row.kind === 'door'}
-					<!-- A calendar door: its day, and the animal behind it once open; greyed before its day. -->
+					<!-- A calendar door: its day, and the animal behind it once open; greyed before its day.
+					     A line over the first sets the calendar apart from the druid's tip. -->
 					{@const opened = doctor.doorsOpened.includes(row.door)}
 					<button
 						type="button"
 						class="row land door"
+						class:group={row.door === 1}
 						class:selected={doctor.cursor === k}
 						class:healthy={row.door > doctor.doorsOpen}
 						class:shake-a={doctor.shake?.row === k && doctor.shake.n % 2 === 0}
@@ -564,7 +567,7 @@
 						{@attach unfocusable}
 					>
 						<span class="caret">▸</span>
-						<span class="label">{t('doctor.calendar.date', { door: row.door })}</span>
+						<span class="label">{t('doctor.calendar.title', { door: row.door })}</span>
 						<span class="worth">
 							{#if opened}
 								<Tick size={16} />{speciesName(doorAnimal(row.door))}
@@ -818,7 +821,35 @@
 				<div class="keys">{touch.on ? t('doctor.shop.touch') : t('doctor.shop.keys')}</div>
 			{/if}
 		{:else if doctor.tab === 'ask'}
-			{#if doctor.told}
+			{#if doctor.unveiled}
+				<!-- The animal behind the door: its picture and name, the druid's fact, and the book. -->
+				{@const shown = doctor.unveiled}
+				{@const picture = book.portraits[shown.speciesId]}
+				<div class="ware told">
+					<span class="told-picture">
+						{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+					</span>
+					<div class="where">
+						<div class="ware-name">{speciesName(shown.speciesId)}</div>
+						<div class="detail">{factWords(shown.speciesId)}</div>
+						{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
+							<div class="detail strong">{line}</div>
+						{/each}
+					</div>
+				</div>
+				<div class="choices">
+					<button
+						type="button"
+						class="choice yes"
+						class:lit={doctor.screen === 'told'}
+						data-press={optionKey(0)}
+						{@attach unfocusable}
+					>
+						{t('doctor.ask.ok')}
+					</button>
+				</div>
+				{#if !touch.on}<div class="keys">{t('doctor.ask.toldKeys')}</div>{/if}
+			{:else if doctor.told}
 				<!-- The animal the druid told about: its picture and name, what it is like, where to look. -->
 				{@const told = doctor.told}
 				{@const picture = book.portraits[told]}
@@ -834,49 +865,6 @@
 							<div class="detail strong">{line}</div>
 						{/each}
 						<div class="detail lead">{leadLines(told, doctor.party, game.caught).join(' ')}</div>
-					</div>
-				</div>
-				<div class="choices">
-					<button
-						type="button"
-						class="choice yes"
-						class:lit={doctor.screen === 'told'}
-						data-press={optionKey(0)}
-						{@attach unfocusable}
-					>
-						{t('doctor.ask.ok')}
-					</button>
-				</div>
-				{#if !touch.on}<div class="keys">{t('doctor.ask.toldKeys')}</div>{/if}
-			{:else if uncaught === 0}
-				<div class="soft">{t('doctor.ask.allTitle')}</div>
-				<div class="detail">{t('doctor.byeDetail')}</div>
-			{:else}
-				<div class="soft">{t('doctor.ask.title')}</div>
-				<div class="detail">{t('doctor.ask.how')}</div>
-				<div class="tally">
-					<Tick size={24} />
-					{t('doctor.ask.left', { count: uncaught, land: t(`lands.${doctor.land}.inLine`) })}
-				</div>
-			{/if}
-			{#if !doctor.told}
-				<div class="keys">{touch.on ? t('doctor.ask.touch') : t('doctor.ask.keys')}</div>
-			{/if}
-		{:else if doctor.tab === 'calendar'}
-			{#if doctor.unveiled}
-				<!-- The animal behind the door: its picture and name, the druid's fact, and the book. -->
-				{@const shown = doctor.unveiled}
-				{@const picture = book.portraits[shown.speciesId]}
-				<div class="ware told">
-					<span class="told-picture">
-						{#if picture}<img src={picture} alt="" draggable="false" />{/if}
-					</span>
-					<div class="where">
-						<div class="ware-name">{speciesName(shown.speciesId)}</div>
-						<div class="detail">{factWords(shown.speciesId)}</div>
-						{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
-							<div class="detail strong">{line}</div>
-						{/each}
 					</div>
 				</div>
 				<div class="choices">
@@ -907,12 +895,23 @@
 					<Tick size={24} />
 					{t('doctor.calendar.tally', { count: doctor.doorsOpened.length })}
 				</div>
-			{:else}
-				<div class="soft">{t('doctor.calendar.pick')}</div>
+			{:else if uncaught === 0}
+				<div class="soft">{t('doctor.ask.allTitle')}</div>
 				<div class="detail">{t('doctor.byeDetail')}</div>
+			{:else}
+				<div class="soft">{t('doctor.ask.title')}</div>
+				<div class="detail">{t('doctor.ask.how')}</div>
+				<div class="tally">
+					<Tick size={24} />
+					{t('doctor.ask.left', { count: uncaught, land: t(`lands.${doctor.land}.inLine`) })}
+				</div>
 			{/if}
-			{#if !doctor.unveiled}
+			{#if doctor.told || doctor.unveiled}
+				<!-- The told screen has its own keys, under OK. -->
+			{:else if highlighted?.kind === 'door'}
 				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
+			{:else}
+				<div class="keys">{touch.on ? t('doctor.ask.touch') : t('doctor.ask.keys')}</div>
 			{/if}
 		{:else if doctor.tab === 'fly'}
 			{#if highlighted?.kind === 'land'}
@@ -1162,12 +1161,22 @@
 	.patients.asking > * {
 		opacity: 0.55;
 	}
+	/*
+	 * Five tabs in Danish ("Gør rask · Slip fri · Butik · Spørg · Flyv") need
+	 * 351 px at their full padding, and a phone held sideways gives the strip
+	 * 290 to 340 (scripts/doctor-fit.mjs measures it, "tabs"): there the tabs
+	 * pack closer, at the same 16 px, never cut or scrolled. The space between
+	 * them is each tab's margin, so the strip's width can set it.
+	 */
 	.tabs {
 		flex: none;
 		display: flex;
-		gap: 4px;
 		padding-bottom: 4px;
 		border-bottom: 2px solid rgba(0, 0, 0, 0.06);
+		container-type: inline-size;
+	}
+	.tab + .tab {
+		margin-left: 4px;
 	}
 	.tab {
 		flex: 1;
@@ -1186,6 +1195,20 @@
 		opacity: 1;
 		background: var(--accent);
 		color: white;
+	}
+	/* After .tab, so the strip's width wins over the padding there. */
+	@container (max-width: 360px) {
+		.tab {
+			padding: 0 4px;
+		}
+	}
+	@container (max-width: 310px) {
+		.tab {
+			padding: 0 3px;
+		}
+		.tab + .tab {
+			margin-left: 2px;
+		}
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.tab:not(.on):hover {
@@ -1270,6 +1293,15 @@
 	.list.tab-shop .row {
 		grid-template-columns: auto minmax(0, max-content) minmax(max-content, 1fr);
 		grid-template-columns: subgrid;
+	}
+	/*
+	 * On Ask each row on its own: the tip's long name ("Which animal is
+	 * missing?") would widen the calendar doors' short one ("Door 14") until
+	 * an opened door's animal ("✓ Emperor penguin") ran past the list on a
+	 * phone held sideways.
+	 */
+	.list.tab-ask .row {
+		grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr);
 	}
 	/*
 	 * In half the card (a phone held sideways, a screen held upright) the
