@@ -52,6 +52,19 @@ export type DoctorLine =
 	| { say: 'askCount' }
 	/** The druid told about `speciesId`, which lives in `land`. */
 	| { say: 'told'; speciesId: string; land: LandId }
+	/**
+	 * The calendar tab: `waiting` doors whose day has come are still shut;
+	 * `all`: every one of the 24 is open, Christmas Eve or after.
+	 */
+	| { say: 'calendarIntro'; waiting: number; all: boolean }
+	/** A door whose day has not come picked: it opens on its own day. */
+	| { say: 'doorNotYet'; door: number }
+	/** A door's puzzle is up. */
+	| { say: 'doorCount'; door: number }
+	/** Door `door` opened: `speciesId` was behind it. */
+	| { say: 'doorOpened'; door: number; speciesId: string }
+	/** A door opened before, picked again: `speciesId` is behind it. */
+	| { say: 'doorAgain'; door: number; speciesId: string }
 	| { say: 'goodbye' };
 
 export function doctorWords(line: DoctorLine): string {
@@ -135,6 +148,23 @@ export function doctorWords(line: DoctorLine): string {
 		case 'told':
 			return t('doctor.ask.told', {
 				land: t(`lands.${line.land}.inLine`),
+				animal: animalWords({ speciesId: line.speciesId })
+			});
+		case 'calendarIntro':
+			if (line.waiting > 0) return t('doctor.calendar.intro');
+			return line.all ? t('doctor.calendar.allOpen') : t('doctor.calendar.tomorrow');
+		case 'doorNotYet':
+			return t('doctor.calendar.notYet', { door: line.door });
+		case 'doorCount':
+			return t('doctor.calendar.count', { door: line.door });
+		case 'doorOpened':
+			return t('doctor.calendar.opened', {
+				door: line.door,
+				animal: animalWords({ speciesId: line.speciesId })
+			});
+		case 'doorAgain':
+			return t('doctor.calendar.again', {
+				door: line.door,
 				animal: animalWords({ speciesId: line.speciesId })
 			});
 		case 'goodbye':

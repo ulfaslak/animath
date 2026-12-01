@@ -106,3 +106,22 @@ export function doorsOpened(opened: readonly string[], today: string | null): nu
 	}
 	return [...doors].sort((a, b) => a - b);
 }
+
+/**
+ * The doors open on `today` that `opened` does not hold yet this year, by
+ * number, smallest first: the ones a kid can still open. A door opened on a
+ * day a clock set back has not reached yet counts for nothing here.
+ */
+export function doorsWaiting(opened: readonly string[], today: string | null): number[] {
+	const done = new Set(doorsOpened(opened, today));
+	const waiting: number[] = [];
+	for (let door = 1; door <= doorsOpen(today); door++) if (!done.has(door)) waiting.push(door);
+	return waiting;
+}
+
+/** Today's own door, 1 to 24 December: null on any other day (Christmas Day and after too). */
+export function todaysDoor(today: string | null): number | null {
+	if (!calendarUp(today)) return null;
+	const day = Number(today!.slice(8, 10));
+	return day <= DOORS ? day : null;
+}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import {
 		buyRefusal,
+		doorAnimal,
 		getAnimal,
 		getLand,
 		homeTokens,
@@ -40,7 +41,7 @@
 	import ItemIcon from './ItemIcon.svelte';
 	import PuzzlePanel from './PuzzlePanel.svelte';
 	import Tick from './Tick.svelte';
-	import { aboutWords, leadLines, whereLines } from '../where';
+	import { aboutWords, factWords, landOf, leadLines, whereLines } from '../where';
 
 	/**
 	 * The doctor's card, over the world at the bottom of the screen (UI_SPEC §
@@ -69,7 +70,8 @@
 			row.kind === 'bundle' ||
 			row.kind === 'item' ||
 			row.kind === 'land' ||
-			row.kind === 'reveal'
+			row.kind === 'reveal' ||
+			row.kind === 'door'
 				? [{ row, k }]
 				: []
 		)
@@ -123,8 +125,11 @@
 	 * card, and the question ran off it (`pictured`).
 	 */
 	const pictured = $derived(doctor.puzzle !== null && isPictureKind(doctor.puzzle.kind));
-	/** The animal the druid told about is up: like a picture puzzle, it has the whole card on every screen. */
-	const telling = $derived(doctor.told !== null);
+	/**
+	 * The animal the druid told about, or the one behind a calendar door, is
+	 * up: like a picture puzzle, it has the whole card on every screen.
+	 */
+	const telling = $derived(doctor.told !== null || doctor.unveiled !== null);
 	const solo = $derived(
 		(touch.on || pictured) &&
 			doctor.puzzle !== null &&
@@ -213,7 +218,27 @@
 				return t('doctor.tabs.ask');
 			case 'fly':
 				return t('doctor.tabs.fly');
+			case 'calendar':
+				return t('doctor.tabs.calendar');
 		}
+	}
+
+	/**
+	 * What the card says under the fact about the animal behind a door: caught
+	 * already; or new in the book (when its land has a page there), then
+	 * where to look for it here, or the land it lives in.
+	 */
+	function doorLines(speciesId: string, observed: boolean): string[] {
+		const animal = animalWords({ speciesId });
+		if (game.caught.includes(speciesId)) return [t('doctor.calendar.caught', { animal })];
+		const land = landOf(speciesId);
+		const lines: string[] = [];
+		if (observed && (land === doctor.land || doctor.unlocked.includes(land))) {
+			lines.push(t('doctor.calendar.observed'));
+		}
+		if (land === doctor.land) lines.push(...whereLines(speciesId));
+		else lines.push(t('doctor.calendar.meetIn', { animal, land: t(`lands.${land}.inLine`) }));
+		return lines;
 	}
 
 	/** A land not unlocked yet: how many of the land before it are caught, of all; null when it is open. */
@@ -253,6 +278,8 @@
 				return row.itemId;
 			case 'land':
 				return `land:${row.land}`;
+			case 'door':
+				return `door:${row.door}`;
 			default:
 				return row.kind;
 		}
@@ -361,7 +388,7 @@
 
 	<div class="card patients" class:asking inert={asking}>
 		<div class="tabs">
-			{#each doctorTabs(doctor.lands) as tab (tab)}
+			{#each doctorTabs(doctor.lands, doctor.doorsOpen) as tab (tab)}
 				<button
 					type="button"
 					class="tab"
@@ -523,6 +550,31 @@
 						<span class="label">{t('doctor.ask.row')}</span>
 						<span class="worth">{t('doctor.ask.cost')}</span>
 					</button>
+				{:else if row.kind === 'door'}
+					<!-- A calendar door: its day, and the animal behind it once open; greyed before its day. -->
+					{@const opened = doctor.doorsOpened.includes(row.door)}
+					<button
+						type="button"
+						class="row land door"
+						class:selected={doctor.cursor === k}
+						class:healthy={row.door > doctor.doorsOpen}
+						class:shake-a={doctor.shake?.row === k && doctor.shake.n % 2 === 0}
+						class:shake-b={doctor.shake?.row === k && doctor.shake.n % 2 === 1}
+						data-press={rowKey(k)}
+						{@attach unfocusable}
+					>
+						<span class="caret">▸</span>
+						<span class="label">{t('doctor.calendar.date', { door: row.door })}</span>
+						<span class="worth">
+							{#if opened}
+								<Tick size={16} />{speciesName(doorAnimal(row.door))}
+							{:else if row.door === doctor.todaysDoor}
+								{t('doctor.calendar.today')}
+							{:else if row.door <= doctor.doorsOpen}
+								{t('doctor.calendar.cost')}
+							{/if}
+						</span>
+					</button>
 				{/if}
 			{/each}
 		</div>
@@ -555,7 +607,7 @@
 		class="card puzzle"
 		class:correct={doctor.judged?.correct === true}
 		class:done={rewarding}
-		class:tip={doctor.revealing}
+		class:tip={doctor.revealing || doctor.door !== null}
 		{@attach fit(SIDE_STEPS)}
 	>
 		{#if doctor.puzzle && (doctor.screen === 'puzzle' || doctor.screen === 'busy')}
@@ -608,6 +660,17 @@
 					typing={doctor.screen === 'puzzle'}
 					hinted={doctor.hinted}
 					story={t('doctor.ask.story')}
+					back={t('doctor.back')}
+				/>
+			{:else if doctor.door !== null}
+				<!-- A calendar door's puzzle: at the size of the animal behind it. -->
+				<PuzzlePanel
+					puzzle={doctor.puzzle}
+					input={doctor.input}
+					judged={doctor.judged}
+					typing={doctor.screen === 'puzzle'}
+					hinted={doctor.hinted}
+					story={t('doctor.calendar.story', { door: doctor.door })}
 					back={t('doctor.back')}
 				/>
 			{:else}
@@ -798,6 +861,58 @@
 			{/if}
 			{#if !doctor.told}
 				<div class="keys">{touch.on ? t('doctor.ask.touch') : t('doctor.ask.keys')}</div>
+			{/if}
+		{:else if doctor.tab === 'calendar'}
+			{#if doctor.unveiled}
+				<!-- The animal behind the door: its picture and name, the druid's fact, and the book. -->
+				{@const shown = doctor.unveiled}
+				{@const picture = book.portraits[shown.speciesId]}
+				<div class="ware told">
+					<span class="told-picture">
+						{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+					</span>
+					<div class="where">
+						<div class="ware-name">{speciesName(shown.speciesId)}</div>
+						<div class="detail">{factWords(shown.speciesId)}</div>
+						{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
+							<div class="detail strong">{line}</div>
+						{/each}
+					</div>
+				</div>
+				<div class="choices">
+					<button
+						type="button"
+						class="choice yes"
+						class:lit={doctor.screen === 'told'}
+						data-press={optionKey(0)}
+						{@attach unfocusable}
+					>
+						{t('doctor.ask.ok')}
+					</button>
+				</div>
+				{#if !touch.on}<div class="keys">{t('doctor.ask.toldKeys')}</div>{/if}
+			{:else if highlighted?.kind === 'door'}
+				{@const door = highlighted.door}
+				<div class="ware-name">{t('doctor.calendar.title', { door })}</div>
+				{#if doctor.doorsOpened.includes(door)}
+					<div class="detail">
+						{t('doctor.calendar.behind', { animal: animalWords({ speciesId: doorAnimal(door) }) })}
+					</div>
+				{:else if door <= doctor.doorsOpen}
+					<div class="detail">{t('doctor.calendar.how')}</div>
+				{:else}
+					<div class="detail strong">{t('doctor.calendar.later', { door })}</div>
+				{/if}
+				<div class="tally">
+					<Tick size={24} />
+					{t('doctor.calendar.tally', { count: doctor.doorsOpened.length })}
+				</div>
+			{:else}
+				<div class="soft">{t('doctor.calendar.pick')}</div>
+				<div class="detail">{t('doctor.byeDetail')}</div>
+			{/if}
+			{#if !doctor.unveiled}
+				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
 			{/if}
 		{:else if doctor.tab === 'fly'}
 			{#if highlighted?.kind === 'land'}

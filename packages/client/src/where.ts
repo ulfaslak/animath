@@ -85,8 +85,13 @@ export function aboutWords(speciesId: string): string {
 	return t(`about.${speciesId}`);
 }
 
+/** Something amazing about the animal behind a door of the druid's Christmas calendar. */
+export function factWords(speciesId: string): string {
+	return t(`facts.${speciesId}`);
+}
+
 /** The land a species lives in. */
-function landOf(speciesId: string): LandId {
+export function landOf(speciesId: string): LandId {
 	return LAND_IDS.find((land) => getLand(land).species.includes(speciesId)) ?? LAND_IDS[0]!;
 }
 

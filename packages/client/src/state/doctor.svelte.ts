@@ -1,4 +1,5 @@
 import {
+	DOORS,
 	FIRST_LAND,
 	bundles,
 	kindGoingHome,
@@ -22,16 +23,18 @@ export { DOCTOR_TABS, type DoctorTab } from '../doctor/tabs';
  * latest state, as the battle screen does. Svelte components read it and
  * never write it.
  *
- * The card has five tabs ([[UI_SPEC]] § Doctor): **heal** (the hurt animals),
+ * The card has six tabs ([[UI_SPEC]] § Doctor): **heal** (the hurt animals),
  * **home** (set animals free, home to the wild, for tokens), **shop** (buy an
- * item with tokens), **ask** (about an animal not caught yet, for a puzzle)
- * and **fly** (to another land, for a puzzle; only where there is another
- * land to list). `screen` says what the keyboard does: `list` moves the
+ * item with tokens), **ask** (about an animal not caught yet, for a puzzle),
+ * **fly** (to another land, for a puzzle; only where there is another land
+ * to list) and **calendar** (the Christmas calendar's doors, a puzzle each;
+ * only in December). `screen` says what the keyboard does: `list` moves the
  * cursor over the tab's rows (← → change the tab), `confirm` asks before a
  * hand-over, `offer` asks whether to take the surprise trip the druid
  * offers (`surpriseLand`), `puzzle` types an answer (a healing puzzle or a
- * token sum), `told` shows the animal the druid just told about, on the whole
- * card, until Enter, a tap on OK or Escape puts it away, and `busy` ignores
+ * token sum), `told` shows the animal the druid just told about, or the one
+ * behind a calendar door, on the whole card, until Enter, a tap on OK or
+ * Escape puts it away, and `busy` ignores
  * everything but Escape while a beat plays.
  */
 export type DoctorScreen = 'list' | 'confirm' | 'offer' | 'puzzle' | 'told' | 'busy';
@@ -58,6 +61,8 @@ export type DoctorRow =
 	| { kind: 'land'; land: LandId }
 	/** The ask tab's one row: the druid's puzzle, and then an animal not caught yet. */
 	| { kind: 'reveal' }
+	/** A door of the Christmas calendar, 1 to 24, on the calendar tab. */
+	| { kind: 'door'; door: number }
 	| { kind: 'send' }
 	| { kind: 'bye' };
 
@@ -85,6 +90,23 @@ class DoctorView {
 	fare = $state<LandId | null>(null);
 	/** The druid's puzzle for an animal not caught yet is asked. */
 	revealing = $state(false);
+	/**
+	 * How many calendar doors are open on the kid's day (`doorsOpen`): 0
+	 * outside December, and then there is no calendar tab.
+	 */
+	doorsOpen = $state(0);
+	/** The calendar doors opened this year, by number. */
+	doorsOpened = $state<number[]>([]);
+	/** Today's own door (`todaysDoor`), or null: Christmas Day and after, or not December. */
+	todaysDoor = $state<number | null>(null);
+	/** The calendar door whose puzzle is asked, while it is. */
+	door = $state<number | null>(null);
+	/**
+	 * The animal behind a calendar door, on the whole card from its beat (or
+	 * a door opened before, picked again) until the kid puts it away:
+	 * `observed` when this opening put it in the book as seen.
+	 */
+	unveiled = $state<{ door: number; speciesId: string; observed: boolean } | null>(null);
 	/**
 	 * The animal the druid just told about: the card shows it, its picture,
 	 * what it is like and where to look, on the whole card, from its beat
@@ -145,6 +167,11 @@ class DoctorView {
 		this.unlocked = [];
 		this.fare = null;
 		this.revealing = false;
+		this.doorsOpen = 0;
+		this.doorsOpened = [];
+		this.todaysDoor = null;
+		this.door = null;
+		this.unveiled = null;
 		this.told = null;
 		this.offer = null;
 		this.line = null;
@@ -179,9 +206,14 @@ export function hurtIndexes(party: readonly AnimalInstance[]): number[] {
 	return out;
 }
 
-/** The tabs the card shows: heal, set free, shop and ask, and fly when there is another land to list. */
-export function doctorTabs(lands: readonly LandId[]): DoctorTab[] {
-	return DOCTOR_TABS.filter((tab) => tab !== 'fly' || lands.length > 0);
+/**
+ * The tabs the card shows: heal, set free, shop and ask, fly when there is
+ * another land to list, and the calendar while some door of it is open.
+ */
+export function doctorTabs(lands: readonly LandId[], doorsOpen = 0): DoctorTab[] {
+	return DOCTOR_TABS.filter(
+		(tab) => (tab !== 'fly' || lands.length > 0) && (tab !== 'calendar' || doorsOpen > 0)
+	);
 }
 
 /** The rows of a tab's list, top to bottom. */
@@ -198,6 +230,10 @@ export function tabRows(
 		return [...lands.map((land) => ({ kind: 'land' as const, land })), { kind: 'bye' }];
 	}
 	if (tab === 'ask') return [{ kind: 'reveal' }, { kind: 'bye' }];
+	if (tab === 'calendar') {
+		const doors = Array.from({ length: DOORS }, (_, i) => ({ kind: 'door' as const, door: i + 1 }));
+		return [...doors, { kind: 'bye' }];
+	}
 	const animals = bundles(party).flatMap((bundle, b): DoctorRow[] => {
 		const head = tab === 'home' && bundle.animals.length > 1;
 		const rows = bundle.slots.map((partyIndex, k): DoctorRow => ({
@@ -219,7 +255,9 @@ export function tabRows(
  * (fit ones are shown, greyed, and skipped); on **home** every animal and
  * every bundle's row, and Set them free once one is picked; on **shop** every
  * item, the ones that can't be bought too (the card says why); on **ask** its
- * row, with every animal caught too (the druid says so); and Bye on every tab.
+ * row, with every animal caught too (the druid says so); on **calendar**
+ * every door, the ones whose day has not come too (the druid says when);
+ * and Bye on every tab.
  */
 export function rowStops(rows: readonly DoctorRow[], view: StopsView): number[] {
 	return rows.flatMap((row, k) => {
@@ -232,6 +270,7 @@ export function rowStops(rows: readonly DoctorRow[], view: StopsView): number[] 
 			case 'item':
 			case 'land':
 			case 'reveal':
+			case 'door':
 			case 'bye':
 				return [k];
 		}

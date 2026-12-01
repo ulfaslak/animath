@@ -1628,6 +1628,31 @@ doctor:
     toldKeys: Enter eller Esc for at gå tilbage
     keys: ↑ ↓ flyt · ← → faner · Enter spørg · Esc farvel
     touch: Tryk på rækken for at spørge
+  calendar:
+    intro: Glædelig jul! Løs en opgave, og åbn en låge i min julekalender!
+    tomorrow: Du har åbnet alle lågerne indtil nu! I morgen åbner der en ny.
+    allOpen: Du har åbnet alle 24 låger! Glædelig jul!
+    notYet: Den låge åbner den {door}. december. Kom tilbage til den tid!
+    count: Løs den her, så åbner låge {door}!
+    story: Låge {door}! Én opgave åbner den.
+    opened: Låge {door} er åben! Vidste du det her om {animal.the}?
+    again: Bag låge {door} er der {animal.a}. Kan du huske det?
+    date: '{door}. december'
+    today: I dag!
+    cost: Én opgave
+    title: Låge {door}
+    how: Løs én opgave for at åbne den. Bag den er der et dyr og noget helt vildt om det!
+    later: Den låge åbner den {door}. december.
+    behind: Du har åbnet den! Bag den er der {animal.a}.
+    tally:
+      one: '{count} låge åbnet'
+      other: '{count} låger åbnet'
+    pick: Vælg en låge
+    keys: ↑ ↓ flyt · ← → faner · Enter åbn · Esc farvel
+    touch: Tryk på en låge for at åbne den
+    caught: Du har allerede fanget {animal.a}!
+    observed: Nyt i din dyrebog!
+    meetIn: Du kan møde {animal.a} i {land}!
   bye: Farvel
   byeKey: Esc
   back: Tilbage
@@ -1637,6 +1662,7 @@ doctor:
     shop: Butik
     ask: Spørg
     fly: Flyv
+    calendar: Kalender
   tokens:
     one: '{count} {money.word}'
     other: '{count} {money.words}'
@@ -2346,6 +2372,31 @@ about:
   elephant-seal: 'Den har en blød, hængende næse, der ligner en lille elefantsnabel. Den kan holde vejret i over en time!'
   blue-whale: 'Den er blågrå med lyse pletter. Det er det største dyr, der nogensinde har levet!'
   leopard-seal: 'Den har pletter ligesom en leopard og et stort, bredt gab. Den synger lange sange under vandet.'
+facts:
+  robin: 'Rødhalsen følger gerne efter en, der graver i haven. Den hopper helt tæt på og snupper de orme, spaden vender op!'
+  arctic-fox: 'Polarræven har pels under poterne, ligesom varme sokker. Så fryser den ikke om fødderne på isen.'
+  hedgehog: 'Pindsvinet sover hele vinteren. Så slår hjertet kun omkring 20 gange i minuttet i stedet for omkring 190!'
+  puffin: 'Lundens næb er kun knaldorange om foråret og sommeren. Om vinteren falder det farvede yderlag af, og næbbet bliver gråt og kedeligt.'
+  squirrel: 'Egernet gemmer nødder mange steder til vinteren og glemmer, hvor nogle af dem er. De glemte nødder kan blive til nye træer!'
+  arctic-hare: 'Polarharen kan løbe 60 kilometer i timen. Det er hurtigere, end en bil må køre i byen!'
+  starfish: 'Søstjernen har et bitte lille øje for enden af hver arm! Øjnene ser kun slørede former, men det er nok til at finde vej.'
+  arctic-tern: 'Havternen flyver fra sommer langt mod nord til sommer langt mod syd. Derfor ser den mere dagslys end noget andet dyr!'
+  stoat: 'Lækatten kan lave en vild, hoppende dans. Kaninerne stopper op og kigger på den, og så springer lækatten!'
+  icefish: 'Isfiskens krop laver sin egen frostvæske, så den fryser aldrig, heller ikke i havvand under nul grader!'
+  beaver: 'Bæveren har gennemsigtige øjenlåg, ligesom svømmebriller, så den kan se under vandet. Den kan holde vejret i 15 minutter!'
+  snowy-owl: 'Sneuglens fødder er dækket af tykke fjer, ligesom bløde hjemmesko. Så holder tæerne sig varme i sneen.'
+  fox: 'Når ræven springer efter en mus under sneen, springer den oftest mod nordøst. Forskerne tror, den kan mærke, hvor nord er, ligesom et kompas!'
+  emperor-penguin: 'I vinterstorme stiller tusindvis af kejserpingviner sig tæt sammen. De skiftes til at stå inde i den varme midte!'
+  tawny-owl: 'Når du hører "hu-hu" om natten, er det tit to natugler, der snakker sammen. Hunnen kalder "kju-vit", og hannen svarer "huu-hu"!'
+  beluga: 'Hvidhvalen kan dreje hovedet og nikke, og det kan de fleste hvaler ikke. Knoglerne i dens hals er nemlig ikke vokset sammen.'
+  wild-boar: 'Vildsvinet elsker et mudderbad! Mudderet holder det køligt og fjerner småkryb fra huden.'
+  narwhal: 'Narhvalen kan dykke 1.500 meter ned i det mørke hav. Det er dybere end fire Eiffeltårne oven på hinanden!'
+  octopus: 'Blæksprutten har tre hjerter! Og den kan smage på ting bare ved at røre ved dem med armene.'
+  greenland-shark: 'Grønlandshajen svømmer meget langsomt, kun omkring en kilometer i timen. Du går fire gange så hurtigt!'
+  wolf: 'I 2012 kom vilde ulve tilbage til Danmark. Før det havde der ikke været nogen her i omkring 200 år!'
+  polar-bear: 'Isbjørnens pels er faktisk ikke hvid! Hvert hår er gennemsigtigt og hult og ser bare hvidt ud i lyset.'
+  bear: 'Hele vinteren i hulen spiser bjørnen ikke, drikker ikke og går ikke engang på toilettet. Ikke én eneste gang!'
+  reindeer: 'Rensdyrets øjne skifter farve! Om sommeren er de gyldne, og om vinteren bliver de dybblå, så det kan se bedre i de lange, mørke nætter.'
 puzzles:
   title: Mine opgaver
   solved:

@@ -1177,7 +1177,8 @@ describe('newGame and restoreGame', () => {
 			unlocked: ['nordland'],
 			// 'shells.conch' is a badge this build doesn't have: kept, doing nothing.
 			badges: ['firsts.imprinting', 'shells.conch', 'solved.cell'],
-			tally: { catches: 3, wins: 0, matches: 1, cleared: 2, days: 4, lastDay: '2026-11-20' }
+			tally: { catches: 3, wins: 0, matches: 1, cleared: 2, days: 4, lastDay: '2026-11-20' },
+			doors: ['2025-12-24', '2026-12-01', '2026-12-03']
 		};
 		const doc = saveDocument(game, { lineage: 'L', seq: 9 });
 		expect(validateSaveWrite(doc).ok).toBe(true);

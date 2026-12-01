@@ -194,7 +194,9 @@ export {
 	doorDate,
 	doorsOpen,
 	doorsOpened,
-	isDoorDate
+	doorsWaiting,
+	isDoorDate,
+	todaysDoor
 } from './doctor/calendar.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
