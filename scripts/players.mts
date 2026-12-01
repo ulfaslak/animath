@@ -70,9 +70,9 @@
  *                      switch leaves an open socket open, so it is not used.
  *   mute:<ms>          the player's connection dies without a word, as when a router forgets
  *                      it: nothing more crosses their open sockets either way, and the page
- *                      is not told; the server's end closes after <ms> (default 0), as its
- *                      ping finds a dead socket gone 20 to 40 s after. A new socket gets
- *                      through.
+ *                      is not told; the server's end closes after <ms> (default 30000, as
+ *                      its ping finds a dead socket gone 20 to 40 s after; `mute:0` for a
+ *                      network that tells the server at once). A new socket gets through.
  *   delay: / deliver:  what the player's page sends the server is held on the way (the
  *                      socket stays open, and the page thinks it went), and `deliver:`
  *                      sends all of it, in order: messages that cross. An `offline:`
@@ -874,7 +874,7 @@ async function run(step: Step): Promise<void> {
 				// The connection dies without a word: nothing more crosses it either way, and the
 				// page's end stays open, so the page is not told. The server's end closes later,
 				// as its ping would find it gone.
-				const ms = step.arg === '' ? 0 : Number(step.arg);
+				const ms = step.arg === '' ? 30_000 : Number(step.arg);
 				if (!Number.isFinite(ms) || ms < 0) throw new Error(`mute:${step.arg}: not a wait in ms`);
 				for (const dead of p.net.sockets.splice(0)) {
 					dead.server.onMessage(() => {});

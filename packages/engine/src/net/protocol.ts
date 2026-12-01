@@ -454,9 +454,10 @@ export interface ByeMessage {
 }
 
 /**
- * The socket still works: sent to every player every `BEAT_MS`, whatever else
- * is said. It is for the page's own check (`SILENT_MS` in the client's
- * `connection.ts`): a page can't see the server's pings.
+ * The socket still works: sent to every player as often as its `hi` said
+ * (`beat`, `BEAT_MS`), whatever else is said. It is for the page's own check
+ * (`silentAfter` in the client's `connection.ts`): a page can't see the
+ * server's pings.
  */
 export interface BeatMessage {
 	t: 'beat';
