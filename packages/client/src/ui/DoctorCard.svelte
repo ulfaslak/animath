@@ -165,6 +165,21 @@
 		watch.observe(card);
 		return () => watch.disconnect();
 	});
+
+	/**
+	 * The tab strip's width, for how close its tabs sit (the styles' `.tabs`
+	 * note): measured here, since Safari 15, which the game is for, has no
+	 * container queries.
+	 */
+	let strip: HTMLElement | undefined = $state();
+	let stripWidth = $state(0);
+	$effect(() => {
+		const el = strip;
+		if (!el) return;
+		const watch = new ResizeObserver(() => (stripWidth = el.clientWidth));
+		watch.observe(el);
+		return () => watch.disconnect();
+	});
 	$effect(() => {
 		void words;
 		void talkWidth;
@@ -388,7 +403,12 @@
 	</div>
 
 	<div class="card patients" class:asking inert={asking}>
-		<div class="tabs">
+		<div
+			class="tabs"
+			class:close={stripWidth > 0 && stripWidth <= 360}
+			class:closer={stripWidth > 0 && stripWidth <= 310}
+			bind:this={strip}
+		>
 			{#each doctorTabs(doctor.lands) as tab (tab)}
 				<button
 					type="button"
@@ -1165,18 +1185,18 @@
 	 * Five tabs in Danish ("Gør rask · Slip fri · Butik · Spørg · Flyv") need
 	 * 351 px at their full padding, and a phone held sideways gives the strip
 	 * 290 to 340 (scripts/doctor-fit.mjs measures it, "tabs"): there the tabs
-	 * pack closer, at the same 16 px, never cut or scrolled. The space between
-	 * them is each tab's margin, so the strip's width can set it.
+	 * pack closer (`close` up to 360 px, `closer` up to 310, by the strip's
+	 * measured width), at the same 16 px, never cut or scrolled.
 	 */
 	.tabs {
 		flex: none;
 		display: flex;
+		gap: 4px;
 		padding-bottom: 4px;
 		border-bottom: 2px solid rgba(0, 0, 0, 0.06);
-		container-type: inline-size;
 	}
-	.tab + .tab {
-		margin-left: 4px;
+	.tabs.closer {
+		gap: 2px;
 	}
 	.tab {
 		flex: 1;
@@ -1196,19 +1216,11 @@
 		background: var(--accent);
 		color: white;
 	}
-	/* After .tab, so the strip's width wins over the padding there. */
-	@container (max-width: 360px) {
-		.tab {
-			padding: 0 4px;
-		}
+	.tabs.close .tab {
+		padding: 0 4px;
 	}
-	@container (max-width: 310px) {
-		.tab {
-			padding: 0 3px;
-		}
-		.tab + .tab {
-			margin-left: 2px;
-		}
+	.tabs.closer .tab {
+		padding: 0 3px;
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.tab:not(.on):hover {
