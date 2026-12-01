@@ -60,8 +60,11 @@ describe('the calendar', () => {
 		expect(doorsOpened(kept, '2026-12-10')).toEqual([1, 5]);
 		expect(doorsOpened(kept, '2027-01-02')).toEqual([]);
 		expect(doorsWaiting(kept, '2026-12-06')).toEqual([2, 3, 4, 6]);
-		// A door opened on a day the clock was set ahead to is not waiting, and is no door open either.
+		// A door opened on a day the clock was set ahead to is not waiting, nor counted as opened,
+		// until its day comes: the card's count and its rows agree with the visit's refusal.
 		expect(doorsWaiting(['2026-12-09'], '2026-12-03')).toEqual([1, 2, 3]);
+		expect(doorsOpened(['2026-12-09', '2026-12-02'], '2026-12-03')).toEqual([2]);
+		expect(doorsOpened(['2026-12-09', '2026-12-02'], '2026-12-09')).toEqual([2, 9]);
 	});
 
 	it('the book sees the animal behind a door opened, and nothing else', () => {

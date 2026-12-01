@@ -66,6 +66,7 @@ import {
 	recordBattle,
 	recordParty,
 	recordObserved,
+	isDoorDate,
 	recordTold,
 	recordWentHome,
 	rideMoment,
@@ -1327,8 +1328,10 @@ export class LocalAuthority implements Authority {
 			visited: this.options.lands ? LAND_IDS : [this.land, ...this.lands.map((l) => l.land)],
 			book: this.book,
 			// The calendar's doors are the kid's own day's: the visit keeps the day it opened on.
+			// Only this build's doors go in: a save may hold days a newer build's calendar kept
+			// (`SaveV7.doors`), which the visit would refuse, and they stay in the save as they are.
 			today: this.today,
-			doors: this.doors
+			doors: this.doors.filter(isDoorDate)
 		});
 		// A fresh seed per visit, keyed like everything else here so a session
 		// replays; the visit count keeps a second visit from asking the same
@@ -1362,7 +1365,11 @@ export class LocalAuthority implements Authority {
 		// The kinds that went home are set free in the book, for good, the kind the druid told
 		// about is told, and the animal behind a calendar door opened is seen.
 		this.note(recordObserved(recordTold(recordWentHome(this.book, events), events), events));
-		if (events.some((e) => e.type === 'door-opened')) this.doors = [...state.doors];
+		// A door opened joins the doors kept, beside any day this build's visit was not given.
+		if (events.some((e) => e.type === 'door-opened')) {
+			const kept = new Set(this.doors);
+			this.doors = [...this.doors, ...state.doors.filter((day) => !kept.has(day))];
+		}
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;
 			this.items = [...state.items];

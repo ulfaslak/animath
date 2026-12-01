@@ -93,25 +93,25 @@ export function isDoorDate(value: unknown): value is string {
 }
 
 /**
- * The doors of `today`'s year that `opened` (door dates, as kept) holds, by
- * number, smallest first. Empty outside December: last year's doors are
- * last year's.
+ * The doors of `today`'s year that `opened` (door dates, as kept) holds and
+ * that are open today, by number, smallest first. Empty outside December:
+ * last year's doors are last year's. A door opened on a day a clock was set
+ * ahead to is not counted until that day comes again, so the card's count,
+ * its rows and the visit's refusal (`door-not-yet`) agree.
  */
 export function doorsOpened(opened: readonly string[], today: string | null): number[] {
-	if (!calendarUp(today)) return [];
+	const open = doorsOpen(today);
+	if (open === 0) return [];
 	const year = today!.slice(0, 4);
 	const doors = new Set<number>();
 	for (const date of opened) {
-		if (isDoorDate(date) && date.slice(0, 4) === year) doors.add(Number(date.slice(8, 10)));
+		const door = Number(date.slice(8, 10));
+		if (isDoorDate(date) && date.slice(0, 4) === year && door <= open) doors.add(door);
 	}
 	return [...doors].sort((a, b) => a - b);
 }
 
-/**
- * The doors open on `today` that `opened` does not hold yet this year, by
- * number, smallest first: the ones a kid can still open. A door opened on a
- * day a clock set back has not reached yet counts for nothing here.
- */
+/** The doors open on `today` that `opened` does not hold yet this year, by number, smallest first: the ones a kid can still open. */
 export function doorsWaiting(opened: readonly string[], today: string | null): number[] {
 	const done = new Set(doorsOpened(opened, today));
 	const waiting: number[] = [];

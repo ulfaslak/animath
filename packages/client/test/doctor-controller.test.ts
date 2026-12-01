@@ -1544,3 +1544,32 @@ describe('the Christmas calendar at the druid', () => {
 		expect(doctor.line).toEqual({ say: 'doorNotYet', door: 4 });
 	});
 });
+
+describe("the calendar with a save's days this build has no door for", () => {
+	it('never stops a visit, and keeps them in the save beside the doors it opens', () => {
+		const authority = new LocalAuthority({ today: '2026-12-05' });
+		const controller = new DoctorController(authority);
+		const events: GameEvent[] = [];
+		const keep = rulesOf(events);
+		authority.subscribe((e) => {
+			keep(e);
+			controller.handle(e);
+		});
+		// A newer build's calendar may keep a day past 24 December; a hand-edited save, any day.
+		const kept = ['2026-12-25', '2026-11-03', '2026-12-02'];
+		authority.start({ game: { ...newGame(1, testStarter()), doors: kept } });
+		for (let i = 0; i < 7; i++) authority.dispatch({ type: 'move', dir: 'right' });
+		authority.dispatch({ type: 'move', dir: 'down' });
+		authority.dispatch({ type: 'interact' });
+		expect(doctor.active).toBe(true);
+		expect([doctor.tab, doctor.doorsOpened]).toEqual(['ask', [2]]);
+		authority.dispatch({ type: 'doctor', intent: { type: 'open-door', door: 1 } });
+		const shown = events.findLast((e) => e.type === 'doctor-visit-updated');
+		if (shown?.type !== 'doctor-visit-updated' || shown.state.phase.kind !== 'opening-door')
+			throw new Error("no door's puzzle");
+		const input = answerText(shown.state.phase.puzzle);
+		authority.dispatch({ type: 'doctor', intent: { type: 'answer', input } });
+		expect(authority.snapshot().doors).toEqual([...kept, '2026-12-01']);
+		expect(authority.snapshot().seen).toContain('robin');
+	});
+});
