@@ -663,6 +663,11 @@ function measure(safe) {
 			}
 		}
 	}
+	// Ask's rows never cut their names (an animal's name on Heal or Set free gives way by design).
+	for (const el of card.querySelectorAll('.list.tab-ask .label')) {
+		if (shown(el) && el.scrollWidth > el.clientWidth + 0.5)
+			out.push(`${name(el)} cut (${el.scrollWidth - el.clientWidth} px)`);
+	}
 	// The right-hand side's pieces apart, and their words inside it.
 	const side = card.querySelector('.card.puzzle');
 	if (side) {

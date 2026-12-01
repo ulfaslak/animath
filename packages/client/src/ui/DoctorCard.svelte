@@ -173,6 +173,13 @@
 	 */
 	let strip: HTMLElement | undefined = $state();
 	let stripWidth = $state(0);
+	/**
+	 * A list too narrow for the tip's name ("Which animal is missing?") and
+	 * "One puzzle" side by side (a phone held sideways, a screen held upright):
+	 * the row drops "One puzzle", which the right-hand side says too, so its
+	 * name shows whole. The strip is as wide as the list.
+	 */
+	const tight = $derived(stripWidth > 0 && stripWidth <= 340);
 	$effect(() => {
 		const el = strip;
 		if (!el) return;
@@ -569,7 +576,7 @@
 					>
 						<span class="caret">▸</span>
 						<span class="label">{t('doctor.ask.row')}</span>
-						<span class="worth">{t('doctor.ask.cost')}</span>
+						{#if !tight}<span class="worth">{t('doctor.ask.cost')}</span>{/if}
 					</button>
 				{:else if row.kind === 'door'}
 					<!-- A calendar door: its day, and the animal behind it once open; greyed before its day.
