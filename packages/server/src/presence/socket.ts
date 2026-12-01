@@ -3,6 +3,7 @@ import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import {
 	BEAT_MS,
+	MAX_BEAT_MS,
 	MAX_MESSAGE_BYTES,
 	PROTOCOL_VERSION,
 	REFRESH_CLOSE_CODE,
@@ -45,10 +46,10 @@ import { Matches, type MatchOptions } from './matches.js';
  *   a socket that stopped reading (`maxBuffered` bytes waiting).
  * - **Who is still there.** Every `heartbeatMs` each socket is pinged, and
  *   one that did not answer the last ping is dropped: a tab closed without
- *   a goodbye, a laptop lid shut. Each player is sent a `beat` at the same
- *   time, since a page can't see a ping: a page that hears nothing for a
- *   while takes its socket for dead and opens another (`SILENT_MS` in the
- *   client's `connection.ts`).
+ *   a goodbye, a laptop lid shut. A page can't see a ping, so every player
+ *   is also sent a `beat` every `beatMs`, as its `hi` says (`beat`): a page
+ *   that hears nothing for two beats and a little more takes its socket for
+ *   dead and opens another (the client's `connection.ts`).
  * - **Stopping.** A server that is about to stop (a deploy swapping it for
  *   the next copy) tells every socket to come straight back (`restart`),
  *   which reaches the copy taking over, and takes no new one. Public ids are
@@ -86,6 +87,8 @@ const noAccounts: AccountOf = async () => null;
 export interface PresenceOptions {
 	accountOf?: AccountOf;
 	heartbeatMs?: number;
+	/** How often every player is sent a `beat`, as its `hi` says (`BEAT_MS`). */
+	beatMs?: number;
 	helloTimeoutMs?: number;
 	rosterMs?: number;
 	maxSockets?: number;
@@ -151,7 +154,8 @@ interface SocketState {
 
 export function attachPresence(server: Server, options: PresenceOptions = {}): Presence {
 	const accountOf = options.accountOf ?? noAccounts;
-	const heartbeatMs = options.heartbeatMs ?? BEAT_MS;
+	const heartbeatMs = options.heartbeatMs ?? 20_000;
+	const beatMs = options.beatMs ?? BEAT_MS;
 	const helloTimeoutMs = options.helloTimeoutMs ?? 10_000;
 	const rosterMs = options.rosterMs ?? 2_000;
 	const maxSockets = options.maxSockets ?? 1_000;
@@ -167,6 +171,10 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 	const boot = options.boot ?? randomBytes(9).toString('base64url');
 	// A page reads no hi with a run it can't read: every page would stay unseen.
 	if (!isBootId(boot)) throw new Error(`presence: boot is no run id: ${JSON.stringify(boot)}`);
+	// A page refuses a hi whose beat it can't read, so a server must not say one.
+	if (!Number.isInteger(beatMs) || beatMs < 1 || beatMs > MAX_BEAT_MS) {
+		throw new Error(`presence: beatMs is out of 1..${MAX_BEAT_MS}: ${beatMs}`);
+	}
 
 	// Public ids: a keyed hash of who it is, so the same player keeps one (on every copy
 	// of the server that shares the secret) and nobody can work back to their guest id.
@@ -343,7 +351,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				// A player back in a match hears so in the hi, and is sent the match straight after.
 				const present = hub.present(peer);
 				const match = present ? matches.joined(peer, present) : null;
-				peer.send({ t: 'hi', v: PROTOCOL_VERSION, pid, name, match, boot });
+				peer.send({ t: 'hi', v: PROTOCOL_VERSION, pid, name, match, boot, beat: beatMs });
 				matches.resume(peer);
 				return;
 			}
@@ -390,12 +398,14 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 			}
 			state.alive = false;
 			ws.ping();
-			// A page can't see a ping: the beat is what tells it the socket still works.
-			const peer = peers.get(ws);
-			if (peer && hub.has(peer)) peer.send({ t: 'beat' });
 		}
 	}, heartbeatMs);
 	heartbeat.unref();
+	// A page can't see a ping: the beat is what tells it the socket still works.
+	const beats = setInterval(() => {
+		for (const peer of peers.values()) if (hub.has(peer)) peer.send({ t: 'beat' });
+	}, beatMs);
+	beats.unref();
 	const rosters = setInterval(() => hub.sendRosters(), rosterMs);
 	rosters.unref();
 
@@ -406,6 +416,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 			if (stopping) return;
 			stopping = true;
 			clearInterval(rosters);
+			clearInterval(beats);
 			// A match lives in this process: it ends here, before its pages are sent on.
 			matches.stop();
 			// Every socket is told before any closes: a page hears `bye` before anyone's `gone`.
@@ -414,6 +425,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 		},
 		close() {
 			clearInterval(heartbeat);
+			clearInterval(beats);
 			clearInterval(rosters);
 			matches.stop();
 			server.off('upgrade', onUpgrade);

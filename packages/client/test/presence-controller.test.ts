@@ -103,6 +103,7 @@ function setup(
 		setTimer: (run, ms) => timers.push({ at: now * 1000 + ms, run }),
 		clearTimer: () => {},
 		now: () => now * 1000,
+		date: () => now * 1000,
 		random: () => 0.5
 	};
 	const scene = new THREE.Scene();

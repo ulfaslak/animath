@@ -103,15 +103,20 @@ export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_SERVER_MESSAGE_BYTES = 16_384;
 
 /**
- * How often the server pings every socket and sends every player a `beat`.
- * A socket that missed the last ping is dropped by the server; a page that
- * hears nothing for a while (two beats and a little more) takes its socket
- * for dead and opens another. A connection can die without either end being
- * told: a router that forgot it, a tablet that changed network. A page from
- * before the beat ignores it, as a kind it does not know, so the beat bumps
- * no version.
+ * How often the server sends every player a `beat`, and says so in its `hi`
+ * (`beat`). A connection can die without either end being told: a router
+ * that forgot it, a tablet that changed network. The server finds out by its
+ * pings (every 20 s, `heartbeatMs`), which a page can't see; a page finds out
+ * by the beats stopping, and takes a socket that brought nothing for two
+ * beats and a little more (25 s) for dead. That is sooner than the 30 s a
+ * match waits for a page that dropped out, counted from the earliest the
+ * server could know. A page from before the beat ignores it, as a kind it
+ * does not know, so the beat bumps no version.
  */
-export const BEAT_MS = 20_000;
+export const BEAT_MS = 10_000;
+
+/** The most a `hi` may say between two beats: a minute, far over any server's. */
+export const MAX_BEAT_MS = 60_000;
 
 /**
  * How far from 0 a coordinate on the wire may be: far past anywhere a kid
@@ -360,6 +365,12 @@ export type ClientMessage =
  * sends none (a rollback, or the old copy during a deploy), and a page
  * reads its `hi` all the same. An old page drops it, as every parser drops
  * a field it does not know, so it needed no new version.
+ *
+ * `beat` is how often, in ms, this server sends the socket a `beat`. A page
+ * takes a socket that brought nothing for two beats and a little more for
+ * dead, and only when its `hi` said so: a server from before the beat leaves
+ * it out (a rollback), sends no beat, and is never judged by its silence. Left
+ * out and dropped as `boot` is, so it needed no new version either.
  */
 export interface HiMessage {
 	t: 'hi';
@@ -368,6 +379,7 @@ export interface HiMessage {
 	name: string;
 	match: string | null;
 	boot?: string;
+	beat?: number;
 }
 
 /** The page speaks another version of this protocol (`v` is the server's): reload for the new game. */
@@ -1065,6 +1077,9 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 		// Left out by a server from before it; anything else that is no run's id is junk.
 		const boot = !('boot' in o) ? undefined : isBootId(o.boot) ? o.boot : null;
 		if (boot === null) return null;
+		// Left out by a server from before the beat, which sends none.
+		const beat = !('beat' in o) ? undefined : isWhole(o.beat, 1, MAX_BEAT_MS) ? o.beat : null;
+		if (beat === null) return null;
 		return isWhole(o.v, 0, 2 ** 31) && isPid(o.pid) && isWireName(o.name) && match !== undefined
 			? {
 					t: 'hi',
@@ -1072,7 +1087,8 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 					pid: o.pid,
 					name: o.name,
 					match,
-					...(boot === undefined ? {} : { boot })
+					...(boot === undefined ? {} : { boot }),
+					...(beat === undefined ? {} : { beat })
 				}
 			: null;
 	},

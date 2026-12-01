@@ -18,6 +18,7 @@ import {
 } from '../src/net/nearby.js';
 import {
 	BEARINGS,
+	BEAT_MS,
 	BUSY_STATES,
 	BYE_CLOSE_CODE,
 	BYE_REASONS,
@@ -285,8 +286,9 @@ function randomServer(rng: Rng): ServerMessage {
 				pid,
 				name: pick(rng, names),
 				match: rng.chance(0.5) ? token(rng, 6, 32) : null,
-				// A server from before `boot` sends none: the one field a message may leave out.
-				...(rng.chance(0.8) ? { boot: token(rng, 6, 32) } : {})
+				// A server from before `boot` or the beat sends none of it: fields a hi may leave out.
+				...(rng.chance(0.8) ? { boot: token(rng, 6, 32) } : {}),
+				...(rng.chance(0.8) ? { beat: pick(rng, [1, 10_000, 60_000]) } : {})
 			};
 		case 1:
 			return { t: 'refresh', v: rng.int(0, 99) };
@@ -402,12 +404,12 @@ describe('the wire protocol', () => {
 						}
 					}
 					// An empty name, or a field missing altogether, is refused too: all but a hi's
-					// `boot` and a match's `rematchOf` and `calledOff`, which a server from before them
+					// `boot` and `beat` and a match's `rematchOf` and `calledOff`, which a server from before them
 					// leaves out (and which are read as left out).
 					if (key === 'name' && parse({ ...msg, name: '' }) !== null) through.push('empty name');
 					const { [key]: _, ...without } = msg;
 					const optional =
-						(msg.t === 'hi' && key === 'boot') ||
+						(msg.t === 'hi' && (key === 'boot' || key === 'beat')) ||
 						(msg.t === 'match' && (key === 'rematchOf' || key === 'calledOff'));
 					const read = parse(without);
 					if (optional ? !read || key in read : read !== null) {
@@ -471,6 +473,18 @@ describe('the wire protocol', () => {
 		expect(parseServerMessage({ ...hi, boot: 'run0001' })).toEqual({ ...hi, boot: 'run0001' });
 		for (const junk of [null, '', 'no run', 'x'.repeat(33), 7, undefined]) {
 			expect(parseServerMessage({ ...hi, boot: junk })).toBeNull();
+		}
+	});
+
+	it("reads a hi with or without the server's beat, and nothing else in its place", () => {
+		const hi = { t: 'hi', v: PROTOCOL_VERSION, pid: 'abcdef123', name: 'Ada', match: null };
+		// A server from before the beat leaves it out: the page then judges no silence.
+		expect(parseServerMessage(hi)).toEqual(hi);
+		for (const beat of [1, BEAT_MS, 60_000]) {
+			expect(parseServerMessage({ ...hi, beat })).toEqual({ ...hi, beat });
+		}
+		for (const junk of [null, 0, -1, 60_001, 1.5, '10000', undefined]) {
+			expect(parseServerMessage({ ...hi, beat: junk })).toBeNull();
 		}
 	});
 
