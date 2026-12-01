@@ -1,9 +1,10 @@
 import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { deepFreeze } from './freeze.js';
-import { EMPTY_BOOK, bookOf, tellSpecies } from '../src/animals/book.js';
+import { EMPTY_BOOK, bookOf, hasSeen, seeSpecies, tellSpecies } from '../src/animals/book.js';
 import { ANIMALS, canFightIn, getAnimal } from '../src/animals/catalog.js';
 import { REALMS, type AnimalInstance, type Realm } from '../src/animals/types.js';
+import { CALENDAR, DOORS, doorAnimal, doorDate } from '../src/doctor/calendar.js';
 import { careFor, doctorComes, knockOut } from '../src/doctor/knockout.js';
 import {
 	canGoHome,
@@ -137,16 +138,28 @@ function apply(state: DoctorState, intent: DoctorIntent, seed: number): DoctorSt
 		state.open
 	]);
 	// The druid tells about an animal only on a right answer to its puzzle, the one he picked as
-	// he asked it, and the book learns nothing else in a visit.
+	// he asked it; a calendar door opens only on a right answer to its own puzzle, its animal
+	// seen; and the book learns nothing else in a visit, nor do the doors.
 	const told = step.events.find((e) => e.type === 'revealed');
+	const door = step.events.find((e) => e.type === 'door-opened');
 	if (told?.type === 'revealed') {
 		expect(correct, 'told without a right answer').toBe(true);
 		if (state.phase.kind !== 'revealing') throw new Error('told with no puzzle of his open');
 		expect(told.speciesId).toBe(state.phase.speciesId);
 		expect(after.book).toEqual(tellSpecies(state.book, told.speciesId));
+	} else if (door?.type === 'door-opened') {
+		expect(correct, 'a door opened without a right answer').toBe(true);
+		if (state.phase.kind !== 'opening-door') throw new Error('a door opened with no door asked');
+		expect(door.door).toBe(state.phase.door);
+		expect(door.speciesId).toBe(doorAnimal(door.door));
+		expect(door.observed).toBe(!hasSeen(state.book, door.speciesId));
+		expect(after.book).toEqual(seeSpecies(state.book, door.speciesId));
+		expect(after.doors).toEqual([...state.doors, doorDate(state.today!, door.door)]);
 	} else {
 		expect(after.book).toBe(state.book);
 	}
+	if (door === undefined) expect(after.doors).toBe(state.doors);
+	expect(after.today).toBe(state.today);
 	return step;
 }
 
@@ -184,6 +197,8 @@ describe('startDoctorVisit', () => {
 			unlocked: ['nordland'],
 			open: ['nordland', 'arctic'],
 			book: EMPTY_BOOK,
+			today: null,
+			doors: [],
 			phase: { kind: 'choose-patient' }
 		});
 		expect(state.party[0]).not.toBe(party[0]);
@@ -213,6 +228,7 @@ describe('startDoctorVisit', () => {
 	it('carries no seed and no words: a client can neither predict a puzzle nor show English', () => {
 		expect(Object.keys(startDoctorVisit(partyOf(['fox', 3]))).sort()).toEqual([
 			'book',
+			'doors',
 			'items',
 			'land',
 			'open',
@@ -220,6 +236,7 @@ describe('startDoctorVisit', () => {
 			'phase',
 			'shop',
 			'step',
+			'today',
 			'tokens',
 			'unlocked'
 		]);
@@ -1178,6 +1195,8 @@ describe('replay', () => {
 			unlocked: ['nordland'],
 			open: ['nordland', 'arctic'],
 			book: EMPTY_BOOK,
+			today: null,
+			doors: [],
 			phase: { kind: 'ended' }
 		});
 	});
@@ -1810,5 +1829,143 @@ describe('asking the druid about an animal', () => {
 		const heal = apply(state, { type: 'pick-patient', partyIndex: 1 }, 9);
 		expect(heal.state.phase.kind).toBe('solving');
 		expect(heal.state.book).toBe(EMPTY_BOOK);
+	});
+});
+
+// --- the Christmas calendar ----------------------------------------------------
+
+describe('the Christmas calendar', () => {
+	const party = partyOf(['squirrel'], ['fox', 3]);
+	const visit = (today: string | null, doors: string[] = [], book = bookOf([], ['squirrel', 'fox'])) =>
+		startDoctorVisit(party, { today, doors, book });
+	function opening(state: DoctorState) {
+		if (state.phase.kind !== 'opening-door')
+			throw new Error(`expected a door's puzzle, phase is ${state.phase.kind}`);
+		return state.phase;
+	}
+
+	it('opens no door outside December, nor before the day is told', () => {
+		for (const today of [null, '2026-11-30', '2027-01-01', '2026-06-12', 'soon']) {
+			expect(apply(visit(today), { type: 'open-door', door: 1 }, 1).events).toEqual([
+				{ type: 'rejected', reason: 'no-such-door' }
+			]);
+		}
+	});
+
+	it('refuses a door that is not one, and a door whose day has not come', () => {
+		const state = visit('2026-12-05');
+		for (const door of [0, -1, 25, 1.5, NaN, '3' as unknown as number]) {
+			expect(apply(state, { type: 'open-door', door }, 1).events).toEqual([
+				{ type: 'rejected', reason: 'no-such-door' }
+			]);
+		}
+		for (const door of [6, 12, 24]) {
+			expect(apply(state, { type: 'open-door', door }, 1).events).toEqual([
+				{ type: 'rejected', reason: 'door-not-yet' }
+			]);
+		}
+	});
+
+	it("opens today's door and every door before it, all 24 from Christmas Eve to New Year's Eve", () => {
+		for (const [today, open] of [
+			['2026-12-01', 1],
+			['2026-12-05', 5],
+			['2026-12-24', 24],
+			['2026-12-25', 24],
+			['2026-12-31', 24]
+		] as const) {
+			for (let door = 1; door <= DOORS; door++) {
+				const events = apply(visit(today), { type: 'open-door', door }, door).events;
+				expect(events[0]!.type).toBe(door <= open ? 'door-shown' : 'rejected');
+			}
+		}
+	});
+
+	it("asks the puzzle of the animal behind the door: its healing difficulty, its attacks' kinds", () => {
+		for (let door = 1; door <= DOORS; door++) {
+			const spec = getAnimal(doorAnimal(door));
+			const kinds = new Set(spec.attacks.flatMap((a) => a.kinds));
+			for (let seed = 0; seed < 5; seed++) {
+				const { puzzle } = opening(apply(visit('2026-12-24'), { type: 'open-door', door }, seed).state);
+				expect(puzzle.difficulty).toBe(healingDifficulty(spec.tier));
+				expect(kinds.has(puzzle.kind)).toBe(true);
+			}
+		}
+	});
+
+	it('a wrong answer asks another puzzle for the same door, and opens nothing', () => {
+		let state = apply(visit('2026-12-10'), { type: 'open-door', door: 3 }, 7).state;
+		for (const wrong of WRONG_INPUTS) {
+			const asked = opening(state);
+			const step = apply(state, { type: 'answer', input: wrong(asked.puzzle.answer) }, 7);
+			expect(step.events[0]).toMatchObject({ type: 'answer-judged', correct: false });
+			expect(step.events[1]).toMatchObject({ type: 'door-shown', door: 3 });
+			expect(opening(step.state).door).toBe(3);
+			expect(step.state.doors).toEqual([]);
+			state = step.state;
+		}
+	});
+
+	it('the right answer opens the door for good: its animal is seen, and the door is kept by its date', () => {
+		let state = apply(visit('2026-12-10'), { type: 'open-door', door: 3 }, 7).state;
+		const { puzzle } = opening(state);
+		const step = apply(state, { type: 'answer', input: answerText(puzzle) }, 7);
+		expect(step.events).toEqual([
+			{
+				type: 'answer-judged',
+				input: answerText(puzzle),
+				correct: true,
+				answer: puzzle.answer,
+				topic: puzzleTopic(puzzle),
+				kind: puzzle.kind,
+				difficulty: puzzle.difficulty
+			},
+			{ type: 'door-opened', door: 3, speciesId: CALENDAR[2], observed: true }
+		]);
+		state = step.state;
+		expect(state.phase).toEqual({ kind: 'choose-patient' });
+		expect(state.doors).toEqual(['2026-12-03']);
+		expect(state.book.seen).toContain(CALENDAR[2]);
+		expect(state.book.caught).not.toContain(CALENDAR[2]);
+		// Opened once a year: again in the same visit, or in another this December, it is refused.
+		expect(apply(state, { type: 'open-door', door: 3 }, 8).events).toEqual([
+			{ type: 'rejected', reason: 'door-already-open' }
+		]);
+		expect(
+			apply(visit('2026-12-20', ['2026-12-03']), { type: 'open-door', door: 3 }, 8).events
+		).toEqual([{ type: 'rejected', reason: 'door-already-open' }]);
+		// Next December the calendar starts shut again.
+		expect(
+			apply(visit('2027-12-20', ['2026-12-03']), { type: 'open-door', door: 3 }, 8).events[0]!.type
+		).toBe('door-shown');
+	});
+
+	it('an animal seen or caught already is no new sight', () => {
+		const door = CALENDAR.indexOf('fox') + 1;
+		const bird = CALENDAR.indexOf('robin') + 1;
+		for (const [n, book] of [
+			[door, bookOf([], ['squirrel', 'fox'])],
+			[bird, bookOf(['robin'], ['squirrel', 'fox'])]
+		] as const) {
+			let state = apply(visit('2026-12-24', [], book), { type: 'open-door', door: n }, 2).state;
+			const step = apply(state, { type: 'answer', input: answerText(opening(state).puzzle) }, 2);
+			expect(step.events[1]).toMatchObject({ type: 'door-opened', door: n, observed: false });
+			state = step.state;
+			expect(state.book).toBe(book);
+		}
+	});
+
+	it('backing out of a door changes nothing, and the visit keeps its day', () => {
+		const state = apply(visit('2026-12-10'), { type: 'open-door', door: 9 }, 4).state;
+		const back = apply(state, { type: 'back' }, 4);
+		expect(back.events).toEqual([{ type: 'closed' }]);
+		expect(back.state.doors).toEqual([]);
+		expect(back.state.today).toBe('2026-12-10');
+	});
+
+	it('refuses doors that are not door dates as the visit opens', () => {
+		for (const doors of [['2026-12-25'], ['2026-11-03'], ['soon'], [3]] as unknown[]) {
+			expect(() => startDoctorVisit(party, { doors: doors as string[] })).toThrow();
+		}
 	});
 });

@@ -1112,7 +1112,8 @@ describe('newGame and restoreGame', () => {
 			lands: [],
 			unlocked: ['nordland'],
 			badges: [],
-			tally: { catches: 0, wins: 0, matches: 0, cleared: 0, days: 0 }
+			tally: { catches: 0, wins: 0, matches: 0, cleared: 0, days: 0 },
+			doors: []
 		});
 		expect(newGame(1, testStarter(), 'Nini').name).toBe('Nini');
 		expect(newGame(1, testStarter()).pos).toEqual({ x: -2, y: 6 });
@@ -2457,7 +2458,9 @@ describe('which save wins', () => {
 			// A puzzle solved is something done.
 			{ ...written, solved: 1 },
 			// A tree chopped down is something done, too.
-			{ ...written, edits: ['0,0:11'] }
+			{ ...written, edits: ['0,0:11'] },
+			// And so is a calendar door opened.
+			{ ...written, doors: ['2026-12-01'] }
 		]) {
 			expect(sameProgress(written as SaveV7, changed as SaveV7)).toBe(false);
 		}
@@ -3249,5 +3252,34 @@ describe('lands in a save', () => {
 			seen: [...getLand('nordland').species]
 		};
 		expect(sameProgress(caughtAll, { ...caughtAll, unlocked: ['nordland', 'arctic'] })).toBe(true);
+	});
+});
+
+describe('the calendar doors in a save', () => {
+	const pos = findTile(SEED7, true);
+	const base = { ...v7, pos } as SaveV7;
+
+	it('a save without doors has opened none, and writes none back', () => {
+		const game = restoreGame(base, mint);
+		expect(game.doors).toEqual([]);
+		expect(saveDocument(game, { lineage: 'L', seq: 1 })).not.toHaveProperty('doors');
+	});
+
+	it('keeps every day it holds, each once, in its order; a list of anything else is no save', () => {
+		const doors = ['2026-12-03', '2025-12-24', '2026-12-03', '2027-12-31'];
+		const read = readSave({ ...base, doors });
+		expect(read.ok).toBe(true);
+		if (read.ok) expect(restoreGame(read.save, mint).doors).toEqual(doors.slice(0, 2).concat('2027-12-31'));
+		for (const bad of ['2026-12-03', [3], ['soon'], [null], { 1: '2026-12-01' }]) {
+			expect(validateSave({ ...base, doors: bad }).ok, JSON.stringify(bad)).toBe(false);
+		}
+	});
+
+	it('two saves whose doors differ only in their order hold the same progress', () => {
+		const a = { ...base, doors: ['2026-12-01', '2026-12-02'] } as SaveV7;
+		const b = { ...base, doors: ['2026-12-02', '2026-12-01'] } as SaveV7;
+		expect(sameProgress(a, b)).toBe(true);
+		expect(sameProgress(a, { ...a, doors: ['2026-12-01'] })).toBe(false);
+		expect(sameProgress({ ...base, doors: [] } as SaveV7, base)).toBe(true);
 	});
 });
