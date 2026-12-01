@@ -25,6 +25,10 @@ import type { Puzzle, PuzzleKind, PuzzleTopic } from '../puzzles/types.js';
  * - **Asking about an animal.** The druid tells the kid about an animal of
  *   the land they have not caught yet (`revealChoices`), once they solve a
  *   puzzle at that animal's healing difficulty. A wrong answer asks another.
+ * - **The Christmas calendar.** In December the kid opens a door of the
+ *   druid's calendar (`calendar.ts`) whose day has come, once they solve a
+ *   puzzle at its animal's healing difficulty; he tells a fact about the
+ *   animal, and the book has it seen. A wrong answer asks another.
  * A hand-over and a purchase each complete only when the player works out
  * the tokens they will have afterwards; a wrong answer asks the same sum
  * again. Nothing is lost by backing out, picking something else or leaving.
@@ -42,6 +46,8 @@ export type DoctorPhase =
 	| { kind: 'paying-fare'; land: LandId; puzzle: Puzzle }
 	/** Telling about `speciesId`, once `puzzle`, at its healing difficulty, is solved. */
 	| { kind: 'revealing'; speciesId: string; puzzle: Puzzle }
+	/** Opening calendar door `door`, once `puzzle`, at its animal's healing difficulty, is solved. */
+	| { kind: 'opening-door'; door: number; puzzle: Puzzle }
 	/**
 	 * The druid offers a trip to `land`, a surprise with no fare, for
 	 * catching one of every animal of `from` (`surpriseLand`): `accept-offer`
@@ -76,6 +82,18 @@ export interface DoctorState {
 	 * the one the visit started with, with every species told about since.
 	 */
 	book: AnimalBook;
+	/**
+	 * The day on the kid's calendar as the visit opened, `YYYY-MM-DD`, or
+	 * null when the host has not told it: which calendar doors are open
+	 * (`doorsOpen`). The visit keeps it, so a door does not shut under a kid
+	 * whose midnight passes at the druid's.
+	 */
+	today: string | null;
+	/**
+	 * The calendar doors the kid has opened, as their dates (`doorDate`),
+	 * every year's, in the order opened: the visit's own with them.
+	 */
+	doors: readonly string[];
 	phase: DoctorPhase;
 }
 
@@ -95,7 +113,9 @@ export type DoctorIntent =
 	| { type: 'fly'; land: string }
 	/** Ask about an animal not caught yet. Asks a puzzle at that animal's healing difficulty. */
 	| { type: 'reveal' }
-	/** Answer the puzzle that is open: a healing puzzle, a token sum, the fare, or the druid's puzzle about an animal. */
+	/** Open calendar door `door` (1 to 24). Asks a puzzle at its animal's healing difficulty. */
+	| { type: 'open-door'; door: number }
+	/** Answer the puzzle that is open: a healing puzzle, a token sum, the fare, the druid's puzzle about an animal, or a calendar door's. */
 	| { type: 'answer'; input: string }
 	/** Say yes to the trip the druid offers (`offering`): off they fly, no fare asked. */
 	| { type: 'accept-offer' }
@@ -127,6 +147,12 @@ export type DoctorRejection =
 	| 'offer-open'
 	/** A `reveal` with every animal of the land caught: there is nobody left to tell about. */
 	| 'all-caught'
+	/** An `open-door` for a door that is not one, or with the calendar not up (`doorsOpen`). */
+	| 'no-such-door'
+	/** An `open-door` for a door whose day has not come yet. */
+	| 'door-not-yet'
+	/** An `open-door` for a door opened already this year: its fact is the client's to show again. */
+	| 'door-already-open'
 	/** A `fly` the rules refuse (`flyRefusal`): not a land, the land the tent is in, not built yet, or locked. */
 	| FlyRefusal;
 
@@ -175,6 +201,14 @@ export type DoctorEvent =
 	| { type: 'reveal-shown'; puzzle: Puzzle }
 	/** The druid tells about `speciesId`, a species of the land not caught yet. */
 	| { type: 'revealed'; speciesId: string }
+	/** The puzzle behind calendar door `door`; its animal stays behind the door until it is solved. */
+	| { type: 'door-shown'; door: number; puzzle: Puzzle }
+	/**
+	 * Calendar door `door` is open: `speciesId` is behind it, and the druid
+	 * tells a fact about it. `observed`: the kid had not seen that kind, and
+	 * now the book has it seen.
+	 */
+	| { type: 'door-opened'; door: number; speciesId: string; observed: boolean }
 	/** The open puzzle was put away (`back`). */
 	| { type: 'closed' }
 	| { type: 'ended' }

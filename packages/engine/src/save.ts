@@ -194,6 +194,12 @@ export interface SavedGame {
 	badges: string[];
 	/** What the game counts for the badges alone (`badges/tally.ts`). Only grows. */
 	tally: Tally;
+	/**
+	 * The doors of the druid's Christmas calendar opened, as their dates
+	 * (`doorDate`, `YYYY-12-DD`), every year's, each once, in the order
+	 * opened. Only grows.
+	 */
+	doors: string[];
 }
 
 /**
@@ -387,6 +393,15 @@ export interface SaveV7 {
 	 * build adds goes in a field of its own: this build keeps only its own.
 	 */
 	tally?: SavedTally;
+	/**
+	 * The doors of the druid's Christmas calendar opened (`doctor/calendar.ts`),
+	 * as their dates, `YYYY-12-DD`. Written only once one is open: a save
+	 * without it has opened none. No version for it: an older build has no
+	 * calendar, so carrying on with it unread loses nothing (it keeps it as
+	 * an extra). Any day `YYYY-MM-DD` is kept as it is, so a newer build's
+	 * calendar with more doors reads; this build opens only its own.
+	 */
+	doors?: string[];
 }
 
 /** The tally as a save holds it: a number left out is 0, and `lastDay` is absent before the first day counted. */
@@ -434,7 +449,8 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'lands',
 	'unlocked',
 	'badges',
-	'tally'
+	'tally',
+	'doors'
 ]);
 
 /**
@@ -1006,6 +1022,10 @@ function findSaveError(input: Doc): string | null {
 	if (badges !== undefined && (!Array.isArray(badges) || !badges.every(isBadgeShaped))) {
 		return 'badges must be a list of badge ids, each a family and a name joined by a dot';
 	}
+	const doors = input.doors;
+	if (doors !== undefined && (!Array.isArray(doors) || !doors.every(isTallyDay))) {
+		return 'doors must be a list of days written YYYY-MM-DD';
+	}
 	if (input.tally !== undefined) {
 		const tally = input.tally;
 		if (!isRecord(tally)) return 'tally must be an object';
@@ -1209,7 +1229,8 @@ export function newGame(
 		lands: [],
 		unlocked: [...unlockLands([], book.caught)],
 		badges: [],
-		tally: EMPTY_TALLY
+		tally: EMPTY_TALLY,
+		doors: []
 	};
 }
 
@@ -1335,7 +1356,8 @@ export function restoreGame(save: SaveV7, mintId: () => string): SavedGame {
 		lands: left.map((stay, i) => ({ ...stay, worlds: [...landWorlds[i]!] })),
 		unlocked: [...unlockLands(save.unlocked ?? [], book.caught)],
 		badges: [...new Set(save.badges ?? [])],
-		tally: readTally(save.tally)
+		tally: readTally(save.tally),
+		doors: [...new Set(save.doors ?? [])]
 	};
 }
 
@@ -1569,6 +1591,8 @@ export function saveDocument(
 	if (game.badges.length > 0) doc.badges = [...game.badges];
 	const tally = savedTally(game.tally);
 	if (tally) doc.tally = tally;
+	// Only once a calendar door is open.
+	if (game.doors.length > 0) doc.doors = [...game.doors];
 	return doc;
 }
 
@@ -1688,6 +1712,8 @@ function withProgressDefaults(doc: SaveV7): Doc {
 	out.caught = [...book.caught].sort();
 	out.freed = [...book.freed].sort();
 	out.told = [...book.told].sort();
+	// The doors opened compare as a set, like the book: the order opened is no progress.
+	out.doors = [...new Set(doc.doors ?? [])].sort();
 	out.unlocked = [...unlockLands(doc.unlocked ?? [], book.caught)].sort();
 	return out;
 }

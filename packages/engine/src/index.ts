@@ -126,6 +126,7 @@ export {
 	hasTold,
 	recordBattle,
 	recordParty,
+	recordObserved,
 	recordTold,
 	recordWentHome,
 	seeSpecies,
@@ -185,6 +186,16 @@ export {
 } from './doctor/party.js';
 export { homeTokens, tokenPuzzle, tokensForTier } from './doctor/tokens.js';
 export { bestLead, meetingPlaces, revealChoices } from './doctor/reveal.js';
+export {
+	CALENDAR,
+	DOORS,
+	calendarUp,
+	doorAnimal,
+	doorDate,
+	doorsOpen,
+	doorsOpened,
+	isDoorDate
+} from './doctor/calendar.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';

@@ -65,6 +65,7 @@ import {
 	normalizeNickname,
 	recordBattle,
 	recordParty,
+	recordObserved,
 	recordTold,
 	recordWentHome,
 	rideMoment,
@@ -369,6 +370,11 @@ export class LocalAuthority implements Authority {
 	/** What the game counts for the badges alone (`badges/tally.ts`). Saved with the game. */
 	private tally: Tally = EMPTY_TALLY;
 	/**
+	 * The druid's Christmas calendar doors opened, as their dates
+	 * (`doorDate`), every year's. Saved with the game; it only grows.
+	 */
+	private doors: readonly string[] = [];
+	/**
 	 * The firsts that happened during the intent being applied
 	 * (`badges/moments.ts`), handed to `earnBadges` at its end (`award`).
 	 */
@@ -429,6 +435,7 @@ export class LocalAuthority implements Authority {
 		this.minted = null;
 		this.started = true;
 		this.tally = game.tally;
+		this.doors = [...game.doors];
 		this.moments = [];
 		// A game picked up is given every badge it already holds, quietly, and a battle it is in
 		// was begun: a new game's come after its welcome, celebrated (`award`).
@@ -530,7 +537,8 @@ export class LocalAuthority implements Authority {
 			lands: fitted.lands.map(copyLand),
 			unlocked: [...this.unlocked],
 			badges: [...this.badges],
-			tally: this.tally
+			tally: this.tally,
+			doors: [...this.doors]
 		};
 	}
 
@@ -1317,7 +1325,10 @@ export class LocalAuthority implements Authority {
 			// The surprise trip rewards catching one of each animal: a game a switch opened every
 			// land in earned none, so it is offered nothing.
 			visited: this.options.lands ? LAND_IDS : [this.land, ...this.lands.map((l) => l.land)],
-			book: this.book
+			book: this.book,
+			// The calendar's doors are the kid's own day's: the visit keeps the day it opened on.
+			today: this.today,
+			doors: this.doors
 		});
 		// A fresh seed per visit, keyed like everything else here so a session
 		// replays; the visit count keeps a second visit from asking the same
@@ -1348,9 +1359,10 @@ export class LocalAuthority implements Authority {
 			this.party = state.party.map((a) => ({ ...a }));
 			this.emit({ type: 'party-changed', party: this.partyCopy() });
 		}
-		// The kinds that went home are set free in the book, for good, and the kind the druid told
-		// about is told.
-		this.note(recordTold(recordWentHome(this.book, events), events));
+		// The kinds that went home are set free in the book, for good, the kind the druid told
+		// about is told, and the animal behind a calendar door opened is seen.
+		this.note(recordObserved(recordTold(recordWentHome(this.book, events), events), events));
+		if (events.some((e) => e.type === 'door-opened')) this.doors = [...state.doors];
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;
 			this.items = [...state.items];
