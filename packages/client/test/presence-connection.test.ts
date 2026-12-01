@@ -288,6 +288,26 @@ describe('the presence connection', () => {
 		expect(sockets.length).toBe(2);
 	});
 
+	it('tries at once after a wake, when the socket asleep was still trying to get through', () => {
+		const { connection, sockets, last, pass, sleep } = setup();
+		connection.start('g'.repeat(22), 'Ada');
+		// The server unreachable for a while: the tries come further and further apart.
+		for (let i = 0; i < 6; i++) {
+			last().drop();
+			const before = sockets.length;
+			while (sockets.length === before) pass(100);
+		}
+		expect(connection.status).toBe('connecting');
+		// The lid shuts while a try is under way, and opens with the server back.
+		sleep(5 * 60_000);
+		connection.wake();
+		pass(SETTLE_MS);
+		expect(connection.status).toBe('waiting');
+		const before = sockets.length;
+		pass(BACKOFF_MS[0]!);
+		expect(sockets.length).toBe(before + 1);
+	});
+
 	it('goes by a bye that came before the silence', () => {
 		const { connection, sockets, last, pass } = setup();
 		connection.start('g'.repeat(22), 'Ada');

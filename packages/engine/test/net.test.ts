@@ -19,6 +19,7 @@ import {
 import {
 	BEARINGS,
 	BEAT_MS,
+	MAX_BEAT_MS,
 	BUSY_STATES,
 	BYE_CLOSE_CODE,
 	BYE_REASONS,
@@ -394,12 +395,15 @@ describe('the wire protocol', () => {
 				[s, parseServerMessage]
 			] as const) {
 				for (const key of Object.keys(msg)) {
+					// A hi's `beat` the page can't read is read as left out, not refused (its own test).
+					const dropped = msg.t === 'hi' && key === 'beat';
 					for (const junk of JUNK) {
 						// Nobody else in the world is an empty roster, and a match message
 						// with no events (a start, a resume) is one too, which is fine.
 						const empty = Array.isArray(junk) && junk.length === 0;
 						if ((key === 'players' || key === 'events') && empty) continue;
-						if (parse({ ...msg, [key]: junk }) !== null) {
+						const read = parse({ ...msg, [key]: junk });
+						if (dropped ? !read || key in read : read !== null) {
 							through.push(`${String(msg.t)}.${key} = ${String(junk)}`);
 						}
 					}
@@ -476,15 +480,17 @@ describe('the wire protocol', () => {
 		}
 	});
 
-	it("reads a hi with or without the server's beat, and nothing else in its place", () => {
+	it("reads a hi with or without the server's beat, and one it can't read as without", () => {
 		const hi = { t: 'hi', v: PROTOCOL_VERSION, pid: 'abcdef123', name: 'Ada', match: null };
 		// A server from before the beat leaves it out: the page then judges no silence.
 		expect(parseServerMessage(hi)).toEqual(hi);
-		for (const beat of [1, BEAT_MS, 60_000]) {
+		for (const beat of [1, BEAT_MS, MAX_BEAT_MS]) {
 			expect(parseServerMessage({ ...hi, beat })).toEqual({ ...hi, beat });
 		}
-		for (const junk of [null, 0, -1, 60_001, 1.5, '10000', undefined]) {
-			expect(parseServerMessage({ ...hi, beat: junk })).toBeNull();
+		// A beat a later server might send, or junk: the hi still counts, with no beat, so the
+		// page still gets in (and judges no silence) rather than retrying for ever.
+		for (const junk of [null, 0, -1, MAX_BEAT_MS + 1, 1.5, '10000', undefined]) {
+			expect(parseServerMessage({ ...hi, beat: junk })).toEqual(hi);
 		}
 	});
 

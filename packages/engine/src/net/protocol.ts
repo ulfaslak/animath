@@ -1078,9 +1078,10 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 		// Left out by a server from before it; anything else that is no run's id is junk.
 		const boot = !('boot' in o) ? undefined : isBootId(o.boot) ? o.boot : null;
 		if (boot === null) return null;
-		// Left out by a server from before the beat, which sends none.
-		const beat = !('beat' in o) ? undefined : isWhole(o.beat, 1, MAX_BEAT_MS) ? o.beat : null;
-		if (beat === null) return null;
+		// Left out by a server from before the beat, which sends none. One this page can't
+		// read (a later server's, say) is taken as none too: the page then judges no silence,
+		// where refusing the whole hi would keep it out of everything.
+		const beat = 'beat' in o && isWhole(o.beat, 1, MAX_BEAT_MS) ? o.beat : undefined;
 		return isWhole(o.v, 0, 2 ** 31) && isPid(o.pid) && isWireName(o.name) && match !== undefined
 			? {
 					t: 'hi',

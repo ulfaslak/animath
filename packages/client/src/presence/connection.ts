@@ -223,6 +223,9 @@ export class PresenceConnection {
 			this.reopen();
 			return;
 		}
+		// A socket still trying to get through: should it fail, the next try comes at once,
+		// as for one that waits, not after the long wait its earlier tries ran up.
+		if (this.status === 'connecting') this.attempt = 0;
 		const limit = this.silentMs;
 		if (!this.socket || limit === null) return;
 		// Away longer than the socket may be silent (asleep, by the wall clock, which the
