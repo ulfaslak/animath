@@ -1564,7 +1564,7 @@ describe("the calendar with a save's days this build has no door for", () => {
 		expect(doctor.active).toBe(true);
 		expect([doctor.tab, doctor.doorsOpened]).toEqual(['ask', [2]]);
 		authority.dispatch({ type: 'doctor', intent: { type: 'open-door', door: 1 } });
-		const shown = events.findLast((e) => e.type === 'doctor-visit-updated');
+		const shown = [...events].reverse().find((e) => e.type === 'doctor-visit-updated');
 		if (shown?.type !== 'doctor-visit-updated' || shown.state.phase.kind !== 'opening-door')
 			throw new Error("no door's puzzle");
 		const input = answerText(shown.state.phase.puzzle);
