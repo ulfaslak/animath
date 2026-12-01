@@ -68,6 +68,11 @@
  *                      `online:`, which also tells the page the network is back (its
  *                      `online` event), so it tries again at once. Chrome's own offline
  *                      switch leaves an open socket open, so it is not used.
+ *   mute:<ms>          the player's connection dies without a word, as when a router forgets
+ *                      it: nothing more crosses their open sockets either way, and the page
+ *                      is not told; the server's end closes after <ms> (default 0), as its
+ *                      ping finds a dead socket gone 20 to 40 s after. A new socket gets
+ *                      through.
  *   delay: / deliver:  what the player's page sends the server is held on the way (the
  *                      socket stays open, and the page thinks it went), and `deliver:`
  *                      sends all of it, in order: messages that cross. An `offline:`
@@ -440,7 +445,7 @@ const steps: Step[] = (args.steps ?? '')
 		const who =
 			whoName === 'all' ? roster : [byLabel.get(whoName) ?? fail(`no player "${whoName}"`)];
 		const m =
-			/^(wait|shot|burst|press|type|hold|click|tap|reload|close|open|offline|online|delay|deliver|twin|hide|show|size|until|run|solve|turn|down|up):(.*)$/s.exec(
+			/^(wait|shot|burst|press|type|hold|click|tap|reload|close|open|offline|online|mute|delay|deliver|twin|hide|show|size|until|run|solve|turn|down|up):(.*)$/s.exec(
 				rest
 			);
 		if (m?.[1] === 'twin') {
@@ -460,10 +465,10 @@ const steps: Step[] = (args.steps ?? '')
 // --- the browser -------------------------------------------------------------------
 
 /**
- * Whether a player goes offline in this script, or has what they send held on the way: then
- * every presence socket is routed (`openPage`).
+ * Whether a player goes offline in this script, loses a socket without a word, or has what
+ * they send held on the way: then every presence socket is routed (`openPage`).
  */
-const cutsSockets = steps.some((s) => s.op === 'offline' || s.op === 'delay');
+const cutsSockets = steps.some((s) => s.op === 'offline' || s.op === 'mute' || s.op === 'delay');
 
 const GPU =
 	process.platform === 'darwin'
@@ -863,6 +868,22 @@ async function run(step: Step): Promise<void> {
 				const cut = p.net.sockets.splice(0);
 				for (const s of cut) await s.server.close().catch(() => {});
 				for (const s of cut) await s.page.close().catch(() => {});
+				break;
+			}
+			case 'mute': {
+				// The connection dies without a word: nothing more crosses it either way, and the
+				// page's end stays open, so the page is not told. The server's end closes later,
+				// as its ping would find it gone.
+				const ms = step.arg === '' ? 0 : Number(step.arg);
+				if (!Number.isFinite(ms) || ms < 0) throw new Error(`mute:${step.arg}: not a wait in ms`);
+				for (const dead of p.net.sockets.splice(0)) {
+					dead.server.onMessage(() => {});
+					dead.page.onMessage(() => {});
+					// Either end closing reaches the other no more.
+					dead.server.onClose(() => {});
+					dead.page.onClose(() => {});
+					setTimeout(() => void dead.server.close().catch(() => {}), ms);
+				}
 				break;
 			}
 			case 'online':
