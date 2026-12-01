@@ -58,7 +58,7 @@ let stopListening: (() => void) | undefined;
 
 function setup(
 	party?: AnimalInstance[],
-	options: { tokens?: number; shop?: readonly ItemId[] } = {}
+	options: { tokens?: number; shop?: readonly ItemId[]; today?: string } = {}
 ) {
 	const authority = new LocalAuthority({ ...(party ? { party } : {}), ...options });
 	const controller = new DoctorController(authority);
@@ -1431,5 +1431,93 @@ describe('flying from the druid', () => {
 		t.press(...answerText(fare()).split(''), 'Enter');
 		expect(t.events.some((e) => e.type === 'travelled' && e.land === 'arctic')).toBe(true);
 		expect(doctor.active).toBe(false);
+	});
+});
+
+describe('the Christmas calendar at the druid', () => {
+	const fit = () => [{ id: 's', speciesId: 'squirrel', hp: getAnimal('squirrel').maxHp }];
+
+	it('has no tab outside December', () => {
+		for (const today of ['2026-11-30', '2027-01-01']) {
+			const t = setup(fit(), { today });
+			t.talk();
+			expect(doctorTabs(doctor.lands, doctor.doorsOpen)).not.toContain('calendar');
+			expect(doctor.tab).toBe('heal');
+			t.press('Escape');
+		}
+	});
+
+	it("opens on the calendar while today's door is shut and nobody needs the druid, on its first door waiting", () => {
+		const t = setup(fit(), { today: '2026-12-05' });
+		t.talk();
+		expect(doctorTabs(doctor.lands, doctor.doorsOpen)).toContain('calendar');
+		expect(doctor.tab).toBe('calendar');
+		expect(doctor.line).toEqual({ say: 'calendarIntro', waiting: 5, all: false });
+		expect(tabRows('calendar', doctor.party, doctor.shop)[doctor.cursor]).toEqual({
+			kind: 'door',
+			door: 1
+		});
+		t.press('Escape');
+		// Somebody hurt: the card opens on Heal, as ever, and the calendar is a tab away.
+		const hurt = setup(hurtParty(), { today: '2026-12-05' });
+		hurt.talk();
+		expect(doctor.tab).toBe('heal');
+		hurt.press(tabKey('calendar'));
+		expect(doctor.tab).toBe('calendar');
+	});
+
+	it('a door asks its puzzle; a miss asks another; the right answer shows its animal, which the book sees and the save keeps', () => {
+		const t = setup(fit(), { today: '2026-12-03' });
+		t.talk();
+		t.run(PICK_QUIET_SECONDS);
+		t.press('Enter');
+		expect(t.doctorSent().at(-1)).toEqual({
+			type: 'doctor',
+			intent: { type: 'open-door', door: 1 }
+		});
+		expect([doctor.screen, doctor.door]).toEqual(['puzzle', 1]);
+		expect(doctor.line).toEqual({ say: 'doorCount', door: 1 });
+		const asked = doctor.puzzle!;
+		t.press(...String(t.answer() + 1), 'Enter');
+		t.run(2);
+		expect([doctor.screen, doctor.door, doctor.unveiled]).toEqual(['puzzle', 1, null]);
+		expect(doctor.puzzle!.prompt).not.toBe(asked.prompt);
+		expect(t.authority.snapshot().doors).toEqual([]);
+		t.press(...answerText(doctor.puzzle!), 'Enter');
+		t.run(3);
+		expect([doctor.screen, doctor.puzzle, doctor.door]).toEqual(['told', null, null]);
+		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: true });
+		expect(doctor.line).toEqual({ say: 'doorOpened', door: 1, speciesId: 'robin' });
+		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
+		expect(t.authority.snapshot().seen).toContain('robin');
+		expect(t.authority.snapshot().caught).not.toContain('robin');
+		expect(t.events.find((e) => e.type === 'book-changed')).toMatchObject({
+			seen: ['squirrel', 'robin']
+		});
+		t.press(optionKey(0));
+		expect([doctor.screen, doctor.unveiled, doctor.doorsOpened]).toEqual(['list', null, [1]]);
+		// Picked again, the door shows its animal again, with no puzzle and nothing sent.
+		t.run(PICK_QUIET_SECONDS);
+		const sent = t.doctorSent().length;
+		t.press(rowKey(0));
+		expect(t.doctorSent()).toHaveLength(sent);
+		expect(doctor.screen).toBe('told');
+		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: false });
+		expect(doctor.line).toEqual({ say: 'doorAgain', door: 1, speciesId: 'robin' });
+		t.press('Escape');
+		expect([doctor.screen, doctor.active]).toEqual(['list', true]);
+	});
+
+	it('a door whose day has not come gives a little shake, and the druid says when it opens', () => {
+		const t = setup(fit(), { today: '2026-12-03' });
+		t.talk();
+		t.run(PICK_QUIET_SECONDS);
+		t.cues.length = 0;
+		const sent = t.doctorSent().length;
+		t.press(rowKey(3));
+		expect(t.doctorSent()).toHaveLength(sent);
+		expect(t.cues).toEqual(['wrong']);
+		expect(doctor.shake?.row).toBe(3);
+		expect(doctor.line).toEqual({ say: 'doorNotYet', door: 4 });
 	});
 });

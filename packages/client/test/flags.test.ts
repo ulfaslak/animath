@@ -34,6 +34,7 @@ describe('URL switches', () => {
 			items: null,
 			lands: false,
 			land: null,
+			day: null,
 			throwaway: false
 		});
 		expect(readFlags('?zoo&debug&steps=20&party=fox&new&tokens=40&shop&items=harness')).toEqual({
@@ -48,6 +49,7 @@ describe('URL switches', () => {
 			items: ['harness'],
 			lands: false,
 			land: null,
+			day: null,
 			throwaway: true
 		});
 		// `?lands`: every land open and unlocked, in a throwaway game.
@@ -69,6 +71,11 @@ describe('URL switches', () => {
 			expect(readFlags(bad), bad).toMatchObject({ land: null, lands: false, throwaway: false });
 		}
 		expect(authorityOptions(readFlags('')).land).toBeUndefined();
+		// `?day=2026-12-24`: the calendar says that day, in a throwaway game; only a real date counts.
+		expect(readFlags('?day=2026-12-24')).toMatchObject({ day: '2026-12-24', throwaway: true });
+		for (const bad of ['?day=', '?day=2026-12-32', '?day=2026-02-30', '?day=24-12-2026', '?day']) {
+			expect(readFlags(bad), bad).toMatchObject({ day: null, throwaway: false });
+		}
 	});
 
 	it("?land= starts a game in that land, at its spawn, with its first starter or the party's animals of that land alone", () => {
