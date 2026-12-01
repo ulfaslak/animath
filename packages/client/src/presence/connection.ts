@@ -317,7 +317,7 @@ export class PresenceConnection {
 	}
 
 	/** In `after`, see whether the socket brought anything for `silentMs`; then again. */
-	private watchSilence(after: number): void {
+	private watchSilence(after: number, settling = false): void {
 		const due = this.deps.now() + after;
 		this.silenceTimer = this.deps.setTimer(() => {
 			this.silenceTimer = null;
@@ -327,8 +327,9 @@ export class PresenceConnection {
 			const quiet = now - this.heardAt;
 			if (quiet < limit) this.watchSilence(limit - quiet);
 			// Late (the page slept, or a hidden tab's timers were held back): what reached the
-			// socket meanwhile may not have been read yet. It is, before a check that runs on time.
-			else if (now - due > SETTLE_MS) this.watchSilence(SETTLE_MS);
+			// socket meanwhile may not have been read yet. It is, before the next check. Once:
+			// a page held back again and again would otherwise put the check off for as long.
+			else if (!settling && now - due > SETTLE_MS) this.watchSilence(SETTLE_MS, true);
 			else this.silent();
 		}, after);
 	}

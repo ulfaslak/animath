@@ -345,6 +345,19 @@ describe('the presence connection', () => {
 		expect(sockets[0]!.closed).toBe(true);
 	});
 
+	it('gives that moment once: a page held back again at once is judged when it runs', () => {
+		const { connection, last, pass, freeze } = setup();
+		connection.start('g'.repeat(22), 'Ada');
+		last().open();
+		last().say(hi);
+		freeze(60_000);
+		pass(0);
+		expect(connection.status).toBe('on');
+		freeze(60_000);
+		pass(0);
+		expect(connection.status).toBe('waiting');
+	});
+
 	it('judges a socket a moment after the page wakes, when the computer slept longer than it may be silent', () => {
 		// The timers' clock may stop while the computer sleeps: without the wall clock, a page
 		// whose socket died in its sleep would wait out SILENT_MS more once the lid is open.
