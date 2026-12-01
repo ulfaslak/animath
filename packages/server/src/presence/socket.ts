@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import type { IncomingMessage, Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import {
+	BEAT_MS,
 	MAX_MESSAGE_BYTES,
 	PROTOCOL_VERSION,
 	REFRESH_CLOSE_CODE,
@@ -44,7 +45,10 @@ import { Matches, type MatchOptions } from './matches.js';
  *   a socket that stopped reading (`maxBuffered` bytes waiting).
  * - **Who is still there.** Every `heartbeatMs` each socket is pinged, and
  *   one that did not answer the last ping is dropped: a tab closed without
- *   a goodbye, a laptop lid shut.
+ *   a goodbye, a laptop lid shut. Each player is sent a `beat` at the same
+ *   time, since a page can't see a ping: a page that hears nothing for a
+ *   while takes its socket for dead and opens another (`SILENT_MS` in the
+ *   client's `connection.ts`).
  * - **Stopping.** A server that is about to stop (a deploy swapping it for
  *   the next copy) tells every socket to come straight back (`restart`),
  *   which reaches the copy taking over, and takes no new one. Public ids are
@@ -147,7 +151,7 @@ interface SocketState {
 
 export function attachPresence(server: Server, options: PresenceOptions = {}): Presence {
 	const accountOf = options.accountOf ?? noAccounts;
-	const heartbeatMs = options.heartbeatMs ?? 20_000;
+	const heartbeatMs = options.heartbeatMs ?? BEAT_MS;
 	const helloTimeoutMs = options.helloTimeoutMs ?? 10_000;
 	const rosterMs = options.rosterMs ?? 2_000;
 	const maxSockets = options.maxSockets ?? 1_000;
@@ -386,6 +390,9 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 			}
 			state.alive = false;
 			ws.ping();
+			// A page can't see a ping: the beat is what tells it the socket still works.
+			const peer = peers.get(ws);
+			if (peer && hub.has(peer)) peer.send({ t: 'beat' });
 		}
 	}, heartbeatMs);
 	heartbeat.unref();

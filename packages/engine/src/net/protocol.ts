@@ -103,6 +103,17 @@ export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_SERVER_MESSAGE_BYTES = 16_384;
 
 /**
+ * How often the server pings every socket and sends every player a `beat`.
+ * A socket that missed the last ping is dropped by the server; a page that
+ * hears nothing for a while (two beats and a little more) takes its socket
+ * for dead and opens another. A connection can die without either end being
+ * told: a router that forgot it, a tablet that changed network. A page from
+ * before the beat ignores it, as a kind it does not know, so the beat bumps
+ * no version.
+ */
+export const BEAT_MS = 20_000;
+
+/**
  * How far from 0 a coordinate on the wire may be: far past anywhere a kid
  * walks to (hours of walking one way), and near enough that the game still
  * draws every tile in its place, since a tile's place is a 32-bit float in
@@ -430,6 +441,15 @@ export interface ByeMessage {
 	reason: ByeReason;
 }
 
+/**
+ * The socket still works: sent to every player every `BEAT_MS`, whatever else
+ * is said. It is for the page's own check (`SILENT_MS` in the client's
+ * `connection.ts`): a page can't see the server's pings.
+ */
+export interface BeatMessage {
+	t: 'beat';
+}
+
 /** `pid` (called `name`) would like a friendly match: answer (`accept`, `decline`) within `ms`. */
 export interface InviteMessage {
 	t: 'invite';
@@ -578,6 +598,7 @@ export type ServerMessage =
 	| FoundMessage
 	| LostMessage
 	| ByeMessage
+	| BeatMessage
 	| InviteMessage
 	| AskingMessage
 	| UninviteMessage
@@ -1105,6 +1126,7 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 			? { t: 'rejected', id: o.id, reason: o.reason as MatchRejection }
 			: null,
 	nudge: (o) => (isMatchId(o.id) ? { t: 'nudge', id: o.id } : null),
+	beat: () => ({ t: 'beat' }),
 	'rematch-wish': (o) =>
 		isMatchId(o.id) && isSide(o.side) && typeof o.yes === 'boolean'
 			? { t: 'rematch-wish', id: o.id, side: o.side, yes: o.yes }

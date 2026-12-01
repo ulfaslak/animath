@@ -1,5 +1,6 @@
 import {
 	BEARINGS,
+	BEAT_MS,
 	MAX_MESSAGE_BYTES,
 	MAX_ROSTER,
 	MAX_WIRE_NAME,
@@ -15,6 +16,7 @@ import {
 	MIN_GAP_MS,
 	PresenceConnection,
 	RESTART_RETRY_MS,
+	SILENT_MS,
 	presenceUrl,
 	type ConnectionDeps,
 	type PresenceStatus,
@@ -201,6 +203,78 @@ describe('the presence connection', () => {
 		connection.wake();
 		expect(sockets.length).toBe(before + 1);
 		expect(connection.status).toBe('connecting');
+	});
+
+	it('takes a socket that brings nothing for SILENT_MS for dead, and tries again as after a close', () => {
+		// A connection that died without a word (a router that forgot it): the server ended
+		// the match after its 30 seconds, and the page waited on it for ever (2026-12-01).
+		const { connection, sockets, last, pass, statuses } = setup();
+		connection.start('g'.repeat(22), 'Ada');
+		const first = last();
+		first.open();
+		first.say(hi);
+		pass(SILENT_MS - 1);
+		expect(connection.status).toBe('on');
+		expect(first.closed).toBe(false);
+		pass(1);
+		expect(first.closed).toBe(true);
+		expect(connection.status).toBe('waiting');
+		expect(connection.pid).toBeNull();
+		// From the first try, as after any close once a hi came.
+		pass(BACKOFF_MS[0] - 1);
+		expect(sockets.length).toBe(1);
+		pass(1);
+		expect(sockets.length).toBe(2);
+		// The dead socket's late close changes nothing.
+		first.drop();
+		expect(connection.status).toBe('connecting');
+		last().open();
+		last().say(hi);
+		expect(statuses).toEqual(['connecting', 'on', 'waiting', 'connecting', 'on']);
+	});
+
+	it('is kept by the beat, or anything else the server sends, however long; the beat is not passed on', () => {
+		const { connection, sockets, last, pass, got } = setup();
+		connection.start('g'.repeat(22), 'Ada');
+		last().open();
+		last().say(hi);
+		for (let i = 0; i < 30; i++) {
+			pass(BEAT_MS);
+			last().say({ t: 'beat' });
+		}
+		// What isn't a message at all says the socket works too.
+		pass(SILENT_MS - 1);
+		last().say('nope');
+		pass(SILENT_MS - 1);
+		expect(connection.status).toBe('on');
+		expect(sockets.length).toBe(1);
+		expect(got).toEqual([hi]);
+		pass(1);
+		expect(connection.status).toBe('waiting');
+	});
+
+	it('gives up on a socket that says no hi within SILENT_MS', () => {
+		const { connection, sockets, last, pass } = setup();
+		connection.start('g'.repeat(22), 'Ada');
+		pass(SILENT_MS - 1);
+		expect(connection.status).toBe('connecting');
+		pass(1);
+		expect(last().closed).toBe(true);
+		expect(connection.status).toBe('waiting');
+		pass(BACKOFF_MS[0]);
+		expect(sockets.length).toBe(2);
+	});
+
+	it('goes by a bye that came before the silence', () => {
+		const { connection, sockets, last, pass } = setup();
+		connection.start('g'.repeat(22), 'Ada');
+		last().open();
+		last().say(hi);
+		last().say({ t: 'bye', reason: 'replaced' });
+		pass(SILENT_MS);
+		expect(connection.status).toBe('elsewhere');
+		pass(10 * 60_000);
+		expect(sockets.length).toBe(1);
 	});
 
 	it('comes straight back from a server stopping for a deploy, however it says so, and not as a failure', () => {

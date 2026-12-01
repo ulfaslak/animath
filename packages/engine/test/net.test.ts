@@ -267,7 +267,9 @@ function randomEntry(rng: Rng): RosterEntry {
 
 function randomServer(rng: Rng): ServerMessage {
 	const pid = token(rng, 6, 32);
-	switch (rng.int(0, 15)) {
+	switch (rng.int(0, 16)) {
+		case 16:
+			return { t: 'beat' };
 		case 15:
 			return {
 				t: 'fight',

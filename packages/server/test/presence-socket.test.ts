@@ -387,6 +387,22 @@ describe('presence socket', () => {
 		expect(presence.hub.size).toBe(1);
 	});
 
+	it('sends every player a beat with each ping, and nothing to a socket that said no hello', async () => {
+		// A page can't see a ping: the beat is how it knows its socket still works.
+		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+		const { url } = await start({ heartbeatMs: 100 });
+		const { c: ada } = await joined(url, 'Ada', 'a'.repeat(20));
+		const stranger = new Client(url);
+		await stranger.opened;
+		for (let i = 1; i <= 3; i++) {
+			vi.advanceTimersByTime(100);
+			await roundTrip(ada);
+			await roundTrip(stranger);
+			expect(ada.got.filter((m) => m.t === 'beat')).toHaveLength(i);
+		}
+		expect(stranger.got).toEqual([]);
+	});
+
 	it('holds at most maxPerAddress sockets from one address, the one the proxy saw', async () => {
 		const { url } = await start({ maxPerAddress: 2 });
 		const from = (address: string) => ({ headers: { 'X-Forwarded-For': address } });

@@ -410,6 +410,7 @@ export type { NameCheck, NameRejection } from './names.js';
 
 export {
 	BEARINGS,
+	BEAT_MS,
 	BUSY_STATES,
 	BYE_CLOSE_CODE,
 	BYE_REASONS,
@@ -438,6 +439,7 @@ export type {
 	AcceptMessage,
 	AskingMessage,
 	BattleMessage,
+	BeatMessage,
 	Busy,
 	ByeMessage,
 	ByeReason,
