@@ -27,6 +27,9 @@ import { DOCTOR_COLORS as C } from './palette';
  * bubbles' rise move a third as much (`CALM`), the wave swings half as far
  * and the bubbles come slower; his breath and his turn towards the trainer
  * are as they are, and he still waves.
+ *
+ * From 1 to 27 December (`dressDruids`) he wears a Christmas hat instead:
+ * red, with a white fur brim and a white bobble on its floppy tip.
  */
 
 type Vec3 = readonly [number, number, number];
@@ -142,6 +145,27 @@ const TIP = merged([
 	{ shape: new THREE.SphereGeometry(0.03, 6, 4), color: C.band, at: [0, 0.2, 0] }
 ]);
 
+/**
+ * His Christmas hat (`dressDruids`), on the same joints as the everyday one,
+ * so it nods and its tip swings as that one does: a thick fur brim where the
+ * brim and the band were, the crown in Santa red, and no feather.
+ */
+const SANTA_HAT = merged([
+	{ shape: new THREE.CylinderGeometry(0.118, 0.122, 0.06, 10), color: C.fur, at: [0, 0.03, 0] },
+	{
+		shape: new THREE.CylinderGeometry(0.052, 0.1, CROWN, 8),
+		color: C.santa,
+		at: [0, 0.012 + CROWN / 2, 0]
+	}
+]);
+
+/** The Christmas hat's tip: red, and a big white bobble on its end. */
+const SANTA_TIP = merged([
+	{ shape: new THREE.SphereGeometry(0.052, 8, 4), color: C.santa },
+	{ shape: new THREE.ConeGeometry(0.052, 0.2, 8), color: C.santa, at: [0, 0.1, 0] },
+	{ shape: new THREE.SphereGeometry(0.05, 8, 6), color: C.fur, at: [0, 0.21, 0] }
+]);
+
 /** An arm, from its shoulder: a sleeve widening to the cuff, and the hand. */
 const ARM = merged([
 	{ shape: new THREE.CylinderGeometry(0.034, 0.052, 0.2, 6), color: C.robe, at: [0, -0.1, 0] },
@@ -206,6 +230,8 @@ export const DOCTOR_GEOMETRIES: readonly THREE.BufferGeometry[] = [
 	BODY,
 	HAT,
 	TIP,
+	SANTA_HAT,
+	SANTA_TIP,
 	ARM,
 	STAFF,
 	POT,
@@ -232,6 +258,18 @@ function joint(x: number, y: number, z: number, ...parts: THREE.Object3D[]): THR
 	g.position.set(x, y, z);
 	g.add(...parts);
 	return g;
+}
+
+/** Whether every druid wears his Christmas hat (`dressDruids`). */
+let christmas = false;
+
+/**
+ * Puts the Christmas hat on every druid, the ones built later too, or takes
+ * it off: the page says so from the kid's day (`calendarUp`, 1 to 27
+ * December). Each druid changes at his next frame.
+ */
+export function dressDruids(on: boolean): void {
+	christmas = on;
 }
 
 /** Which way he faces at rest: towards the camera, between grid "down" and the camera's yaw. */
@@ -317,6 +355,10 @@ export class Druid {
 	private rig = new THREE.Group();
 	private hat: THREE.Group;
 	private tip: THREE.Group;
+	/** The hat and its tip as worn: the everyday ones or the Christmas ones. */
+	private crown: THREE.Mesh;
+	private bobble: THREE.Mesh;
+	private festive = false;
 	private waving: THREE.Group;
 	private holding: THREE.Group;
 	private staff: THREE.Group;
@@ -334,9 +376,11 @@ export class Druid {
 		readonly z: number,
 		private phase: number
 	) {
-		this.tip = joint(0, 0.012 + CROWN, 0, mesh(TIP, false));
+		this.bobble = mesh(TIP, false);
+		this.crown = mesh(HAT, true);
+		this.tip = joint(0, 0.012 + CROWN, 0, this.bobble);
 		this.tip.rotation.set(...TIP_BEND);
-		this.hat = joint(0, HAT_Y, 0, mesh(HAT, true), this.tip);
+		this.hat = joint(0, HAT_Y, 0, this.crown, this.tip);
 		this.hat.rotation.x = HAT_TILT;
 		this.waving = joint(-SHOULDER_X, SHOULDER_Y, 0, mesh(ARM, false));
 		this.holding = joint(SHOULDER_X, SHOULDER_Y, 0, mesh(ARM, false));
@@ -378,6 +422,11 @@ export class Druid {
 		trainer: { x: number; z: number } | null,
 		calm: boolean
 	): void {
+		if (this.festive !== christmas) {
+			this.festive = christmas;
+			this.crown.geometry = christmas ? SANTA_HAT : HAT;
+			this.bobble.geometry = christmas ? SANTA_TIP : TIP;
+		}
 		const first = this.lastT === null;
 		const dt = this.lastT === null ? 0 : Math.min(0.1, Math.max(0, t - this.lastT));
 		this.lastT = t;

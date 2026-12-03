@@ -1,5 +1,5 @@
 import './styles.css';
-import type { GameEvent, SavedGame } from '@mathgame/engine';
+import { calendarUp, type GameEvent, type SavedGame } from '@mathgame/engine';
 import { flushSync, mount } from 'svelte';
 import {
 	SessionCheck,
@@ -31,6 +31,7 @@ import { MatchController } from './match/controller';
 import { PauseController } from './pause/controller';
 import { PlaneController } from './plane/controller';
 import { PresenceController } from './presence/controller';
+import { dressDruids } from './render/doctor';
 import { Follower } from './render/follower';
 import { GameRenderer } from './render/renderer';
 import { TitleScenery } from './render/title-scenery';
@@ -90,7 +91,11 @@ const authority = new LocalAuthority(authorityOptions(flags));
 // and whenever it turns; `?day=` sets it, in a throwaway game.
 const day = flags.day;
 const days = new DayTeller(
-	(intent) => authority.dispatch(intent),
+	(intent) => {
+		// The druid's Christmas hat comes and goes with the calendar (1 to 27 December).
+		if (intent.type === 'day') dressDruids(calendarUp(intent.day));
+		authority.dispatch(intent);
+	},
 	day === null ? undefined : () => day
 );
 const renderer = new GameRenderer(canvas);

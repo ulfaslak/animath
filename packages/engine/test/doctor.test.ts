@@ -1869,13 +1869,15 @@ describe('the Christmas calendar', () => {
 		}
 	});
 
-	it("opens today's door and every door before it, all 24 from Christmas Eve to New Year's Eve", () => {
+	it("opens today's door and every door before it, all 24 from Christmas Eve to 27 December, none after", () => {
 		for (const [today, open] of [
 			['2026-12-01', 1],
 			['2026-12-05', 5],
 			['2026-12-24', 24],
 			['2026-12-25', 24],
-			['2026-12-31', 24]
+			['2026-12-27', 24],
+			['2026-12-28', 0],
+			['2026-12-31', 0]
 		] as const) {
 			for (let door = 1; door <= DOORS; door++) {
 				const events = apply(visit(today), { type: 'open-door', door }, door).events;
