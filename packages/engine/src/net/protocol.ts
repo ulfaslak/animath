@@ -103,6 +103,22 @@ export const MAX_MESSAGE_BYTES = 4096;
 export const MAX_SERVER_MESSAGE_BYTES = 16_384;
 
 /**
+ * How often the server sends every player a `beat`, and says so in its `hi`
+ * (`beat`). A connection can die without either end being told: a router
+ * that forgot it, a tablet that changed network. The server finds out by its
+ * pings (every 20 s, `heartbeatMs`), which a page can't see; a page finds out
+ * by the beats stopping, and takes a socket that brought nothing for two
+ * beats and a little more (25 s) for dead. That is sooner than the 30 s a
+ * match waits for a page that dropped out, counted from the earliest the
+ * server could know. A page from before the beat ignores it, as a kind it
+ * does not know, so the beat bumps no version.
+ */
+export const BEAT_MS = 10_000;
+
+/** The most a `hi` may say between two beats: a minute, far over any server's. */
+export const MAX_BEAT_MS = 60_000;
+
+/**
  * How far from 0 a coordinate on the wire may be: far past anywhere a kid
  * walks to (hours of walking one way), and near enough that the game still
  * draws every tile in its place, since a tile's place is a 32-bit float in
@@ -349,6 +365,12 @@ export type ClientMessage =
  * sends none (a rollback, or the old copy during a deploy), and a page
  * reads its `hi` all the same. An old page drops it, as every parser drops
  * a field it does not know, so it needed no new version.
+ *
+ * `beat` is how often, in ms, this server sends the socket a `beat`. A page
+ * takes a socket that brought nothing for two beats and a little more for
+ * dead, and only when its `hi` said so: a server from before the beat leaves
+ * it out (a rollback), sends no beat, and is never judged by its silence. Left
+ * out and dropped as `boot` is, so it needed no new version either.
  */
 export interface HiMessage {
 	t: 'hi';
@@ -357,6 +379,7 @@ export interface HiMessage {
 	name: string;
 	match: string | null;
 	boot?: string;
+	beat?: number;
 }
 
 /** The page speaks another version of this protocol (`v` is the server's): reload for the new game. */
@@ -428,6 +451,16 @@ export interface LostMessage {
 export interface ByeMessage {
 	t: 'bye';
 	reason: ByeReason;
+}
+
+/**
+ * The socket still works: sent to every player as often as its `hi` said
+ * (`beat`, `BEAT_MS`), whatever else is said. It is for the page's own check
+ * (`silentAfter` in the client's `connection.ts`): a page can't see the
+ * server's pings.
+ */
+export interface BeatMessage {
+	t: 'beat';
 }
 
 /** `pid` (called `name`) would like a friendly match: answer (`accept`, `decline`) within `ms`. */
@@ -578,6 +611,7 @@ export type ServerMessage =
 	| FoundMessage
 	| LostMessage
 	| ByeMessage
+	| BeatMessage
 	| InviteMessage
 	| AskingMessage
 	| UninviteMessage
@@ -1044,6 +1078,10 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 		// Left out by a server from before it; anything else that is no run's id is junk.
 		const boot = !('boot' in o) ? undefined : isBootId(o.boot) ? o.boot : null;
 		if (boot === null) return null;
+		// Left out by a server from before the beat, which sends none. One this page can't
+		// read (a later server's, say) is taken as none too: the page then judges no silence,
+		// where refusing the whole hi would keep it out of everything.
+		const beat = 'beat' in o && isWhole(o.beat, 1, MAX_BEAT_MS) ? o.beat : undefined;
 		return isWhole(o.v, 0, 2 ** 31) && isPid(o.pid) && isWireName(o.name) && match !== undefined
 			? {
 					t: 'hi',
@@ -1051,7 +1089,8 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 					pid: o.pid,
 					name: o.name,
 					match,
-					...(boot === undefined ? {} : { boot })
+					...(boot === undefined ? {} : { boot }),
+					...(beat === undefined ? {} : { beat })
 				}
 			: null;
 	},
@@ -1105,6 +1144,7 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 			? { t: 'rejected', id: o.id, reason: o.reason as MatchRejection }
 			: null,
 	nudge: (o) => (isMatchId(o.id) ? { t: 'nudge', id: o.id } : null),
+	beat: () => ({ t: 'beat' }),
 	'rematch-wish': (o) =>
 		isMatchId(o.id) && isSide(o.side) && typeof o.yes === 'boolean'
 			? { t: 'rematch-wish', id: o.id, side: o.side, yes: o.yes }

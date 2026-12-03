@@ -1,4 +1,5 @@
 import {
+	BEAT_MS,
 	MAX_SERVER_MESSAGE_BYTES,
 	PROTOCOL_VERSION,
 	byeReasonOf,
@@ -29,6 +30,18 @@ import {
  *   on every deploy, has everyone back within a few seconds of it. From the
  *   first again once one says `hi`. `wake` (the window is looked at again,
  *   the network is back) tries at once.
+ * - **Silence.** A connection can die without either end being told (a
+ *   router that forgot it, a tablet that changed network). The server
+ *   finds out by its ping, which a page can't see; so it also sends a
+ *   `beat`, as often as its `hi` says (`beat`), and a socket that brings
+ *   nothing at all for two beats and a little more (`silentAfter`) is
+ *   dropped and tried again as if it had closed. So is one that says no
+ *   `hi` within `SILENT_MS`. A server whose `hi` says no beat (from before
+ *   it) is never judged by its silence. Without this, a page in a match
+ *   that had died this way waited on its friend's move for ever, while the
+ *   server had ended the match (2026-12-01). The check is judged only on
+ *   time: a page that slept or was held back (a hidden tab) reads what came
+ *   meanwhile first (`SETTLE_MS`), and `wake` judges at once.
  * - **Ends.** A socket the server closes for good says why (`bye`, and the
  *   close code says it too): another window of this player took its place
  *   (`elsewhere`, until `wake`: the kid came back to this window), the name
@@ -61,6 +74,11 @@ export interface ConnectionDeps {
 	clearTimer(timer: unknown): void;
 	/** Milliseconds, for spacing messages. */
 	now(): number;
+	/**
+	 * Milliseconds of the wall clock, which goes on while the computer sleeps
+	 * (`now`, and the timers, may not): how long the page was away, at `wake`.
+	 */
+	date(): number;
 	/** 0..1, for spreading the retries. */
 	random(): number;
 }
@@ -73,6 +91,23 @@ export const FULL_RETRY_MS = 60_000;
 export const RESTART_RETRY_MS = 250;
 /** The least time between two messages about where the page is. */
 export const MIN_GAP_MS = 100;
+/**
+ * How long a socket may bring nothing before it is taken for dead, for a
+ * server that beats every `beatMs`: two beats missed, and a little more for
+ * a slow network.
+ */
+export function silentAfter(beatMs: number): number {
+	return 2 * beatMs + 5_000;
+}
+/**
+ * The same for this build's server (25 s), and the longest a socket may take
+ * to say `hi`. A page whose connection died in a match is back within it,
+ * before the 30 seconds the server waits for it are up, even when the
+ * server knew at once.
+ */
+export const SILENT_MS = silentAfter(BEAT_MS);
+/** A check that ran late waits this long more, for what came meanwhile to be read. */
+export const SETTLE_MS = 1_000;
 const OPEN = 1;
 
 /** The socket's address: `/api/ws` on the page's own host, `wss:` on an `https:` page. */
@@ -89,6 +124,7 @@ function browserDeps(): ConnectionDeps {
 		setTimer: (run, ms) => setTimeout(run, ms),
 		clearTimer: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
 		now: () => performance.now(),
+		date: () => Date.now(),
 		random: () => Math.random()
 	};
 }
@@ -102,6 +138,13 @@ export class PresenceConnection {
 	private attempt = 0;
 	private retry: unknown = null;
 	private flushTimer: unknown = null;
+	/** Checks the socket for silence while there is one. */
+	private silenceTimer: unknown = null;
+	/** How long this socket may bring nothing; null when its server sends no beat. */
+	private silentMs: number | null = SILENT_MS;
+	/** When the socket last brought anything, or opened (`now`, and by the wall clock). */
+	private heardAt = 0;
+	private heardOn = 0;
 	private latest: WhereMessage | null = null;
 	private lastSentText = '';
 	private sentAt = Number.NEGATIVE_INFINITY;
@@ -168,13 +211,30 @@ export class PresenceConnection {
 		return this.sendText(this.socket, JSON.stringify(message));
 	}
 
-	/** The window is in use again, or the network is back: a socket that waits tries at once. */
+	/**
+	 * The window is in use again, or the network is back: a socket that waits
+	 * tries at once, and one that may have died while the page slept or hid is
+	 * judged in a moment, not whenever a timer held back meanwhile comes round.
+	 */
 	wake(): void {
 		if (!this.hello) return;
 		if (this.status === 'waiting' || this.status === 'elsewhere') {
 			this.attempt = 0;
 			this.reopen();
+			return;
 		}
+		// A socket still trying to get through: should it fail, the next try comes at once,
+		// as for one that waits, not after the long wait its earlier tries ran up.
+		if (this.status === 'connecting') this.attempt = 0;
+		const limit = this.silentMs;
+		if (!this.socket || limit === null) return;
+		// Away longer than the socket may be silent (asleep, by the wall clock, which the
+		// timers' own clock may not have counted): unless something comes in a moment, it died.
+		if (this.deps.date() - this.heardOn >= limit) {
+			this.heardAt = Math.min(this.heardAt, this.deps.now() - limit);
+		}
+		this.clearSilence();
+		this.watchSilence(SETTLE_MS);
 	}
 
 	// --- the socket ---------------------------------------------------------------
@@ -193,6 +253,9 @@ export class PresenceConnection {
 			return;
 		}
 		this.socket = socket;
+		this.heard();
+		this.silentMs = SILENT_MS;
+		this.watchSilence(SILENT_MS);
 		socket.onopen = () => {
 			if (this.socket !== socket) return;
 			this.sendRaw(socket, {
@@ -203,7 +266,10 @@ export class PresenceConnection {
 			});
 		};
 		socket.onmessage = (event) => {
-			if (this.socket !== socket || typeof event.data !== 'string') return;
+			if (this.socket !== socket) return;
+			// Anything at all, a message or not, says the socket still works.
+			this.heard();
+			if (typeof event.data !== 'string') return;
 			const message = parseServerMessage(readWire(event.data, MAX_SERVER_MESSAGE_BYTES));
 			if (message) this.receive(message);
 		};
@@ -228,6 +294,10 @@ export class PresenceConnection {
 			case 'hi':
 				this.attempt = 0;
 				this.pid = message.pid;
+				// From now on the socket is judged by the server's beat, if it has one.
+				this.silentMs = message.beat === undefined ? null : silentAfter(message.beat);
+				this.clearSilence();
+				if (this.silentMs !== null) this.watchSilence(this.silentMs);
 				this.set('on');
 				// The server knows nothing of this socket yet: where it is goes at once.
 				this.lastSentText = '';
@@ -242,8 +312,50 @@ export class PresenceConnection {
 			case 'bye':
 				this.ending = message.reason;
 				break;
+			case 'beat':
+				// Only for the silence check, which heard it already.
+				return;
 		}
 		this.onMessage(message);
+	}
+
+	/** In `after`, see whether the socket brought anything for `silentMs`; then again. */
+	private watchSilence(after: number, settling = false): void {
+		const due = this.deps.now() + after;
+		this.silenceTimer = this.deps.setTimer(() => {
+			this.silenceTimer = null;
+			const limit = this.silentMs;
+			if (limit === null) return;
+			const now = this.deps.now();
+			const quiet = now - this.heardAt;
+			if (quiet < limit) this.watchSilence(limit - quiet);
+			// Late (the page slept, or a hidden tab's timers were held back): what reached the
+			// socket meanwhile may not have been read yet. It is, before the next check. Once:
+			// a page held back again and again would otherwise put the check off for as long.
+			else if (!settling && now - due > SETTLE_MS) this.watchSilence(SETTLE_MS, true);
+			else this.silent();
+		}, after);
+	}
+
+	private heard(): void {
+		this.heardAt = this.deps.now();
+		this.heardOn = this.deps.date();
+	}
+
+	private clearSilence(): void {
+		if (this.silenceTimer !== null) this.deps.clearTimer(this.silenceTimer);
+		this.silenceTimer = null;
+	}
+
+	/**
+	 * The socket brought nothing for `silentMs`: dead, though it never said so.
+	 * It goes as a close would, a `bye` it did bring included.
+	 */
+	private silent(): void {
+		const ending = this.ending;
+		this.dropSocket();
+		this.ending = ending;
+		this.closed();
 	}
 
 	private closed(): void {
@@ -347,6 +459,7 @@ export class PresenceConnection {
 		if (this.flushTimer !== null) this.deps.clearTimer(this.flushTimer);
 		this.retry = null;
 		this.flushTimer = null;
+		this.clearSilence();
 	}
 
 	private set(status: PresenceStatus): void {

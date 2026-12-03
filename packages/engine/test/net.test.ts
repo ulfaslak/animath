@@ -18,6 +18,8 @@ import {
 } from '../src/net/nearby.js';
 import {
 	BEARINGS,
+	BEAT_MS,
+	MAX_BEAT_MS,
 	BUSY_STATES,
 	BYE_CLOSE_CODE,
 	BYE_REASONS,
@@ -267,7 +269,9 @@ function randomEntry(rng: Rng): RosterEntry {
 
 function randomServer(rng: Rng): ServerMessage {
 	const pid = token(rng, 6, 32);
-	switch (rng.int(0, 15)) {
+	switch (rng.int(0, 16)) {
+		case 16:
+			return { t: 'beat' };
 		case 15:
 			return {
 				t: 'fight',
@@ -283,8 +287,9 @@ function randomServer(rng: Rng): ServerMessage {
 				pid,
 				name: pick(rng, names),
 				match: rng.chance(0.5) ? token(rng, 6, 32) : null,
-				// A server from before `boot` sends none: the one field a message may leave out.
-				...(rng.chance(0.8) ? { boot: token(rng, 6, 32) } : {})
+				// A server from before `boot` or the beat sends none of it: fields a hi may leave out.
+				...(rng.chance(0.8) ? { boot: token(rng, 6, 32) } : {}),
+				...(rng.chance(0.8) ? { beat: pick(rng, [1, 10_000, 60_000]) } : {})
 			};
 		case 1:
 			return { t: 'refresh', v: rng.int(0, 99) };
@@ -390,22 +395,25 @@ describe('the wire protocol', () => {
 				[s, parseServerMessage]
 			] as const) {
 				for (const key of Object.keys(msg)) {
+					// A hi's `beat` the page can't read is read as left out, not refused (its own test).
+					const dropped = msg.t === 'hi' && key === 'beat';
 					for (const junk of JUNK) {
 						// Nobody else in the world is an empty roster, and a match message
 						// with no events (a start, a resume) is one too, which is fine.
 						const empty = Array.isArray(junk) && junk.length === 0;
 						if ((key === 'players' || key === 'events') && empty) continue;
-						if (parse({ ...msg, [key]: junk }) !== null) {
+						const read = parse({ ...msg, [key]: junk });
+						if (dropped ? !read || key in read : read !== null) {
 							through.push(`${String(msg.t)}.${key} = ${String(junk)}`);
 						}
 					}
 					// An empty name, or a field missing altogether, is refused too: all but a hi's
-					// `boot` and a match's `rematchOf` and `calledOff`, which a server from before them
+					// `boot` and `beat` and a match's `rematchOf` and `calledOff`, which a server from before them
 					// leaves out (and which are read as left out).
 					if (key === 'name' && parse({ ...msg, name: '' }) !== null) through.push('empty name');
 					const { [key]: _, ...without } = msg;
 					const optional =
-						(msg.t === 'hi' && key === 'boot') ||
+						(msg.t === 'hi' && (key === 'boot' || key === 'beat')) ||
 						(msg.t === 'match' && (key === 'rematchOf' || key === 'calledOff'));
 					const read = parse(without);
 					if (optional ? !read || key in read : read !== null) {
@@ -469,6 +477,20 @@ describe('the wire protocol', () => {
 		expect(parseServerMessage({ ...hi, boot: 'run0001' })).toEqual({ ...hi, boot: 'run0001' });
 		for (const junk of [null, '', 'no run', 'x'.repeat(33), 7, undefined]) {
 			expect(parseServerMessage({ ...hi, boot: junk })).toBeNull();
+		}
+	});
+
+	it("reads a hi with or without the server's beat, and one it can't read as without", () => {
+		const hi = { t: 'hi', v: PROTOCOL_VERSION, pid: 'abcdef123', name: 'Ada', match: null };
+		// A server from before the beat leaves it out: the page then judges no silence.
+		expect(parseServerMessage(hi)).toEqual(hi);
+		for (const beat of [1, BEAT_MS, MAX_BEAT_MS]) {
+			expect(parseServerMessage({ ...hi, beat })).toEqual({ ...hi, beat });
+		}
+		// A beat a later server might send, or junk: the hi still counts, with no beat, so the
+		// page still gets in (and judges no silence) rather than retrying for ever.
+		for (const junk of [null, 0, -1, MAX_BEAT_MS + 1, 1.5, '10000', undefined]) {
+			expect(parseServerMessage({ ...hi, beat: junk })).toEqual(hi);
 		}
 	});
 

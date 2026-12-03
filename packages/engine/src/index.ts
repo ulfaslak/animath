@@ -423,11 +423,13 @@ export type { NameCheck, NameRejection } from './names.js';
 
 export {
 	BEARINGS,
+	BEAT_MS,
 	BUSY_STATES,
 	BYE_CLOSE_CODE,
 	BYE_REASONS,
 	INVITE_ENDS,
 	MATCH_TIMEOUTS,
+	MAX_BEAT_MS,
 	MAX_MATCH_EVENTS,
 	MAX_MESSAGE_BYTES,
 	MAX_ROSTER,
@@ -451,6 +453,7 @@ export type {
 	AcceptMessage,
 	AskingMessage,
 	BattleMessage,
+	BeatMessage,
 	Busy,
 	ByeMessage,
 	ByeReason,

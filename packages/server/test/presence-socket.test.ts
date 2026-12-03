@@ -1,4 +1,6 @@
 import {
+	BEAT_MS,
+	MAX_BEAT_MS,
 	PROTOCOL_VERSION,
 	REFRESH_CLOSE_CODE,
 	byeCloseCode,
@@ -385,6 +387,37 @@ describe('presence socket', () => {
 		expect((await quiet.closed).code).toBe(1006);
 		expect(await lively.next('gone')).toMatchObject({ t: 'gone' });
 		expect(presence.hub.size).toBe(1);
+	});
+
+	it('says its beat in the hi, sends every player one that often, and nothing to a socket that said no hello', async () => {
+		// A page can't see a ping: the beat is how it knows its socket still works, and the hi
+		// says how often to expect it (a server from before the beat says nothing).
+		vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+		const { url } = await start({ beatMs: 100 });
+		const { c: ada } = await joined(url, 'Ada', 'a'.repeat(20));
+		expect(ada.got[0]).toMatchObject({ t: 'hi', beat: 100 });
+		const stranger = new Client(url);
+		await stranger.opened;
+		vi.advanceTimersByTime(99);
+		await roundTrip(ada);
+		expect(ada.got.filter((m) => m.t === 'beat')).toHaveLength(0);
+		for (let i = 1; i <= 3; i++) {
+			vi.advanceTimersByTime(i === 1 ? 1 : 100);
+			await roundTrip(ada);
+			await roundTrip(stranger);
+			expect(ada.got.filter((m) => m.t === 'beat')).toHaveLength(i);
+		}
+		expect(stranger.got).toEqual([]);
+		// The default is the engine's.
+		const { url: plain } = await start();
+		const { c: bo } = await joined(plain, 'Bo', 'b'.repeat(20));
+		expect(bo.got[0]).toMatchObject({ t: 'hi', beat: BEAT_MS });
+	});
+
+	it('refuses to start with a beat a page could not read', async () => {
+		for (const beatMs of [0, 1.5, MAX_BEAT_MS + 1]) {
+			await expect(start({ beatMs })).rejects.toThrow('beatMs');
+		}
 	});
 
 	it('holds at most maxPerAddress sockets from one address, the one the proxy saw', async () => {
