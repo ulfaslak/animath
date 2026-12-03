@@ -6,7 +6,7 @@
 	import { account } from '../state/account.svelte';
 	import { battle } from '../state/battle.svelte';
 	import { behind } from '../state/behind.svelte';
-	import { doctor } from '../state/doctor.svelte';
+	import { calendarButton, doctor } from '../state/doctor.svelte';
 	import { game } from '../state/game.svelte';
 	import { pause } from '../state/pause.svelte';
 	import { title } from '../state/title.svelte';
@@ -26,6 +26,7 @@
 	import SoundChip from './SoundChip.svelte';
 	import SurpriseParty from './SurpriseParty.svelte';
 	import BadgeNote from './BadgeNote.svelte';
+	import ChristmasButton from './ChristmasButton.svelte';
 	import TitleScreen from './TitleScreen.svelte';
 	import TouchControls from './TouchControls.svelte';
 	import Travel from './Travel.svelte';
@@ -43,6 +44,8 @@
 	{#if !battle.entering}<BattlePanel />{/if}
 {:else if doctor.active}
 	<DoctorCard />
+	<!-- 1 to 27 December: the Christmas calendar's button, in the middle of the world over the card. -->
+	{#if calendarButton(doctor)}<ChristmasButton />{/if}
 {:else if pause.open}
 	<PauseMenu />
 {:else}

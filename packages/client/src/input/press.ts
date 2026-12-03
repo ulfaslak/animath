@@ -28,7 +28,9 @@ import { DOCTOR_TABS, type DoctorTab } from '../doctor/tabs';
  *   medium, 3 hard). It sets the level; it does not attack.
  * - `language:<code>`: a language on a Language row (the pause menu's, the
  *   title's).
- * - `tab:<id>`: a tab of the doctor's card (`heal`, `home`, `shop`, `ask`, `fly`).
+ * - `tab:<id>`: a tab of the doctor's card (`heal`, `home`, `shop`, `ask`, `fly`), or
+ *   `tab:calendar`, the Christmas button over it (1 to 27 December), which opens the
+ *   calendar as C and J do.
  * - `land:<id>`: a land's tab in the animal book (`nordland`, `arctic`).
  * - `reveal`: the account card's button that shows the password as typed, or hides it.
  *
@@ -157,7 +159,9 @@ export function tabKey(tab: DoctorTab): string {
 /** The doctor's tab a key name taps, or undefined for any other key. */
 export function tappedTab(key: string): DoctorTab | undefined {
 	const tab = TAB.exec(key)?.[1];
-	return (DOCTOR_TABS as readonly string[]).includes(tab ?? '') ? (tab as DoctorTab) : undefined;
+	return tab === 'calendar' || (DOCTOR_TABS as readonly string[]).includes(tab ?? '')
+		? (tab as DoctorTab)
+		: undefined;
 }
 
 /** The key name of a tap on a land's tab in the animal book. */

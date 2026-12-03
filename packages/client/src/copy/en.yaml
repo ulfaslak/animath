@@ -1843,9 +1843,16 @@ doctor:
   # the animal (facts.*). {door} is a door's number, which is its day in December; {animal} the
   # animal behind it.
   calendar:
-    # In December the calendar's 24 doors are rows on the ask tab, under the druid's tip. What
-    # the druid says on the tab while a door whose day has come is still shut.
+    # From 1 to 27 December a shiny button over the druid's card (on a phone held sideways, in
+    # place of his name) opens the calendar's own card: its title over the 24 doors, and the
+    # key that opens it too, on the button.
+    button: Christmas calendar
+    key: C
+    # What the druid says in the calendar while a door whose day has come is still shut.
     intro: Merry Christmas! Solve a puzzle, and open a door of my calendar!
+    # Once every door so far is open: before Christmas Eve, and from it on.
+    doneToday: You opened every door so far! A new one opens tomorrow.
+    doneAll: You opened all 24 doors! Merry Christmas!
     # The druid's line when a door whose day has not come is picked.
     notYet: This door opens on {door} December. Come back then!
     # The door's puzzle is up, and over it.
@@ -1868,7 +1875,7 @@ doctor:
     tally:
       one: '{count} door opened'
       other: '{count} doors opened'
-    keys: ↑ ↓ choose · ← → tabs · Enter open · Esc bye
+    keys: ↑ ↓ choose · Enter open · Esc back
     touch: Tap a door to open it
     # Under the fact, once a door is open: the kid caught the animal already; it is new in the
     # animal book (it counts as seen now); or it lives in another land ({land}, as a sentence

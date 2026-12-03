@@ -20,7 +20,15 @@ import { doctorWords } from '../src/doctor/lines';
 import { hintOf } from '../src/hint';
 import { PICK_QUIET_SECONDS } from '../src/input/pick-guard';
 import { optionKey, rowKey, tabKey } from '../src/input/press';
-import { doctor, doctorTabs, kindGoing, kindPicked, tabRows } from '../src/state/doctor.svelte';
+import {
+	calendarButton,
+	doctor,
+	doctorTabs,
+	kindGoing,
+	kindPicked,
+	tabRows
+} from '../src/state/doctor.svelte';
+import type { DoctorTab } from '../src/doctor/tabs';
 import { game } from '../src/state/game.svelte';
 import { testStarter } from './minted';
 import { everyMash } from './mash';
@@ -1437,60 +1445,122 @@ describe('flying from the druid', () => {
 describe('the Christmas calendar at the druid', () => {
 	const fit = () => [{ id: 's', speciesId: 'squirrel', hp: getAnimal('squirrel').maxHp }];
 
-	const askRows = () => tabRows('ask', doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen);
+	const rowsOf = (tab: DoctorTab) => tabRows(tab, doctor.party, doctor.shop, doctor.lands);
+	const doorNumbers = Array.from({ length: 24 }, (_, i) => i + 1);
 
-	it('lists no doors outside December, and the card opens on Heal as ever', () => {
-		for (const today of ['2026-11-30', '2027-01-01']) {
+	/** A visit from a save whose calendar holds `doors`, on `today`. */
+	function visitWith(doors: string[], today: string) {
+		const authority = new LocalAuthority({ today });
+		const controller = new DoctorController(authority);
+		const events: GameEvent[] = [];
+		const keep = rulesOf(events);
+		authority.subscribe((e) => {
+			keep(e);
+			controller.handle(e);
+		});
+		authority.start({ game: { ...newGame(1, testStarter()), doors } });
+		for (let i = 0; i < 7; i++) authority.dispatch({ type: 'move', dir: 'right' });
+		authority.dispatch({ type: 'move', dir: 'down' });
+		authority.dispatch({ type: 'interact' });
+		const press = (...names: string[]) => names.forEach((n) => controller.onKey(key(n)));
+		return { authority, events, press };
+	}
+
+	it('has no button and no calendar but from 1 to 27 December: the card opens on Heal, and C, J and a tap do nothing', () => {
+		for (const today of ['2026-11-30', '2026-12-28', '2027-01-01']) {
 			const t = setup(fit(), { today });
 			t.talk();
-			expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
-			expect(doctor.tab).toBe('heal');
-			expect(askRows()).toEqual([{ kind: 'reveal' }, { kind: 'bye' }]);
+			expect([doctor.tab, calendarButton(doctor)], today).toEqual(['heal', false]);
+			t.press('c', 'j', tabKey('calendar'));
+			expect(doctor.tab, today).toBe('heal');
+			expect(rowsOf('ask')).toEqual([{ kind: 'reveal' }, { kind: 'bye' }]);
 			t.press('Escape');
 		}
 	});
 
-	it("opens on Ask while today's door is shut and nobody needs the druid, on its first door waiting", () => {
+	it('opens on Heal with the button up; a tap on it, C or J opens the calendar on its first door waiting; Back and Escape go back to the tab it came from', () => {
 		const t = setup(fit(), { today: '2026-12-05' });
 		t.talk();
+		expect([doctor.tab, calendarButton(doctor)]).toEqual(['heal', true]);
 		expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
-		expect(doctor.tab).toBe('ask');
+		// Ask is the druid's tip alone: the doors are the calendar's.
+		expect(rowsOf('ask')).toEqual([{ kind: 'reveal' }, { kind: 'bye' }]);
+		t.press(tabKey('calendar'));
+		expect([doctor.tab, calendarButton(doctor)]).toEqual(['calendar', false]);
 		expect(doctor.line).toEqual({ say: 'calendarIntro' });
-		const rows = askRows();
-		expect(rows).toHaveLength(26);
-		expect(rows[0]).toEqual({ kind: 'reveal' });
-		expect(rows.slice(1, 25).map((r) => (r.kind === 'door' ? r.door : 0))).toEqual(
-			Array.from({ length: 24 }, (_, i) => i + 1)
-		);
+		const rows = rowsOf('calendar');
+		expect(rows.map((r) => (r.kind === 'door' ? r.door : r.kind))).toEqual([
+			...doorNumbers,
+			'back'
+		]);
 		expect(rows[doctor.cursor]).toEqual({ kind: 'door', door: 1 });
+		// No tabs to go round on the calendar's card.
+		t.press('ArrowRight', 'ArrowLeft');
+		expect(doctor.tab).toBe('calendar');
 		t.press('Escape');
-		// Somebody hurt: the card opens on Heal, as ever, and the doors are a tab away.
-		const hurt = setup(hurtParty(), { today: '2026-12-05' });
-		hurt.talk();
-		expect(doctor.tab).toBe('heal');
-		hurt.press(tabKey('ask'));
-		expect(doctor.tab).toBe('ask');
-		expect(doctor.line).toEqual({ say: 'calendarIntro' });
-		expect(askRows()[doctor.cursor]).toEqual({ kind: 'door', door: 1 });
+		expect([doctor.tab, doctor.active, doctor.line]).toEqual([
+			'heal',
+			true,
+			{ say: 'helloAllFit' }
+		]);
+		t.press(tabKey('ask'), 'j');
+		expect(doctor.tab).toBe('calendar');
+		t.run(PICK_QUIET_SECONDS);
+		t.press(rowKey(24));
+		expect([doctor.tab, doctor.active]).toEqual(['ask', true]);
+		t.press('C');
+		expect(doctor.tab).toBe('calendar');
+		// Escape on the calendar never says bye; on a tab it does.
+		t.press('Escape', 'Escape');
+		expect(doctor.active).toBe(false);
 	});
 
-	it("once every door so far is open, Ask is the druid's tip again: its line, its cursor", () => {
+	it('a heal puzzle up, the button puts it away and opens the calendar; on a door, Back puts that away and goes back', () => {
+		const t = setup(hurtParty(), { today: '2026-12-05' });
+		t.talk();
+		t.run(PICK_QUIET_SECONDS);
+		t.press('Enter');
+		expect(doctor.screen).toBe('puzzle');
+		t.press(tabKey('calendar'));
+		t.run(1);
+		expect([doctor.tab, doctor.screen, doctor.from]).toEqual(['calendar', 'list', 'heal']);
+		expect(t.doctorSent().at(-1)).toEqual({ type: 'doctor', intent: { type: 'back' } });
+		t.run(PICK_QUIET_SECONDS);
+		t.press('Enter');
+		expect([doctor.screen, doctor.door]).toEqual(['puzzle', 1]);
+		t.press(rowKey(24));
+		t.run(1);
+		expect([doctor.tab, doctor.screen, doctor.door]).toEqual(['heal', 'list', null]);
+	});
+
+	it("once every door so far is open the druid says so, on today's door; from Christmas Eve, all 24", () => {
 		const t = setup(fit(), { today: '2026-12-01' });
 		t.talk();
+		t.press('c');
 		t.run(PICK_QUIET_SECONDS);
 		t.press('Enter');
 		t.press(...answerText(doctor.puzzle!), 'Enter');
 		t.run(3);
 		t.press(optionKey(0));
 		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
-		t.press(tabKey('heal'), tabKey('ask'));
-		expect(doctor.line).toEqual({ say: 'askIntro' });
-		expect(askRows()[doctor.cursor]).toEqual({ kind: 'reveal' });
+		t.press('Escape', 'c');
+		expect(doctor.line).toEqual({ say: 'calendarDone', all: false });
+		expect(rowsOf('calendar')[doctor.cursor]).toEqual({ kind: 'door', door: 1 });
+		// Christmas Day with all 24 open: the last door, and every door done.
+		const all = visitWith(
+			doorNumbers.map((d) => `2026-12-${String(d).padStart(2, '0')}`),
+			'2026-12-25'
+		);
+		all.press('c');
+		expect(doctor.tab).toBe('calendar');
+		expect(doctor.line).toEqual({ say: 'calendarDone', all: true });
+		expect(rowsOf('calendar')[doctor.cursor]).toEqual({ kind: 'door', door: 24 });
 	});
 
 	it('a door asks its puzzle; a miss asks another; the right answer shows its animal, which the book sees and the save keeps', () => {
 		const t = setup(fit(), { today: '2026-12-03' });
 		t.talk();
+		t.press('c');
 		t.run(PICK_QUIET_SECONDS);
 		t.press('Enter');
 		expect(t.doctorSent().at(-1)).toEqual({
@@ -1510,7 +1580,7 @@ describe('the Christmas calendar at the druid', () => {
 		expect([doctor.screen, doctor.puzzle, doctor.door]).toEqual(['told', null, null]);
 		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: true });
 		expect(doctor.line).toEqual({ say: 'doorOpened', door: 1, speciesId: 'robin' });
-		expect(doctor.tab).toBe('ask');
+		expect(doctor.tab).toBe('calendar');
 		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
 		expect(t.authority.snapshot().seen).toContain('robin');
 		expect(t.authority.snapshot().caught).not.toContain('robin');
@@ -1518,30 +1588,45 @@ describe('the Christmas calendar at the druid', () => {
 			seen: ['squirrel', 'robin']
 		});
 		t.press(optionKey(0));
-		expect([doctor.screen, doctor.unveiled, doctor.doorsOpened]).toEqual(['list', null, [1]]);
+		expect([doctor.tab, doctor.screen, doctor.unveiled, doctor.doorsOpened]).toEqual([
+			'calendar',
+			'list',
+			null,
+			[1]
+		]);
 		// Picked again, the door shows its animal again, with no puzzle and nothing sent.
 		t.run(PICK_QUIET_SECONDS);
 		const sent = t.doctorSent().length;
-		t.press(rowKey(1));
+		t.press(rowKey(0));
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(doctor.screen).toBe('told');
 		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: false });
 		expect(doctor.line).toEqual({ say: 'doorAgain', door: 1, speciesId: 'robin' });
 		t.press('Escape');
-		expect([doctor.screen, doctor.active]).toEqual(['list', true]);
+		expect([doctor.tab, doctor.screen, doctor.active]).toEqual(['calendar', 'list', true]);
 	});
 
 	it('a door whose day has not come gives a little shake, and the druid says when it opens', () => {
 		const t = setup(fit(), { today: '2026-12-03' });
 		t.talk();
+		t.press('c');
 		t.run(PICK_QUIET_SECONDS);
 		t.cues.length = 0;
 		const sent = t.doctorSent().length;
-		t.press(rowKey(4));
+		t.press(rowKey(3));
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(t.cues).toEqual(['wrong']);
-		expect(doctor.shake?.row).toBe(4);
+		expect(doctor.shake?.row).toBe(3);
 		expect(doctor.line).toEqual({ say: 'doorNotYet', door: 4 });
+	});
+
+	it('the button waits while a question does: the confirm and the surprise', () => {
+		for (const screen of ['confirm', 'offer'] as const) {
+			expect(calendarButton({ doorsOpen: 5, tab: 'home', screen })).toBe(false);
+		}
+		for (const screen of ['list', 'puzzle', 'told', 'busy'] as const) {
+			expect(calendarButton({ doorsOpen: 5, tab: 'heal', screen })).toBe(true);
+		}
 	});
 });
 
@@ -1562,7 +1647,7 @@ describe("the calendar with a save's days this build has no door for", () => {
 		authority.dispatch({ type: 'move', dir: 'down' });
 		authority.dispatch({ type: 'interact' });
 		expect(doctor.active).toBe(true);
-		expect([doctor.tab, doctor.doorsOpened]).toEqual(['ask', [2]]);
+		expect([doctor.tab, doctor.doorsOpened]).toEqual(['heal', [2]]);
 		authority.dispatch({ type: 'doctor', intent: { type: 'open-door', door: 1 } });
 		const shown = [...events].reverse().find((e) => e.type === 'doctor-visit-updated');
 		if (shown?.type !== 'doctor-visit-updated' || shown.state.phase.kind !== 'opening-door')

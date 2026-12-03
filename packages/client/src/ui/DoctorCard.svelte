@@ -27,6 +27,7 @@
 	import { book } from '../state/book.svelte';
 	import { game } from '../state/game.svelte';
 	import {
+		calendarButton,
 		doctor,
 		doctorTabs,
 		hurtIndexes,
@@ -36,6 +37,7 @@
 		type DoctorRow,
 		type DoctorTab
 	} from '../state/doctor.svelte';
+	import ChristmasButton from './ChristmasButton.svelte';
 	import Coin from './Coin.svelte';
 	import HpBar from './HpBar.svelte';
 	import ItemIcon from './ItemIcon.svelte';
@@ -59,9 +61,7 @@
 	 * touch controls on, the doctor's line sits over the puzzle, so the list
 	 * has the card's height for rows a finger tall.
 	 */
-	const rows = $derived(
-		tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen)
-	);
+	const rows = $derived(tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands));
 	/**
 	 * The rows that scroll: the animals (and on set free each bundle's row)
 	 * or the items. Set free's button and Bye stay put under them.
@@ -79,8 +79,12 @@
 		)
 	);
 	const footer = $derived(
-		rows.flatMap((row, k) => (row.kind === 'send' || row.kind === 'bye' ? [{ row, k }] : []))
+		rows.flatMap((row, k) =>
+			row.kind === 'send' || row.kind === 'bye' || row.kind === 'back' ? [{ row, k }] : []
+		)
 	);
+	/** 1 to 27 December: the Christmas button, docked in place of the druid's name on a phone. */
+	const christmas = $derived(calendarButton(doctor));
 	const highlighted = $derived(rows[doctor.cursor]);
 	const hurt = $derived(hurtIndexes(doctor.party));
 	const marked = $derived(new Set(doctor.marked));
@@ -242,6 +246,8 @@
 				return t('doctor.tabs.ask');
 			case 'fly':
 				return t('doctor.tabs.fly');
+			case 'calendar':
+				return t('doctor.calendar.button');
 		}
 	}
 
@@ -394,7 +400,8 @@
 <div class="doctor" class:solo={solo || telling} class:pictured={(solo && pictured) || telling}>
 	<!-- The tokens come before the line, so that a crowded line's first line has them beside it. -->
 	<div class="card talk" class:crowded class:small bind:this={talk}>
-		<span class="who">{t('doctor.title')}</span>
+		{#if christmas}<span class="who dock"><ChristmasButton docked /></span>{/if}
+		<span class="who" class:festive={christmas}>{t('doctor.title')}</span>
 		<span class="purse">
 			<Coin {currency} />
 			<span class="tokens">{t('doctor.tokens', { count: doctor.tokens, money: money() })}</span>
@@ -416,17 +423,22 @@
 			class:closer={stripWidth > 0 && stripWidth <= 310}
 			bind:this={strip}
 		>
-			{#each doctorTabs(doctor.lands) as tab (tab)}
-				<button
-					type="button"
-					class="tab"
-					class:on={doctor.tab === tab}
-					data-press={tabKey(tab)}
-					{@attach unfocusable}
-				>
-					{tabName(tab)}
-				</button>
-			{/each}
+			{#if doctor.tab === 'calendar'}
+				<!-- The calendar's own card: its title in the strip's place, no tabs to go round. -->
+				<span class="tab on festive">{tabName('calendar')}</span>
+			{:else}
+				{#each doctorTabs(doctor.lands) as tab (tab)}
+					<button
+						type="button"
+						class="tab"
+						class:on={doctor.tab === tab}
+						data-press={tabKey(tab)}
+						{@attach unfocusable}
+					>
+						{tabName(tab)}
+					</button>
+				{/each}
+			{/if}
 		</div>
 
 		<div
@@ -579,13 +591,11 @@
 						{#if !tight}<span class="worth">{t('doctor.ask.cost')}</span>{/if}
 					</button>
 				{:else if row.kind === 'door'}
-					<!-- A calendar door: its day, and the animal behind it once open; greyed before its day.
-					     A line over the first sets the calendar apart from the druid's tip. -->
+					<!-- A calendar door: its day, and the animal behind it once open; greyed before its day. -->
 					{@const opened = doctor.doorsOpened.includes(row.door)}
 					<button
 						type="button"
 						class="row land door"
-						class:group={row.door === 1}
 						class:selected={doctor.cursor === k}
 						class:healthy={row.door > doctor.doorsOpen}
 						class:shake-a={doctor.shake?.row === k && doctor.shake.n % 2 === 0}
@@ -625,7 +635,7 @@
 						{#if marked.size > 0}<span class="worth">+{reward} <Coin size={16} {currency} /></span
 							>{/if}
 					{:else}
-						<span class="label">{t('doctor.bye')}</span>
+						<span class="label">{t(row.kind === 'back' ? 'doctor.back' : 'doctor.bye')}</span>
 						{#if !touch.on}<kbd>{t('doctor.byeKey')}</kbd>{/if}
 					{/if}
 				</button>
@@ -847,7 +857,7 @@
 				<div class="detail">{t('doctor.byeDetail')}</div>
 				<div class="keys">{touch.on ? t('doctor.shop.touch') : t('doctor.shop.keys')}</div>
 			{/if}
-		{:else if doctor.tab === 'ask'}
+		{:else if doctor.tab === 'calendar'}
 			{#if doctor.unveiled}
 				<!-- The animal behind the door: its picture and name, the druid's fact, and the book. -->
 				{@const shown = doctor.unveiled}
@@ -862,36 +872,6 @@
 						{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
 							<div class="detail strong">{line}</div>
 						{/each}
-					</div>
-				</div>
-				<div class="choices">
-					<button
-						type="button"
-						class="choice yes"
-						class:lit={doctor.screen === 'told'}
-						data-press={optionKey(0)}
-						{@attach unfocusable}
-					>
-						{t('doctor.ask.ok')}
-					</button>
-				</div>
-				{#if !touch.on}<div class="keys">{t('doctor.ask.toldKeys')}</div>{/if}
-			{:else if doctor.told}
-				<!-- The animal the druid told about: its picture and name, what it is like, where to look. -->
-				{@const told = doctor.told}
-				{@const picture = book.portraits[told]}
-				<div class="ware told">
-					<span class="told-picture">
-						{#if picture}<img src={picture} alt="" draggable="false" />{/if}
-					</span>
-					<!-- Beside the picture, so the picture takes no line of its own. -->
-					<div class="where">
-						<div class="ware-name">{speciesName(told)}</div>
-						<div class="detail">{aboutWords(told)}</div>
-						{#each whereLines(told) as line, i (i)}
-							<div class="detail strong">{line}</div>
-						{/each}
-						<div class="detail lead">{leadLines(told, doctor.party, game.caught).join(' ')}</div>
 					</div>
 				</div>
 				<div class="choices">
@@ -922,6 +902,46 @@
 					<Tick size={24} />
 					{t('doctor.calendar.tally', { count: doctor.doorsOpened.length })}
 				</div>
+				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
+			{:else}
+				<div class="soft">{tabName('calendar')}</div>
+				<div class="tally">
+					<Tick size={24} />
+					{t('doctor.calendar.tally', { count: doctor.doorsOpened.length })}
+				</div>
+				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
+			{/if}
+		{:else if doctor.tab === 'ask'}
+			{#if doctor.told}
+				<!-- The animal the druid told about: its picture and name, what it is like, where to look. -->
+				{@const told = doctor.told}
+				{@const picture = book.portraits[told]}
+				<div class="ware told">
+					<span class="told-picture">
+						{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+					</span>
+					<!-- Beside the picture, so the picture takes no line of its own. -->
+					<div class="where">
+						<div class="ware-name">{speciesName(told)}</div>
+						<div class="detail">{aboutWords(told)}</div>
+						{#each whereLines(told) as line, i (i)}
+							<div class="detail strong">{line}</div>
+						{/each}
+						<div class="detail lead">{leadLines(told, doctor.party, game.caught).join(' ')}</div>
+					</div>
+				</div>
+				<div class="choices">
+					<button
+						type="button"
+						class="choice yes"
+						class:lit={doctor.screen === 'told'}
+						data-press={optionKey(0)}
+						{@attach unfocusable}
+					>
+						{t('doctor.ask.ok')}
+					</button>
+				</div>
+				{#if !touch.on}<div class="keys">{t('doctor.ask.toldKeys')}</div>{/if}
 			{:else if uncaught === 0}
 				<div class="soft">{t('doctor.ask.allTitle')}</div>
 				<div class="detail">{t('doctor.byeDetail')}</div>
@@ -933,11 +953,8 @@
 					{t('doctor.ask.left', { count: uncaught, land: t(`lands.${doctor.land}.inLine`) })}
 				</div>
 			{/if}
-			{#if doctor.told || doctor.unveiled}
+			{#if !doctor.told}
 				<!-- The told screen has its own keys, under OK. -->
-			{:else if highlighted?.kind === 'door'}
-				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
-			{:else}
 				<div class="keys">{touch.on ? t('doctor.ask.touch') : t('doctor.ask.keys')}</div>
 			{/if}
 		{:else if doctor.tab === 'fly'}
@@ -1050,6 +1067,15 @@
 		gap: 12px;
 		padding: 10px 16px;
 		min-width: 0;
+	}
+	/*
+	 * 1 to 27 December on a phone held sideways, where the card leaves no
+	 * world in view: the Christmas button in the druid's name's place.
+	 */
+	.who.dock {
+		display: none;
+		padding: 0;
+		background: none;
 	}
 	.who {
 		flex: none;
@@ -1223,6 +1249,13 @@
 		background: var(--accent);
 		color: white;
 	}
+	/* The calendar's own card: its title, in Santa red, where the tabs were, as tall as a tab. */
+	.tab.festive {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: #d63a3a;
+	}
 	.tabs.close .tab {
 		padding: 0 4px;
 	}
@@ -1314,12 +1347,13 @@
 		grid-template-columns: subgrid;
 	}
 	/*
-	 * On Ask each row on its own: the tip's long name ("Which animal is
-	 * missing?") would widen the calendar doors' short one ("Door 14") until
-	 * an opened door's animal ("✓ Emperor penguin") ran past the list on a
-	 * phone held sideways.
+	 * On Ask and the calendar each row on its own: no name's column widens
+	 * another's, so the tip's long name ("Which animal is missing?") keeps
+	 * "One puzzle" beside it where there is room, and an opened door's animal
+	 * ("✓ Emperor penguin") stays in the list on a phone held sideways.
 	 */
-	.list.tab-ask .row {
+	.list.tab-ask .row,
+	.list.tab-calendar .row {
 		grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr);
 	}
 	/*
@@ -1492,7 +1526,8 @@
 		width: 100%;
 		max-width: 220px;
 	}
-	.bye kbd {
+	.bye kbd,
+	.back kbd {
 		margin-left: auto;
 	}
 	/* The heal's "+N", over the bar's numbers. */
@@ -1969,6 +2004,12 @@
 	 * side beside it keeps only the sum, the answer and "Correct!" (`done`).
 	 */
 	@media (max-height: 560px) {
+		.who.dock {
+			display: block;
+		}
+		.who.festive {
+			display: none;
+		}
 		.doctor {
 			gap: 8px;
 			padding-bottom: calc(8px + var(--safe-bottom));
