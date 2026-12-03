@@ -86,8 +86,13 @@ window.addEventListener('contextmenu', (e) => {
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 const authority = new LocalAuthority(authorityOptions(flags));
-// The calendar's day for the badges' days played, told now and whenever it turns.
-const days = new DayTeller((intent) => authority.dispatch(intent));
+// The calendar's day for the badges' days played and the druid's Christmas calendar, told now
+// and whenever it turns; `?day=` sets it, in a throwaway game.
+const day = flags.day;
+const days = new DayTeller(
+	(intent) => authority.dispatch(intent),
+	day === null ? undefined : () => day
+);
 const renderer = new GameRenderer(canvas);
 const keyboard = new Keyboard(window);
 // The lead walks behind the trainer: a view of the party and of the trainer's steps.
@@ -672,7 +677,8 @@ function offerAccount(): void {
  * The animal book's pictures (`render/portraits.ts`): while the book is open,
  * one a frame, for the first species seen or told about by the druid that has
  * none yet, so the book fills in as it opens and no frame stops to draw them
- * all at once; and on the druid's card, the animal he just told about. A
+ * all at once; and on the druid's card, the animal he just told about, or
+ * the one behind a calendar door. A
  * figure that cannot be drawn keeps its plain disc, and is not tried again;
  * while the WebGL context is lost nothing is drawn, and it is tried again.
  */
@@ -737,6 +743,7 @@ function frame(now: number) {
 		}
 		if (pause.open && pause.screen === 'book') drawPortrait([...game.seen, ...game.told]);
 		if (doctor.active && doctor.told !== null) drawPortrait([doctor.told]);
+		if (doctor.active && doctor.unveiled !== null) drawPortrait([doctor.unveiled.speciesId]);
 		renderer.render();
 	}
 	// A first arrival in a land waiting for its starter: the land's starters, when nothing else is up.

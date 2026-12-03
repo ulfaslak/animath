@@ -81,7 +81,14 @@ interface Flags {
 	 */
 	puzzle: PuzzlePreview | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands` or `?land=`: a throwaway game,
+	 * `?day=2026-12-24`: the kid's calendar says this day instead of
+	 * today, in a throwaway game, to look at the druid's Christmas calendar
+	 * on any day of the year. `null` without the switch, or with anything
+	 * but a date written `YYYY-MM-DD`.
+	 */
+	day: string | null;
+	/**
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=` or `?day=`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -98,6 +105,7 @@ export function readFlags(search: string): Flags {
 	const items = parseItems(params.get('items'));
 	const land = parseLand(params.get('land'));
 	const lands = params.has('lands') || land !== null;
+	const day = parseDay(params.get('day'));
 	return {
 		zoo,
 		puzzle: params.has('puzzle') ? parsePuzzlePreview(params.get('puzzle'), params.get('d')) : null,
@@ -110,6 +118,7 @@ export function readFlags(search: string): Flags {
 		items,
 		lands,
 		land,
+		day,
 		throwaway:
 			fresh ||
 			party !== null ||
@@ -117,7 +126,8 @@ export function readFlags(search: string): Flags {
 			tokens !== null ||
 			shop !== null ||
 			items !== null ||
-			lands
+			lands ||
+			day !== null
 	};
 }
 
@@ -137,6 +147,14 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		land: flags.land ?? undefined,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
+}
+
+/** `?day=`: a real date written `YYYY-MM-DD`, or null for anything else. */
+export function parseDay(text: string | null): string | null {
+	if (text === null || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+	const [year, month, date] = text.split('-').map(Number) as [number, number, number];
+	const at = new Date(Date.UTC(year, month - 1, date));
+	return at.getUTCMonth() === month - 1 && at.getUTCDate() === date ? text : null;
 }
 
 /** The land `?land=` names, or null for none or one this build lacks. */

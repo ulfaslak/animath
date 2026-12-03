@@ -1,4 +1,4 @@
-import { EMPTY_BOOK, tellSpecies, type AnimalBook } from '../animals/book.js';
+import { EMPTY_BOOK, hasSeen, seeSpecies, tellSpecies, type AnimalBook } from '../animals/book.js';
 import { getAnimal } from '../animals/catalog.js';
 import type { AnimalInstance } from '../animals/types.js';
 import { ITEM_IDS, isItemId, type ItemId } from '../items/catalog.js';
@@ -16,6 +16,7 @@ import { puzzleTopic } from '../puzzles/record.js';
 import { checkAnswer, generatePuzzle } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind } from '../puzzles/types.js';
 import { Rng, hashInts } from '../rng.js';
+import { DOORS, doorAnimal, doorDate, doorsOpen, doorsOpened, isDoorDate } from './calendar.js';
 import { canGoHome, needsHealing, validateParty } from './party.js';
 import { revealChoices } from './reveal.js';
 import { homeTokens, tokenPuzzle } from './tokens.js';
@@ -63,6 +64,12 @@ import type {
  *   animal costs a harder puzzle. Right, and he tells which it is (the book
  *   keeps it, `recordTold`). Wrong, and a different puzzle asks for the same
  *   animal.
+ * - Open a door of the Christmas calendar (`calendar.ts`) whose day has come
+ *   and that is not open yet: the doctor asks one puzzle at its animal's
+ *   `healingDifficulty(tier)`, of a kind its own attacks ask. Right, and the
+ *   door is open: he tells about the animal, and a kind the kid had not seen
+ *   is seen (the book keeps it, `recordObserved`). Wrong, and a different
+ *   puzzle asks for the same door.
  * - Backing out of any puzzle, picking something else, or leaving is always
  *   allowed, and nothing happens that was not answered.
  *
@@ -106,6 +113,13 @@ export interface DoctorVisitOptions {
 	 * druid's tip picks from it (`revealChoices`). Default: an empty one.
 	 */
 	book?: AnimalBook;
+	/**
+	 * The day on the kid's calendar, `YYYY-MM-DD` (the `day` intent): which
+	 * calendar doors are open (`doorsOpen`). Default null: none.
+	 */
+	today?: string | null;
+	/** The calendar doors opened, as their dates (`doorDate`). Default none. */
+	doors?: readonly string[];
 }
 
 /**
@@ -133,6 +147,10 @@ export function startDoctorVisit(
 	const unlocked = [...(options.unlocked ?? [FIRST_LAND])];
 	const open = [...(options.open ?? availableLands())];
 	const book = options.book ?? EMPTY_BOOK;
+	const doors = options.doors ?? [];
+	if (!Array.isArray(doors) || !doors.every(isDoorDate)) {
+		throw new Error('startDoctorVisit: doors must be a list of door dates');
+	}
 	const offer = surpriseLand({
 		here: land,
 		unlocked,
@@ -153,6 +171,8 @@ export function startDoctorVisit(
 		unlocked,
 		open,
 		book,
+		today: options.today ?? null,
+		doors: [...doors],
 		phase: offer ? { kind: 'offering', ...offer } : { kind: 'choose-patient' }
 	};
 }
@@ -191,6 +211,8 @@ export function applyDoctorIntent(
 			return flyTo(state, seed, intent.land);
 		case 'reveal':
 			return reveal(state, seed);
+		case 'open-door':
+			return openDoor(state, seed, intent.door);
 		case 'answer':
 			return answer(state, seed, intent.input);
 		case 'accept-offer':
@@ -292,7 +314,8 @@ function answer(state: DoctorState, seed: number, input: string): DoctorStep {
 		phase.kind !== 'handing-over' &&
 		phase.kind !== 'buying' &&
 		phase.kind !== 'paying-fare' &&
-		phase.kind !== 'revealing'
+		phase.kind !== 'revealing' &&
+		phase.kind !== 'opening-door'
 	) {
 		return reject(state, 'no-puzzle');
 	}
@@ -327,6 +350,8 @@ function answer(state: DoctorState, seed: number, input: string): DoctorStep {
 			return correct
 				? tell(state, phase.speciesId, judged)
 				: retryReveal(state, seed, phase, judged);
+		case 'opening-door':
+			return correct ? unveil(state, phase.door, judged) : retryDoor(state, seed, phase, judged);
 	}
 }
 
@@ -342,6 +367,26 @@ function reveal(state: DoctorState, seed: number): DoctorStep {
 	const puzzle = healingPuzzle(rng, speciesId);
 	return accept(state, { kind: 'revealing', speciesId, puzzle }, [
 		{ type: 'reveal-shown', puzzle }
+	]);
+}
+
+/**
+ * A door of the Christmas calendar: one whose day has come (`doorsOpen`) and
+ * not opened yet this year, and the puzzle its animal asks, at its healing
+ * difficulty.
+ */
+function openDoor(state: DoctorState, seed: number, door: number): DoctorStep {
+	const open = doorsOpen(state.today);
+	if (!Number.isInteger(door) || door < 1 || door > DOORS || open === 0) {
+		return reject(state, 'no-such-door');
+	}
+	if (door > open) return reject(state, 'door-not-yet');
+	if (doorsOpened(state.doors, state.today).includes(door)) {
+		return reject(state, 'door-already-open');
+	}
+	const puzzle = healingPuzzle(rngFor(seed, state), doorAnimal(door));
+	return accept(state, { kind: 'opening-door', door, puzzle }, [
+		{ type: 'door-shown', door, puzzle }
 	]);
 }
 
@@ -465,6 +510,39 @@ function tell(state: DoctorState, speciesId: string, judged: DoctorEvent): Docto
 	});
 }
 
+/** A wrong answer behind a calendar door: the same door, a different puzzle. */
+function retryDoor(
+	state: DoctorState,
+	seed: number,
+	phase: Extract<DoctorPhase, { kind: 'opening-door' }>,
+	judged: DoctorEvent
+): DoctorStep {
+	const { door } = phase;
+	const puzzle = healingPuzzle(rngFor(seed, state), doorAnimal(door), phase.puzzle.prompt);
+	return accept(state, { kind: 'opening-door', door, puzzle }, [
+		judged,
+		{ type: 'door-shown', door, puzzle }
+	]);
+}
+
+/**
+ * A calendar door's puzzle is solved: the door is open for good this year,
+ * the druid tells about its animal, and a kind not seen before is seen.
+ */
+function unveil(state: DoctorState, door: number, judged: DoctorEvent): DoctorStep {
+	const speciesId = doorAnimal(door);
+	const observed = !hasSeen(state.book, speciesId);
+	return accept(
+		state,
+		{ kind: 'choose-patient' },
+		[judged, { type: 'door-opened', door, speciesId, observed }],
+		{
+			doors: [...state.doors, doorDate(state.today!, door)],
+			book: seeSpecies(state.book, speciesId)
+		}
+	);
+}
+
 /** The fare is paid: off they fly, and the visit is over. */
 function depart(state: DoctorState, land: LandId, judged: DoctorEvent): DoctorStep {
 	return accept(state, { kind: 'ended' }, [judged, { type: 'flew', land }, { type: 'ended' }]);
@@ -496,7 +574,7 @@ function accept(
 	state: DoctorState,
 	phase: DoctorPhase,
 	events: DoctorEvent[],
-	changes: Partial<Pick<DoctorState, 'party' | 'tokens' | 'items' | 'book'>> = {}
+	changes: Partial<Pick<DoctorState, 'party' | 'tokens' | 'items' | 'book' | 'doors'>> = {}
 ): DoctorStep {
 	return { state: { ...state, ...changes, step: state.step + 1, phase }, events };
 }

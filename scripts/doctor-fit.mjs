@@ -34,8 +34,10 @@
  * only between words; the paraglider's price (the priciest tool); balances and
  * rewards of four and five digits (a hand-over of 999 bears brings 29,970);
  * each beat after a right answer, when the doctor's lines are longest, and
- * the reward after a picture puzzle of each kind, beside the list; and
- * the tabs' own sides with every line they can show at once.
+ * the reward after a picture puzzle of each kind, beside the list;
+ * the tabs' own sides with every line they can show at once; all five
+ * tabs at once (the Fly tab too); and the Christmas calendar's doors on the
+ * ask tab, their puzzles and the animal behind a door with the longest fact.
  */
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -164,6 +166,33 @@ const told = (speciesId, land, party = TEAM) => ({
 	find: { kind: 'reveal' },
 	line: { say: 'told', speciesId, land }
 });
+/** Christmas Eve: every door of the calendar open, its 24 rows on the ask tab. */
+const DECEMBER = { doorsOpen: 24, todaysDoor: 24 };
+/** A Christmas calendar door's puzzle (December), the story over it. */
+const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
+	party: TEAM,
+	tab: 'ask',
+	...DECEMBER,
+	screen: 'puzzle',
+	door: n,
+	puzzle: { ...sum(prompt, answer, kind), difficulty },
+	input: String(answer),
+	find: { kind: 'door', door: n },
+	line: { say: 'doorCount', door: n }
+});
+/** The animal behind a door just opened (or opened again), with its fact and what the book says. */
+const unveiled = (n, speciesId, observed = true, more = {}) => ({
+	party: TEAM,
+	tab: 'ask',
+	...DECEMBER,
+	screen: 'told',
+	doorsOpened: [n],
+	unveiled: { door: n, speciesId, observed },
+	find: { kind: 'door', door: n },
+	line: { say: observed ? 'doorOpened' : 'doorAgain', door: n, speciesId },
+	...more
+});
+const UP_TO = (n) => Array.from({ length: n }, (_, i) => i + 1);
 /** The puzzle with its hint up (H, or the Hint button): the hint between the sum and the answer. */
 const hinted = (s) => ({ ...s, hinted: true });
 const right = (s, reward = {}) => ({ ...s, screen: 'busy', judged: { correct: true }, ...reward });
@@ -363,6 +392,65 @@ const STATES = {
 	'ask-told-big': told('stag-beetle', 'nordland', [
 		{ id: 'n1', speciesId: 'bear', hp: 100, nickname: 'WWWWWWWWWWWWWWWW' }
 	]),
+	// The Christmas calendar: today's door, one waiting with its cost, one whose day is far off,
+	// and one opened, under the longest names; its puzzles; the animal behind a door with the
+	// longest facts and the most lines under them.
+	'calendar-list-today': {
+		party: TEAM,
+		tab: 'ask',
+		...DECEMBER,
+		screen: 'list',
+		doorsOpened: UP_TO(20),
+		find: { kind: 'door', door: 24 },
+		line: { say: 'calendarIntro' }
+	},
+	'calendar-list-waiting': {
+		party: TEAM,
+		tab: 'ask',
+		...DECEMBER,
+		screen: 'list',
+		doorsOpen: 17,
+		todaysDoor: 17,
+		doorsOpened: [1, 2],
+		find: { kind: 'door', door: 9 },
+		line: { say: 'calendarIntro' }
+	},
+	'calendar-list-later': {
+		party: TEAM,
+		tab: 'ask',
+		...DECEMBER,
+		screen: 'list',
+		doorsOpen: 3,
+		todaysDoor: 3,
+		find: { kind: 'door', door: 24 },
+		line: { say: 'doorNotYet', door: 24 }
+	},
+	'calendar-list-opened': {
+		party: TEAM,
+		tab: 'ask',
+		...DECEMBER,
+		screen: 'list',
+		doorsOpened: UP_TO(24),
+		find: { kind: 'door', door: 20 },
+		line: { say: 'askIntro' }
+	},
+	'calendar-puzzle': door(22, '1620 ÷ 18 = ?', 90),
+	'calendar-picture': door(22, 'barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart', 3),
+	'calendar-units': door(23, 'units(1, 3, 3, 55)', 235, 'units', 8),
+	'calendar-blocks': door(22, 'blocks(0, 6, 5, 6)', 180, 'blocks', 8),
+	'calendar-correct': right(door(22, '1620 ÷ 18 = ?', 90)),
+	// The longest fact, new in the book, and where to look for it here.
+	'calendar-fact-fox': unveiled(13, 'fox'),
+	// A bird: new, where to look, and that it may follow the paraglider.
+	'calendar-fact-robin': unveiled(1, 'robin'),
+	// The Arctic's, met from Nordland with the Arctic locked: the land it lives in.
+	'calendar-fact-puffin': unveiled(4, 'puffin'),
+	// At the Arctic's tent: met two ways and big, the most lines a calendar animal gets.
+	'calendar-fact-shark': unveiled(20, 'greenland-shark', true, {
+		land: 'arctic',
+		unlocked: ['nordland', 'arctic']
+	}),
+	'calendar-fact-again': unveiled(24, 'reindeer', false),
 	'shop-list': {
 		party: TEAM,
 		tab: 'shop',
@@ -437,13 +525,23 @@ function show(state) {
 		bought: null,
 		shake: null,
 		revealing: false,
-		told: null
+		told: null,
+		// In Nordland with the Arctic to fly to: the Fly tab shows, every tab a kid sees, the
+		// strip at its widest. Not December: the ask tab lists no calendar doors.
+		land: 'nordland',
+		unlocked: ['nordland'],
+		lands: ['arctic'],
+		doorsOpen: 0,
+		todaysDoor: null,
+		doorsOpened: [],
+		door: null,
+		unveiled: null
 	};
 	for (const [key, value] of Object.entries({ ...blank, ...state })) {
 		if (key !== 'find') doctor[key] = structuredClone(value);
 	}
 	if (state.find) {
-		const rows = tabRows(doctor.tab, doctor.party, doctor.shop);
+		const rows = tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen);
 		const at = rows.findIndex((row) => Object.entries(state.find).every(([k, v]) => row[k] === v));
 		doctor.cursor = Math.max(0, at);
 	}
@@ -565,6 +663,11 @@ function measure(safe) {
 			}
 		}
 	}
+	// Ask's rows never cut their names (an animal's name on Heal or Set free gives way by design).
+	for (const el of card.querySelectorAll('.list.tab-ask .label')) {
+		if (shown(el) && el.scrollWidth > el.clientWidth + 0.5)
+			out.push(`${name(el)} cut (${el.scrollWidth - el.clientWidth} px)`);
+	}
 	// The right-hand side's pieces apart, and their words inside it.
 	const side = card.querySelector('.card.puzzle');
 	if (side) {
@@ -640,6 +743,19 @@ function measure(safe) {
 				out.push(`the doctor's line runs under ${name(other)}`);
 		}
 		if (lines.some((r) => !inside(r, rect(talk)))) out.push(`the doctor's line leaves its card`);
+	}
+	// The tab strip: the room its tabs take at their narrowest, of the room it has.
+	const strip = card.querySelector('.tabs');
+	if (strip) {
+		const tabs = [...strip.querySelectorAll('.tab')];
+		const gap = parseFloat(getComputedStyle(strip).columnGap) || 0;
+		const least =
+			tabs.reduce(
+				(sum, tab) => sum + tab.scrollWidth + parseFloat(getComputedStyle(tab).marginLeft),
+				0
+			) +
+			gap * (tabs.length - 1);
+		info.tabs = `${Math.round(least)}/${Math.round(strip.clientWidth)}`;
 	}
 	return { flags: [...new Set(out)], info };
 }

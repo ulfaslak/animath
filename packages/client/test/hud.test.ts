@@ -149,6 +149,8 @@ describe('the explore message line', () => {
 				unlocked: ['nordland'],
 				open: ['nordland' as const],
 				book: EMPTY_BOOK,
+				today: null,
+				doors: [],
 				phase: { kind: 'ended' as const }
 			});
 			hud.apply({ type: 'doctor-visit-started', visit: 1, state: state(before) });
@@ -222,6 +224,8 @@ describe('the explore message line', () => {
 				unlocked: ['nordland'],
 				open: ['nordland'],
 				book: EMPTY_BOOK,
+				today: null,
+				doors: [],
 				phase: { kind: 'ended' }
 			}
 		});

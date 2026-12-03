@@ -18,7 +18,9 @@ import type { AnimalInstance, AnimalSpec } from './types.js';
  * moment the battle starts (`recordBattle`), and caught when a leash throw
  * lands (the same call, with the step's events); every animal in the party is
  * caught, the starter first (`recordParty`); a species is set free when one of
- * its kind goes home from the druid's (`recordWentHome`). Nothing else records: a friendly
+ * its kind goes home from the druid's (`recordWentHome`); and the animal behind
+ * a door of the druid's Christmas calendar is seen once the door opens
+ * (`recordObserved`). Nothing else records: a friendly
  * match changes nothing in a game but the puzzles solved ([[DECISIONS]]
  * § Multiplayer), and watching another player's battle from outside is not
  * the kid's own battle.
@@ -29,8 +31,9 @@ import type { AnimalInstance, AnimalSpec } from './types.js';
  */
 export interface AnimalBook {
 	/**
-	 * Every species seen, each once, in the order first seen. Every caught
-	 * species is in here too: catching one is seeing it.
+	 * Every species seen, each once, in the order first seen: met in a wild
+	 * battle, or behind a calendar door the kid opened. Every caught species
+	 * is in here too: catching one is seeing it.
 	 */
 	readonly seen: readonly string[];
 	/** Every species caught, each once, in the order first caught: the starter first. */
@@ -208,6 +211,18 @@ export function recordWentHome(book: AnimalBook, events: readonly DoctorEvent[])
 export function recordTold(book: AnimalBook, events: readonly DoctorEvent[]): AnimalBook {
 	let next = book;
 	for (const e of events) if (e.type === 'revealed') next = tellSpecies(next, e.speciesId);
+	return next;
+}
+
+/**
+ * `book` after a step of a doctor visit, given the step's events: the animal
+ * behind a calendar door just opened (`door-opened`, which the reducer emits
+ * only on a right answer to the door's puzzle) is seen. The authority calls
+ * it with each accepted step's events. The very same book when nothing is new.
+ */
+export function recordObserved(book: AnimalBook, events: readonly DoctorEvent[]): AnimalBook {
+	let next = book;
+	for (const e of events) if (e.type === 'door-opened') next = seeSpecies(next, e.speciesId);
 	return next;
 }
 
