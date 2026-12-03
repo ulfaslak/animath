@@ -30,23 +30,27 @@
 	aria-label={t('doctor.calendar.button')}
 	{@attach unfocusable}
 >
-	<span class="face">
-		<svg class="tree" viewBox="0 0 24 28" aria-hidden="true">
-			<path class="needles" d="M12 4 20 15h-3.5l5 7.5H2.5l5-7.5H4Z" />
-			<rect class="trunk" x="10" y="22.5" width="4" height="4" rx="1" />
-			<path
-				class="star"
-				d="m12 0 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 6.2 9.5 7.6l.6-2.8L8 2.9l2.8-.3Z"
-			/>
-			<circle class="bauble" cx="9" cy="17.5" r="1.4" />
-			<circle class="bauble" cx="15.5" cy="19.5" r="1.4" />
-			<circle class="bauble" cx="12" cy="12" r="1.2" />
-		</svg>
-		{#if !docked}<span class="word">{t('doctor.calendar.button')}</span>{/if}
-		{#if !docked && !touch.on}<kbd>{t('doctor.calendar.key')}</kbd>{/if}
-		<span class="sheen" aria-hidden="true"></span>
+	<!-- The face and its bubble together: the bubble sits on the face, wherever the button's
+	     edge is (on touch the docked one reaches a finger's width round its face). -->
+	<span class="pill">
+		<span class="face">
+			<svg class="tree" viewBox="0 0 24 28" aria-hidden="true">
+				<path class="needles" d="M12 4 20 15h-3.5l5 7.5H2.5l5-7.5H4Z" />
+				<rect class="trunk" x="10" y="22.5" width="4" height="4" rx="1" />
+				<path
+					class="star"
+					d="m12 0 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 6.2 9.5 7.6l.6-2.8L8 2.9l2.8-.3Z"
+				/>
+				<circle class="bauble" cx="9" cy="17.5" r="1.4" />
+				<circle class="bauble" cx="15.5" cy="19.5" r="1.4" />
+				<circle class="bauble" cx="12" cy="12" r="1.2" />
+			</svg>
+			{#if !docked}<span class="word">{t('doctor.calendar.button')}</span>{/if}
+			{#if !docked && !touch.on}<kbd>{t('doctor.calendar.key')}</kbd>{/if}
+			<span class="sheen" aria-hidden="true"></span>
+		</span>
+		{#if waiting > 0}<span class="count">{waiting}</span>{/if}
 	</span>
-	{#if waiting > 0}<span class="count">{waiting}</span>{/if}
 	{#if !docked}
 		<svg class="sparkle one" viewBox="0 0 10 10" aria-hidden="true"
 			><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" /></svg
@@ -77,6 +81,10 @@
 		color: white;
 		cursor: pointer;
 		animation: bob 2.4s ease-in-out infinite;
+	}
+	.pill {
+		position: relative;
+		display: block;
 	}
 	.face {
 		position: relative;
@@ -220,8 +228,8 @@
 		height: 23px;
 	}
 	.docked .count {
-		top: -8px;
-		right: -10px;
+		top: -6px;
+		right: -9px;
 		min-width: 22px;
 		height: 22px;
 		font-size: 16px;
