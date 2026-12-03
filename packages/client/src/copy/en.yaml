@@ -1837,6 +1837,45 @@ doctor:
     toldKeys: Enter or Esc to go back
     keys: ↑ ↓ choose · ← → tabs · Enter ask · Esc bye
     touch: Tap the row to ask
+  # The Christmas calendar (December only): 24 doors, one for each day from 1 to 24 December,
+  # with an animal behind each. One puzzle opens a door whose day has come (a door missed on its
+  # day can be opened on any later day in December); then the druid tells something amazing about
+  # the animal (facts.*). {door} is a door's number, which is its day in December; {animal} the
+  # animal behind it.
+  calendar:
+    # In December the calendar's 24 doors are rows on the ask tab, under the druid's tip. What
+    # the druid says on the tab while a door whose day has come is still shut.
+    intro: Merry Christmas! Solve a puzzle, and open a door of my calendar!
+    # The druid's line when a door whose day has not come is picked.
+    notYet: This door opens on {door} December. Come back then!
+    # The door's puzzle is up, and over it.
+    count: Solve this, and door {door} opens!
+    story: Door {door}! One puzzle opens it.
+    # After a right answer: the animal behind it comes up.
+    opened: Door {door} is open! Did you know this about {animal.the}?
+    # A door opened before, picked again: the same animal comes up, with no puzzle.
+    again: Behind door {door} is {animal.a}. Do you remember?
+    # A door's row (as the right-hand side's title, "Door {door}"), and at its right the animal
+    # behind it once open, "Today!" on today's door, or what it costs.
+    today: Today!
+    cost: One puzzle
+    # The right-hand side, about the highlighted door, under its title (the row's own words).
+    title: Door {door}
+    how: Solve one puzzle to open it. Behind it is an animal, and something amazing about it!
+    later: This door opens on {door} December.
+    behind: You opened it! Behind it is {animal.a}.
+    # How many doors the kid has opened this year.
+    tally:
+      one: '{count} door opened'
+      other: '{count} doors opened'
+    keys: ↑ ↓ choose · ← → tabs · Enter open · Esc bye
+    touch: Tap a door to open it
+    # Under the fact, once a door is open: the kid caught the animal already; it is new in the
+    # animal book (it counts as seen now); or it lives in another land ({land}, as a sentence
+    # names it: lands.*.inLine). Where to look for it here follows (where.*).
+    caught: You have caught {animal.a} already!
+    observed: New in your animal book!
+    meetIn: You can meet {animal.a} in {land}!
   # The last row of the list, and its key.
   bye: Bye
   byeKey: Esc
@@ -2793,6 +2832,33 @@ about:
   elephant-seal: 'It has a floppy nose like a little elephant trunk. It can hold its breath for over an hour!'
   blue-whale: 'It is blue-grey with pale spots. It is the biggest animal that has ever lived!'
   leopard-seal: 'It has spots like a leopard and a big wide mouth. It sings long songs under water.'
+# Something amazing about the animal behind each door of the druid's Christmas calendar
+# (doctor.calendar), true of the real animal, and never what about.* says already.
+facts:
+  robin: 'It likes to follow a gardener who is digging. It hops up close to snap up the worms the spade turns over!'
+  arctic-fox: 'It has fur under its paws, like warm socks, so its feet stay warm on the ice.'
+  hedgehog: 'It sleeps all winter. Then its heart beats only about 20 times a minute, instead of about 190!'
+  puffin: 'Its beak is only bright orange in spring and summer. In winter the bright outside comes off, and the beak is dull and grey.'
+  squirrel: 'It hides nuts all over for the winter, and forgets where some of them are. The forgotten nuts can grow into new trees!'
+  arctic-hare: 'It can run at 60 kilometres an hour. That is faster than a car may drive in town!'
+  starfish: 'It has a tiny eye at the tip of each arm! The eyes only see blurry shapes, but that is enough to find its way.'
+  arctic-tern: 'It goes from summer in the far north to summer in the far south. So it sees more daylight than any other animal!'
+  stoat: 'It can do a wild, jumpy dance. Rabbits stop and stare at it, and then the stoat pounces!'
+  icefish: 'Its body makes its own antifreeze, so it never freezes, even in sea water colder than zero degrees!'
+  beaver: 'It has see-through eyelids, like swimming goggles, so it can see under water. It can hold its breath for 15 minutes!'
+  snowy-owl: 'Its feet are covered in thick feathers, like fluffy slippers. They keep its toes warm in the snow.'
+  fox: 'When it jumps on a mouse under the snow, it most often jumps towards the north-east. Scientists think it can feel which way north is, like a compass!'
+  emperor-penguin: 'In winter storms, thousands of them huddle close together. They take turns to stand in the warm middle!'
+  tawny-owl: 'When you hear "twit-twoo" at night, it is often two owls talking. One calls "twit", and the other answers "twoo"!'
+  beluga: 'It can turn its head and nod, which most whales cannot do. The bones in its neck are not stuck together.'
+  wild-boar: 'It loves a mud bath! The mud keeps it cool and gets rid of the bugs on its skin.'
+  narwhal: 'It can dive 1,500 metres down into the dark sea. That is deeper than four Eiffel Towers on top of each other!'
+  octopus: 'It has three hearts! And it can taste things just by touching them with its arms.'
+  greenland-shark: 'It swims very slowly, only about one kilometre an hour. You walk four times as fast!'
+  wolf: 'In 2012, wild wolves came back to Denmark. Before that, there had been none there for about 200 years!'
+  polar-bear: 'Its fur is not really white! Each hair is see-through and hollow, and only looks white in the light.'
+  bear: 'All winter long in its den, it does not eat, drink or even go to the toilet. Not once!'
+  reindeer: 'Its eyes change colour! They are golden in summer and turn deep blue in winter, to see better in the long, dark nights.'
 puzzles:
   # "My puzzles": every kind of puzzle, with how many of it the kid has
   # solved. Never how many they tried or missed. The pause menu's row (on the
