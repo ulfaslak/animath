@@ -279,7 +279,10 @@ export const DOCTOR_COLORS = {
 	// The campfire under the pot: the fire's amber, the UI accent and warn gold, all in the game.
 	flame: COLORS.fire,
 	flameHot: 0xff9f43,
-	flameGold: 0xf5b83d
+	flameGold: 0xf5b83d,
+	// His Christmas hat, 1 to 27 December: a Santa red, its fur brim and bobble a warm white.
+	santa: 0xd63a3a,
+	fur: 0xfff4e6
 } as const;
 
 /** Trees grow only in the forest: three dark greens, mixed at random, so it reads as deep woods. */

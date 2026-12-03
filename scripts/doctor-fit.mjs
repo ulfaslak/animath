@@ -36,8 +36,12 @@
  * each beat after a right answer, when the doctor's lines are longest, and
  * the reward after a picture puzzle of each kind, beside the list;
  * the tabs' own sides with every line they can show at once; all five
- * tabs at once (the Fly tab too); and the Christmas calendar's doors on the
- * ask tab, their puzzles and the animal behind a door with the longest fact.
+ * tabs at once (the Fly tab too); the Christmas calendar's own card, its
+ * doors, their puzzles and the animal behind a door with the longest fact;
+ * and the busiest of the tabs' screens again with the Christmas button up
+ * (`xmas-*`, 1 to 27 December), "24" doors waiting in its bubble: floating
+ * in the middle of the world over the card, clear of it, or on a phone held
+ * sideways docked in the druid's name's place, his line kept off it.
  */
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -166,12 +170,12 @@ const told = (speciesId, land, party = TEAM) => ({
 	find: { kind: 'reveal' },
 	line: { say: 'told', speciesId, land }
 });
-/** Christmas Eve: every door of the calendar open, its 24 rows on the ask tab. */
+/** Christmas Eve: every door of the calendar open, its 24 rows on its own card. */
 const DECEMBER = { doorsOpen: 24, todaysDoor: 24 };
 /** A Christmas calendar door's puzzle (December), the story over it. */
 const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
 	party: TEAM,
-	tab: 'ask',
+	tab: 'calendar',
 	...DECEMBER,
 	screen: 'puzzle',
 	door: n,
@@ -183,7 +187,7 @@ const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
 /** The animal behind a door just opened (or opened again), with its fact and what the book says. */
 const unveiled = (n, speciesId, observed = true, more = {}) => ({
 	party: TEAM,
-	tab: 'ask',
+	tab: 'calendar',
 	...DECEMBER,
 	screen: 'told',
 	doorsOpened: [n],
@@ -397,7 +401,7 @@ const STATES = {
 	// longest facts and the most lines under them.
 	'calendar-list-today': {
 		party: TEAM,
-		tab: 'ask',
+		tab: 'calendar',
 		...DECEMBER,
 		screen: 'list',
 		doorsOpened: UP_TO(20),
@@ -406,7 +410,7 @@ const STATES = {
 	},
 	'calendar-list-waiting': {
 		party: TEAM,
-		tab: 'ask',
+		tab: 'calendar',
 		...DECEMBER,
 		screen: 'list',
 		doorsOpen: 17,
@@ -417,7 +421,7 @@ const STATES = {
 	},
 	'calendar-list-later': {
 		party: TEAM,
-		tab: 'ask',
+		tab: 'calendar',
 		...DECEMBER,
 		screen: 'list',
 		doorsOpen: 3,
@@ -427,12 +431,12 @@ const STATES = {
 	},
 	'calendar-list-opened': {
 		party: TEAM,
-		tab: 'ask',
+		tab: 'calendar',
 		...DECEMBER,
 		screen: 'list',
 		doorsOpened: UP_TO(24),
 		find: { kind: 'door', door: 20 },
-		line: { say: 'askIntro' }
+		line: { say: 'calendarDone', all: true }
 	},
 	'calendar-puzzle': door(22, '1620 ÷ 18 = ?', 90),
 	'calendar-picture': door(22, 'barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart', 3),
@@ -498,6 +502,32 @@ const STATES = {
 	})
 };
 
+/**
+ * The busiest screens of each tab again on Christmas Eve, no door opened yet:
+ * the Christmas button up, "24" in its bubble (its widest), and on a phone
+ * held sideways in the druid's name's place, beside his longest lines.
+ */
+for (const name of [
+	'heal-list',
+	'heal-allfit',
+	'heal-puzzle-seq',
+	'heal-barchart',
+	'heal-units',
+	'heal-reward',
+	'home-list',
+	'home-sum-big',
+	'home-tokens-big',
+	'ask-list',
+	'ask-picture',
+	'ask-told-shark',
+	'ask-told-big',
+	'shop-list',
+	'shop-sum-richer',
+	'shop-bought-rich'
+]) {
+	STATES[`xmas-${name}`] = { ...STATES[name], ...DECEMBER, doorsOpened: [] };
+}
+
 /** Fill the open card, field by field as the controller does, leaving it mounted between states. */
 function show(state) {
 	const { doctor, tabRows } = window.__doctor;
@@ -527,7 +557,7 @@ function show(state) {
 		revealing: false,
 		told: null,
 		// In Nordland with the Arctic to fly to: the Fly tab shows, every tab a kid sees, the
-		// strip at its widest. Not December: the ask tab lists no calendar doors.
+		// strip at its widest. Not 1 to 27 December: no Christmas button, no calendar.
 		land: 'nordland',
 		unlocked: ['nordland'],
 		lands: ['arctic'],
@@ -541,7 +571,7 @@ function show(state) {
 		if (key !== 'find') doctor[key] = structuredClone(value);
 	}
 	if (state.find) {
-		const rows = tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen);
+		const rows = tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands);
 		const at = rows.findIndex((row) => Object.entries(state.find).every(([k, v]) => row[k] === v));
 		doctor.cursor = Math.max(0, at);
 	}
@@ -629,6 +659,7 @@ function measure(safe) {
 		for (const el of part.querySelectorAll('*')) {
 			if (list && list !== el && list.contains(el)) continue;
 			if (el.closest('.token-pop, .heal, .sparkles')) continue; // pops that rise over their place
+			if (el.closest('.sheen')) continue; // the Christmas button's shine, clipped by its face
 			if (!shown(el)) continue;
 			const r = rect(el);
 			if (r.width < 0.5 || r.height < 0.5) continue;
@@ -637,7 +668,7 @@ function measure(safe) {
 	}
 	// Every button whole, in its card and the safe area, and nothing over it.
 	for (const b of card.querySelectorAll(
-		'.back, .hint-button, .pad .key, .tab, .choice, .footer .row'
+		'.back, .hint-button, .pad .key, .tab, .choice, .footer .row, .talk .xmas'
 	)) {
 		if (!shown(b)) continue;
 		const r = rect(b);
@@ -663,8 +694,9 @@ function measure(safe) {
 			}
 		}
 	}
-	// Ask's rows never cut their names (an animal's name on Heal or Set free gives way by design).
-	for (const el of card.querySelectorAll('.list.tab-ask .label')) {
+	// Ask's and the calendar's rows never cut their names (an animal's name on Heal or Set free
+	// gives way by design).
+	for (const el of card.querySelectorAll('.list.tab-ask .label, .list.tab-calendar .label')) {
 		if (shown(el) && el.scrollWidth > el.clientWidth + 0.5)
 			out.push(`${name(el)} cut (${el.scrollWidth - el.clientWidth} px)`);
 	}
@@ -738,11 +770,37 @@ function measure(safe) {
 			: talk.classList.contains('crowded')
 				? 'crowded'
 				: '';
-		for (const other of talk.querySelectorAll('.who, .purse')) {
-			if (lines.some((r) => over(r, rect(other))))
+		for (const other of talk.querySelectorAll('.who, .purse, .xmas .count')) {
+			if (shown(other) && lines.some((r) => over(r, rect(other))))
 				out.push(`the doctor's line runs under ${name(other)}`);
 		}
 		if (lines.some((r) => !inside(r, rect(talk)))) out.push(`the doctor's line leaves its card`);
+	}
+	// The Christmas button, its bubble and its stars on the screen's safe area; floating, clear
+	// of the card under it, with nothing over its face; docked, its bubble in the talk card.
+	for (const b of document.querySelectorAll('.xmas')) {
+		if (!shown(b)) continue;
+		const docked = b.classList.contains('docked');
+		const face = rect(b.querySelector('.face'));
+		for (const el of [b.querySelector('.face'), ...b.querySelectorAll('.count, .sparkle')]) {
+			if (!el || !shown(el)) continue;
+			const r = rect(el);
+			if (!inside(r, area)) out.push(`christmas ${name(el)} off the safe area (${past(r, area)})`);
+			if (docked && !inside(r, rect(b.closest('.card'))))
+				out.push(
+					`christmas ${name(el)} leaves the talk card (${past(r, rect(b.closest('.card')))})`
+				);
+		}
+		if (docked) continue;
+		const top = Math.min(...[...card.children].filter(shown).map((c) => rect(c).top));
+		info.xmas = Math.round(top - face.bottom);
+		if (face.bottom > top - tol)
+			out.push(`christmas button over the card (${(face.bottom - top).toFixed(1)} px)`);
+		const hit = document.elementFromPoint(
+			(face.left + face.right) / 2,
+			(face.top + face.bottom) / 2
+		);
+		if (!hit || !b.contains(hit)) out.push(`christmas button covered by ${name(hit)}`);
 	}
 	// The tab strip: the room its tabs take at their narrowest, of the room it has.
 	const strip = card.querySelector('.tabs');

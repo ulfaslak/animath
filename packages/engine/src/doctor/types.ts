@@ -25,10 +25,10 @@ import type { Puzzle, PuzzleKind, PuzzleTopic } from '../puzzles/types.js';
  * - **Asking about an animal.** The druid tells the kid about an animal of
  *   the land they have not caught yet (`revealChoices`), once they solve a
  *   puzzle at that animal's healing difficulty. A wrong answer asks another.
- * - **The Christmas calendar.** In December the kid opens a door of the
- *   druid's calendar (`calendar.ts`) whose day has come, once they solve a
- *   puzzle at its animal's healing difficulty; he tells a fact about the
- *   animal, and the book has it seen. A wrong answer asks another.
+ * - **The Christmas calendar.** From 1 to 27 December the kid opens a door
+ *   of the druid's calendar (`calendar.ts`) whose day has come, once they
+ *   solve a puzzle at its animal's healing difficulty; he tells a fact about
+ *   the animal, and the book has it seen. A wrong answer asks another.
  * A hand-over and a purchase each complete only when the player works out
  * the tokens they will have afterwards; a wrong answer asks the same sum
  * again. Nothing is lost by backing out, picking something else or leaving.

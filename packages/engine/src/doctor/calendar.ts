@@ -3,8 +3,8 @@ import { isTallyDay } from '../badges/tally.js';
 /**
  * The druid's Christmas calendar ([[PRODUCT]] §4 "The Christmas calendar"):
  * 24 doors, one for each day from 1 December to Christmas Eve, each with an
- * animal behind it. A door opens on its own day or any day after it in
- * December, so a kid who missed a day catches up, for one puzzle at that
+ * animal behind it. A door opens on its own day or any day after it up to
+ * 27 December (`LAST_DAY`), so a kid who missed a day catches up, for one puzzle at that
  * animal's healing difficulty; then the druid tells a fact about the animal
  * (the words are the client's), and a kind the kid had not seen goes in the
  * animal book as seen.
@@ -54,17 +54,29 @@ export const DOORS = CALENDAR.length;
 const DECEMBER = '12';
 
 /**
- * The doors open on `today` (`YYYY-MM-DD`, the kid's calendar): in December,
- * every door up to today's, all 24 from Christmas Eve on; none in any other
- * month, nor before the host has told the day (null).
+ * The last day of December the calendar is up: the doors, the druid's
+ * Christmas hat and the button that opens the calendar all go after it, and
+ * come back on 1 December.
+ */
+export const LAST_DAY = 27;
+
+/**
+ * The doors open on `today` (`YYYY-MM-DD`, the kid's calendar): from
+ * 1 December, every door up to today's, all 24 from Christmas Eve to
+ * `LAST_DAY`; none on any other day, nor before the host has told the day
+ * (null).
  */
 export function doorsOpen(today: string | null): number {
 	if (!isTallyDay(today) || today.slice(5, 7) !== DECEMBER) return 0;
 	const day = Number(today.slice(8, 10));
-	return Math.max(0, Math.min(DOORS, day));
+	return day > LAST_DAY ? 0 : Math.max(0, Math.min(DOORS, day));
 }
 
-/** Whether the calendar is up on `today`: some door is open. */
+/**
+ * Whether the calendar is up on `today` (1 to `LAST_DAY` December): some
+ * door is open, the druid wears his Christmas hat and his card has the
+ * calendar's button.
+ */
 export function calendarUp(today: string | null): boolean {
 	return doorsOpen(today) > 0;
 }

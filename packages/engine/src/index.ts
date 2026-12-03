@@ -189,6 +189,7 @@ export { bestLead, meetingPlaces, revealChoices } from './doctor/reveal.js';
 export {
 	CALENDAR,
 	DOORS,
+	LAST_DAY,
 	calendarUp,
 	doorAnimal,
 	doorDate,

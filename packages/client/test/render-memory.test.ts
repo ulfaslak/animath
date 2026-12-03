@@ -19,6 +19,7 @@ import { BattleScene } from '../src/render/battle-scene';
 import { GLOW_MATERIAL } from '../src/render/campfire';
 import { ChunkRing, SHOWN_RADIUS } from '../src/render/chunks';
 import { ClearingEffects } from '../src/render/clearing';
+import { dressDruids } from '../src/render/doctor';
 import { Follower, SWIM_DEPTH } from '../src/render/follower';
 import { forgetShapes } from '../src/render/merge';
 import { PortraitStudio, type PortraitRenderer } from '../src/render/portraits';
@@ -214,11 +215,21 @@ describe('the chunks around the player', () => {
 			ring.update(p);
 			ring.finish();
 			ring.forEachDoctor((doctor) => tents.add(doctor));
-			parent.traverse((o) => {
-				if (!(o instanceof THREE.Mesh)) return;
-				if (SHARED_GEOMETRIES.has(o.geometry)) shared.add(o.geometry);
-				else (o.material === GLOW_MATERIAL ? glows : own).add(o.geometry);
-			});
+			const look = () =>
+				parent.traverse((o) => {
+					if (!(o instanceof THREE.Mesh)) return;
+					if (SHARED_GEOMETRIES.has(o.geometry)) shared.add(o.geometry);
+					else (o.material === GLOW_MATERIAL ? glows : own).add(o.geometry);
+				});
+			look();
+			// And with the druids in their Christmas hats (1 to 27 December): shared shapes too.
+			dressDruids(true);
+			try {
+				ring.forEachDoctor((doctor) => doctor.animate(1, null, null, false));
+				look();
+			} finally {
+				dressDruids(false);
+			}
 		}
 		expect([...own].map((g) => g.type)).toEqual([]);
 		// One glow a tent, and never one without: `disposeChunkGroup` frees it with its chunk.

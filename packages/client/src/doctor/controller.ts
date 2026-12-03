@@ -4,6 +4,7 @@ import {
 	buyRefusal,
 	canGoHome,
 	doorAnimal,
+	DOORS,
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
@@ -50,9 +51,10 @@ import type { DoctorLine } from './lines';
  * "Correct!", the sparkle with the heal, the coins with the tokens). Nothing
  * here decides anything: the engine judges answers, heals, pays and sells.
  *
- * Five tabs ([[UI_SPEC]] § Doctor): heal, set free, shop, ask (in December
- * with the Christmas calendar's doors) and fly when there is another land,
- * left and right between them. The home tab's marks and its confirm are the card's own: the
+ * Five tabs ([[UI_SPEC]] § Doctor): heal, set free, shop, ask and fly when
+ * there is another land, left and right between them. From 1 to 27 December
+ * the Christmas button (a tap, C or J) opens the calendar, a card of its own
+ * off the strip, until Back or Escape goes back to the tab it came from. The home tab's marks and its confirm are the card's own: the
  * authority hears of a hand-over only once the kid says yes, and even then
  * nothing leaves until the kid works out the tokens they will have.
  */
@@ -61,6 +63,14 @@ import type { DoctorLine } from './lines';
 interface Beat {
 	run: () => void;
 	hold: number;
+}
+
+/**
+ * The calendar's own keys, as its button's tap: C, and J for "julekalender". The button shows
+ * the one of the language on screen (`doctor.calendar.key`); either works in both.
+ */
+function calendarKey(key: string): DoctorTab | undefined {
+	return key === 'c' || key === 'j' ? 'calendar' : undefined;
 }
 
 /** "Not quite!" stays up this long before the next puzzle, or the same sum, is asked again. */
@@ -208,19 +218,7 @@ export class DoctorController {
 		doctor.unlocked = [...state.unlocked];
 		doctor.doorsOpen = doorsOpen(state.today);
 		doctor.doorsOpened = doorsOpened(state.doors, state.today);
-		// Today's calendar door still shut, and nobody who needs the druid: the card opens on Ask,
-		// on the first door that waits.
-		const door = todaysDoor(state.today);
-		doctor.todaysDoor = door;
-		if (
-			door !== null &&
-			!doctor.doorsOpened.includes(door) &&
-			state.party.length > 0 &&
-			!state.party.some(needsHealing)
-		) {
-			doctor.tab = 'ask';
-			this.said = this.tabLine('ask', state);
-		}
+		doctor.todaysDoor = todaysDoor(state.today);
 		// A kid with no animal here yet (a first arrival, waiting for a starter) has nobody to
 		// heal or set free: the card opens where they can fly back.
 		if (state.party.length === 0 && doctor.lands.length > 0) {
@@ -330,7 +328,8 @@ export class DoctorController {
 				break;
 			case 'opening-door':
 				// A calendar door's puzzle, at the size of the animal behind it: which, it shows after.
-				doctor.tab = 'ask';
+				if (doctor.tab !== 'calendar') doctor.from = doctor.tab;
+				doctor.tab = 'calendar';
 				doctor.puzzle = phase.puzzle;
 				doctor.patient = null;
 				doctor.trade = null;
@@ -389,9 +388,30 @@ export class DoctorController {
 				// Not now, for the trip: the list, and the Fly tab is still the way there.
 				this.send({ type: 'back' });
 				break;
+			case 'list':
+				// The calendar's card goes back to the tab it came from; any other list says bye.
+				if (doctor.tab === 'calendar') this.switchTab(doctor.from);
+				else this.send({ type: 'leave' });
+				break;
 			default:
-				this.send({ type: 'leave' });
+				// The calendar's card never says bye: a door's beats ("Correct!", then its animal)
+				// settle in about 2 s, and Escape then puts the animal away.
+				if (doctor.tab !== 'calendar') this.send({ type: 'leave' });
 		}
+	}
+
+	/**
+	 * Whether the card may go to `tab` now: a tab of the strip, or the
+	 * calendar while it is up (1 to 27 December).
+	 */
+	private canGo(tab: DoctorTab): boolean {
+		return tab === 'calendar' ? doctor.doorsOpen > 0 : doctorTabs(doctor.lands).includes(tab);
+	}
+
+	/** C or J where they open the calendar: while it is up, from any card but its own. */
+	private calendarKeyHere(key: string): DoctorTab | undefined {
+		const tab = calendarKey(key);
+		return tab !== undefined && doctor.tab !== 'calendar' && this.canGo(tab) ? tab : undefined;
 	}
 
 	/** From the confirm back to the list, the marks as they were: a new choice. */
@@ -413,14 +433,18 @@ export class DoctorController {
 		this.guard.show();
 	}
 
-	/** On the animal told about: Enter, Space or a tap on OK puts it away; a tab goes there. */
+	/**
+	 * On the animal told about: Enter, Space or a tap on OK puts it away; a tab goes there, and
+	 * so do C and J to the calendar, while it is up and not already on screen (else the animal stays).
+	 */
 	private toldKey(key: string, fresh: boolean): boolean {
-		const tab = tappedTab(key);
+		const tab = tappedTab(key) ?? this.calendarKeyHere(key);
 		if (tab !== undefined) {
 			this.putToldAway();
-			if (doctorTabs(doctor.lands).includes(tab)) this.switchTab(tab);
+			if (this.canGo(tab)) this.switchTab(tab);
 			return true;
 		}
+		if (calendarKey(key)) return true;
 		const option = tappedOption(key);
 		if (option !== undefined || key === 'Enter' || key === ' ') {
 			if (fresh) {
@@ -434,6 +458,7 @@ export class DoctorController {
 
 	private switchTab(tab: DoctorTab): void {
 		if (tab === doctor.tab) return;
+		if (tab === 'calendar') doctor.from = doctor.tab;
 		doctor.tab = tab;
 		doctor.cursor = this.firstStop(tab);
 		this.said = this.tabLine(tab);
@@ -444,11 +469,12 @@ export class DoctorController {
 	// --- keys ----------------------------------------------------------------
 
 	private listKey(key: string, fresh: boolean): boolean {
-		const tab = tappedTab(key);
+		const tab = tappedTab(key) ?? this.calendarKeyHere(key);
 		if (tab !== undefined) {
-			if (doctorTabs(doctor.lands).includes(tab)) this.switchTab(tab);
+			if (this.canGo(tab)) this.switchTab(tab);
 			return true;
 		}
+		if (calendarKey(key)) return true;
 		const rows = this.rows();
 		const stops = rowStops(rows, doctor);
 		// A tap on a row picks it at once, as the arrows and Enter would: at the
@@ -477,6 +503,8 @@ export class DoctorController {
 			case 'a':
 			case 'ArrowRight':
 			case 'd': {
+				// The calendar is a card of its own, with no tabs to go round: Back leaves it.
+				if (doctor.tab === 'calendar') return true;
 				const delta = key === 'ArrowLeft' || key === 'a' ? -1 : 1;
 				const tabs = doctorTabs(doctor.lands);
 				const at = tabs.indexOf(doctor.tab);
@@ -515,6 +543,9 @@ export class DoctorController {
 			case 'bye':
 				sfx.play('confirm');
 				this.send({ type: 'leave' });
+				return;
+			case 'back':
+				this.switchTab(doctor.from);
 				return;
 			case 'animal': {
 				const animal = doctor.party[row.partyIndex];
@@ -681,19 +712,26 @@ export class DoctorController {
 	}
 
 	private puzzleKey(key: string): boolean {
-		// A tab puts the puzzle away and goes there; Bye leaves at any time.
-		const tab = tappedTab(key);
+		// A tab puts the puzzle away and goes there, and so does the calendar's Back, to the tab
+		// it came from; Bye leaves at any time.
+		const row = tappedRow(key);
+		const tapped = row === undefined ? undefined : this.rows()[row];
+		const tab =
+			tappedTab(key) ??
+			this.calendarKeyHere(key) ??
+			(tapped?.kind === 'back' ? doctor.from : undefined);
+		if (calendarKey(key) && tab === undefined) return true;
 		if (tab !== undefined) {
+			if (!this.canGo(tab)) return true;
 			if (tab !== doctor.tab) {
+				if (tab === 'calendar') doctor.from = doctor.tab;
 				doctor.tab = tab;
 				doctor.cursor = this.firstStop(tab);
 			}
 			this.send({ type: 'back' });
 			return true;
 		}
-		const row = tappedRow(key);
 		if (row !== undefined) {
-			const tapped = this.rows()[row];
 			if (tapped?.kind === 'bye') this.send({ type: 'leave' });
 			// On the heal tab, another hurt species' animal swaps the puzzle to it.
 			else if (tapped?.kind === 'animal' && doctor.trade === null) {
@@ -742,7 +780,7 @@ export class DoctorController {
 	// --- rows ----------------------------------------------------------------
 
 	private rows(): DoctorRow[] {
-		return tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen);
+		return tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands);
 	}
 
 	/** The row of the animal at `partyIndex` on the tab on screen. */
@@ -754,16 +792,19 @@ export class DoctorController {
 	 * Where the cursor starts on a tab: the first animal who needs the doctor
 	 * (or Bye, when nobody does); the first row, a kind's own row when the
 	 * team starts with a kind of several; the first item (or Bye, when the
-	 * shop has nothing); on ask, the first calendar door that waits to be
-	 * opened, or the druid's tip when none waits.
+	 * shop has nothing); on the calendar, the first door that waits to be
+	 * opened, or today's door when none waits (the last, from Christmas Day).
 	 */
 	private firstStop(tab: DoctorTab): number {
-		const rows = tabRows(tab, doctor.party, doctor.shop, doctor.lands, doctor.doorsOpen);
-		if (tab === 'ask') {
+		const rows = tabRows(tab, doctor.party, doctor.shop, doctor.lands);
+		if (tab === 'calendar') {
 			const state = this.latest;
 			const waiting = state ? doorsWaiting(state.doors, state.today)[0] : undefined;
-			const door = rows.findIndex((r) => r.kind === 'door' && r.door === waiting);
-			if (door >= 0) return door;
+			const door = waiting ?? doctor.todaysDoor ?? Math.min(DOORS, doctor.doorsOpen);
+			return Math.max(
+				0,
+				rows.findIndex((r) => r.kind === 'door' && r.door === door)
+			);
 		}
 		const stops = rowStops(rows, { tab, party: doctor.party, marked: doctor.marked });
 		return stops[0] ?? rows.length - 1;
@@ -816,14 +857,15 @@ export class DoctorController {
 			case 'shop':
 				return { say: 'shopIntro', empty: (state?.shop.length ?? 0) === 0 };
 			case 'ask':
-				if (state && doorsWaiting(state.doors, state.today).length > 0) {
-					return { say: 'calendarIntro' };
-				}
 				return state && revealChoices(state.land, state.book).length === 0
 					? { say: 'askAllCaught', land: state.land }
 					: { say: 'askIntro' };
 			case 'fly':
 				return { say: 'flyIntro' };
+			case 'calendar':
+				return state && doorsWaiting(state.doors, state.today).length === 0
+					? { say: 'calendarDone', all: doorsOpen(state.today) === DOORS }
+					: { say: 'calendarIntro' };
 		}
 	}
 

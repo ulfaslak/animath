@@ -33,13 +33,19 @@ describe('the calendar', () => {
 		}
 	});
 
-	it('opens in December only, a door a day up to Christmas Eve', () => {
+	it('opens from 1 to 27 December only, a door a day up to Christmas Eve', () => {
 		expect(doorsOpen(null)).toBe(0);
 		expect(doorsOpen('2026-11-30')).toBe(0);
 		expect(doorsOpen('2026-12-01')).toBe(1);
 		expect(doorsOpen('2026-12-17')).toBe(17);
 		expect(doorsOpen('2026-12-24')).toBe(24);
-		expect(doorsOpen('2026-12-31')).toBe(24);
+		expect(doorsOpen('2026-12-27')).toBe(24);
+		// After the 27th the calendar, the hat and the button are gone until next December.
+		expect(doorsOpen('2026-12-28')).toBe(0);
+		expect(doorsOpen('2026-12-31')).toBe(0);
+		expect(calendarUp('2026-12-27')).toBe(true);
+		expect(calendarUp('2026-12-28')).toBe(false);
+		expect(todaysDoor('2026-12-28')).toBe(null);
 		expect(doorsOpen('2027-01-01')).toBe(0);
 		expect(doorsOpen('2026-12')).toBe(0);
 		expect(calendarUp('2026-12-01')).toBe(true);

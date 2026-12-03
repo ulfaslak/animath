@@ -8,8 +8,10 @@ import {
 	GREET_SECONDS,
 	Greetings,
 	REST_YAW,
+	dressDruids,
 	type Druid
 } from '../src/render/doctor';
+import { DOCTOR_COLORS } from '../src/render/palette';
 import { GLOW_MATERIAL } from '../src/render/campfire';
 import { buildTileProps, doctorsIn } from '../src/render/tiles';
 
@@ -208,6 +210,54 @@ describe('the druid', () => {
 		const { doctor: settled } = camp();
 		for (const t of seconds(599, 21)) settled.animate(t, null, null, false);
 		expect(Math.abs(alone.figure.rotation.y - settled.figure.rotation.y)).toBeLessThan(0.02);
+	});
+
+	it('wears the Christmas hat while the page says so (1 to 27 December), one built since too, and takes it off after', () => {
+		/** Whether the hat and its tip wear a colour: some vertex of each is painted it (as 32-bit floats). */
+		const wears = (doctor: Druid, hex: number) => {
+			const want = new THREE.Color(hex);
+			const hat = doctor.figure.getObjectByName('hat')!;
+			const crown = hat.children[0] as THREE.Mesh;
+			const tip = hat.getObjectByName('tip')!.children[0] as THREE.Mesh;
+			return [crown, tip].every((part) => {
+				const colors = part.geometry.getAttribute('color');
+				for (let i = 0; i < colors.count; i++) {
+					const near = (a: number, b: number) => Math.abs(a - b) < 1e-5;
+					if (
+						near(colors.getX(i), want.r) &&
+						near(colors.getY(i), want.g) &&
+						near(colors.getZ(i), want.b)
+					)
+						return true;
+				}
+				return false;
+			});
+		};
+		try {
+			const { doctor } = camp();
+			expect([wears(doctor, DOCTOR_COLORS.hat), wears(doctor, DOCTOR_COLORS.santa)]).toEqual([
+				true,
+				false
+			]);
+			dressDruids(true);
+			doctor.animate(1, null, null, false);
+			expect([wears(doctor, DOCTOR_COLORS.santa), wears(doctor, DOCTOR_COLORS.fur)]).toEqual([
+				true,
+				true
+			]);
+			expect(wears(doctor, DOCTOR_COLORS.hat)).toBe(false);
+			// A druid built while it is Christmas (a chunk come into view) wears it from his first frame.
+			const { doctor: later } = camp();
+			expect(wears(later, DOCTOR_COLORS.santa)).toBe(true);
+			dressDruids(false);
+			doctor.animate(2, null, null, false);
+			expect([wears(doctor, DOCTOR_COLORS.hat), wears(doctor, DOCTOR_COLORS.santa)]).toEqual([
+				true,
+				false
+			]);
+		} finally {
+			dressDruids(false);
+		}
 	});
 });
 
