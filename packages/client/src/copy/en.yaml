@@ -1837,9 +1837,9 @@ doctor:
     toldKeys: Enter or Esc to go back
     keys: ↑ ↓ choose · ← → tabs · Enter ask · Esc bye
     touch: Tap the row to ask
-  # The Christmas calendar (December only): 24 doors, one for each day from 1 to 24 December,
+  # The Christmas calendar (1 to 27 December): 24 doors, one for each day from 1 to 24 December,
   # with an animal behind each. One puzzle opens a door whose day has come (a door missed on its
-  # day can be opened on any later day in December); then the druid tells something amazing about
+  # day can be opened on any later day, up to 27 December); then the druid tells something amazing about
   # the animal (facts.*). {door} is a door's number, which is its day in December; {animal} the
   # animal behind it.
   calendar:

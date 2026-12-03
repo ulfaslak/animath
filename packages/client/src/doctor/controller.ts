@@ -390,15 +390,13 @@ export class DoctorController {
 				break;
 			case 'list':
 				// The calendar's card goes back to the tab it came from; any other list says bye.
-				if (doctor.tab === 'calendar') {
-					sfx.play('move');
-					this.switchTab(doctor.from);
-					break;
-				}
-				this.send({ type: 'leave' });
+				if (doctor.tab === 'calendar') this.switchTab(doctor.from);
+				else this.send({ type: 'leave' });
 				break;
 			default:
-				this.send({ type: 'leave' });
+				// The calendar's card never says bye: a door's beats ("Correct!", then its animal)
+				// settle in about 2 s, and Escape then puts the animal away.
+				if (doctor.tab !== 'calendar') this.send({ type: 'leave' });
 		}
 	}
 
@@ -408,6 +406,12 @@ export class DoctorController {
 	 */
 	private canGo(tab: DoctorTab): boolean {
 		return tab === 'calendar' ? doctor.doorsOpen > 0 : doctorTabs(doctor.lands).includes(tab);
+	}
+
+	/** C or J where they open the calendar: while it is up, from any card but its own. */
+	private calendarKeyHere(key: string): DoctorTab | undefined {
+		const tab = calendarKey(key);
+		return tab !== undefined && doctor.tab !== 'calendar' && this.canGo(tab) ? tab : undefined;
 	}
 
 	/** From the confirm back to the list, the marks as they were: a new choice. */
@@ -429,14 +433,18 @@ export class DoctorController {
 		this.guard.show();
 	}
 
-	/** On the animal told about: Enter, Space or a tap on OK puts it away; a tab goes there. */
+	/**
+	 * On the animal told about: Enter, Space or a tap on OK puts it away; a tab goes there, and
+	 * so do C and J to the calendar, while it is up and not already on screen (else the animal stays).
+	 */
 	private toldKey(key: string, fresh: boolean): boolean {
-		const tab = tappedTab(key) ?? calendarKey(key);
+		const tab = tappedTab(key) ?? this.calendarKeyHere(key);
 		if (tab !== undefined) {
 			this.putToldAway();
 			if (this.canGo(tab)) this.switchTab(tab);
 			return true;
 		}
+		if (calendarKey(key)) return true;
 		const option = tappedOption(key);
 		if (option !== undefined || key === 'Enter' || key === ' ') {
 			if (fresh) {
@@ -461,11 +469,12 @@ export class DoctorController {
 	// --- keys ----------------------------------------------------------------
 
 	private listKey(key: string, fresh: boolean): boolean {
-		const tab = tappedTab(key) ?? calendarKey(key);
+		const tab = tappedTab(key) ?? this.calendarKeyHere(key);
 		if (tab !== undefined) {
 			if (this.canGo(tab)) this.switchTab(tab);
 			return true;
 		}
+		if (calendarKey(key)) return true;
 		const rows = this.rows();
 		const stops = rowStops(rows, doctor);
 		// A tap on a row picks it at once, as the arrows and Enter would: at the
@@ -536,7 +545,6 @@ export class DoctorController {
 				this.send({ type: 'leave' });
 				return;
 			case 'back':
-				sfx.play('move');
 				this.switchTab(doctor.from);
 				return;
 			case 'animal': {
@@ -708,7 +716,11 @@ export class DoctorController {
 		// it came from; Bye leaves at any time.
 		const row = tappedRow(key);
 		const tapped = row === undefined ? undefined : this.rows()[row];
-		const tab = tappedTab(key) ?? (tapped?.kind === 'back' ? doctor.from : undefined);
+		const tab =
+			tappedTab(key) ??
+			this.calendarKeyHere(key) ??
+			(tapped?.kind === 'back' ? doctor.from : undefined);
+		if (calendarKey(key) && tab === undefined) return true;
 		if (tab !== undefined) {
 			if (!this.canGo(tab)) return true;
 			if (tab !== doctor.tab) {

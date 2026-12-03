@@ -1533,6 +1533,77 @@ describe('the Christmas calendar at the druid', () => {
 		expect([doctor.tab, doctor.screen, doctor.door]).toEqual(['heal', 'list', null]);
 	});
 
+	it('C and J open it from a puzzle too, putting the puzzle away; on its own card they do nothing', () => {
+		for (const k of ['c', 'j']) {
+			const t = setup(hurtParty(), { today: '2026-12-05' });
+			t.talk();
+			t.run(PICK_QUIET_SECONDS);
+			t.press('Enter');
+			expect(doctor.screen).toBe('puzzle');
+			t.press(k);
+			t.run(1);
+			expect([doctor.tab, doctor.screen, doctor.from], k).toEqual(['calendar', 'list', 'heal']);
+			t.run(PICK_QUIET_SECONDS);
+			t.press('Enter');
+			const sent = t.doctorSent().length;
+			t.press(k);
+			t.run(1);
+			expect([doctor.tab, doctor.screen, doctor.door], k).toEqual(['calendar', 'puzzle', 1]);
+			expect(t.doctorSent()).toHaveLength(sent);
+		}
+	});
+
+	it("C and J leave the druid's told animal where it is but from 1 to 27 December, and on the calendar's own", () => {
+		const toTold = (today: string) => {
+			const t = setup(fit(), { today });
+			t.talk();
+			t.press(tabKey('ask'));
+			t.run(PICK_QUIET_SECONDS);
+			t.press('Enter');
+			t.press(...answerText(doctor.puzzle!), 'Enter');
+			t.run(3);
+			expect(doctor.screen, today).toBe('told');
+			return t;
+		};
+		const june = toTold('2026-06-15');
+		june.press('c', 'j');
+		expect([doctor.tab, doctor.screen], 'June').toEqual(['ask', 'told']);
+		const december = toTold('2026-12-05');
+		december.press('c');
+		expect([doctor.tab, doctor.screen, doctor.told]).toEqual(['calendar', 'list', null]);
+		// A door's animal on the calendar's card stays for C; Escape puts it away.
+		december.run(PICK_QUIET_SECONDS);
+		december.press('Enter');
+		december.press(...answerText(doctor.puzzle!), 'Enter');
+		december.run(3);
+		expect([doctor.screen, doctor.unveiled?.door]).toEqual(['told', 1]);
+		december.press('c', 'j');
+		expect([doctor.screen, doctor.unveiled?.door]).toEqual(['told', 1]);
+	});
+
+	it("Escape during a door's beats never says bye; leaving the card plays the move once", () => {
+		const t = setup(fit(), { today: '2026-12-05' });
+		t.talk();
+		t.press('c');
+		t.run(PICK_QUIET_SECONDS);
+		t.press('Enter');
+		t.press(...answerText(doctor.puzzle!), 'Enter');
+		t.run(0.1);
+		expect(doctor.screen).toBe('busy');
+		t.press('Escape');
+		t.run(3);
+		expect([doctor.active, doctor.screen, doctor.unveiled?.door]).toEqual([true, 'told', 1]);
+		t.press('Escape');
+		expect([doctor.tab, doctor.screen]).toEqual(['calendar', 'list']);
+		for (const leave of ['Escape', rowKey(24)]) {
+			t.press('c');
+			t.run(PICK_QUIET_SECONDS);
+			t.cues.length = 0;
+			t.press(leave);
+			expect([doctor.tab, t.cues], leave).toEqual(['heal', ['move']]);
+		}
+	});
+
 	it("once every door so far is open the druid says so, on today's door; from Christmas Eve, all 24", () => {
 		const t = setup(fit(), { today: '2026-12-01' });
 		t.talk();
