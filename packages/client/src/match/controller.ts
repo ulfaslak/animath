@@ -36,7 +36,7 @@ import { bringsHint } from '../hint';
 import { answerKey } from '../input/answer';
 import { isShortcut, keyName } from '../input/keyboard';
 import { isMashKey, PickGuard } from '../input/pick-guard';
-import { BADGES_KEY, tappedOption } from '../input/press';
+import { BADGES_KEY, IDEAS_KEY, tappedOption } from '../input/press';
 import { line, type Line } from '../lines';
 import { motion } from '../motion';
 import type { PresenceStatus } from '../presence/connection';
@@ -485,8 +485,8 @@ export class MatchController implements MatchHooks {
 				if (!e.repeat) this.decline();
 				return true;
 			}
-			// The badges' pill opens the menu, which waits until the kid has answered.
-			if (key === BADGES_KEY) return true;
+			// The badges' pill and the light bulb open the menu, which waits until the kid has answered.
+			if (key === BADGES_KEY || key === IDEAS_KEY) return true;
 			return false;
 		}
 		if (key === 'c' && match.stage === 'none' && match.button) {

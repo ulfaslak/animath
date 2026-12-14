@@ -17,6 +17,7 @@
 	import DoctorArrow from './DoctorArrow.svelte';
 	import DoctorCard from './DoctorCard.svelte';
 	import Hud from './Hud.svelte';
+	import IdeaCard from './IdeaCard.svelte';
 	import Iris from './Iris.svelte';
 	import MatchCard from './MatchCard.svelte';
 	import Others from './Others.svelte';
@@ -46,6 +47,9 @@
 	<DoctorCard />
 	<!-- 1 to 27 December: the Christmas calendar's button, in the middle of the world over the card. -->
 	{#if calendarButton(doctor)}<ChristmasButton />{/if}
+{:else if pause.open && pause.screen === 'idea'}
+	<!-- The explore HUD's light bulb: the idea card, in the menu's place. -->
+	<IdeaCard />
 {:else if pause.open}
 	<PauseMenu />
 {:else}

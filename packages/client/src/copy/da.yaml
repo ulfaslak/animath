@@ -3575,7 +3575,6 @@ tips:
   button: Tips
   title: Vidste du det?
   more: Et tip mere
-  moreTouch: Tryk på ? for et tip mere
   close: Luk
   list:
     druid: 'Druiden i teltet gør dine trætte dyr raske igen.'
@@ -3591,5 +3590,5 @@ ideas:
   thanks: Tak! Vi læser alle idéer.
   done: OK
   failed: Det blev ikke sendt. Prøv igen om lidt.
-  tooMany: Tak! Det er mange idéer. Send den næste lidt senere.
+  tooMany: Det er mange idéer på én gang! Vent lidt og send den så.
   empty: Skriv din idé først.

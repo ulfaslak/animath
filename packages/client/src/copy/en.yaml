@@ -4076,10 +4076,9 @@ tips:
   button: Tips
   # Over the tip.
   title: Did you know?
-  # Under the tip: how to see the next one (the key cap "?" stands before it).
+  # The button under the tip that shows the next one (with a keyboard, the key
+  # cap "?" stands before it).
   more: Another tip
-  # The same, with the touch controls on, where there is no key cap.
-  moreTouch: Tap ? for another tip
   # The card's close button, for a screen reader.
   close: Close
   # The tips themselves, one per id (`tips.ts`). A tip whose words differ with
@@ -4111,7 +4110,7 @@ ideas:
   done: OK
   # It did not go: the words stay in the box.
   failed: That didn't send. Try again in a little while.
-  # Too many, too fast.
-  tooMany: Thank you! That's a lot of ideas. Send the next one a bit later.
+  # Too many, too fast: this one was not kept, and stays in the box.
+  tooMany: That's a lot of ideas at once! Wait a little, then send this one.
   # The box is empty and the kid pressed Send.
   empty: Write your idea first.

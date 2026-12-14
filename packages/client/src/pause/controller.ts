@@ -14,7 +14,15 @@ import { sfx } from '../audio/sfx.svelte';
 import { isLanguage, language, nextLanguage } from '../copy';
 import { isShortcut, keyName } from '../input/keyboard';
 import { PickGuard } from '../input/pick-guard';
-import { BADGES_KEY, tappedLand, tappedLanguage, tappedOption, tappedRow } from '../input/press';
+import {
+	BADGES_KEY,
+	IDEAS_KEY,
+	tappedLand,
+	tappedLanguage,
+	tappedOption,
+	tappedRow
+} from '../input/press';
+import { sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
 import { presence } from '../state/presence.svelte';
@@ -94,6 +102,13 @@ export interface PauseHooks {
  * A tap on the explore HUD's count of badges (`BADGES_KEY`) opens the menu
  * straight on it, and Back from there goes back to the game.
  *
+ * A tap on the explore HUD's light bulb (`IDEAS_KEY`) opens the idea card in
+ * the menu's place (`idea`): a box a kid writes an idea in, sent to the game's
+ * server with Enter or Send (`ideas.ts`), the thank-you's OK or Escape back to
+ * the game. Escape, or Not now, goes back to the game too, and what was typed
+ * stays for next time; only an idea the server kept empties the box. One idea
+ * is on its way at a time, whether the card is open or not.
+ *
  * The animal book, the row on the menu's title line, opens in the menu's
  * place: a card for every species, lit one at a time. The arrows walk the
  * cards as they are laid out (`book.columns` to a row), a tap lights one,
@@ -104,6 +119,8 @@ export interface PauseHooks {
 export class PauseController {
 	/** Log out's question takes a pick only after a quiet moment, as every choice does. */
 	private guard = new PickGuard();
+	/** An idea is on its way to the server: Send waits for its answer, even on a card opened again. */
+	private ideaOnItsWay = false;
 
 	constructor(
 		private authority: Authority,
@@ -164,7 +181,19 @@ export class PauseController {
 				pause.screen = 'badges';
 				pause.fromPlay = true;
 				e.preventDefault();
+			} else if (e.key === IDEAS_KEY) {
+				// The HUD's light bulb: the idea card, and Back goes back to the game.
+				this.open();
+				pause.screen = 'idea';
+				pause.fromPlay = true;
+				pause.ideaPhase = this.ideaOnItsWay ? 'sending' : 'writing';
+				e.preventDefault();
 			}
+			return;
+		}
+		// The idea box takes letters as typed, Enter included, so it reads the key itself.
+		if (pause.screen === 'idea') {
+			this.ideaKey(e);
 			return;
 		}
 		// The name box takes letters as typed, so it reads the key itself.
@@ -960,6 +989,59 @@ export class PauseController {
 				this.backToList();
 				break;
 		}
+	}
+
+	/**
+	 * A key on the idea card. Escape goes back to the game; Enter sends what is
+	 * typed, or on the thank-you, after a quiet moment so the Enter mashed to
+	 * send doesn't also shut it, goes back to the game. Anything else is typing.
+	 */
+	private ideaKey(e: KeyboardEvent): void {
+		// Paste, select all, undo: the box's and the browser's own.
+		if (isShortcut(e)) return;
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			if (!e.repeat) this.close();
+		} else if (e.key === 'Enter') {
+			// No line breaks: Enter is Send, as a tablet's keyboard labels it.
+			e.preventDefault();
+			if (e.repeat) return;
+			if (pause.ideaPhase === 'sent') {
+				if (this.guard.press()) this.close();
+			} else if (pause.ideaPhase === 'writing') {
+				this.sendIdea();
+			}
+		} else if (e.key === 'Tab') {
+			e.preventDefault(); // the focus stays in the box
+		}
+	}
+
+	/** Sends the idea typed, unless there is none; what came of it shows only on a card still open. */
+	private sendIdea(): void {
+		const text = pause.ideaDraft.trim();
+		if (text === '') {
+			pause.ideaNote = 'empty';
+			sfx.play('boing');
+			return;
+		}
+		pause.ideaPhase = 'sending';
+		pause.ideaNote = null;
+		this.ideaOnItsWay = true;
+		void sendIdea(text, language.current).then((result) => {
+			this.ideaOnItsWay = false;
+			// Kept: the box empties, whether or not the card is still open to say thank you.
+			if (result === 'sent') pause.ideaDraft = '';
+			if (!pause.open || pause.screen !== 'idea') return;
+			if (result === 'sent') {
+				pause.ideaPhase = 'sent';
+				this.guard.show();
+				sfx.play('confirm');
+			} else {
+				pause.ideaPhase = 'writing';
+				pause.ideaNote = result === 'too-many' ? 'tooMany' : 'failed';
+				sfx.play('boing');
+			}
+		});
 	}
 
 	private namingKey(e: KeyboardEvent): void {

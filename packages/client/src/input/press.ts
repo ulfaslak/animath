@@ -43,8 +43,10 @@ import { DOCTOR_TABS, type DoctorTab } from '../doctor/tabs';
  *   opens it to show them (and closes it again).
  * - `move:<speciesId>:<to>`: a card dropped at place `to` of the column.
  *
- * And the count of badges in its top right corner:
+ * And the count of badges in its top right corner, and the light bulb in
+ * its bottom right corner:
  * - `badges`: opens the pause menu straight on My badges.
+ * - `ideas`: opens the idea card (the pause menu's `idea` screen).
  *
  * No keyboard sends these names: a key's `key` is one character or a named
  * key such as `ArrowUp`.
@@ -66,6 +68,9 @@ export const REVEAL_KEY = 'reveal';
 
 /** The key name of the explore HUD's count of badges: My badges, from the game. */
 export const BADGES_KEY = 'badges';
+
+/** The key name of the explore HUD's light bulb: the idea card, from the game. */
+export const IDEAS_KEY = 'ideas';
 
 /** The key name of a tap on row `i` of the list on screen. */
 export function rowKey(i: number): string {
