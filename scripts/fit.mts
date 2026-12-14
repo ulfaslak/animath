@@ -277,7 +277,8 @@ for (const [width, height] of SIZES) {
 					(g) => g.screen === screen && (!g.shortOnly || height <= 560)
 				).map((g) => g.selector);
 				const all = (await page.evaluate(`(${MEASURE})(${JSON.stringify(allowed)})`)) as string[];
-				if (screen === 'explore' || screen === 'unfolded') all.push(...((await page.evaluate(OVERLAPS)) as string[]));
+				if (screen === 'explore' || screen === 'unfolded')
+					all.push(...((await page.evaluate(OVERLAPS)) as string[]));
 				const problems = all.filter((p) => !p.startsWith('gives way: '));
 				const given = all.length - problems.length;
 				cases++;

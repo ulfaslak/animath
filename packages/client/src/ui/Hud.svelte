@@ -45,7 +45,7 @@
 	import Tick from './Tick.svelte';
 
 	/**
-	 * The explore HUD. The party column: one card per species, in battle
+	 * The explore HUD. The party column, unfolded: one card per species, in battle
 	 * order (`BundleCard`; the party is kept in bundles), a card of several
 	 * animals a stack. The lead — the engine's `leadIndex`, the first animal
 	 * standing, the one a battle sends out — marks its card "active".
@@ -597,7 +597,8 @@
 	/*
 	 * A short screen with the touch controls on (a phone held sideways): the
 	 * room over the D-pad is the cards' (116 px at 740×360), and the hint
-	 * under them gives way. A tap on a card does what it always does.
+	 * under them gives way, the fold button with it. A tap on a card does what
+	 * it always does, and a tap on the folded card unfolds the column.
 	 */
 	@media (max-height: 560px) {
 		:global(.touch) .keys {
