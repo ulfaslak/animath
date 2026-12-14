@@ -16,6 +16,19 @@ import { account } from './state/account.svelte';
 /** The server takes 1 to this many characters (UTF-16 units, as a text box's `maxlength` counts them) once trimmed. */
 export const IDEA_MAX_LENGTH = 500;
 
+/**
+ * `text` cut to `IDEA_MAX_LENGTH` UTF-16 units, never through the middle of
+ * an emoji's pair: a box's `maxlength` may count an emoji as one character
+ * where the server counts two (Safari counts what it draws as one), and an
+ * idea over the length would be refused however often it was sent.
+ */
+export function clipIdea(text: string): string {
+	if (text.length <= IDEA_MAX_LENGTH) return text;
+	const cut = text.slice(0, IDEA_MAX_LENGTH);
+	const last = cut.charCodeAt(cut.length - 1);
+	return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
 /** How long a kid waits for the server before the idea counts as not sent. */
 export const IDEA_TIMEOUT_MS = 10_000;
 

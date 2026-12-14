@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES } from '../src/copy/languages';
-import { IDEA_TIMEOUT_MS, QUIET_DEFAULT_MS, QUIET_MAX_MS } from '../src/ideas';
+import {
+	IDEA_MAX_LENGTH,
+	IDEA_TIMEOUT_MS,
+	QUIET_DEFAULT_MS,
+	QUIET_MAX_MS,
+	clipIdea
+} from '../src/ideas';
 
 /**
  * A kid's idea goes to the game's own server with the session cookie, and the
@@ -152,5 +158,26 @@ describe('sendIdea', () => {
 		// this shape; a language added in another shape would have every idea
 		// from it refused.
 		for (const lang of LANGUAGES) expect(lang).toMatch(/^[a-z]{2}$/);
+	});
+});
+
+describe('clipIdea', () => {
+	it('leaves an idea the server takes as it is', () => {
+		expect(clipIdea('a dragon')).toBe('a dragon');
+		const full = 'x'.repeat(IDEA_MAX_LENGTH);
+		expect(clipIdea(full)).toBe(full);
+	});
+
+	it('cuts one too long to the length the server takes, never through an emoji', () => {
+		// 251 emoji are 502 UTF-16 units: a box counting what it draws lets them all in.
+		const emoji = '🦊'.repeat(251);
+		const cut = clipIdea(emoji);
+		expect(cut.length).toBeLessThanOrEqual(IDEA_MAX_LENGTH);
+		expect(cut).toBe('🦊'.repeat(250));
+		// One letter first puts the cut through the 250th fox's pair: the half goes.
+		const odd = clipIdea('a' + emoji);
+		expect(odd).toBe('a' + '🦊'.repeat(249));
+		expect(odd.length).toBe(IDEA_MAX_LENGTH - 1);
+		expect(() => encodeURIComponent(odd)).not.toThrow();
 	});
 });

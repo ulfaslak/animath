@@ -22,7 +22,7 @@ import {
 	tappedOption,
 	tappedRow
 } from '../input/press';
-import { sendIdea } from '../ideas';
+import { clipIdea, sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
 import { presence } from '../state/presence.svelte';
@@ -1018,7 +1018,8 @@ export class PauseController {
 
 	/** Sends the idea typed, unless there is none; what came of it shows only on a card still open. */
 	private sendIdea(): void {
-		const text = pause.ideaDraft.trim();
+		// The box's `maxlength` may count an emoji as one where the server counts two (Safari).
+		const text = clipIdea(pause.ideaDraft.trim());
 		if (text === '') {
 			pause.ideaNote = 'empty';
 			sfx.play('boing');
