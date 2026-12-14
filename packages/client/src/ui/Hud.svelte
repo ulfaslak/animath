@@ -956,15 +956,20 @@
 	 * A short screen, a phone held sideways, has no room over Fly under the
 	 * top right corner: there the coordinates stand beside Fly, on its left,
 	 * level with its middle (Fly is centred over Talk, its left edge 24 px +
-	 * 1.8 taps in), and the light bulb and "?" on their left, level with them.
+	 * 1.8 taps in). The light bulb and "?" stand under them, right edges lined
+	 * up, above Menu and left of Talk: beside them they would reach into the
+	 * message line's column, and over them into the top right corner.
 	 */
 	@media (max-height: 560px) {
 		:global(.touch) .corner.over-fly {
-			flex-direction: row;
-			align-items: center;
 			right: calc(24px + var(--tap) * 1.8 + 12px + var(--safe-right));
 			bottom: calc(56px + var(--tap) * 2.8 + 14px + var(--safe-bottom));
 			translate: 0 50%;
+		}
+		:global(.touch) .corner.over-fly .asks {
+			position: absolute;
+			top: calc(100% + 8px);
+			right: 0;
 		}
 	}
 </style>

@@ -140,22 +140,34 @@
 		stroke-linecap: round;
 		opacity: 0.55;
 	}
-	/* A phone held sideways: the column is narrow and short, the words a little smaller. */
+	/*
+	 * A phone held sideways: the column between the D-pad and the thumbs'
+	 * buttons is narrow (203 px at 667×375) and the room over it short, so the
+	 * disc goes and the words are a little smaller, leaving the tip the width.
+	 */
 	@media (max-height: 560px) {
 		.tip {
-			padding: 8px 40px 8px 10px;
-			gap: 8px;
+			padding: 6px 36px 8px 12px;
 		}
 		.mark {
-			width: 26px;
-			height: 26px;
-			font-size: 18px;
+			display: none;
+		}
+		.title {
+			font-size: 14px;
 		}
 		.text {
-			font-size: 16px;
+			font-size: 15px;
+			line-height: 1.25;
 		}
 		.more {
 			margin-top: 4px;
+		}
+		:global(.touch) .more {
+			min-height: 36px;
+		}
+		:global(.touch) .close {
+			width: 36px;
+			height: 36px;
 		}
 	}
 </style>
