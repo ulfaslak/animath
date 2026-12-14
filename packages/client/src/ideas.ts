@@ -1,3 +1,4 @@
+import { IDEA_MAX_LENGTH } from '@mathgame/engine';
 import { send } from './save/api';
 import { account } from './state/account.svelte';
 
@@ -13,8 +14,8 @@ import { account } from './state/account.svelte';
  * a line break is a space.
  */
 
-/** The server takes 1 to this many characters (UTF-16 units, as a text box's `maxlength` counts them) once trimmed. */
-export const IDEA_MAX_LENGTH = 500;
+/** The server takes 1 to this many characters (UTF-16 units) once trimmed: the engine's, one number for both sides. */
+export { IDEA_MAX_LENGTH };
 
 /**
  * `text` cut to `IDEA_MAX_LENGTH` UTF-16 units, never through the middle of

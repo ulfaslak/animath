@@ -1,3 +1,4 @@
+import { IDEA_MAX_LENGTH } from '@mathgame/engine';
 import { desc, eq, gte, sql } from 'drizzle-orm';
 import { BUILD, cleanLine } from './client-errors.js';
 import { codeOf, db } from './db/index.js';
@@ -19,8 +20,8 @@ import { ideas, users } from './db/schema.js';
 
 /** The largest body the route reads. A text box's 500 characters, every one escaped (`\u0001`), are under 3.1 KiB with the rest. */
 export const IDEA_MAX_BYTES = 4 * 1024;
-/** An idea's text, cleaned: 1 to this many UTF-16 units, the unit a text box's `maxlength` counts. */
-export const IDEA_MAX_LENGTH = 500;
+/** An idea's text, cleaned: 1 to this many UTF-16 units (the engine's, which the client's box keeps too). */
+export { IDEA_MAX_LENGTH };
 /** Every idea but the newest this many goes as one comes in. No age limit: ideas are kept to be read. */
 export const KEEP_IDEAS = 10_000;
 /** `admin ideas`' window when `--days` names none: two weeks, the roster's when it has nothing to compare with. */
