@@ -237,6 +237,13 @@ describe('the party column', () => {
 		]);
 	});
 
+	it('Tab unfolds or folds the column, once a press: held, it repeats nothing; the browser never moves the focus', () => {
+		const t = setup();
+		expect(t.down({ key: 'Tab', code: 'Tab' })).toBe(true);
+		expect(t.down({ key: 'Tab', code: 'Tab', repeat: true })).toBe(false);
+		expect([1, 2].map(() => t.keyboard.takeTeamPick())).toEqual([{ kind: 'all' }, undefined]);
+	});
+
 	it('keeps at most four picks for the next frame, and drops them all when explore loses the screen', () => {
 		const t = setup();
 		for (const n of [1, 2, 3, 4, 5, 6]) t.down({ key: String(n), code: `Digit${n}` });

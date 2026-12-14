@@ -210,6 +210,38 @@ describe('explore input', () => {
 		release('ArrowRight');
 		expect(team.open).toBeNull();
 	});
+
+	it('Tab unfolds the column and folds it again; a step folds it, and choosing from an open card does not', () => {
+		const { frame, press, release, explore } = setup('squirrel,rabbit*3,fox');
+		expect(team.all).toBe(false);
+		frame('Tab');
+		expect(team.all).toBe(true);
+		frame('Tab');
+		expect(team.all).toBe(false);
+		// Unfolded, a card opened and an animal chosen from it: the card closes, the column stays.
+		frame('Tab');
+		frame(openKey('rabbit'));
+		const hop = game.party.filter((a) => a.speciesId === 'rabbit')[1]!;
+		frame(animalKey(hop.id));
+		expect(game.party[0]!.id).toBe(hop.id);
+		expect([team.open, team.all]).toEqual([null, true]);
+		// Folding closes an open card with it.
+		frame(openKey('rabbit'));
+		frame('Tab');
+		expect([team.open, team.all]).toEqual([null, false]);
+		// A step folds it.
+		frame('Tab');
+		press('ArrowRight');
+		explore.update(1 / 60);
+		release('ArrowRight');
+		expect(team.all).toBe(false);
+	});
+
+	it('with one animal there is nothing behind it: Tab leaves the column as it is', () => {
+		const { frame } = setup('squirrel');
+		frame('Tab');
+		expect(team.all).toBe(false);
+	});
 });
 
 describe('the glider', () => {
