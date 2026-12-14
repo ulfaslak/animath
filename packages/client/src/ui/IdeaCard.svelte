@@ -15,6 +15,10 @@
 	import IdeaIcon from './IdeaIcon.svelte';
 
 	const sending = $derived(pause.ideaPhase === 'sending');
+	/** "Write your idea first." goes as soon as something is typed; the others stay until the next Send. */
+	const note = $derived(
+		pause.ideaNote === 'empty' && pause.ideaDraft.trim() !== '' ? null : pause.ideaNote
+	);
 
 	/** Focus the box, at the end of what is typed, and keep the focus there while the card is up. */
 	function ideaBox(box: HTMLTextAreaElement) {
@@ -61,14 +65,10 @@
 				aria-label={t('ideas.title')}
 				{@attach ideaBox}
 			></textarea>
-			{#if pause.ideaNote}
+			{#if note}
 				<div class="note" role="status">
 					{t(
-						pause.ideaNote === 'empty'
-							? 'ideas.empty'
-							: pause.ideaNote === 'tooMany'
-								? 'ideas.tooMany'
-								: 'ideas.failed'
+						note === 'empty' ? 'ideas.empty' : note === 'tooMany' ? 'ideas.tooMany' : 'ideas.failed'
 					)}
 				</div>
 			{/if}
