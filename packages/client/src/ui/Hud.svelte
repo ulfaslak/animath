@@ -49,13 +49,21 @@
 	import Tick from './Tick.svelte';
 
 	/**
-	 * The explore HUD. The party column: one card per species, in battle
+	 * The explore HUD. The party column, unfolded: one card per species, in battle
 	 * order (`BundleCard`; the party is kept in bundles), a card of several
 	 * animals a stack. The lead — the engine's `leadIndex`, the first animal
 	 * standing, the one a battle sends out — marks its card "active".
 	 * Under the cards, the keys for choosing and for the menu; at the bottom,
 	 * the message line (`state/hud.svelte.ts`), which also says who goes first
 	 * after a party edit.
+	 *
+	 * With more than one animal the column starts folded: the active animal
+	 * alone, on a card with the rest of the party peeking out behind it (a
+	 * deck). Tab unfolds it to every card and folds it again, and so do a
+	 * click or a tap on the deck and the button under it ("See all your
+	 * animals", "Hide the others"); a step folds it, and so does leaving
+	 * explore (`state/team.svelte.ts`). The number keys pick a card folded or
+	 * not; the key caps, the drag and the hints for both show unfolded.
 	 *
 	 * The column scrolls when it is taller than the screen allows. A stack's
 	 * animals, each with its name and HP, show beside it (`BundleAnimals`)
@@ -85,9 +93,23 @@
 	 * and "?", which shows a tip (`TIP_KEY`) at the top of the bottom column (`TipCard`).
 	 */
 	const list = $derived(bundles(game.party));
-	const leadId = $derived(game.party[leadIndex(game.party, game.realm)]?.id ?? null);
-	/** With one card there is nobody to choose between: no numbers, no tag, nothing to drag. */
-	const choosing = $derived(list.length > 1);
+	const leadAt = $derived(leadIndex(game.party, game.realm));
+	const leadId = $derived(game.party[leadAt]?.id ?? null);
+	/** More than one animal: the column folds to the active animal alone, the rest behind it. */
+	const folds = $derived(game.party.length > 1);
+	const folded = $derived(folds && !team.all);
+	/**
+	 * The folded column's animal: the active one; with nobody standing who can
+	 * go first where the kid is (the boat with no swimmer), the one that leads
+	 * on land; with every animal tired, the first.
+	 */
+	const front = $derived.by(() => {
+		const at = [leadAt, leadIndex(game.party, 'land'), 0].find((i) => i >= 0) ?? 0;
+		const animal = game.party[at];
+		return animal ? [animal] : [];
+	});
+	/** With one card, or folded, there is nobody to choose between: no numbers, nothing to drag. */
+	const choosing = $derived(!folded && list.length > 1);
 	/** Some card holds several animals, which open to show them. */
 	const stacks = $derived(list.some((b) => b.animals.length > 1));
 	/** The number keys 1 to 9 reach the first nine cards. */
@@ -118,7 +140,7 @@
 	let hideTimer: ReturnType<typeof setTimeout> | undefined;
 	/** The stack whose animals show: the one opened, else the one pointed at; none while a card is lifted. */
 	const shown = $derived.by(() => {
-		if (drag && drag.phase !== 'pressed') return null;
+		if (folded || (drag && drag.phase !== 'pressed')) return null;
 		const id = team.open ?? hovered;
 		return list.find((b) => b.speciesId === id && b.animals.length > 1) ?? null;
 	});
@@ -359,6 +381,17 @@
 		edgeFrame = requestAnimationFrame(scrollStep);
 	}
 
+	// The column folded (Tab, a step) under a card held or dropped: its card is gone, so let
+	// go of it, and of a stack the mouse pointed at.
+	$effect(() => {
+		if (!folded) return;
+		untrack(() => {
+			if (drag) letGo();
+			clearTimeout(dropTimer);
+			hovered = null;
+		});
+	});
+
 	// The party came back in another order: the drop has landed, and the column is itself again.
 	$effect(() => {
 		void order;
@@ -384,41 +417,76 @@
 	}
 </script>
 
+<!-- The button that unfolds the column to every card, and folds it to the active animal again:
+     Tab, with its key cap without the touch controls. First under the cards, folded or not. -->
+{#snippet fold()}
+	<button
+		type="button"
+		class="fold"
+		class:open={!folded}
+		data-press="Tab"
+		aria-expanded={!folded}
+		{@attach unfocusable}
+	>
+		{#if !touch.on}<kbd>{t('keys.tab')}</kbd>{/if}
+		{folded ? t('hud.seeAll') : t('hud.hideOthers')}
+		<svg class="chevron" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
+			<path d="M1.5 1.5 6 6l4.5-4.5" />
+		</svg>
+	</button>
+{/snippet}
+
 <!-- `data-keep-clear`: the marks at the edge of the screen, a friend's arrow and the way to
      the doctor, never go under it (`keep-clear.ts`); nor under anything else so marked. -->
 <div class="party" bind:this={root} data-keep-clear>
 	<div class="cards" bind:this={column} onscroll={scrolled} {@attach holdStill}>
-		{#each list as bundle, i (bundle.speciesId)}
-			{@const mine = drag?.speciesId === bundle.speciesId ? drag : null}
-			{@const up = mine !== null && mine.phase !== 'pressed'}
+		{#if folded}
+			<!-- The active animal alone, the rest of the party behind it: Tab unfolds them. -->
 			<BundleCard
-				animals={bundle.animals}
+				animals={front}
 				{leadId}
-				showLead={choosing}
-				keyCap={choosing && i < KEYS ? String(i + 1) : null}
-				press={mine?.phase === 'carried' ? 'drag' : cardKey(bundle)}
-				open={shown?.speciesId === bundle.speciesId}
-				class={up ? (mine?.dropped ? 'carried dropped' : 'carried') : 'still'}
-				style="transform: translateY({shift(i)}px)"
-				data-species={bundle.speciesId}
-				onpointerdown={(e: PointerEvent) => pickUp(e, i, bundle.speciesId)}
-				onpointermove={drift}
-				onpointerup={drop}
-				onpointercancel={letGo}
-				onpointerenter={(e: PointerEvent) => pointAt(e, bundle.speciesId)}
-				onpointerleave={pointAway}
+				deck
+				press="Tab"
+				aria-expanded="false"
+				data-species={front[0]?.speciesId}
 			/>
-		{/each}
+		{:else}
+			{#each list as bundle, i (bundle.speciesId)}
+				{@const mine = drag?.speciesId === bundle.speciesId ? drag : null}
+				{@const up = mine !== null && mine.phase !== 'pressed'}
+				<BundleCard
+					animals={bundle.animals}
+					{leadId}
+					showLead={choosing}
+					keyCap={choosing && i < KEYS ? String(i + 1) : null}
+					press={mine?.phase === 'carried' ? 'drag' : cardKey(bundle)}
+					open={shown?.speciesId === bundle.speciesId}
+					class={up ? (mine?.dropped ? 'carried dropped' : 'carried') : 'still'}
+					style="transform: translateY({shift(i)}px)"
+					data-species={bundle.speciesId}
+					onpointerdown={(e: PointerEvent) => pickUp(e, i, bundle.speciesId)}
+					onpointermove={drift}
+					onpointerup={drop}
+					onpointercancel={letGo}
+					onpointerenter={(e: PointerEvent) => pointAt(e, bundle.speciesId)}
+					onpointerleave={pointAway}
+				/>
+			{/each}
+		{/if}
 	</div>
 	{#if touch.on}
-		{#if stacks || choosing}
+		{#if folds || stacks || choosing}
 			<div class="keys">
-				<span>{stacks ? t('hud.openTouch') : t('hud.pickLeadTouch')}</span>
+				{#if folds}{@render fold()}{/if}
+				{#if !folded && (stacks || choosing)}
+					<span>{stacks ? t('hud.openTouch') : t('hud.pickLeadTouch')}</span>
+				{/if}
 				{#if choosing}<span class="quiet">{t('hud.dragTouch')}</span>{/if}
 			</div>
 		{/if}
 	{:else}
 		<div class="keys">
+			{#if folds}{@render fold()}{/if}
 			{#if choosing}
 				<span><kbd>1</kbd>–<kbd>{Math.min(list.length, KEYS)}</kbd> {t('hud.pickLead')}</span>
 			{/if}
@@ -557,7 +625,8 @@
 	/*
 	 * A short screen with the touch controls on (a phone held sideways): the
 	 * room over the D-pad is the cards' (116 px at 740×360), and the hint
-	 * under them gives way. A tap on a card does what it always does.
+	 * under them gives way, the fold button with it. A tap on a card does what
+	 * it always does, and a tap on the folded card unfolds the column.
 	 */
 	@media (max-height: 560px) {
 		:global(.touch) .keys {
@@ -566,11 +635,12 @@
 		/*
 		 * Without the touch controls the column would reach down beside the
 		 * message line, which on a screen this narrow is under its keys: it
-		 * stops above a message line of two lines instead, as it stops above
-		 * the D-pad with them, and scrolls.
+		 * stops above a message line of three lines instead (a message over a
+		 * prompt that wraps, "Tryk på Enter for at snakke med / druiden" at
+		 * 667 px), as it stops above the D-pad with them, and scrolls.
 		 */
 		.party {
-			max-height: calc(100vh - 32px - 70px - var(--safe-top) - var(--safe-bottom));
+			max-height: calc(100vh - 32px - 92px - var(--safe-top) - var(--safe-bottom));
 		}
 	}
 	/*
@@ -640,11 +710,41 @@
 			transition: none;
 		}
 	}
-	.esc {
+	.esc,
+	.fold {
 		display: flex;
 		align-items: center;
 		gap: 4px;
 		font-weight: 800;
+	}
+	/* The chevron points down to the cards it shows, and up once they show. */
+	.chevron {
+		flex: none;
+		margin-left: 2px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: rotate 0.16s ease-out;
+	}
+	.fold.open .chevron {
+		rotate: 180deg;
+	}
+	/* With the touch controls on, a button a finger can't miss: as tall as every other. */
+	:global(.touch) .fold {
+		min-height: var(--tap);
+		font-size: 18px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.fold:hover {
+			text-decoration: underline;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.chevron {
+			transition: none;
+		}
 	}
 	.keys {
 		display: flex;

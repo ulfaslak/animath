@@ -42,6 +42,8 @@ keys:
   # Key caps, as printed on the keyboard.
   esc: Esc
   enter: Enter
+  # The key that unfolds the party column to every card, and folds it again (hud.seeAll).
+  tab: Tab
   # The key that challenges the player beside you (match.button).
   challenge: C
   # The key that shows a puzzle's hint (puzzle.hint).
@@ -1512,6 +1514,10 @@ hud:
   # Under the party cards, with two or more: how to put them in another order.
   dragMouse: Drag a card to move it
   dragTouch: Hold a card, then drag it
+  # The button under the folded party column (the active animal alone): it shows every card.
+  seeAll: See all your animals
+  # The same button with every card showing: back to the active animal alone.
+  hideOthers: Hide the others
   # Under the party cards, after the Esc key cap; and the touch controls' menu button.
   menu: Menu
   # The player's tokens, at the top right.

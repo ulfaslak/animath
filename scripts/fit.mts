@@ -17,7 +17,8 @@
  * `--shots` saves a frame of each screen, and `--verbose` prints every case.
  *
  * The screens: the title (Continue on the long name), explore (the party
- * cards, the tokens and tools, the message line), the pause menu, an
+ * column folded to the active animal, the tokens and tools, the message
+ * line), explore again with the column unfolded to every card, the pause menu, an
  * animal's card opened in it and its Settings screen (not on a phone, which
  * UI_SPEC gives them no layout for), and the druid's card (one Enter from World 1's spawn
  * tent). A battle is not reached here: its widest names are the species'
@@ -244,7 +245,7 @@ for (const [width, height] of SIZES) {
 			if (
 				only &&
 				!only.test(label) &&
-				!['title', 'explore', 'pause', 'card', 'settings', 'druid'].some((s) =>
+				!['title', 'explore', 'unfolded', 'pause', 'card', 'settings', 'druid'].some((s) =>
 					only.test(`${label} ${s}`)
 				)
 			)
@@ -277,7 +278,8 @@ for (const [width, height] of SIZES) {
 					(g) => g.screen === screen && (!g.shortOnly || height <= 560)
 				).map((g) => g.selector);
 				const all = (await page.evaluate(`(${MEASURE})(${JSON.stringify(allowed)})`)) as string[];
-				if (screen === 'explore') all.push(...((await page.evaluate(OVERLAPS)) as string[]));
+				if (screen === 'explore' || screen === 'unfolded')
+					all.push(...((await page.evaluate(OVERLAPS)) as string[]));
 				const problems = all.filter((p) => !p.startsWith('gives way: '));
 				const given = all.length - problems.length;
 				cases++;
@@ -299,6 +301,12 @@ for (const [width, height] of SIZES) {
 				await page.waitForSelector('.menu-card', { state: 'detached', timeout: 30_000 });
 				await page.waitForTimeout(1500);
 				await look('explore');
+				// The party column unfolded to every card (it starts folded, the active animal alone).
+				await press(page, 'Tab');
+				// Attached, not shown: on a phone held sideways with the touch controls the hint and
+				// its button give way to the cards ([[UI_SPEC]] § Explore mode, "The corners").
+				await page.waitForSelector('.party .fold.open', { state: 'attached', timeout: 10_000 });
+				await look('unfolded');
 				await press(page, 'Escape');
 				await page.waitForSelector('.menu', { timeout: 10_000 });
 				await look('pause');

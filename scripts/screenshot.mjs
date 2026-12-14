@@ -48,8 +48,8 @@
  * The final frame goes to `--out`. After every frame the script prints what
  * the screen says — on the title its menu, the confirm, the player's name
  * box, the starters and the starter's name box; the message line in explore (and the grid position and
- * facing with `?debug` in the URL), the party cards (and an open card's
- * animals), the puzzles solved, tokens, badges, tools and world in the corner, and
+ * facing with `?debug` in the URL), the party cards (folded, the active
+ * animal's alone: `Tab` unfolds them; and an open card's animals), the puzzles solved, tokens, badges, tools and world in the corner, and
  * the coordinates in the other; in the pause menu its
  * rows, the tiles on its title line, the Settings screen's rows, the picked animal's options and the name box (with whether it has
  * the focus); in the animal book its counts, what the lit card says, and every card (`Fox✓`
@@ -405,6 +405,8 @@ async function describe() {
 	if (coords !== null) lines.push(`coords: ${coords}`);
 	// Party cards in explore, one per species, the lead's in brackets and an open one in braces:
 	// "[1 Pip 20/20 active] | {2 Rabbit ×4 3 ready · 1 tired}"; then the open card's animals.
+	// Folded (the column as it starts, with two or more animals) the active animal's card alone,
+	// marked "(folded)": `Tab` in `--keys` unfolds it.
 	const cards = await page.locator('.party .cards .bundle').evaluateAll((els) =>
 		els.map((el) => {
 			const text = el.textContent.replace(/\s+/g, ' ').trim();
@@ -412,7 +414,8 @@ async function describe() {
 			return el.classList.contains('lead') ? `[${shown}]` : shown;
 		})
 	);
-	if (cards.length) lines.push(`party: ${cards.join(' | ')}`);
+	const folded = (await page.locator('.party .bundle.deck').count()) > 0;
+	if (cards.length) lines.push(`party: ${cards.join(' | ')}${folded ? ' (folded)' : ''}`);
 	const fan = await page.locator('.party .fan .animal').evaluateAll((els) =>
 		els.map((el) => {
 			const text = el.textContent.replace(/\s+/g, ' ').trim();
