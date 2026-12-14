@@ -19,7 +19,7 @@ import { BattleController } from './battle/controller';
 import { DoctorController } from './doctor/controller';
 import { ExploreController } from './explore/controller';
 import { DoctorWay } from './explore/doctor-way';
-import { leaveTip, tipCardKey } from './explore/tip-card';
+import { tipCardKey, watchTip } from './explore/tip-card';
 import { errorReports } from './error-reports';
 import { authorityOptions, flags } from './flags';
 import { isKeyless, Keyboard } from './input/keyboard';
@@ -418,7 +418,8 @@ authority.subscribe((event) => {
  * is up, else the title while it is up, else a friendly match while it has the
  * screen (asking, starting, the match on the battle's screen, its result, the
  * update card), else the battle while it is up, else the doctor's card while
- * it is open (the idea card is one of its screens), else explore (Escape there
+ * it is open, else the pause menu while it is open (the idea card is one of
+ * its screens), else explore (Escape there
  * opens the pause menu; an invite's card over it takes Enter and Escape
  * first, and a tip on screen Escape, `explore/tip-card.ts`). None while the
  * page loads, nor while a trip to another world covers the screen.
@@ -754,7 +755,7 @@ function frame(now: number) {
 		renderer.render();
 	}
 	// The tip on the explore screen goes for good when anything else takes the screen.
-	if (keyScreen() !== 'explore') leaveTip();
+	watchTip(keyScreen());
 	// A first arrival in a land waiting for its starter: the land's starters, when nothing else is up.
 	if (!title.open && action === 'play') titleController.watchLand();
 	// Where the player is goes to the others; theirs comes back as names over their heads.

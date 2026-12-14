@@ -1,5 +1,6 @@
 import { sfx } from '../audio/sfx.svelte';
 import { isShortcut } from '../input/keyboard';
+import { match } from '../state/match.svelte';
 import { tip } from '../state/tip.svelte';
 import { nextTip } from '../tips';
 
@@ -11,7 +12,8 @@ export const TIP_KEY = '?';
  * "Tips"): `?` shows a tip, the next one if a tip is up already (`tips.ts`
  * picks it); Escape puts the tip away, and opens the pause menu only when no
  * tip is up. True when the key was the tip card's, so nothing else acts on it.
- * The tip goes by itself when the explore screen does (`leaveTip`).
+ * The tip goes by itself when the explore screen does, and while a friend's
+ * invite is up (`watchTip`).
  */
 export function tipCardKey(e: KeyboardEvent): boolean {
 	if (isShortcut(e)) return false;
@@ -32,7 +34,14 @@ export function tipCardKey(e: KeyboardEvent): boolean {
 	return false;
 }
 
-/** A battle, the druid's card or the menu took the screen: the tip goes, and does not come back after. */
-export function leaveTip(): void {
-	if (tip.shown !== null) tip.shown = null;
+/**
+ * Each frame, with the screen that takes keys (`keyScreen` in `main.ts`): the
+ * tip stays only while explore has them and no friend's invite is up. A
+ * battle, the druid's card or the menu took the screen, or an invite's card
+ * came: the tip goes, and does not come back after. The invite's No and the
+ * tip's cross are both Escape, so they are never on screen together; and `?`
+ * waits for the kid's answer (`MatchController.exploreKey`).
+ */
+export function watchTip(screen: string | null): void {
+	if (tip.shown !== null && (screen !== 'explore' || match.stage === 'invited')) tip.shown = null;
 }

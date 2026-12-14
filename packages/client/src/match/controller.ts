@@ -36,6 +36,7 @@ import { bringsHint } from '../hint';
 import { answerKey } from '../input/answer';
 import { isShortcut, keyName } from '../input/keyboard';
 import { isMashKey, PickGuard } from '../input/pick-guard';
+import { TIP_KEY } from '../explore/tip-card';
 import { BADGES_KEY, IDEAS_KEY, tappedOption } from '../input/press';
 import { line, type Line } from '../lines';
 import { motion } from '../motion';
@@ -468,7 +469,8 @@ export class MatchController implements MatchHooks {
 	 * A key on the explore screen, before walking hears it: the invite's Yes
 	 * (Enter, Space) and No (Escape) while it is up, and C for the button.
 	 * True when it was the match's, so nothing else acts on it. While the
-	 * invite is up the menu is out of reach, the HUD's count of badges too.
+	 * invite is up the menu is out of reach, the HUD's count of badges and the
+	 * light bulb too, and the tips.
 	 */
 	exploreKey(e: KeyboardEvent): boolean {
 		if (isShortcut(e)) return false;
@@ -485,8 +487,9 @@ export class MatchController implements MatchHooks {
 				if (!e.repeat) this.decline();
 				return true;
 			}
-			// The badges' pill and the light bulb open the menu, which waits until the kid has answered.
-			if (key === BADGES_KEY || key === IDEAS_KEY) return true;
+			// The badges' pill and the light bulb open the menu, which waits until the kid has
+			// answered; and so does a tip, whose cross is Escape, the invite's No (`watchTip`).
+			if (key === BADGES_KEY || key === IDEAS_KEY || key === TIP_KEY) return true;
 			return false;
 		}
 		if (key === 'c' && match.stage === 'none' && match.button) {

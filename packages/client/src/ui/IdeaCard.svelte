@@ -20,13 +20,18 @@
 		pause.ideaNote === 'empty' && pause.ideaDraft.trim() !== '' ? null : pause.ideaNote
 	);
 
-	/** Focus the box, at the end of what is typed, and keep the focus there while the card is up. */
+	/**
+	 * Focus the box, at the end of what is typed, and keep the focus there while
+	 * the card is up. While an idea is on its way the box is read-only, never
+	 * disabled: Chrome takes the focus off a disabled box and does not give it
+	 * back, so after a send that failed the kid's next letters went nowhere.
+	 */
 	function ideaBox(box: HTMLTextAreaElement) {
 		box.focus();
 		box.setSelectionRange(box.value.length, box.value.length);
 		const refocus = () =>
 			requestAnimationFrame(() => {
-				if (pause.open && pause.screen === 'idea' && box.isConnected && !box.disabled) box.focus();
+				if (pause.open && pause.screen === 'idea' && box.isConnected) box.focus();
 			});
 		box.addEventListener('blur', refocus);
 		return () => {
@@ -58,7 +63,8 @@
 				maxlength={IDEA_MAX_LENGTH}
 				rows="3"
 				placeholder={t('ideas.placeholder')}
-				disabled={sending}
+				readonly={sending}
+				aria-busy={sending}
 				autocomplete="off"
 				autocapitalize="sentences"
 				enterkeyhint="send"
@@ -157,7 +163,7 @@
 		color: var(--panel-ink);
 		opacity: 0.35;
 	}
-	.box:disabled {
+	.box:read-only {
 		opacity: 0.6;
 	}
 	.note {
