@@ -7,6 +7,7 @@ import { ACCOUNT_LIMITS, type AccountLimits } from './rate-limit.js';
 import { accountRoute } from './routes/account.js';
 import { clientErrorsRoute, REPORT_LIMITS, type ReportLimits } from './routes/client-errors.js';
 import { health } from './routes/health.js';
+import { IDEA_LIMITS, ideasRoute, type IdeaLimits } from './routes/ideas.js';
 
 export interface AppOptions {
 	/** Production: session cookies are Secure. Defaults to `NODE_ENV === 'production'`. */
@@ -15,6 +16,8 @@ export interface AppOptions {
 	limits?: AccountLimits;
 	/** The error reports' rate limits (`REPORT_LIMITS`); tests pass their own. */
 	reportLimits?: ReportLimits;
+	/** The ideas' rate limits (`IDEA_LIMITS`); tests pass their own. */
+	ideaLimits?: IdeaLimits;
 	/** Where the built client is, relative to the working directory. Tests point it at a fixture. */
 	clientDist?: string;
 	/** Whether accounts work now; by default the database's answer, kept 10 s (`AccountsReady`). */
@@ -62,6 +65,7 @@ export function createApp(options: AppOptions = {}) {
 		})
 	);
 	app.route('/api/client-errors', clientErrorsRoute(options.reportLimits ?? REPORT_LIMITS));
+	app.route('/api/ideas', ideasRoute(options.ideaLimits ?? IDEA_LIMITS));
 	// No route answered. The API's own 404, never the game's page with a 200:
 	// a caller reading the status or the JSON must not be told an unknown path
 	// (or the WebSocket path asked without an upgrade) worked.
