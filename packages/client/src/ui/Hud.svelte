@@ -606,11 +606,12 @@
 		/*
 		 * Without the touch controls the column would reach down beside the
 		 * message line, which on a screen this narrow is under its keys: it
-		 * stops above a message line of two lines instead, as it stops above
-		 * the D-pad with them, and scrolls.
+		 * stops above a message line of three lines instead (a message over a
+		 * prompt that wraps, "Tryk på Enter for at snakke med / druiden" at
+		 * 667 px), as it stops above the D-pad with them, and scrolls.
 		 */
 		.party {
-			max-height: calc(100vh - 32px - 70px - var(--safe-top) - var(--safe-bottom));
+			max-height: calc(100vh - 32px - 92px - var(--safe-top) - var(--safe-bottom));
 		}
 	}
 	/*
