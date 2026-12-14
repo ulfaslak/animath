@@ -3577,7 +3577,66 @@ tips:
   more: Et tip mere
   close: Luk
   list:
+    grass: Vilde dyr gemmer sig i det høje græs. Gå ind i græsset for at møde dem!
+    deepSnow: I Arktis gemmer de vilde dyr sig i den dybe sne. Gå ind i sneen for at møde dem!
     druid: 'Druiden i teltet gør dine trætte dyr raske igen.'
+    christmas: Druiden har en julekalender! Snak med ham og åbn en låge hver dag.
+    catch: Et vildt dyr er lettere at fange, når det er svagt. Kast snoren, når der står God chance!
+    hint:
+      keys: 'Sidder du fast i en opgave? De fleste opgaver har hjælp: tryk på H!'
+      touch: 'Sidder du fast i en opgave? De fleste opgaver har hjælp: tryk på Hjælp!'
+    levels:
+      keys: I en kamp vælger du let, mellem eller svær med ← →. Jo sværere opgave, jo flere point mister det vilde dyr!
+      touch: I en kamp vælger du let, mellem eller svær på kortet. Jo sværere opgave, jo flere point mister det vilde dyr!
+    run: Vil du løbe væk fra en kamp? Svar rigtigt på én opgave, så slipper du væk!
+    heal: Hos druiden gør én opgave alle dine dyr af samme slags raske igen!
+    tryAgain: Hos druiden koster det ingenting at svare forkert. Prøv bare igen!
+    active:
+      keys: Tryk på tallet på et kort for at vælge dit aktive dyr. Det går bag dig og kæmper først!
+      touch: Tryk på et af dine dyr øverst til venstre, så bliver det dit aktive dyr. Det går bag dig og kæmper først!
+    switch: Med Skift sender du et andet af dine dyr ind i kampen. Det koster din tur.
+    lead: Dit aktive dyr bestemmer, hvilke vilde dyr der kommer frem. Sæt et lille dyr først, så møder du små dyr!
+    tokens: Slip dyr fri hos druiden, så takker han dig med mønter. Store dyr giver flere!
+    iceDollars: I Arktis takker druiden dig med iskroner. Dine mønter venter på dig i Nordland.
+    shop: Druiden har en butik! Vælg Butik på hans kort for at se, hvad han sælger.
+    book:
+      keys: Alle dyr, du møder, kommer i din dyrebog. Tryk på Esc og så på Dyrebog!
+      touch: Alle dyr, du møder, kommer i din dyrebog. Tryk på Menu og så på Dyrebog!
+    ask: Mangler du et dyr? Spørg druiden! Løs hans opgave, så fortæller han, hvor du skal lede.
+    told: Det dyr, druiden sidst fortalte dig om, dukker meget oftere op, indtil du fanger det.
+    notCaught: Dyr, du ikke har fanget endnu, dukker oftere op end de andre.
+    nickname:
+      keys: Giv dit dyr et navn! Tryk på Esc, vælg dyret og så Nyt navn.
+      touch: Giv dit dyr et navn! Tryk på Menu, vælg dyret og så Nyt navn.
+    account: Lav en konto under Indstillinger, så er dit spil gemt for altid. Så kan du også spille det på en anden tablet!
+    boat: Med en båd fra druidens butik kan du sejle på vandet og møde dyrene i havet!
+    sea: Dyrene i havet bor ude på det mørkeblå vand. Kun dine dyr, der kan svømme, kæmper derude.
+    glider:
+      keys: Hold mellemrum nede for at flyve. Slip, så lander du på ringen!
+      touch: Hold Flyv nede for at flyve. Løft fingeren, så lander du på ringen!
+    gliderChop: Har du også en økse? Flyv ned på et træ, så fælder du det, når du lander!
+    birds: Med en fugl på dit hold kan en vild fugl følge efter dig, når du flyver. Så bliver der kamp i luften!
+    harness: Med seletøjet kan du ride på en kronhjort, en ulv eller en bjørn. Gør en af dem til dit aktive dyr!
+    slide: Isen er glat! På isen glider du, indtil noget stopper dig.
+    fishing: Knus en isblok på isen med din ishakke, så får du et nyt hul at fiske i!
+    skis: Hold en pil nede på ski, så kører du hurtigere og hurtigere. I topfart kan du suse hen over lidt vand!
+    worlds:
+      keys: Hver verden har et nummer. Tryk på Esc og så på Verdener for at besøge en anden!
+      touch: Hver verden har et nummer. Tryk på Menu og så på Verdener for at besøge en anden!
+    friend: Vil du spille med en ven? Gå begge til den samme verden, så kan I se hinanden!
+    where: Tallene x og y i hjørnet viser, hvor du er. Sig dem til en ven, så kan I finde hinanden!
+    home: Under Verdener kommer du altid hjem til din egen verden med Tag hjem.
+    whosHere:
+      keys: Der er andre spillere her! Tryk på Esc og så på Hvem er her for at gå hen til dem.
+      touch: Der er andre spillere her! Tryk på Menu og så på Hvem er her for at gå hen til dem.
+    challenge:
+      keys: Stå ved siden af en ven og tryk på C for en venskabskamp! Bagefter er dine dyr, som de var.
+      touch: Stå ved siden af en ven og tryk på Udfordr for en venskabskamp! Bagefter er dine dyr, som de var.
+    badges:
+      keys: Du får mærker, mens du spiller. Tryk på Esc og så på Mine mærker for at se dem alle!
+      touch: Du får mærker, mens du spiller. Tryk på mærkerne øverst til højre for at se dem alle!
+    arctic: Fang et dyr af hver slags i Nordland, så har druiden en stor overraskelse til dig!
+    lands: Vælg Flyv hos druiden for at flyve til det andet land. Dine dyr venter, til du kommer tilbage.
 
 ideas:
   button: Idéer
