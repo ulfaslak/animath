@@ -46,7 +46,8 @@ export interface ClientErrorReport {
 	test: boolean;
 }
 
-const BUILD = /^(?:[0-9a-f]{7,40}|dev)$/;
+/** A page's build: its commit (`VITE_BUILD_SHA`, 7 to 40 hex digits), or `dev`. An idea carries one too. */
+export const BUILD = /^(?:[0-9a-f]{7,40}|dev)$/;
 const MODE = /^[a-z][a-z-]{0,23}$/;
 const BROWSER = /^[A-Za-z][A-Za-z0-9 ._()-]{0,59}$/;
 const SCREEN = /^\d{1,5}x\d{1,5}$/;

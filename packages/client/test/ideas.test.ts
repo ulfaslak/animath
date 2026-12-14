@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LANGUAGES } from '../src/copy/languages';
+import { IDEA_TIMEOUT_MS, sendIdea } from '../src/ideas';
+
+/**
+ * A kid's idea goes to the game's own server with the session cookie, and the
+ * card hears one of three outcomes, decided only from the answer's status.
+ */
+
+afterEach(() => {
+	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
+	vi.useRealTimers();
+});
+
+type Answer = { status: number; json?: unknown; html?: string } | 'network error';
+
+/** Answer every request with `a`, and keep the requests. */
+function answer(a: Answer): { url: string; init: RequestInit | undefined }[] {
+	const seen: { url: string; init: RequestInit | undefined }[] = [];
+	vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+		seen.push({ url, init });
+		if (a === 'network error') throw new TypeError('Failed to fetch');
+		if (a.status === 204) return new Response(null, { status: 204 });
+		if (a.html !== undefined) {
+			return new Response(a.html, { status: a.status, headers: { 'content-type': 'text/html' } });
+		}
+		return new Response(JSON.stringify(a.json ?? null), {
+			status: a.status,
+			headers: { 'content-type': 'application/json' }
+		});
+	});
+	return seen;
+}
+
+describe('sendIdea', () => {
+	it('posts the text, the language and the build as JSON, with the session cookie, and is sent on 204', async () => {
+		const seen = answer({ status: 204 });
+		expect(await sendIdea('More dragons, please!\nAnd snow.', 'da')).toBe('sent');
+		expect(seen).toHaveLength(1);
+		const { url, init } = seen[0]!;
+		expect(url).toBe('/api/ideas');
+		expect(init?.method).toBe('POST');
+		expect(init?.credentials).toBe('same-origin');
+		expect(new Headers(init?.headers).get('content-type')).toBe('application/json');
+		expect(JSON.parse(String(init?.body))).toStrictEqual({
+			text: 'More dragons, please!\nAnd snow.',
+			lang: 'da',
+			build: 'dev'
+		});
+	});
+
+	it("is too-many on a 429, the API's own or nginx's", async () => {
+		answer({ status: 429, json: { error: 'too many ideas', retryAfter: 120 } });
+		expect(await sendIdea('hi', 'en')).toBe('too-many');
+		answer({ status: 429, html: '<html>429 Too Many Requests</html>' });
+		expect(await sendIdea('hi', 'en')).toBe('too-many');
+	});
+
+	it('fails on every other answer and on none, and never throws', async () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+		const answers: Answer[] = [
+			{ status: 400, json: { error: 'bad idea', detail: 'text' } },
+			{ status: 413, json: { error: 'body is bigger than 4096 bytes' } },
+			{ status: 403, json: { error: 'wrong origin' } },
+			{ status: 503, json: { error: 'not kept' } },
+			{ status: 502, html: '<html>The game is waking up</html>' },
+			{ status: 500 },
+			{ status: 200, json: { ok: true } },
+			'network error'
+		];
+		for (const a of answers) {
+			answer(a);
+			expect(await sendIdea('a secret idea', 'en'), JSON.stringify(a)).toBe('failed');
+		}
+		// A refusal is a bug in this build, told to developers without the kid's words.
+		expect(error).toHaveBeenCalledTimes(2);
+		expect(error.mock.calls.flat().join(' ')).not.toContain('secret');
+	});
+
+	it(`gives up after ${IDEA_TIMEOUT_MS} ms with no answer`, async () => {
+		vi.useFakeTimers();
+		let aborted = false;
+		vi.stubGlobal(
+			'fetch',
+			(_url: string, init?: RequestInit) =>
+				new Promise<Response>((_resolve, reject) => {
+					init?.signal?.addEventListener('abort', () => {
+						aborted = true;
+						reject(new DOMException('aborted', 'AbortError'));
+					});
+				})
+		);
+		let result: string | undefined;
+		void sendIdea('hi', 'en').then((r) => (result = r));
+		await vi.advanceTimersByTimeAsync(IDEA_TIMEOUT_MS - 1);
+		expect(result).toBeUndefined();
+		expect(aborted).toBe(false);
+		await vi.advanceTimersByTimeAsync(1);
+		expect(aborted).toBe(true);
+		expect(result).toBe('failed');
+	});
+
+	it("names every language as the server's check takes it: two lower-case letters", () => {
+		// The server (`LANG` in packages/server/src/ideas.ts) takes any code of
+		// this shape; a language added in another shape would have every idea
+		// from it refused.
+		for (const lang of LANGUAGES) expect(lang).toMatch(/^[a-z]{2}$/);
+	});
+});

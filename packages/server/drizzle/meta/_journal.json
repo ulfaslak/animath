@@ -64,6 +64,13 @@
 			"when": 1790000800000,
 			"tag": "0008_drop_retired_guest_tables",
 			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1790000900000,
+			"tag": "0009_ideas",
+			"breakpoints": true
 		}
 	]
 }

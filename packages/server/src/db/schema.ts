@@ -156,3 +156,26 @@ export const clientErrors = pgTable(
 	},
 	(t) => [index('client_errors_created_at_idx').on(t.createdAt)]
 );
+
+/**
+ * Ideas the kids send from the game (`ideas.ts`): the text, one line, the
+ * page's language and build, and the account that sent it, from the server's
+ * own session (null for a guest; deleting the account deletes its ideas).
+ * Nothing about the sender's browser or address. `KEEP_IDEAS` at most; only
+ * the admin reads them (`admin ideas`, the roster), never another player.
+ */
+export const ideas = pgTable(
+	'ideas',
+	{
+		id: bigserial('id', { mode: 'number' }).primaryKey(),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+		text: text('text').notNull(),
+		lang: text('lang').notNull(),
+		build: text('build').notNull(),
+		accountId: uuid('account_id').references(() => users.id, { onDelete: 'cascade' })
+	},
+	(t) => [
+		index('ideas_created_at_idx').on(t.createdAt),
+		index('ideas_account_id_idx').on(t.accountId)
+	]
+);

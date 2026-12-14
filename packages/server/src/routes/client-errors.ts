@@ -1,6 +1,7 @@
 import { Hono, type Context, type MiddlewareHandler } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { keepReport, readReport, REPORT_MAX_BYTES } from '../client-errors.js';
+import { codeOf } from '../db/index.js';
 import { RateLimiter, type LimitSpec, type Verdict } from '../rate-limit.js';
 import { clientIp, rateKey, readJson, sameOriginJson } from '../request.js';
 
@@ -43,19 +44,6 @@ export const REPORT_LIMITS: ReportLimits = {
 function tooMany(c: Context, verdict: Extract<Verdict, { ok: false }>) {
 	c.header('Retry-After', String(verdict.retryAfterSeconds));
 	return c.json({ error: 'too many reports', retryAfter: verdict.retryAfterSeconds }, 429);
-}
-
-/** The SQLSTATE of a database error (drizzle keeps pg's as its `cause`), for a log line that holds no report. */
-function codeOf(error: unknown): string {
-	for (
-		let e: unknown = error;
-		typeof e === 'object' && e !== null;
-		e = (e as { cause?: unknown }).cause
-	) {
-		const code = (e as { code?: unknown }).code;
-		if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return code;
-	}
-	return 'no code';
 }
 
 export function clientErrorsRoute(limits: ReportLimits) {
