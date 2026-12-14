@@ -553,3 +553,12 @@ To become `[learned]`: a line under Phase 2 that a new key or button into a scre
 - **A test that read the number it claimed to pin**: the "real limit" test looped `IDEA_LIMITS.perAddress.limit` times, so raising the limit passed. Found by the negative control; it pins 10 now.
 
 To become `[learned]`: a line under Phase 2 that a route crediting an account names it the way the save routes do (`x-animath-account` matched against the session), never by the cookie alone; and a line that whatever prints a stranger's text for a human or an agent quotes it on a line of its own.
+
+### 2026-12-14 — the tips and ideas in the explore HUD's corner (feat/tips-and-ideas) — a card stacked on a column sized with ordinary content, two buttons placed by the screen in mind, and a note that outlived its reason `[not codified]`
+
+- **A card stacked on a column measured with ordinary content** (screenshots). The tip card went at the top of the HUD's bottom column and looked right at 1280×720 and 1024×768 with one short English tip. On a phone held sideways with the longest Danish tip, two badges' notes and a three-line message, the column ran off the top of the screen. The pattern above again: the widest content was not on screen together with the column's other pieces. Fixed: on a short screen the card stands over the column's bottom, solid, and every tip is 90 characters at most, pinned by `tips.test.ts`. `pnpm fit` measures the two buttons, but not the tip card: it never presses `?`.
+- **Two buttons placed by the screen in mind** (screenshots). Laid beside the coordinates on a phone with the glider, the light bulb and "?" reached into the message line's column; laid over them, into the top right corner. Fixed: under the coordinates there, above Menu and left of Talk, and `pnpm fit` now measures them (`.corner .ask`).
+- **Words under 16 px and key caps written into a template** (`text-size.test.ts`, `hardcoded-text.test.ts`): the tests the repo has caught both before the PR, as they should.
+- **A note that outlived what it said** (screenshots): "Write your idea first." stayed under a box the kid had since written in. Fixed: the note goes once something is typed.
+
+To become `[learned]`: a line under "A layout sized with ordinary content" that a card added to the HUD's bottom column is measured with the column's every piece up at once (notes, a message of three lines, the Challenge button) at 667×375 in Danish, and the tip card in `pnpm fit`.
