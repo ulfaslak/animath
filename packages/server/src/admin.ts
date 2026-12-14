@@ -236,7 +236,8 @@ export async function listErrors(options: ErrorsOptions = {}): Promise<string[]>
  */
 export async function listIdeas(days?: string): Promise<string[]> {
 	const count = days === undefined ? IDEAS_DAYS : /^\d{1,4}$/.test(days) ? Number(days) : 0;
-	if (count < 1 || count > 3650) throw new AdminError('--days takes a whole number of days, 1 to 3650.');
+	if (count < 1 || count > 3650)
+		throw new AdminError('--days takes a whole number of days, 1 to 3650.');
 	const since = new Date(Date.now() - count * AGO_MS.d);
 	const found = await ideasSince(since);
 	const lines = [
