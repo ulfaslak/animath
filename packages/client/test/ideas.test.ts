@@ -1,11 +1,19 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LANGUAGES } from '../src/copy/languages';
-import { IDEA_TIMEOUT_MS, sendIdea } from '../src/ideas';
+import { IDEA_TIMEOUT_MS, QUIET_DEFAULT_MS, QUIET_MAX_MS } from '../src/ideas';
 
 /**
  * A kid's idea goes to the game's own server with the session cookie, and the
  * card hears one of three outcomes, decided only from the answer's status.
+ * After a `429` the page sends nothing until the wait is over.
  */
+
+/** The module afresh for each test: a `429` in one test keeps that module quiet. */
+let sendIdea: typeof import('../src/ideas').sendIdea;
+beforeEach(async () => {
+	vi.resetModules();
+	({ sendIdea } = await import('../src/ideas'));
+});
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -53,8 +61,33 @@ describe('sendIdea', () => {
 	it("is too-many on a 429, the API's own or nginx's", async () => {
 		answer({ status: 429, json: { error: 'too many ideas', retryAfter: 120 } });
 		expect(await sendIdea('hi', 'en')).toBe('too-many');
+		vi.resetModules();
+		({ sendIdea } = await import('../src/ideas'));
 		answer({ status: 429, html: '<html>429 Too Many Requests</html>' });
 		expect(await sendIdea('hi', 'en')).toBe('too-many');
+	});
+
+	it('after a 429, sends nothing until the wait it asked for is over', async () => {
+		vi.useFakeTimers();
+		const cases: [Answer, number][] = [
+			[{ status: 429, json: { error: 'too many ideas', retryAfter: 120 } }, 120_000],
+			[{ status: 429, html: '<html>429 Too Many Requests</html>' }, QUIET_DEFAULT_MS],
+			[{ status: 429, json: { error: 'too many ideas', retryAfter: 86_400 } }, QUIET_MAX_MS]
+		];
+		for (const [refusal, wait] of cases) {
+			vi.resetModules();
+			({ sendIdea } = await import('../src/ideas'));
+			answer(refusal);
+			expect(await sendIdea('hi', 'en')).toBe('too-many');
+			const seen = answer({ status: 204 });
+			for (let press = 0; press < 5; press++) expect(await sendIdea('hi', 'en')).toBe('too-many');
+			await vi.advanceTimersByTimeAsync(wait - 1);
+			expect(await sendIdea('hi', 'en')).toBe('too-many');
+			expect(seen, JSON.stringify(refusal)).toHaveLength(0);
+			await vi.advanceTimersByTimeAsync(1);
+			expect(await sendIdea('hi', 'en')).toBe('sent');
+			expect(seen).toHaveLength(1);
+		}
 	});
 
 	it('fails on every other answer and on none, and never throws', async () => {
