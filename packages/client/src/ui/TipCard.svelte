@@ -76,7 +76,7 @@
 	}
 	.title {
 		font-weight: 800;
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--accent-edge);
 	}
 	.text {
@@ -93,7 +93,7 @@
 		border-radius: 999px;
 		background: rgba(0, 0, 0, 0.06);
 		font-weight: 800;
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--panel-ink);
 	}
 	.more:active {
@@ -107,7 +107,7 @@
 		display: inline-block;
 		min-width: 12px;
 		font-family: inherit;
-		font-size: 15px;
+		font-size: 16px;
 		line-height: 1.3;
 		text-align: center;
 		padding: 0 6px;
@@ -152,11 +152,8 @@
 		.mark {
 			display: none;
 		}
-		.title {
-			font-size: 14px;
-		}
 		.text {
-			font-size: 15px;
+			font-size: 16px;
 			line-height: 1.25;
 		}
 		.more {

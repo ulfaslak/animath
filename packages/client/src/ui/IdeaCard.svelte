@@ -74,7 +74,7 @@
 			{/if}
 			<div class="buttons">
 				<button type="button" class="pill back" data-press="Escape" {@attach unfocusable}>
-					{#if !touch.on}<kbd>Esc</kbd>{/if}{t('ideas.close')}
+					{#if !touch.on}<kbd>{t('keys.esc')}</kbd>{/if}{t('ideas.close')}
 				</button>
 				<button
 					type="button"
@@ -83,7 +83,8 @@
 					data-press="Enter"
 					{@attach unfocusable}
 				>
-					{t(sending ? 'ideas.sending' : 'ideas.send')}{#if !touch.on && !sending}<kbd>Enter</kbd
+					{t(sending ? 'ideas.sending' : 'ideas.send')}{#if !touch.on && !sending}<kbd
+							>{t('keys.enter')}</kbd
 						>{/if}
 				</button>
 			</div>
@@ -202,7 +203,7 @@
 	kbd {
 		display: inline-block;
 		font-family: inherit;
-		font-size: 14px;
+		font-size: 16px;
 		line-height: 1.3;
 		padding: 0 6px;
 		border-radius: 7px;
