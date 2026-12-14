@@ -1,12 +1,16 @@
 import { send } from './save/api';
+import { account } from './state/account.svelte';
 
 /**
  * A kid's idea, sent to the game's own server (`POST /api/ideas`; the server's
  * `ideas.ts`), which keeps it for the human to read. Nobody else ever sees it.
  *
- * The session cookie goes along (`credentials: 'same-origin'`), so the server
- * knows which account sent it when the kid is logged in; the page never names
- * one. The server keeps the text as one line: a line break is a space.
+ * A page playing an account names it (`x-animath-account`, as the save routes
+ * are named) and the session cookie goes along (`credentials: 'same-origin'`):
+ * the server keeps the idea as that account's only when this browser's
+ * session is that account's, since another tab may have logged in to
+ * another; a guest's page names none. The server keeps the text as one line:
+ * a line break is a space.
  */
 
 /** The server takes 1 to this many characters (UTF-16 units, as a text box's `maxlength` counts them) once trimmed. */
@@ -61,7 +65,10 @@ export async function sendIdea(text: string, lang: string): Promise<IdeaResult> 
 		{
 			method: 'POST',
 			credentials: 'same-origin',
-			headers: { 'content-type': 'application/json' },
+			headers: {
+				'content-type': 'application/json',
+				...(account.name === null ? {} : { 'x-animath-account': encodeURIComponent(account.name) })
+			},
 			body: JSON.stringify({ text, lang, build: BUILD })
 		},
 		IDEA_TIMEOUT_MS

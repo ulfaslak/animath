@@ -176,7 +176,7 @@ const ACCOUNT_HEADER = 'x-animath-account';
  * The `nameKey` of the account a request names: undefined when it names
  * none, null when the header is not a name.
  */
-function claimedAccount(c: Context): string | null | undefined {
+export function claimedAccount(c: Context): string | null | undefined {
 	const raw = c.req.header(ACCOUNT_HEADER);
 	if (raw === undefined) return undefined;
 	let name: string;

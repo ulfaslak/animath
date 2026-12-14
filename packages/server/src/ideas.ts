@@ -1,6 +1,6 @@
 import { desc, eq, gte, sql } from 'drizzle-orm';
 import { BUILD, cleanLine } from './client-errors.js';
-import { db } from './db/index.js';
+import { codeOf, db } from './db/index.js';
 import { ideas, users } from './db/schema.js';
 
 /**
@@ -65,13 +65,19 @@ function wrong(detail: string): ReadIdea {
 /**
  * Keeps an idea, from the account `accountId` or from a guest (null), then
  * lets go of all but the newest `KEEP_IDEAS`: a flood pushes out the oldest
- * ideas, never fills the disk.
+ * ideas, never fills the disk. Kept once the insert is in: a trim that fails
+ * leaves a log line and waits for the next idea's, so the kid is never told
+ * an idea that was kept did not send, and never sends it twice.
  */
 export async function keepIdea(idea: Idea, accountId: string | null): Promise<void> {
 	await db.insert(ideas).values({ ...idea, accountId });
-	await db.execute(
-		sql`delete from ideas where id <= (select id from ideas order by id desc offset ${KEEP_IDEAS} limit 1)`
-	);
+	try {
+		await db.execute(
+			sql`delete from ideas where id <= (select id from ideas order by id desc offset ${KEEP_IDEAS} limit 1)`
+		);
+	} catch (error) {
+		console.error(`ideas not trimmed (${codeOf(error)})`);
+	}
 }
 
 /** An idea as the admin reads it. */

@@ -10,8 +10,11 @@ import { IDEA_TIMEOUT_MS, QUIET_DEFAULT_MS, QUIET_MAX_MS } from '../src/ideas';
 
 /** The module afresh for each test: a `429` in one test keeps that module quiet. */
 let sendIdea: typeof import('../src/ideas').sendIdea;
+/** Who the page plays, the module `ideas.ts` reads it from (the fresh one). */
+let account: typeof import('../src/state/account.svelte').account;
 beforeEach(async () => {
 	vi.resetModules();
+	({ account } = await import('../src/state/account.svelte'));
 	({ sendIdea } = await import('../src/ideas'));
 });
 
@@ -56,6 +59,16 @@ describe('sendIdea', () => {
 			lang: 'da',
 			build: 'dev'
 		});
+	});
+
+	it('names the account the page plays, URI-encoded, and none for a guest', async () => {
+		const seen = answer({ status: 204 });
+		await sendIdea('hi', 'en');
+		account.name = 'Anna Sofie';
+		await sendIdea('hi', 'en');
+		const named = seen.map((r) => new Headers(r.init?.headers).get('x-animath-account'));
+		expect(named).toEqual([null, 'Anna%20Sofie']);
+		expect(seen.every((r) => r.init?.credentials === 'same-origin')).toBe(true);
 	});
 
 	it("is too-many on a 429, the API's own or nginx's", async () => {
