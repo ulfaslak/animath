@@ -543,3 +543,9 @@ To become `[learned]`: a line under Phase 1 that a "no version bump" claim names
 - **Far-off prose left stale** (adversarial review): the cheat sheet's quick look still opened the card on Ask, and an engine comment and the translators' note still said "December only"; INVARIANTS claimed the hat and the button keep the same day, which a card held open across midnight breaks. Fixed in the text; the same shape as #268's stale prose.
 
 To become `[learned]`: a line under Phase 2 that a new key or button into a screen is tried on every `screen` value of the card (list, puzzle, told, busy, confirm, offer), on a day it is up and a day it is not; and a line under Phase 1 that a feature's words ("December", "Ask") are grepped across `AGENTS/`, comments and copy notes before the PR.
+
+### 2026-12-14 — the party column folds to the active animal (feat/party-fold, PR #276) — a checker's wait that asked to see a button the spec hides at some sizes `[not codified]`
+
+- **A wait for a shown element that a size hides by design.** `scripts/fit.mts` gained a step that presses Tab and waits for the fold button to show. On a phone held sideways with the touch controls the key panel, the button with it, gives way to the cards ([[UI_SPEC]] § Explore mode, "The corners"), so all six of those cases timed out and measured nothing; the run said so ("did not run through"), and a quick read could have taken the rest for a pass. Fixed: it waits for the button to be in the page (`state: 'attached'`).
+
+To become `[learned]`: a line in [[DEVELOPMENT]] § Looking at the game that a script's wait on a HUD piece waits for it attached unless UI_SPEC shows it at every size, and that a fit or screenshot run with any case that "did not run through" is a failed run.
