@@ -137,6 +137,24 @@ describe('POST /api/ideas', () => {
 		expect((await stored()).map((r) => r.accountId)).toEqual([kidRow!.id, other.id, null]);
 	});
 
+	it('never moves a session out, even one due to be (only /me does), so it sends no cookie', async () => {
+		const kid = await account();
+		// Months into its year: `/me` would send the cookie again for this one.
+		await pool.query(
+			`update sessions set expires_at = now() + interval '200 days' where user_id = $1`,
+			[kid.id]
+		);
+		const res = await send(idea(), { headers: { cookie: kid.cookie } });
+		expect(res.status).toBe(204);
+		expect(res.headers.get('set-cookie')).toBeNull();
+		expect((await stored()).map((r) => r.accountId)).toEqual([kid.id]);
+		const { rows } = await pool.query<{ days: number }>(
+			`select extract(day from expires_at - now())::int as days from sessions where user_id = $1`,
+			[kid.id]
+		);
+		expect(rows).toEqual([{ days: 199 }]);
+	});
+
 	it('takes a session that ended, or a cookie that matches none, as a guest, and clears nothing', async () => {
 		const ended = await account();
 		await pool.query(
