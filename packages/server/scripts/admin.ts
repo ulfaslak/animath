@@ -5,6 +5,7 @@ import {
 	importSave,
 	listAll,
 	listErrors,
+	listIdeas,
 	resetPassword
 } from '../src/admin.js';
 import { pool } from '../src/db/index.js';
@@ -19,12 +20,14 @@ import { SAVE_MAX_BYTES } from '../src/save.js';
 //   admin clear-home <name>                        (logs it out everywhere; the next browser it logs in on, alone, is its own)
 //   admin import-save [--name <name>] [--origin <address>] < save.json
 //   admin errors [--since 7d|24h|90m|<date>|<time>] [--new] [--json]
+//   admin ideas [--days 14]
 //
 // A name is matched as the game matches it: case and how a letter is typed do not matter.
 // Moving a kid's game to production, import-save: DEVELOPMENT.md § Moving a kid's game to
 // production. errors: the reports the game's pages sent,
 // grouped by message and build (DEVELOPMENT.md § Errors and health); --new keeps only the
 // groups first heard from since --since, --json prints them as one line for the health watch.
+// ideas: what the kids sent from the game's light bulb, newest first (DEVELOPMENT.md § Ideas).
 
 const USAGE = [
 	'usage:',
@@ -33,7 +36,8 @@ const USAGE = [
 	'  admin delete-account <name> [--yes]',
 	'  admin clear-home <name>',
 	'  admin import-save [--name <name>] [--origin <address>] < save.json',
-	'  admin errors [--since 7d|24h|90m|<date>|<time>] [--new] [--json]'
+	'  admin errors [--since 7d|24h|90m|<date>|<time>] [--new] [--json]',
+	'  admin ideas [--days 14]'
 ].join('\n');
 
 /** The flags each command takes: `true` for a switch, `false` for one followed by its value. */
@@ -43,7 +47,8 @@ const FLAGS: Record<string, Record<string, boolean>> = {
 	'delete-account': { '--yes': true },
 	'clear-home': {},
 	'import-save': { '--name': false, '--origin': false },
-	errors: { '--since': false, '--new': true, '--json': true }
+	errors: { '--since': false, '--new': true, '--json': true },
+	ideas: { '--days': false }
 };
 
 interface Parsed {
@@ -141,6 +146,9 @@ async function run(args: string[]): Promise<string[]> {
 				onlyNew: flags.has('--new'),
 				json: flags.has('--json')
 			});
+		case 'ideas':
+			if (words.length !== 0) break;
+			return listIdeas(value('--days'));
 	}
 	throw new AdminError(USAGE);
 }

@@ -46,6 +46,16 @@ Technical items we've intentionally postponed: tech debt, hardening shortcuts, k
 
 **Trigger**: players behind one school address, or a `429` on a login traced to error reports in nginx's access log. Then give `POST /api/client-errors` a `location =` of its own in `nginx/app.conf` with a `limit_req` zone of its own, and check that no spelling of an account route reaches it.
 
+The kids' ideas (`POST /api/ideas`) share the bucket too, but a page sends one only when a kid presses Send, and none after a `429` until the wait it asked for is over (`ideas.ts`), so a class mashing Send costs the bucket one POST a page.
+
+### A flood of ideas pushes out the ones not read yet, and nothing says so
+
+**What**: the `ideas` table keeps the newest 10,000 (`KEEP_IDEAS`, `ideas.ts`). Each address may add 10 kept ideas in 10 minutes, 1,440 a day, so one address takes a week to push a full table out, but a stranger with 100 addresses does it in under two hours, the kids' unread ideas with it, accounts' and guests' alike. `admin ideas` and the roster count only what is left, so the human cannot tell anything went.
+
+**Why deferred**: nobody has flooded the game, the realistic sender is a kid at a keyboard, and the fixes (a share of the cap for accounts' ideas apart from guests', or a count of ideas let go that the roster shows) each add a table or a column for a threat not seen.
+
+**Trigger**: a run of guest ideas from one build within an hour in `admin ideas`, or the table reaching 10,000 rows. Then keep accounts' ideas under a cap of their own, and count what each trim lets go where the roster reads it.
+
 ### The puzzle's answer travels to the client inside `BattleState` and `DoctorState`
 
 **What**: `BattlePhase` (`solving`) and the `puzzle-shown` event carry the whole `Puzzle`, `answer` included, and `answer-judged` repeats it. The doctor reducer copies the shape: `DoctorPhase` (`solving`, `handing-over`, `buying`, `paying-fare`, `revealing`) and its `puzzle-shown`, `hand-over-shown`, `purchase-shown`, `fare-shown` and `reveal-shown` carry the answer too (a token sum's answer is the balance after it, which a client can work out anyway). With `LocalAuthority` that is harmless — the client already runs the engine. With a server authority, a modified client could read the answer and never miss (or heal for free). Friendly matches, which a server runs, never carry it: their views and events hold a `ShownPuzzle` (`match/types.ts`, built by `shownPuzzle`), the answerless shape a redaction here can reuse.

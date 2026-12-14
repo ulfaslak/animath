@@ -17,7 +17,8 @@ export function isSoundKey(
 
 /**
  * Whether a key pressed now is typing: an answer in a battle or at the
- * doctor, a name in the pause menu's name box, or anything in a text box.
+ * doctor, a name in the pause menu's name box, an idea in the idea card's
+ * box, or anything in a text box.
  * There M is a letter (or nothing), never the sound key.
  */
 export function typingNow(target: EventTarget | null): boolean {
@@ -25,6 +26,6 @@ export function typingNow(target: EventTarget | null): boolean {
 		(typeof HTMLInputElement !== 'undefined' && target instanceof HTMLInputElement) ||
 		(battle.active && battle.screen === 'puzzle') ||
 		(doctor.active && doctor.screen === 'puzzle') ||
-		(pause.open && pause.screen === 'naming')
+		(pause.open && (pause.screen === 'naming' || pause.screen === 'idea'))
 	);
 }

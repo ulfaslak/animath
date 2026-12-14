@@ -4074,3 +4074,141 @@ badges:
           name: 'Food chain'
           line: 'Small, medium, big: everyone has a place.'
           goal: 'Have an animal of every size on your team, from the smallest to the biggest'
+
+# The "?" button at the bottom right of the explore screen, and the card it
+# opens at the bottom of the screen: one tip at a time about how to play.
+tips:
+  # The button's name, for a screen reader (its face is a "?").
+  button: Tips
+  # Over the tip.
+  title: Did you know?
+  # The button under the tip that shows the next one (with a keyboard, the key
+  # cap "?" stands before it).
+  more: Another tip
+  # The card's close button, for a screen reader.
+  close: Close
+  # The tips themselves, one per id (`tips.ts`). A tip whose words differ with
+  # the touch controls on has `keys` and `touch` under its id.
+  list:
+    # In `TIPS`' order, the most useful to a new player first, each one true in
+    # today's build (CHEATSHEET). `keys` names the key, `touch` the touch
+    # controls' button as it is labelled. A tip's condition is in `tips.ts`.
+    # Nordland only: where battles start.
+    grass: Wild animals hide in the tall grass. Walk into it to meet one!
+    # The Arctic only: its tall grass.
+    deepSnow: In the Arctic, wild animals hide in the deep snow. Walk into it to meet one!
+    druid: 'The druid in the tent makes your tired animals well again.'
+    # Only while the calendar is up, 1 to 27 December.
+    christmas: The druid has a Christmas calendar! Talk to him and open a door every day.
+    # "Good chance!" is battle.leash.good, the leash's word when a catch is likely.
+    catch: Catch a wild animal when its HP is low. Throw when the leash says Good chance!
+    hint:
+      keys: 'Stuck on a puzzle? Most puzzles have a hint: press H!'
+      touch: 'Stuck on a puzzle? Most puzzles have a hint: tap Hint!'
+    levels:
+      keys: In a battle, ← → picks easy, medium or hard. The harder the puzzle, the bigger the hit!
+      touch: In a battle, tap easy, medium or hard on the card. A harder puzzle hits harder!
+    run: Want to run away from a battle? Get one puzzle right, and you're off!
+    heal: At the druid's, one puzzle makes every animal of a kind feel all better!
+    tryAgain: At the druid's, a miss costs nothing. Just try again!
+    # With two or more kinds in the team, so two or more cards.
+    active:
+      keys: Press the number on a card to make that animal active. It follows you and fights first!
+      touch: Tap an animal at the top left to make it active. It follows you and fights first!
+    # With two or more animals.
+    switch: In a battle, Switch sends in another of your animals. It costs your turn.
+    # With two or more kinds in the team.
+    lead: Your active animal decides which wild animals come out. A small one meets small ones!
+    # Nordland only.
+    tokens: Set animals free at the druid's, and he thanks you with tokens. Bigger animals bring more!
+    # The Arctic only.
+    iceDollars: In the Arctic, the druid gives you ice dollars. Your tokens wait in Nordland.
+    # Before the kid owns any tool in this land.
+    shop: The druid has a shop! Pick Shop on his card to see what he sells.
+    book:
+      keys: Every animal you meet goes in your animal book. Press Esc, then Animal book!
+      touch: Every animal you meet goes in your animal book. Tap Menu, then Animal book!
+    # While some animal of this land is not caught yet.
+    ask: Missing an animal? Ask the druid! Solve his puzzle, and he tells you where to look.
+    # While an animal the druid told about is not caught yet.
+    told: The animal the druid told you about last comes out much more often, until you catch it.
+    # While some animal of this land is not caught yet.
+    notCaught: Animals you have not caught yet come out more often than the others.
+    nickname:
+      keys: Give your animal a name! Press Esc, pick the animal, then New name.
+      touch: Give your animal a name! Tap Menu, pick the animal, then New name.
+    # A guest's game, while the server can keep an account.
+    account: Make an account in Settings to keep your game for good and play it on any tablet!
+    # Before the kid owns a boat in this land.
+    boat: With a boat from the druid, you can sail on the water and meet the animals of the sea!
+    # With the boat.
+    sea: Sea animals live out on the dark blue water. Only your animals that swim fight there.
+    # With the paraglider.
+    glider:
+      keys: Hold Space to fly. Let go, and you land on the ring!
+      touch: Hold Fly to fly. Lift your finger, and you land on the ring!
+    # With the paraglider and the axe.
+    gliderChop: Got the axe too? Fly onto a tree, and you chop it as you come down!
+    # With the paraglider and a bird in the team.
+    birds: With a bird in your team, a wild bird may follow you when you fly. A battle in the air!
+    # With the harness.
+    harness: With the harness you can ride a red deer, a wolf or a bear. Make one your active animal!
+    # The Arctic only.
+    slide: Ice is slippery! On the ice you slide until something stops you.
+    # The Arctic, with the ice pick.
+    fishing: Break an ice block on the ice with your ice pick, and you get a new fishing hole!
+    # The Arctic, with the skis.
+    skis: On skis, hold an arrow to speed up. At top speed you can skim over a little water!
+    worlds:
+      keys: Every world has a number. Press Esc, then Worlds, to visit another one!
+      touch: Every world has a number. Tap Menu, then Worlds, to visit another one!
+    friend: Want to play with a friend? Both go to the same world number, and you can see each other!
+    # The coordinates at the bottom right.
+    where: The x and y in the corner say where you are. Tell a friend, and they can find you!
+    # Away from the kid's home world.
+    home: In Worlds, Go home always takes you back to your own world.
+    # While other players are in this world.
+    whosHere:
+      keys: "Other players are here! Press Esc, then Who's here, to go to one of them."
+      touch: "Other players are here! Tap Menu, then Who's here, to go to one of them."
+    # The touch controls' button reads "Challenge Bo" (match.invite.challenge).
+    challenge:
+      keys: Next to a friend, press C for a friendly match! Your animals stay just as they were.
+      touch: Next to a friend, tap Challenge for a friendly match! Your animals stay just as they were.
+    # The badge count at the top right opens My badges.
+    badges:
+      keys: You earn badges as you play. Press Esc, then My badges, to see them all!
+      touch: You earn badges as you play. Tap the badges at the top right to see them all!
+    # In Nordland, before the Arctic is unlocked. It tells of a surprise, never which.
+    arctic: Catch one of every animal in Nordland, and the druid has a big surprise for you!
+    # Once the Arctic is unlocked.
+    lands: Pick Fly at the druid's to fly to the other land. Your animals wait until you come back.
+
+# The light-bulb button at the bottom right of the explore screen, and the card
+# it opens, where a kid writes an idea for the game (or anything at all) to the
+# people who make it. Only the people who make the game read them.
+ideas:
+  # The button's name, for a screen reader (its face is a light bulb).
+  button: Ideas
+  # The card's title.
+  title: Got an idea?
+  # Under the title.
+  lead: What should we add to the game? Did something go wrong? Tell us!
+  # In the empty box.
+  placeholder: I wish the game had…
+  # The send button, and its key.
+  send: Send
+  # Shut the card without sending.
+  close: Not now
+  # While it is on its way.
+  sending: Sending…
+  # Sent: the box empties and this shows instead.
+  thanks: Thank you! We read every idea.
+  # Under the thanks: the card's only button now, Esc or Enter.
+  done: OK
+  # It did not go: the words stay in the box.
+  failed: That didn't send. Try again in a little while.
+  # Too many, too fast: this one was not kept, and stays in the box.
+  tooMany: That's a lot of ideas at once! Wait a little, then send this one.
+  # The box is empty and the kid pressed Send.
+  empty: Write your idea first.

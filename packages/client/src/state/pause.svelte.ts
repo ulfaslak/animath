@@ -12,8 +12,8 @@ import { account } from './account.svelte';
 
 /**
  * What the pause menu shows and which screen the keys drive. Written only by
- * `PauseController`, except `draft`, which the name box binds as the player
- * types. The team itself is `game.party`, which only authority events change.
+ * `PauseController`, except `draft` and `ideaDraft`, which the name box and
+ * the idea box bind as the player types. The team itself is `game.party`, which only authority events change.
  *
  * `screen`: `list` walks the team's cards (one per species, in battle order)
  * and then the menu items; `bundle` is what can be done with a card of
@@ -30,7 +30,11 @@ import { account } from './account.svelte';
  * is the Settings screen, in the menu's place: Language, Sound and the
  * account's rows (`settingsRows`), the lit one `option`; `logOut` asks on
  * the Settings screen's right whether the kid remembers their password,
- * before Log out does it: `option` 0 stays, 1 logs out.
+ * before Log out does it: `option` 0 stays, 1 logs out. `idea` is the idea
+ * card, drawn in the menu's place (`IdeaCard`, never `PauseMenu`), opened only
+ * from the explore HUD's light bulb (`IDEAS_KEY`), and Back goes back to the
+ * game: a menu open on it is the menu to every gate that asks, so walking,
+ * challenges and the druid's way wait while a kid writes.
  */
 export type PauseScreen =
 	| 'list'
@@ -43,7 +47,18 @@ export type PauseScreen =
 	| 'puzzles'
 	| 'badges'
 	| 'settings'
-	| 'logOut';
+	| 'logOut'
+	| 'idea';
+
+/**
+ * The idea card's state ([[UI_SPEC]] § Explore mode, "Ideas"): `writing`, with
+ * a note under the box when there is one to say; `sending` while the idea is
+ * on its way (`ideas.ts`); `sent`, the thank-you with its one button.
+ */
+export type IdeaPhase = 'writing' | 'sending' | 'sent';
+
+/** What the idea card says under the box: nothing typed, it did not go, or too many too fast. */
+export type IdeaNote = 'empty' | 'failed' | 'tooMany';
 
 /**
  * The rows under the team, in order: Worlds and Who's here, side by side,
@@ -182,6 +197,13 @@ class PauseView {
 	/** The world's number typed on the Worlds screen so far: up to `WORLD_DIGITS` digits. */
 	worldDraft = $state('');
 	/**
+	 * The idea typed so far. It outlives the card, `reset` leaves it, so Not now
+	 * or a battle never loses what a kid wrote; only an idea sent empties it.
+	 */
+	ideaDraft = $state('');
+	ideaPhase = $state<IdeaPhase>('writing');
+	ideaNote = $state<IdeaNote | null>(null);
+	/**
 	 * The menu was opened straight on "My badges" by the HUD's count of
 	 * badges, so Back goes back to the game, not to the list.
 	 */
@@ -197,6 +219,8 @@ class PauseView {
 		this.draft = '';
 		this.worldDraft = '';
 		this.fromPlay = false;
+		this.ideaPhase = 'writing';
+		this.ideaNote = null;
 	}
 }
 

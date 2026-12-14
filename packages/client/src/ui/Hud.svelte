@@ -16,8 +16,10 @@
 		type DragPhase,
 		type Pointer
 	} from '../input/drag';
+	import { TIP_KEY } from '../explore/tip-card';
 	import {
 		BADGES_KEY,
+		IDEAS_KEY,
 		animalKey,
 		bundleKey,
 		moveKey,
@@ -37,6 +39,8 @@
 	import BundleAnimals from './BundleAnimals.svelte';
 	import BundleCard from './BundleCard.svelte';
 	import ChallengeButton from './ChallengeButton.svelte';
+	import IdeaIcon from './IdeaIcon.svelte';
+	import TipCard from './TipCard.svelte';
 	import Coin from './Coin.svelte';
 	import ItemIcon from './ItemIcon.svelte';
 	import BadgeNote from './BadgeNote.svelte';
@@ -84,7 +88,9 @@
 	 * puzzles they have solved and the badges they have earned (a tap on
 	 * those opens My badges, `BADGES_KEY`), then the tools they own, each
 	 * with its name, and the world they are in. At the bottom right, where they stand in it:
-	 * their coordinates, counted from the world's spawn (`coordinates.ts`).
+	 * their coordinates, counted from the world's spawn (`coordinates.ts`), and over
+	 * them two round buttons: the light bulb, which opens the idea card (`IDEAS_KEY`),
+	 * and "?", which shows a tip (`TIP_KEY`) at the top of the bottom column (`TipCard`).
 	 */
 	const list = $derived(bundles(game.party));
 	const leadAt = $derived(leadIndex(game.party, game.realm));
@@ -547,10 +553,31 @@
 	</button>
 </div>
 
-<!-- Where the player stands, x to the right and y up the screen, counted from the world's
-     spawn: in the bottom-right corner, or over the touch controls' buttons there. -->
-<div class="coords" class:over-fly={flies} data-keep-clear>
-	{t('hud.coordinates', { x: mathNumber(here.x), y: mathNumber(here.y) })}
+<!-- The bottom-right corner, or over the touch controls' buttons there: the light bulb (an
+     idea for the game) and "?" (a tip), and under them where the player stands, x to the
+     right and y up the screen, counted from the world's spawn. -->
+<div class="corner" class:over-fly={flies}>
+	<div class="asks" data-keep-clear>
+		<button
+			type="button"
+			class="ask"
+			data-press={IDEAS_KEY}
+			aria-label={t('ideas.button')}
+			{@attach unfocusable}
+		>
+			<IdeaIcon size={28} />
+		</button>
+		<button
+			type="button"
+			class="ask tip-ask"
+			data-press={TIP_KEY}
+			aria-label={t('tips.button')}
+			{@attach unfocusable}>?</button
+		>
+	</div>
+	<div class="coords" data-keep-clear>
+		{t('hud.coordinates', { x: mathNumber(here.x), y: mathNumber(here.y) })}
+	</div>
 </div>
 
 <!-- The bottom of the screen: the Challenge button, when another player stands within
@@ -560,6 +587,7 @@
      note about who came or went stands at its top, over the button (`PresenceNote`), so
      the button never moves under a finger as a note comes and goes. -->
 <div class="bottom" data-keep-clear>
+	<TipCard />
 	<BadgeNote where="bottom" />
 	<PresenceNote where="bottom" />
 	<ChallengeButton />
@@ -959,13 +987,49 @@
 	}
 	/*
 	 * The bottom-right corner: where the player stands, a pill like the
-	 * world's. The arrows keep clear of it (`data-keep-clear`), and so does the
-	 * message line (`.bottom`).
+	 * world's, and over it the light bulb and "?", side by side. The arrows
+	 * keep clear of them (`data-keep-clear`), and so does the message line
+	 * (`.bottom`). Only the buttons take a tap: the space between is the world's.
 	 */
-	.coords {
+	.corner {
 		position: absolute;
 		right: calc(16px + var(--safe-right));
 		bottom: calc(16px + var(--safe-bottom));
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 8px;
+		pointer-events: none;
+	}
+	.asks {
+		display: flex;
+		gap: 8px;
+	}
+	.ask {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+		background: var(--panel-bg);
+		box-shadow: var(--hud-shadow);
+		pointer-events: auto;
+	}
+	.ask:active {
+		transform: scale(0.94);
+	}
+	.tip-ask {
+		font-weight: 800;
+		font-size: 24px;
+		line-height: 1;
+		color: var(--accent-edge);
+	}
+	/* A finger's size on a touch screen. */
+	:global(.touch) .ask {
+		width: 44px;
+		height: 44px;
+	}
+	.coords {
 		padding: 3px 12px;
 		border-radius: var(--radius);
 		background: var(--panel-bg);
@@ -981,24 +1045,31 @@
 	 * Menu (`TouchControls`: Talk stands 56 px up and is two taps tall). The
 	 * coordinates stand just over Talk, where the thumb doesn't cover them...
 	 */
-	:global(.touch) .coords {
+	:global(.touch) .corner {
 		bottom: calc(56px + var(--tap) * 2 + 12px + var(--safe-bottom));
 	}
 	/* ...and with the glider just over Fly, which stands 14 px over Talk, 1.6 taps tall. */
-	:global(.touch) .coords.over-fly {
+	:global(.touch) .corner.over-fly {
 		bottom: calc(56px + var(--tap) * 3.6 + 14px + 12px + var(--safe-bottom));
 	}
 	/*
 	 * A short screen, a phone held sideways, has no room over Fly under the
 	 * top right corner: there the coordinates stand beside Fly, on its left,
 	 * level with its middle (Fly is centred over Talk, its left edge 24 px +
-	 * 1.8 taps in).
+	 * 1.8 taps in). The light bulb and "?" stand under them, right edges lined
+	 * up, above Menu and left of Talk: beside them they would reach into the
+	 * message line's column, and over them into the top right corner.
 	 */
 	@media (max-height: 560px) {
-		:global(.touch) .coords.over-fly {
+		:global(.touch) .corner.over-fly {
 			right: calc(24px + var(--tap) * 1.8 + 12px + var(--safe-right));
 			bottom: calc(56px + var(--tap) * 2.8 + 14px + var(--safe-bottom));
 			translate: 0 50%;
+		}
+		:global(.touch) .corner.over-fly .asks {
+			position: absolute;
+			top: calc(100% + 8px);
+			right: 0;
 		}
 	}
 </style>
