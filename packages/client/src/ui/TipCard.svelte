@@ -144,10 +144,32 @@
 	 * A phone held sideways: the column between the D-pad and the thumbs'
 	 * buttons is narrow (203 px at 667×375) and the room over it short, so the
 	 * disc goes and the words are a little smaller, leaving the tip the width.
+	 * And the card stands over the bottom of the column instead of on top of
+	 * it: stacked on a message of two lines and two badges' notes it ran off
+	 * the top of the screen. It covers what is under it (the message line, the
+	 * Challenge button, a note) until it is put away, and its height is the
+	 * tip's alone. As wide as the column may be (`.bottom`'s `max-width`).
 	 */
 	@media (max-height: 560px) {
 		.tip {
+			position: absolute;
+			bottom: 0;
+			left: 50%;
+			translate: -50% 0;
+			z-index: 1;
+			/* Solid: what it covers must not show through. */
+			background: var(--panel-cream);
+			width: min(
+				440px,
+				calc(100vw - 2 * (16px + 160px + 12px + max(var(--safe-left), var(--safe-right))))
+			);
 			padding: 6px 36px 8px 12px;
+		}
+		:global(.touch) .tip {
+			width: min(
+				440px,
+				calc(100vw - 2 * (20px + var(--tap) * 4 + 20px + max(var(--safe-left), var(--safe-right))))
+			);
 		}
 		.mark {
 			display: none;
