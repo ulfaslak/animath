@@ -3570,3 +3570,26 @@ badges:
           name: 'Fødekæde'
           line: 'Små, mellem, store: alle har en plads.'
           goal: 'Hav et dyr i hver størrelse på dit hold, fra de mindste til de største'
+
+tips:
+  button: Tips
+  title: Vidste du det?
+  more: Et tip mere
+  moreTouch: Tryk på ? for et tip mere
+  close: Luk
+  list:
+    druid: 'Druiden i teltet gør dine trætte dyr raske igen.'
+
+ideas:
+  button: Idéer
+  title: Har du en idé?
+  lead: Hvad skal vi lave i spillet? Gik noget galt? Fortæl os det!
+  placeholder: Jeg ville ønske, at spillet havde …
+  send: Send
+  close: Ikke nu
+  sending: Sender …
+  thanks: Tak! Vi læser alle idéer.
+  done: OK
+  failed: Det blev ikke sendt. Prøv igen om lidt.
+  tooMany: Tak! Det er mange idéer. Send den næste lidt senere.
+  empty: Skriv din idé først.

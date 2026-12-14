@@ -4068,3 +4068,50 @@ badges:
           name: 'Food chain'
           line: 'Small, medium, big: everyone has a place.'
           goal: 'Have an animal of every size on your team, from the smallest to the biggest'
+
+# The "?" button at the bottom right of the explore screen, and the card it
+# opens at the bottom of the screen: one tip at a time about how to play.
+tips:
+  # The button's name, for a screen reader (its face is a "?").
+  button: Tips
+  # Over the tip.
+  title: Did you know?
+  # Under the tip: how to see the next one (the key cap "?" stands before it).
+  more: Another tip
+  # The same, with the touch controls on, where there is no key cap.
+  moreTouch: Tap ? for another tip
+  # The card's close button, for a screen reader.
+  close: Close
+  # The tips themselves, one per id (`tips.ts`). A tip whose words differ with
+  # the touch controls on has `keys` and `touch` under its id.
+  list:
+    druid: 'The druid in the tent makes your tired animals well again.'
+
+# The light-bulb button at the bottom right of the explore screen, and the card
+# it opens, where a kid writes an idea for the game (or anything at all) to the
+# people who make it. Only the people who make the game read them.
+ideas:
+  # The button's name, for a screen reader (its face is a light bulb).
+  button: Ideas
+  # The card's title.
+  title: Got an idea?
+  # Under the title.
+  lead: What should we add to the game? Did something go wrong? Tell us!
+  # In the empty box.
+  placeholder: I wish the game had…
+  # The send button, and its key.
+  send: Send
+  # Shut the card without sending.
+  close: Not now
+  # While it is on its way.
+  sending: Sending…
+  # Sent: the box empties and this shows instead.
+  thanks: Thank you! We read every idea.
+  # Under the thanks: the card's only button now, Esc or Enter.
+  done: OK
+  # It did not go: the words stay in the box.
+  failed: That didn't send. Try again in a little while.
+  # Too many, too fast.
+  tooMany: Thank you! That's a lot of ideas. Send the next one a bit later.
+  # The box is empty and the kid pressed Send.
+  empty: Write your idea first.
