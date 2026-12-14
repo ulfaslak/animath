@@ -562,7 +562,7 @@ To try its answers without breaking anything, run the repo's script with stand-i
 
 ### Ideas
 
-A kid sends an idea from the explore screen's light bulb (`ideas.ts`; what an idea holds and who reads it: [[DECISIONS]] § Deployment) to `POST /api/ideas`, which keeps the newest 10,000, with no age limit. The admin CLI lists them newest first, one line each: when (UTC, to the minute), the account's name now or `(guest)`, the language and the text, made one line as it came in.
+A kid sends an idea from the explore screen's light bulb (`ideas.ts`; what an idea holds and who reads it: [[DECISIONS]] § Deployment) to `POST /api/ideas`, which keeps the newest 10,000, with no age limit. An idea is an account's when the page playing that account sent it from a browser logged in to it; any other is `(guest)`. The admin CLI lists them newest first: a line with when (UTC, to the minute), the account's name now or `(guest)` and the language, and under it the text, made one line as it came in and quoted, so nothing in it can pass for another idea's line.
 
 ```bash
 ssh -i ~/.ssh/mathgame_deploy deploy@animath.xyz \
