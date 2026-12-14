@@ -15,7 +15,8 @@
 	 * 1 tired", `stackSummary`), and a slim bar of all their HP together;
 	 * their names and HP are on the open card (`BundleAnimals`). The card is
 	 * marked "active" when the lead is one of its animals, and "tired"
-	 * when all of them are.
+	 * when all of them are. The folded column's one card, the active animal
+	 * alone, is a deck: cards peek out behind it too, for the rest of the party.
 	 *
 	 * A reader, like every card: a click or a tap is the key it names in
 	 * `press` (`data-press`, `input/taps.ts`); without one it is not a button.
@@ -35,6 +36,11 @@
 		press?: string | null;
 		/** Its animals are shown beside it (the card is open). */
 		open?: boolean;
+		/**
+		 * The card is the folded column's: the rest of the party is behind it, so
+		 * two cards peek out behind it as behind a stack, whatever it holds.
+		 */
+		deck?: boolean;
 	}
 	let {
 		animals,
@@ -43,6 +49,7 @@
 		keyCap = null,
 		press = null,
 		open = false,
+		deck = false,
 		class: className = '',
 		...rest
 	}: Props = $props();
@@ -60,6 +67,7 @@
 	type={press ? 'button' : undefined}
 	class="bundle {className}"
 	class:stack={!single}
+	class:deck
 	class:lead={leads}
 	class:tired={allTired}
 	class:open
@@ -110,9 +118,10 @@
 	}
 	/*
 	 * A stack: two cards peek out below and to the right of it, so it reads as
-	 * a pile of cards whatever it says.
+	 * a pile of cards whatever it says. The folded column's card (a deck) too.
 	 */
-	.bundle.stack {
+	.bundle.stack,
+	.bundle.deck {
 		box-shadow:
 			5px 5px 0 -1px var(--panel-cream),
 			5px 5px 0 0 rgba(45, 42, 50, 0.16),
@@ -125,7 +134,8 @@
 			0 0 0 3px var(--accent),
 			var(--hud-shadow);
 	}
-	.bundle.stack.lead {
+	.bundle.stack.lead,
+	.bundle.deck.lead {
 		box-shadow:
 			0 0 0 3px var(--accent),
 			5px 5px 0 -1px var(--panel-cream),

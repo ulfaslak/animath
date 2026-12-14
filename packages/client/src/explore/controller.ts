@@ -297,7 +297,7 @@ export class ExploreController {
 			}
 			case 'player-moved': {
 				if (event.playerId !== this.playerId) break;
-				// Walking on puts an open card away.
+				// Walking on puts an open card away, and folds the column to the active animal.
 				team.close();
 				this.facing = event.dir;
 				// A slide on the ice: every tile of it in a straight line, the last `pos`, slid
@@ -681,9 +681,13 @@ export class ExploreController {
 		return isWater(editedTileAt(this.seed, this.edits, pos.x, pos.y).kind);
 	}
 
-	/** What the party column asked for, as the authority's party intent or an open card. */
+	/** What the party column asked for, as the authority's party intent, an open card or the column unfolded. */
 	private teamPick(pick: TeamPick): void {
 		switch (pick.kind) {
+			case 'all':
+				// With one animal there is nothing behind it to show.
+				if (game.party.length > 1) team.toggleAll();
+				break;
 			case 'place': {
 				// The card in that place, as the column shows it (the party is in bundles).
 				const bundle = bundles(game.party)[pick.index];
@@ -694,8 +698,8 @@ export class ExploreController {
 				this.party({ type: 'lead-species', speciesId: pick.speciesId });
 				break;
 			case 'animal':
-				// Chosen from an open card: the card has done its job.
-				team.close();
+				// Chosen from an open card: the card has done its job; the column stays unfolded.
+				team.closeCard();
 				this.party({ type: 'select-lead', animalId: pick.animalId });
 				break;
 			case 'open':

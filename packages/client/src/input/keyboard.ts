@@ -61,10 +61,12 @@ const TAP_BUFFER = 2;
  * What the party column was asked for, by a key or a pointer: a number key's
  * card (`place`, 0-based: the key 1 is the top card), a card clicked or
  * tapped, an animal on an open card, a card to open or close on a touch
- * screen, a card dropped at another place. The explore controller turns each
- * into a party intent, or opens the card.
+ * screen, a card dropped at another place, or Tab, which unfolds the column
+ * to every card or folds it to the active animal alone (`all`). The explore
+ * controller turns each into a party intent, or opens the card or the column.
  */
 export type TeamPick =
+	| { kind: 'all' }
 	| { kind: 'place'; index: number }
 	| { kind: 'bundle'; speciesId: string }
 	| { kind: 'animal'; animalId: string }
@@ -195,8 +197,12 @@ export class Keyboard {
 			e.preventDefault();
 		} else {
 			const place = placeKey(key);
-			const pick =
-				place === undefined ? pointerPick(key) : { kind: 'place' as const, index: place };
+			const pick: TeamPick | undefined =
+				key === 'Tab'
+					? { kind: 'all' }
+					: place === undefined
+						? pointerPick(key)
+						: { kind: 'place', index: place };
 			if (pick) {
 				if (this.picks.length < PICK_BUFFER) this.picks.push(pick);
 				e.preventDefault();
