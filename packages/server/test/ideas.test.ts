@@ -310,7 +310,8 @@ describe('POST /api/ideas', () => {
 			expect((await send(idea(), { target, headers: from })).status).toBe(204);
 		}
 		expect((await send(idea(), { target, headers: from })).status).toBe(429);
-		expect(IDEA_LIMITS.perAddress.windowMs).toBe(10 * 60_000);
+		// The numbers INVARIANTS § Server and nginx/http.conf's guard on POSTs are written for.
+		expect(IDEA_LIMITS.perAddress).toMatchObject({ limit: 10, windowMs: 10 * 60_000 });
 	});
 
 	it(`keeps the newest ${KEEP_IDEAS} ideas, and lets the oldest go`, async () => {
