@@ -32,8 +32,12 @@ const messages = new Map<string, Map<string, Message>>(
 	])
 );
 
-/** The most a tip may say: the card is narrow on a phone. */
-const MAX_TIP_LENGTH = 120;
+/**
+ * The most a tip may say, in characters: on a phone held sideways the card stands between the
+ * D-pad and the thumb buttons, 203 px wide at 667×375, and a longer tip grows tall enough to
+ * reach the party cards.
+ */
+const MAX_TIP_LENGTH = 90;
 
 /** A kid with nothing: a new game's land, no team, no tools, nobody about, no calendar. */
 const BLANK: TipContext = {

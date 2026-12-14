@@ -4095,35 +4095,35 @@ tips:
     # Only while the calendar is up, 1 to 27 December.
     christmas: The druid has a Christmas calendar! Talk to him and open a door every day.
     # "Good chance!" is battle.leash.good, the leash's word when a catch is likely.
-    catch: A wild animal is easier to catch when its HP is low. Throw the leash when it says Good chance!
+    catch: Catch a wild animal when its HP is low. Throw when the leash says Good chance!
     hint:
       keys: 'Stuck on a puzzle? Most puzzles have a hint: press H!'
       touch: 'Stuck on a puzzle? Most puzzles have a hint: tap Hint!'
     levels:
-      keys: In a battle, ← → makes an attack easy, medium or hard. The harder the puzzle, the bigger the hit!
-      touch: In a battle, tap easy, medium or hard on the card. The harder the puzzle, the bigger the hit!
+      keys: In a battle, ← → picks easy, medium or hard. The harder the puzzle, the bigger the hit!
+      touch: In a battle, tap easy, medium or hard on the card. A harder puzzle hits harder!
     run: Want to run away from a battle? Get one puzzle right, and you're off!
     heal: At the druid's, one puzzle makes every animal of a kind feel all better!
     tryAgain: At the druid's, a miss costs nothing. Just try again!
     # With two or more kinds in the team, so two or more cards.
     active:
-      keys: Press the number on a card to make that animal active. It walks behind you and fights first!
-      touch: Tap one of your animals at the top left to make it active. It walks behind you and fights first!
+      keys: Press the number on a card to make that animal active. It follows you and fights first!
+      touch: Tap an animal at the top left to make it active. It follows you and fights first!
     # With two or more animals.
     switch: In a battle, Switch sends in another of your animals. It costs your turn.
     # With two or more kinds in the team.
-    lead: Your active animal decides which wild animals come out. Lead with a small one to meet small ones!
+    lead: Your active animal decides which wild animals come out. A small one meets small ones!
     # Nordland only.
     tokens: Set animals free at the druid's, and he thanks you with tokens. Bigger animals bring more!
     # The Arctic only.
-    iceDollars: In the Arctic, the druid thanks you with ice dollars. Your tokens wait for you in Nordland.
+    iceDollars: In the Arctic, the druid gives you ice dollars. Your tokens wait in Nordland.
     # Before the kid owns any tool in this land.
     shop: The druid has a shop! Pick Shop on his card to see what he sells.
     book:
       keys: Every animal you meet goes in your animal book. Press Esc, then Animal book!
       touch: Every animal you meet goes in your animal book. Tap Menu, then Animal book!
     # While some animal of this land is not caught yet.
-    ask: Which animal are you missing? Ask the druid! Solve his puzzle, and he tells you where to look.
+    ask: Missing an animal? Ask the druid! Solve his puzzle, and he tells you where to look.
     # While an animal the druid told about is not caught yet.
     told: The animal the druid told you about last comes out much more often, until you catch it.
     # While some animal of this land is not caught yet.
@@ -4132,9 +4132,9 @@ tips:
       keys: Give your animal a name! Press Esc, pick the animal, then New name.
       touch: Give your animal a name! Tap Menu, pick the animal, then New name.
     # A guest's game, while the server can keep an account.
-    account: Make an account in Settings, and your game is saved for good. Then you can play it on another tablet too!
+    account: Make an account in Settings to keep your game for good and play it on any tablet!
     # Before the kid owns a boat in this land.
-    boat: With a boat from the druid's shop, you can sail on the water and meet the animals of the sea!
+    boat: With a boat from the druid, you can sail on the water and meet the animals of the sea!
     # With the boat.
     sea: Sea animals live out on the dark blue water. Only your animals that swim fight there.
     # With the paraglider.
@@ -4144,7 +4144,7 @@ tips:
     # With the paraglider and the axe.
     gliderChop: Got the axe too? Fly onto a tree, and you chop it as you come down!
     # With the paraglider and a bird in the team.
-    birds: With a bird in your team, a wild bird may follow you when you fly. Then it's a battle in the air!
+    birds: With a bird in your team, a wild bird may follow you when you fly. A battle in the air!
     # With the harness.
     harness: With the harness you can ride a red deer, a wolf or a bear. Make one your active animal!
     # The Arctic only.
@@ -4152,7 +4152,7 @@ tips:
     # The Arctic, with the ice pick.
     fishing: Break an ice block on the ice with your ice pick, and you get a new fishing hole!
     # The Arctic, with the skis.
-    skis: On skis, hold an arrow to go faster and faster. At top speed you can skim over a little water!
+    skis: On skis, hold an arrow to speed up. At top speed you can skim over a little water!
     worlds:
       keys: Every world has a number. Press Esc, then Worlds, to visit another one!
       touch: Every world has a number. Tap Menu, then Worlds, to visit another one!
