@@ -2,6 +2,7 @@ import type { AnimalInstance, Realm } from './animals/types.js';
 import { ATTACK_LEVELS, REALMS } from './animals/types.js';
 import { bookOf, recordParty, seeSpecies, type AnimalBook } from './animals/book.js';
 import { EMPTY_TALLY, isTallyDay, type Tally } from './badges/tally.js';
+import { isDoorDate, isSkinDoor } from './doctor/calendar.js';
 import { ANIMALS, canFightIn, getAnimal } from './animals/catalog.js';
 import type { BattleState } from './battle/types.js';
 import { gearOf } from './items/catalog.js';
@@ -596,8 +597,9 @@ const NAMED_SINCE_V7 = ['badges', 'tally'] as const;
 
 /**
  * Where the v7 → v8 upgrade keeps what a v8 document names and a v7 document
- * held only as an extra (`skins`, `outfit`, or this key itself), as it was.
- * No build wrote any; kept so the upgrade loses nothing.
+ * held only as an extra (`skins`, `outfit`, or this key itself), as it was
+ * (no build wrote any), and the v7 document's `doors` as they were when the
+ * upgrade closed a skin door it held: kept so the upgrade loses nothing.
  */
 export const V7_KEPT = 'v7';
 
@@ -656,11 +658,15 @@ const NAMED_SINCE_V8 = ['skins', 'outfit'] as const;
  * ([[DECISIONS]] § Saves).
  *
  * v7 → v8: skins (`skins`) and what the trainer wears (`outfit`). A v7 save
- * has won none and wears none, and everything else stays exactly as it was;
- * a v7 extra under a key v8 has taken goes under `V7_KEPT`. A bump, not an
- * optional field: an older build would carry on opening the calendar's skin
- * doors (`isSkinDoor`) without giving their skins, and the door, opened, would
- * never give one ([[DECISIONS]] § Saves).
+ * has won none and wears none, and everything else stays exactly as it was
+ * but one thing; a v7 extra under a key v8 has taken goes under `V7_KEPT`. A
+ * bump, not an optional field: an older build would carry on opening the
+ * calendar's skin doors (`isSkinDoor`) without giving their skins
+ * ([[DECISIONS]] § Saves). The bump stops that only once the older page meets
+ * a v8 save, and a page left open since before the update may open one
+ * first: so the skin doors a v7 save opened, which gave no skin, are closed
+ * again, to open once more and give one. The doors as the v7 save had them
+ * go under `V7_KEPT` too, so the upgrade can still be turned back exactly.
  */
 export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 	1: (doc) => {
@@ -735,6 +741,14 @@ export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 			if (!Object.prototype.hasOwnProperty.call(out, key)) continue;
 			kept[key] = out[key];
 			delete out[key];
+		}
+		const doors = out.doors;
+		if (Array.isArray(doors)) {
+			const open = doors.filter((date) => !(isDoorDate(date) && isSkinDoor(Number(date.slice(8)))));
+			if (open.length < doors.length) {
+				kept.doors = doors;
+				out.doors = open;
+			}
 		}
 		if (Object.keys(kept).length > 0) out[V7_KEPT] = kept;
 		return out;

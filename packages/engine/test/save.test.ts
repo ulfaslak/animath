@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMALS, canFightIn, getAnimal } from '../src/animals/catalog.js';
 import { REALMS, type AnimalInstance } from '../src/animals/types.js';
+import { doorsOpened, doorsWaiting } from '../src/doctor/calendar.js';
 import { applyBattleIntent, startBattle } from '../src/battle/reducer.js';
 import type { BattleState } from '../src/battle/types.js';
 import { needsDoctor } from '../src/doctor/party.js';
@@ -2754,6 +2755,33 @@ describe('the v7 → v8 upgrade', () => {
 			[V7_KEPT]: 7
 		});
 		expect(downgradeToV7(read.save as unknown as Record<string, unknown>)).toEqual(doc);
+	});
+
+	it('closes again the skin doors a v7 save opened, which gave no skin, and keeps its doors under v7', () => {
+		// A page on a v7 build, open since before the update, opened doors 22 and 23 of 2026
+		// without their skins; door 24 of last year and the doors before 22 stay as they were.
+		const doors = ['2026-12-01', '2026-12-21', '2026-12-22', '2026-12-23', '2025-12-24'];
+		const doc = { ...written, version: 7, doors, [V7_KEPT]: 'old' };
+		const read = readSave(JSON.parse(JSON.stringify(doc)));
+		if (!read.ok) throw new Error(read.error);
+		expect(read.save.doors).toEqual(['2026-12-01', '2026-12-21']);
+		expect((read.save as unknown as Record<string, unknown>)[V7_KEPT]).toEqual({
+			doors,
+			[V7_KEPT]: 'old'
+		});
+		expect(downgradeToV7(read.save as unknown as Record<string, unknown>)).toEqual(doc);
+		// Door 22 opens once more, on 22 December or after, and this time gives its skin.
+		const game = restoreGame(read.save, mint);
+		expect(doorsWaiting(game.doors, '2026-12-23').filter((door) => door >= 21)).toEqual([22, 23]);
+		expect(doorsOpened(game.doors, '2026-12-23')).toEqual([1, 21]);
+	});
+
+	it('a v7 save with no skin door opened keeps its doors and nothing under v7', () => {
+		const doc = { ...written, version: 7, doors: ['2026-12-21'] };
+		const read = readSave(JSON.parse(JSON.stringify(doc)));
+		if (!read.ok) throw new Error(read.error);
+		expect(read.save.doors).toEqual(['2026-12-21']);
+		expect(V7_KEPT in read.save).toBe(false);
 	});
 
 	it('a save with skins, as this build writes it, a v7 build calls newer and leaves be', () => {
