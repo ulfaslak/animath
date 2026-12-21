@@ -7,6 +7,7 @@ import {
 	tileAtWorld,
 	type Direction,
 	type GridPos,
+	type Outfit,
 	type TileKind
 } from '@mathgame/engine';
 import type * as THREE from 'three';
@@ -91,11 +92,13 @@ export class TitleScenery implements TitleView3D {
 		facing: Direction,
 		species: readonly string[],
 		edits: WorldEdits = WorldEdits.none,
-		boat = false
+		boat = false,
+		outfit: Outfit = {}
 	): void {
 		this.clearWorld();
 		this.renderer.setStage(null);
 		this.center = { x: pos.x, y: pos.y };
+		this.renderer.setOutfit(outfit);
 		this.renderer.setWorld(seed, edits);
 		this.renderer.setBoat(boat);
 		this.renderer.setPlayer(pos, pos, 1, facing);

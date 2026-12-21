@@ -6,6 +6,8 @@ import {
 	MAX_DIFFICULTY,
 	MIN_DIFFICULTY,
 	PICTURE_KINDS,
+	SKIN_IDS,
+	getSkin,
 	isItemId,
 	isLandId,
 	type AnimalInstance,
@@ -88,7 +90,14 @@ interface Flags {
 	 */
 	day: string | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=` or `?day=`: a throwaway game,
+	 * `?skins`: own every skin, in a throwaway game, to look at them in the
+	 * wardrobe; `?skins=crown,tuxedo`: own those and wear them, to look at
+	 * the trainer in them. Ids the library lacks, or a second skin for one
+	 * slot, are left out. `null` without the switch.
+	 */
+	skins: SkinsFlag | null;
+	/**
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=` or `?skins`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -106,6 +115,7 @@ export function readFlags(search: string): Flags {
 	const land = parseLand(params.get('land'));
 	const lands = params.has('lands') || land !== null;
 	const day = parseDay(params.get('day'));
+	const skins = params.has('skins') ? parseSkins(params.get('skins')) : null;
 	return {
 		zoo,
 		puzzle: params.has('puzzle') ? parsePuzzlePreview(params.get('puzzle'), params.get('d')) : null,
@@ -119,6 +129,7 @@ export function readFlags(search: string): Flags {
 		lands,
 		land,
 		day,
+		skins,
 		throwaway:
 			fresh ||
 			party !== null ||
@@ -127,7 +138,8 @@ export function readFlags(search: string): Flags {
 			shop !== null ||
 			items !== null ||
 			lands ||
-			day !== null
+			day !== null ||
+			skins !== null
 	};
 }
 
@@ -145,8 +157,33 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		items: flags.items ?? undefined,
 		lands: flags.lands || undefined,
 		land: flags.land ?? undefined,
+		skins: flags.skins?.owned,
+		outfit: flags.skins?.outfit,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
+}
+
+/** What `?skins` asks for: the skins owned, and what is worn. */
+export interface SkinsFlag {
+	owned: string[];
+	outfit: Record<string, string>;
+}
+
+/**
+ * `?skins`: every skin owned, none worn; `?skins=crown,tuxedo`: those owned
+ * and worn, the first of each slot, ids the library lacks left out.
+ */
+export function parseSkins(text: string | null): SkinsFlag {
+	if (text === null || text.trim() === '') return { owned: [...SKIN_IDS], outfit: {} };
+	const owned: string[] = [];
+	const outfit: Record<string, string> = {};
+	for (const id of text.split(',').map((s) => s.trim())) {
+		const skin = getSkin(id);
+		if (!skin || outfit[skin.slot] !== undefined) continue;
+		owned.push(id);
+		outfit[skin.slot] = id;
+	}
+	return { owned, outfit };
 }
 
 /** `?day=`: a real date written `YYYY-MM-DD`, or null for anything else. */

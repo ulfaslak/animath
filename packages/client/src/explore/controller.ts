@@ -189,6 +189,7 @@ export class ExploreController {
 				this.progress = 1;
 				this.facing = event.facing;
 				this.grounded();
+				this.renderer.setOutfit(event.outfit);
 				this.renderer.setWorld(this.seed, this.edits);
 				this.renderer.setBoat(hasItem(event, 'boat'));
 				this.renderer.setGlider(hasItem(event, 'glider'));
@@ -226,6 +227,10 @@ export class ExploreController {
 				// Landing on it from the glider: chopped as the trainer comes down onto it.
 				if (this.flight?.landed) this.flight.cleared = event;
 				else this.clearTile(event);
+				break;
+			case 'wardrobe-changed':
+				// A skin won at the druid's, or put on or taken off in the wardrobe.
+				this.renderer.setOutfit(event.outfit);
 				break;
 			case 'belongings-changed':
 				// Bought at the doctor: it grows onto the trainer's back.

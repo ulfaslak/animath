@@ -1,4 +1,4 @@
-import type { Biome, TileKind } from '@mathgame/engine';
+import type { Biome, Outfit, TileKind } from '@mathgame/engine';
 
 /** Flat, saturated, cheerful. Hex values mirror AGENTS/DNA/DESIGN.md § Palette. */
 export const TILE_COLORS: Record<TileKind, number> = {
@@ -80,6 +80,12 @@ export interface TrainerLook {
 	shirt: number;
 	cap: number;
 	warm?: boolean;
+	/**
+	 * The skins worn, by slot ([[PRODUCT]] §4 "Skins", `render/skins.ts`): a
+	 * hat in the cap's place (and the warm hat's), a shirt in the shirt's,
+	 * and whatever the face and the back wear.
+	 */
+	outfit?: Outfit;
 }
 
 /** The player's own trainer: the coral shirt and the blue cap. */

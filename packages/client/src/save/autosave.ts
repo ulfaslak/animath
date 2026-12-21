@@ -467,6 +467,8 @@ export class Autosave {
 			case 'tile-cleared':
 			case 'travelled':
 			case 'name-chosen':
+			// A skin won, or one put on or taken off: the kid chose it, as a name.
+			case 'wardrobe-changed':
 				this.changed(true);
 				break;
 			case 'party-edited':

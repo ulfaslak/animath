@@ -518,7 +518,8 @@ export class TitleController {
 				// One of each kind in the team, however many it holds: the scene stays light.
 				bundles(saved.party).map((b) => b.speciesId),
 				WorldEdits.decode(saved.edits),
-				hasItem(saved, 'boat')
+				hasItem(saved, 'boat'),
+				saved.outfit
 			);
 		} else this.scenery.showWorld(WORLD_SEED, spawnPoint(WORLD_SEED), 'down', STARTERS);
 	}
