@@ -1397,6 +1397,9 @@ explore:
   needAxe: Du skal bruge en økse for at fælde træer. Druiden sælger en!
   needPickaxe: Du skal bruge en hakke for at knuse sten. Druiden sælger en!
   sledHow: Gør et rensdyr eller en polarulv til dit aktive dyr, så får du en tur på slæden!
+  mapHow: Dit kort er i hjørnet. Tryk på M for at se det hele!
+  mapHowTouch: Dit kort er i hjørnet. Tryk på det for at se det hele!
+  noMap: Du har ikke et kort endnu. Druiden sælger et!
   skiHow: Hold en pil nede og kør hurtigere og hurtigere på sneen. Slip, så glider du videre!
   needIcePick: Du skal bruge en ishakke for at knuse isblokke. Druiden sælger en!
   needRod: Du skal bruge en fiskestang for at fiske her. Druiden sælger en!
@@ -1796,6 +1799,11 @@ items:
     the: hundeslæden
     your: din hundeslæde
     use: Et rensdyr eller en polarulv kan trække dig på slæden.
+  map:
+    name: Kort
+    the: kortet
+    your: dit kort
+    use: Viser hvor du er, og alle de steder du har været.
 
 currency:
   tokens:
@@ -1828,7 +1836,7 @@ pause:
   sound: Lyd
   soundOn: Til
   soundOff: Fra
-  soundHelp: Enter eller ← → tænder og slukker lyden. Du kan også trykke på M.
+  soundHelp: Enter eller ← → tænder og slukker lyden. Du kan også trykke på N.
   soundHelpTouch: Tryk på Lyd for at tænde og slukke lyden.
   goFirst: Gør aktiv
   moveUp: Flyt op
@@ -2004,11 +2012,11 @@ account:
     storage: 'Denne browser kan ikke huske dig. Åbn linket på en anden tablet eller computer.'
 
 sound:
-  # The chip at the top of the screen after M turned the sound on or off.
+  # The chip at the top of the screen after N turned the sound on or off.
   chipOn: Lyden er tændt
   chipOff: Lyden er slukket
   # Under "Lyden er slukket": how to get it back.
-  chipHint: Tryk på M for at tænde den igen
+  chipHint: Tryk på N for at tænde den igen
 
 title:
   name: Animath
@@ -3741,3 +3749,9 @@ ideas:
   failed: Det blev ikke sendt. Prøv igen om lidt.
   tooMany: Det er mange idéer på én gang! Vent lidt og send den så.
   empty: Skriv din idé først.
+
+map:
+  title: Kort
+  where: '{land} · Verden {world}'
+  caption: Dit kort bliver fyldt ud, alle de steder du kommer hen.
+  open: Åbn kortet

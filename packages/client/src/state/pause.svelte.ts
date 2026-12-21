@@ -50,7 +50,8 @@ export type PauseScreen =
 	| 'skins'
 	| 'settings'
 	| 'logOut'
-	| 'idea';
+	| 'idea'
+	| 'map';
 
 /**
  * The idea card's state ([[UI_SPEC]] § Explore mode, "Ideas"): `writing`, with

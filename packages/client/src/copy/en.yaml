@@ -1459,6 +1459,12 @@ explore:
   needPickaxe: You need a pickaxe to break rocks. The druid sells one!
   # Leaving the druid's card just after buying the dog sled: who pulls it.
   sledHow: Make a reindeer or an Arctic wolf your active animal, and it pulls you on your sled!
+  # Leaving the druid's card just after buying the map: how to see all of it (M).
+  mapHow: Your map is in the corner. Press M to see all of it!
+  # The same, with the touch controls on: the round map in the corner opens it.
+  mapHowTouch: Your map is in the corner. Tap it to see all of it!
+  # M pressed without this land's map.
+  noMap: You have no map yet. The druid sells one!
   # Leaving the druid's card just after buying the skis: how to ski.
   skiHow: Hold an arrow to go faster and faster on the snow. Let go and you glide on!
   # The first bump into an ice block without the ice pick, and Enter facing one.
@@ -2070,6 +2076,12 @@ items:
     the: the dog sled
     your: your dog sled
     use: A reindeer or an Arctic wolf pulls you on it.
+  # Every land's druid sells a map of that land.
+  map:
+    name: Map
+    the: the map
+    your: your map
+    use: Shows where you are, and everywhere you have been.
 
 # What a land pays in, said in a sentence: one of it, and more. Nordland's tokens, and
 # The Arctic's ice dollars (Danish "iskroner").
@@ -2118,7 +2130,7 @@ pause:
   soundOn: 'On'
   soundOff: 'Off'
   # The right-hand panel while the Sound row is highlighted: with a keyboard, then on a touch screen.
-  soundHelp: Enter or ← → turns the sound on and off. You can also press M.
+  soundHelp: Enter or ← → turns the sound on and off. You can also press N.
   soundHelpTouch: Tap Sound to turn it on and off.
   # The picked animal's options: become the lead, move one place, get a nickname.
   goFirst: Make active
@@ -2361,11 +2373,11 @@ account:
     storage: "This browser can't remember you. Open the link on another tablet or computer."
 
 sound:
-  # The chip at the top of the screen after M turned the sound on or off.
+  # The chip at the top of the screen after N turned the sound on or off.
   chipOn: Sound is on
   chipOff: Sound is off
   # Under "Sound is off": how to get it back.
-  chipHint: Press M to turn it back on
+  chipHint: Press N to turn it back on
 
 title:
   # The game's name, big, at the top of the title screen.
@@ -4320,3 +4332,15 @@ ideas:
   tooMany: That's a lot of ideas at once! Wait a little, then send this one.
   # The box is empty and the kid pressed Send.
   empty: Write your idea first.
+
+# The map ([[UI_SPEC]] § Explore mode, "The map"): the round map in the corner, and the whole
+# map in the menu's place (M, or a tap on the round map).
+map:
+  # The whole map's title.
+  title: Map
+  # Beside the title: which land and world the map is of. {land} is lands.*.name, {world} 1 to 9999.
+  where: '{land} · World {world}'
+  # Under the map: what the fog is, and how to close it.
+  caption: Your map fills in wherever you go.
+  # The round map in the corner, for a screen reader: a tap opens the whole map.
+  open: Open the map

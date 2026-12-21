@@ -19,6 +19,7 @@
 	import { TIP_KEY } from '../explore/tip-card';
 	import {
 		BADGES_KEY,
+		MAP_KEY,
 		IDEAS_KEY,
 		animalKey,
 		bundleKey,
@@ -36,6 +37,7 @@
 	import { game } from '../state/game.svelte';
 	import { hud } from '../state/hud.svelte';
 	import { team } from '../state/team.svelte';
+	import MiniMap from './MiniMap.svelte';
 	import BundleAnimals from './BundleAnimals.svelte';
 	import BundleCard from './BundleCard.svelte';
 	import ChallengeButton from './ChallengeButton.svelte';
@@ -522,7 +524,14 @@
 <!-- The player's tokens, the puzzles they have solved and the badges they have earned, the tools
      they own, and the world they are in. -->
 <!-- With `?debug` the position and the cues have the corner; these go under them. -->
-<div class="belongings" class:below-debug={flags.debug} data-keep-clear>
+<!-- This land's map, once the kid owns it: the round map in the very corner, the rest on its left. -->
+{#if game.hasMap}<MiniMap />{/if}
+<div
+	class="belongings"
+	class:below-debug={flags.debug}
+	class:beside-map={game.hasMap}
+	data-keep-clear
+>
 	<!-- Two rows on a phone held sideways (`.counts`, `.kit`); on a taller screen one column. -->
 	<div class="counts">
 		<div class="purse">
@@ -537,9 +546,17 @@
 			<div class="tools">
 				{#each tools as id (id)}
 					<!-- On a phone held sideways, the picture alone; the name stays for a screen reader. -->
-					<div class="tool">
-						<ItemIcon {id} size={24} /><span class="tool-name">{itemName(id)}</span>
-					</div>
+					{#if id === 'map'}
+						<!-- The map's chip opens the whole map, as M and the round map do: on a phone
+						     held sideways, where the round map has no room, the one way by touch. -->
+						<button type="button" class="tool map-chip" data-press={MAP_KEY} {@attach unfocusable}>
+							<ItemIcon {id} size={24} /><span class="tool-name">{itemName(id)}</span>
+						</button>
+					{:else}
+						<div class="tool">
+							<ItemIcon {id} size={24} /><span class="tool-name">{itemName(id)}</span>
+						</div>
+					{/if}
 				{/each}
 			</div>
 		{/if}
@@ -854,6 +871,26 @@
 	}
 	.belongings.below-debug {
 		top: calc(100px + var(--safe-top));
+	}
+	/* The round map (`MiniMap`, 140 px with its rim) has the very corner; the column stands on its left. */
+	.belongings.beside-map {
+		right: calc(16px + 140px + 10px + var(--safe-right));
+	}
+	/* The map's chip opens the whole map: like the badges' pill, a finger's 48 px presses it. */
+	.map-chip {
+		position: relative;
+		pointer-events: auto;
+		cursor: pointer;
+	}
+	.map-chip::before {
+		content: '';
+		position: absolute;
+		inset: -6px -3px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.map-chip:hover {
+			background: white;
+		}
 	}
 	/* On a tall screen the two rows are not there: their pills stand in the one column. */
 	.counts,
