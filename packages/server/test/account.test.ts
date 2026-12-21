@@ -967,7 +967,7 @@ describe('the account save', () => {
 			animal(i, { speciesId: 'bear', hp: 100, nickname: 'W'.repeat(MAX_NICKNAME_LENGTH) })
 		);
 		// And the map's charts at their fullest: long walks far apart, cut back to the budget.
-		const walks = Array.from({ length: 40 }, (_, i) =>
+		const walks = Array.from({ length: 120 }, (_, i) =>
 			Array.from({ length: 600 }, (_, j) => ({ x: i * 2000 + j, y: i * 700 + (j % 7) }))
 		).flat();
 		const chart = fitCharts(
