@@ -90,10 +90,10 @@ interface Flags {
 	 */
 	day: string | null;
 	/**
-	 * `?skins`: own every skin, in a throwaway game, to look at them in the
-	 * wardrobe; `?skins=crown,tuxedo`: own those and wear them, to look at
-	 * the trainer in them. Ids the library lacks, or a second skin for one
-	 * slot, are left out. `null` without the switch.
+	 * `?skins`: own every skin, in a throwaway game, to look at them on the
+	 * Skins page; `?skins=crown,tuxedo`: own those and wear the first of
+	 * each slot, to look at the trainer in them. Ids the library lacks are
+	 * left out. `null` without the switch.
 	 */
 	skins: SkinsFlag | null;
 	/**
@@ -170,8 +170,8 @@ export interface SkinsFlag {
 }
 
 /**
- * `?skins`: every skin owned, none worn; `?skins=crown,tuxedo`: those owned
- * and worn, the first of each slot, ids the library lacks left out.
+ * `?skins`: every skin owned, none worn; `?skins=crown,tuxedo`: those owned,
+ * the first of each slot worn, ids the library lacks left out.
  */
 export function parseSkins(text: string | null): SkinsFlag {
 	if (text === null || text.trim() === '') return { owned: [...SKIN_IDS], outfit: {} };

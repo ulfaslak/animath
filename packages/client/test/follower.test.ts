@@ -61,6 +61,7 @@ function setup(party: string, game0?: SavedGame) {
 	const sky = skyPieces(host);
 	const renderer = {
 		setWorld() {},
+		setOutfit() {},
 		setBoat() {},
 		setGlider() {},
 		castPlaying: false,

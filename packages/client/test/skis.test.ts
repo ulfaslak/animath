@@ -107,7 +107,8 @@ describe('skis through the authority', () => {
 		// Speed again, then a reload: picked up, the kid walks off from a standstill.
 		for (let i = 0; i < LEVEL_RUNS[TOP]!; i++) s.authority.dispatch({ type: 'move', dir });
 		const saved = s.authority.snapshot();
-		expect(Object.keys(saved).filter((k) => k.startsWith('ski'))).toEqual([]);
+		// (`skins`, what the kid wears, is no speed.)
+		expect(Object.keys(saved).filter((k) => k.startsWith('ski') && k !== 'skins')).toEqual([]);
 		const again = new LocalAuthority();
 		const after: GameEvent[] = [];
 		again.subscribe((e) => after.push(e));
@@ -176,6 +177,7 @@ describe('the explore screen on skis', () => {
 		};
 		const renderer = {
 			setWorld() {},
+			setOutfit() {},
 			setBoat() {},
 			setGlider() {},
 			setSkis() {},

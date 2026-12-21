@@ -1886,7 +1886,7 @@
 		background: var(--rarity);
 		color: white;
 		font-weight: 800;
-		font-size: 14px;
+		font-size: 16px;
 	}
 	.prize.legendary .rarity {
 		color: #5a3d00;

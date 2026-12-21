@@ -1,7 +1,9 @@
 import {
 	answerText,
+	doorAnimal,
 	getAnimal,
 	getLand,
+	getSkin,
 	homeTokens,
 	newGame,
 	mustStay,
@@ -1649,7 +1651,7 @@ describe('the Christmas calendar at the druid', () => {
 		t.press(...answerText(doctor.puzzle!), 'Enter');
 		t.run(3);
 		expect([doctor.screen, doctor.puzzle, doctor.door]).toEqual(['told', null, null]);
-		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: true });
+		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: true, skin: null });
 		expect(doctor.line).toEqual({ say: 'doorOpened', door: 1, speciesId: 'robin' });
 		expect(doctor.tab).toBe('calendar');
 		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
@@ -1671,10 +1673,77 @@ describe('the Christmas calendar at the druid', () => {
 		t.press(rowKey(0));
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(doctor.screen).toBe('told');
-		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: false });
+		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: false, skin: null });
 		expect(doctor.line).toEqual({ say: 'doorAgain', door: 1, speciesId: 'robin' });
 		t.press('Escape');
 		expect([doctor.tab, doctor.screen, doctor.active]).toEqual(['calendar', 'list', true]);
+	});
+
+	it('a skin door shows its animal, then on Thank you! the skin it won, worn already; Escape does the same; door 21 has none', () => {
+		const t = setup(fit(), { today: '2026-12-24' });
+		t.talk();
+		t.press('c');
+		/** Opens door `door` with its right answer, its animal up. */
+		const open = (door: number) => {
+			t.run(PICK_QUIET_SECONDS);
+			t.press(rowKey(door - 1));
+			t.press(...answerText(doctor.puzzle!), 'Enter');
+			t.run(3);
+			expect([doctor.screen, doctor.unveiled?.door]).toEqual(['told', door]);
+		};
+		// Door 21: its animal, and Thank you! puts it away, no skin.
+		open(21);
+		expect(doctor.unveiled?.skin).toBeNull();
+		t.run(PICK_QUIET_SECONDS);
+		t.press(optionKey(0));
+		expect([doctor.screen, doctor.prize, t.authority.snapshot().skins]).toEqual([
+			'list',
+			false,
+			[]
+		]);
+		// Door 22: the animal first, the skin already won and worn.
+		open(22);
+		const skin = doctor.unveiled!.skin!;
+		const slot = getSkin(skin)!.slot;
+		expect(doctor.prize).toBe(false);
+		expect(t.authority.snapshot().skins).toEqual([skin]);
+		expect(t.authority.snapshot().outfit).toEqual({ [slot]: skin });
+		expect(t.events.filter((e) => e.type === 'wardrobe-changed').at(-1)).toEqual({
+			type: 'wardrobe-changed',
+			skins: [skin],
+			outfit: { [slot]: skin }
+		});
+		// Thank you! (a mash right after the animal came up waits for the quiet moment).
+		t.run(PICK_QUIET_SECONDS);
+		t.cues.length = 0;
+		t.press(optionKey(0));
+		expect([doctor.screen, doctor.prize, doctor.line]).toEqual(['told', true, { say: 'doorSkin' }]);
+		expect(t.cues).toEqual(['badge']);
+		t.press(optionKey(0));
+		expect(doctor.prize).toBe(true);
+		t.run(PICK_QUIET_SECONDS);
+		t.press(optionKey(0));
+		expect([doctor.screen, doctor.prize, doctor.unveiled]).toEqual(['list', false, null]);
+		// Door 23 by Escape: the skin too, then the list.
+		open(23);
+		const second = doctor.unveiled!.skin!;
+		expect(second).not.toBe(skin);
+		t.press('Escape');
+		expect([doctor.screen, doctor.prize]).toEqual(['told', true]);
+		t.press('Escape');
+		expect([doctor.screen, doctor.prize, doctor.tab]).toEqual(['list', false, 'calendar']);
+		expect(t.authority.snapshot().skins).toEqual([skin, second]);
+		// Picked again, a skin door shows its animal alone: the skin was won once.
+		t.run(PICK_QUIET_SECONDS);
+		t.press(rowKey(21));
+		expect(doctor.unveiled).toEqual({
+			door: 22,
+			speciesId: doorAnimal(22),
+			observed: false,
+			skin: null
+		});
+		t.press('Escape');
+		expect(doctor.screen).toBe('list');
 	});
 
 	it('a door whose day has not come gives a little shake, and the druid says when it opens', () => {

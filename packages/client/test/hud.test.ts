@@ -36,6 +36,7 @@ function setup(start?: SavedGame) {
 	const sky = skyPieces();
 	const renderer = {
 		setWorld() {},
+		setOutfit() {},
 		setBoat() {},
 		setGlider() {},
 		castPlaying: false,

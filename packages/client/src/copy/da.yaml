@@ -3583,7 +3583,7 @@ skins:
     other: '{count} af {total} skins'
   help: Tag de skins på, du har vundet. De andre spillere kan se, hvad du har på!
   empty: Ingen skins endnu!
-  emptyHow: Skins er præmier. Vind et, og tag det på her.
+  emptyHow: Skins er præmier. Vind et og tag det på her.
   emptyCalendar: Åbn låge 22, 23 eller 24 i druidens julekalender for at vinde et!
   slots:
     hat: Hatte

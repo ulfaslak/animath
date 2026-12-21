@@ -4038,3 +4038,76 @@ describe('LocalAuthority: sliding on the ice (#191)', () => {
 		if (back.path.length > 1) expect(last).toMatchObject({ tiles: back.path.length });
 	});
 });
+
+describe('LocalAuthority: skins', () => {
+	/** A game picked up with `skins` won and `outfit` worn. */
+	function wearing(skins: string[], outfit: Record<string, string>): Session {
+		const authority = new LocalAuthority();
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start({ game: { ...newGame(1, testStarter()), skins, outfit } });
+		return { authority, events };
+	}
+	const changes = (s: Session) => s.events.filter((e) => e.type === 'wardrobe-changed');
+
+	it('tells what is won and worn in its welcome, and keeps both in the save, a skin of a later build too', () => {
+		const s = wearing(['crown', 'future-hat'], { hat: 'crown', feet: 'future-boots' });
+		expect(s.events.find((e) => e.type === 'welcome')).toMatchObject({
+			skins: ['crown', 'future-hat'],
+			outfit: { hat: 'crown', feet: 'future-boots' }
+		});
+		const saved = s.authority.snapshot();
+		expect([saved.skins, saved.outfit]).toEqual([
+			['crown', 'future-hat'],
+			{ hat: 'crown', feet: 'future-boots' }
+		]);
+		const read = readSave(
+			JSON.parse(JSON.stringify(saveDocument(saved, { lineage: 't', seq: 1 })))
+		);
+		expect(read.ok && [read.save.skins, read.save.outfit]).toEqual([
+			['crown', 'future-hat'],
+			{ hat: 'crown', feet: 'future-boots' }
+		]);
+	});
+
+	it('puts on a skin the kid has in its own slot, and takes it off; anything else changes nothing and says nothing', () => {
+		const s = wearing(['crown', 'santa-hat', 'red-cape', 'future-hat'], {});
+		const wear = (slot: unknown, skin: unknown) =>
+			s.authority.dispatch({ type: 'wear', slot, skin } as Intent);
+		wear('hat', 'crown');
+		expect(changes(s).at(-1)).toEqual({
+			type: 'wardrobe-changed',
+			skins: ['crown', 'santa-hat', 'red-cape', 'future-hat'],
+			outfit: { hat: 'crown' }
+		});
+		wear('hat', 'santa-hat');
+		wear('back', 'red-cape');
+		expect(changes(s).at(-1)).toMatchObject({ outfit: { hat: 'santa-hat', back: 'red-cape' } });
+		const count = changes(s).length;
+		for (const [slot, skin] of [
+			['hat', 'santa-hat'], // worn already
+			['hat', 'top-hat'], // not won
+			['face', 'crown'], // another slot's
+			['back', 'future-hat'], // a skin this build lacks
+			['hat', 'future-hat'],
+			['feet', 'crown'], // a slot this build lacks
+			['face', null], // nothing worn there
+			['hat', 7],
+			[null, null],
+			['__proto__', null]
+		] as const)
+			wear(slot, skin);
+		expect(changes(s)).toHaveLength(count);
+		wear('hat', null);
+		expect(changes(s).at(-1)).toMatchObject({ outfit: { back: 'red-cape' } });
+		expect(s.authority.snapshot().outfit).toEqual({ back: 'red-cape' });
+	});
+
+	it('takes no wear before the game starts', () => {
+		const authority = new LocalAuthority({ skins: ['crown'] });
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.dispatch({ type: 'wear', slot: 'hat', skin: 'crown' });
+		expect(events).toEqual([]);
+	});
+});
