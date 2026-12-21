@@ -1,4 +1,5 @@
 import {
+	Chart,
 	SAVE_VERSION,
 	WORLD_ONE_SEED,
 	canReplace,
@@ -1201,6 +1202,32 @@ describe('Autosave: two tabs, each with the real authority', () => {
 		expect(store.save()!.badges).toContain('steps.snail');
 		const telling = told.find((e) => e.type === 'badges-changed');
 		expect(telling?.type === 'badges-changed' && telling.badges).toContain('steps.snail');
+	});
+
+	it("a tab standing still that takes the other tab's charts writes nothing: the save keeps the walking tab where it is", async () => {
+		const store = new MemoryStore();
+		savedAt(store, { pos: { x: -2, y: 6 }, facing: 'down', items: ['map'] });
+		const a = new Page(store);
+		const b = new Page(store);
+		await a.continue();
+		await b.continue();
+		let joined = 0;
+		for (let i = 0; i < 12; i++) {
+			await a.act({ type: 'move', dir: i % 4 === 3 ? 'down' : 'left' });
+			const writes = store.writes;
+			const before = b.events.length;
+			b.autosave.onStorage(KEYS.save);
+			await settle();
+			joined += b.events.slice(before).filter((e) => e.type === 'charted').length;
+			expect(store.writes).toBe(writes);
+			expect(store.save()!.pos).toEqual(a.authority.snapshot().pos);
+		}
+		// B's map shows what A charted, and B's own next step saves it all.
+		expect(joined).toBeGreaterThan(0);
+		await b.act({ type: 'move', dir: 'right' });
+		const saved = Chart.decode(store.save()!.charts![0]!.cells);
+		const walked = a.authority.snapshot().charts[0]!.cells;
+		expect(saved.with(walked).encode()).toEqual(saved.encode());
 	});
 
 	it('a game from before badges is given them once: the load writes them, and the next load has none to give', async () => {

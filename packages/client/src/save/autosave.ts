@@ -500,9 +500,6 @@ export class Autosave {
 			case 'glided':
 			case 'bird-follows':
 			case 'landed':
-			// The map charted more: always after a move, a placing, a glide or a purchase, which
-			// save too, so the chart grown is in the same write.
-			case 'charted':
 			// A cast at a fishing hole is a step of the count, so the next cast rolls anew after a
 			// reload too; a bite saves as its battle.
 			case 'line-cast':
@@ -543,6 +540,11 @@ export class Autosave {
 			case 'message':
 			case 'nothing-to-interact':
 			case 'tool-needed':
+			// The map charted more: after a move, a placing, a glide, a purchase or a trip, which
+			// save, the chart grown in the same write; or another tab's charts joined as this
+			// page carries on from its save, which holds them already. Saving then would write
+			// this page's own whereabouts over the tab being played.
+			case 'charted':
 			// A starter asked for after a flight (the flight saved), or a pick refused.
 			case 'starter-wanted':
 			case 'starter-refused':
