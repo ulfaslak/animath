@@ -1648,6 +1648,17 @@
 		font-size: clamp(40px, 7vh, 64px);
 		font-size: clamp(40px, min(7vh, 12cqi), 64px);
 	}
+	/*
+	 * Beside its picture a balance's sum has the column, not the card, about
+	 * half of it: its size by half the card's width rule. By the whole card's
+	 * width it was 64 px on a screen held upright with a keyboard, two lines
+	 * of it beside the picture, and ran past the card's top; at 44 px there
+	 * it is one line.
+	 */
+	.puzzle :global(.puzzle-panel.pictured:not(.with-pad) .puzzle-prompt:not(.sides)) {
+		font-size: clamp(40px, 7vh, 64px);
+		font-size: clamp(40px, min(7vh, 6cqi), 64px);
+	}
 	/* A sum of five-digit numbers that breaks does so evenly, never leaving "?" alone on its line. */
 	.puzzle :global(.puzzle-prompt) {
 		text-wrap: balance;

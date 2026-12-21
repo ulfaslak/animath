@@ -7,7 +7,7 @@
 	 * mode, "Hint"), in the trainer's blue:
 	 * - an equation on a line of its own under the prompt, the wand before
 	 *   it, each part to work out first on a pale pill of sky ("? = (10 × 8)
-	 *   + (3 × 8)"); it wraps between its pieces, never inside a pill;
+	 *   + (3 × 8)"); it wraps only before a sign, never inside a pill;
 	 * - dots to count, in rows of five: `a` and then `b` more in the accent,
 	 *   or `a` with the last `b` crossed out, taken away;
 	 * - a number pattern's jumps over its numbers: the prompt itself, each
@@ -17,6 +17,9 @@
 	 * + (3 × 8)"); the drawing itself is not read.
 	 */
 	let { hint, numbers = [] }: { hint: PuzzleHint; numbers?: readonly number[] } = $props();
+
+	/** The signs a hint's equation is written with: a line it breaks over starts with one. */
+	const SIGNS: ReadonlySet<HintToken> = new Set(['=', '+', '−', '×', '÷']);
 
 	/** A number with a real minus sign, as the prompts write one. */
 	function shown(t: HintToken): string {
@@ -42,6 +45,22 @@
 			} else if (pill) pill.push(t);
 			else out.push({ pill: false, bracketed: false, tokens: [t] });
 			if (!pill && t !== ')') before = t;
+		}
+		return out;
+	});
+	/**
+	 * The equation in the pieces it may break between: each sign, "=" too,
+	 * held to the number or the pill after it, so a line that breaks starts
+	 * with its sign ("+ 3"), as a column sum is written, and never leaves a
+	 * number alone. Beside a phone's pad, "2 × □ = 3 + 3" broke before its
+	 * last "3", alone on its line.
+	 */
+	const units = $derived.by(() => {
+		const out: (typeof runs)[] = [];
+		for (let i = 0; i < runs.length; i++) {
+			const run = runs[i]!;
+			const sign = !run.pill && SIGNS.has(run.tokens[0]!);
+			out.push(sign && i + 1 < runs.length ? [run, runs[++i]!] : [run]);
 		}
 		return out;
 	});
@@ -131,18 +150,22 @@
 		{#if hint.form === 'equation'}
 			<span class="sum">
 				<WandIcon size={26} />
-				{#each runs as run, i (i)}
-					{#if run.pill}
-						<span class="pill"
-							>{#if run.bracketed}<span class="bracket">(</span
-								>{/if}{#each run.tokens as t, k (k)}<span class="piece">{shown(t)}</span
-								>{/each}{#if run.bracketed}<span class="bracket">)</span>{/if}</span
-						>
-					{:else}
-						<span class="piece" class:unknown={run.tokens[0] === '?' || run.tokens[0] === '□'}
-							>{shown(run.tokens[0]!)}</span
-						>
-					{/if}
+				{#each units as unit, u (u)}
+					<span class="unit">
+						{#each unit as run, i (i)}
+							{#if run.pill}
+								<span class="pill"
+									>{#if run.bracketed}<span class="bracket">(</span
+										>{/if}{#each run.tokens as t, k (k)}<span class="piece">{shown(t)}</span
+										>{/each}{#if run.bracketed}<span class="bracket">)</span>{/if}</span
+								>
+							{:else}
+								<span class="piece" class:unknown={run.tokens[0] === '?' || run.tokens[0] === '□'}
+									>{shown(run.tokens[0]!)}</span
+								>
+							{/if}
+						{/each}
+					</span>
 				{/each}
 			</span>
 		{:else}
@@ -192,6 +215,13 @@
 		justify-content: center;
 		gap: 4px 8px;
 		min-width: 0;
+	}
+	/* A sign and what follows it, together on one line. */
+	.unit {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		white-space: nowrap;
 	}
 	.piece {
 		white-space: nowrap;
