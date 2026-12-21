@@ -9,6 +9,7 @@ import { MAX_NICKNAME_LENGTH, normalizeNickname } from '../src/party/names.js';
 import {
 	applyPartyIntent,
 	leadIndex,
+	leadRealmOf,
 	leadRefusal,
 	speciesLeadRefusal
 } from '../src/party/reducer.js';
@@ -547,6 +548,7 @@ describe('bundles', () => {
 describe('applyPartyIntent: select-lead', () => {
 	it('puts a standing animal first, and its bundle with it; refuses a tired one and the lead', () => {
 		let chosen = 0;
+		let sea = 0;
 		for (const party of PARTIES) {
 			for (const [from, animal] of party.entries()) {
 				const step = applyPartyIntent(
@@ -554,22 +556,20 @@ describe('applyPartyIntent: select-lead', () => {
 					{ type: 'select-lead', animalId: animal.id },
 					'explore'
 				);
-				// A sea animal never goes first on land: it can't fight there.
-				if (!canFightIn(animal.speciesId, 'land')) {
-					expectRejected(party, step, 'cannot-fight-here', { animalId: animal.id });
-					continue;
-				}
+				// On land a sea animal goes first in the water: it is the one that swims at a fishing hole.
+				const where = canFightIn(animal.speciesId, 'land') ? 'land' : 'water';
 				if (animal.hp === 0) {
 					expectRejected(party, step, 'tired', { animalId: animal.id });
 					continue;
 				}
-				if (leadIndex(party) === from) {
+				if (leadIndex(party, where) === from) {
 					expectRejected(party, step, 'already-lead', { animalId: animal.id });
 					continue;
 				}
 				chosen++;
+				if (where === 'water') sea++;
 				expect(step.events).toEqual([{ type: 'lead-selected', animalId: animal.id, from }]);
-				expect(leadIndex(step.party)).toBe(0);
+				expect(leadIndex(step.party, where)).toBe(0);
 				// It, the rest of its kind in their order, then the other bundles in theirs.
 				const kin = party.filter((a) => a.speciesId === animal.speciesId && a !== animal);
 				const rest = party.filter((a) => a.speciesId !== animal.speciesId);
@@ -579,6 +579,7 @@ describe('applyPartyIntent: select-lead', () => {
 			}
 		}
 		expect(chosen).toBeGreaterThan(100);
+		expect(sea).toBeGreaterThan(20);
 	});
 
 	it('the chosen lead is the animal that steps into the next battle', () => {
@@ -592,6 +593,41 @@ describe('applyPartyIntent: select-lead', () => {
 				);
 				const battle = startBattle(step.party, wild);
 				expect(battle.party[battle.active]!.id).toBe(animal.id);
+			}
+		}
+	});
+
+	it('on land a sea animal chosen fights the next battle in the water, and the lead on land stays', () => {
+		// A fishing hole is fished from its bank: its battle is in the water, so a kid on land
+		// chooses who swims for them there (and the druid's tip, read on land, can be followed).
+		const wild: AnimalInstance = { id: 'wild', speciesId: 'polar-cod', hp: 46 };
+		let chosen = 0;
+		for (const party of PARTIES) {
+			const onLand = party[leadIndex(party, 'land')];
+			for (const animal of party.filter((a) => a.hp > 0 && !canFightIn(a.speciesId, 'land'))) {
+				const step = applyPartyIntent(
+					party,
+					{ type: 'select-lead', animalId: animal.id },
+					'explore',
+					'land'
+				);
+				if (step.events[0]?.type !== 'lead-selected') continue;
+				chosen++;
+				const battle = startBattle(step.party, wild, { realm: 'water' });
+				expect(battle.party[battle.active]!.id).toBe(animal.id);
+				expect(step.party[leadIndex(step.party, 'land')]?.id).toBe(onLand?.id);
+			}
+		}
+		expect(chosen).toBeGreaterThan(20);
+	});
+
+	it('leadRealmOf: where it can fight, else on land a swimmer in the water, else nowhere', () => {
+		for (const spec of ANIMALS) {
+			for (const realm of REALMS) {
+				const where = leadRealmOf(spec.id, realm);
+				if (canFightIn(spec.id, realm)) expect(where).toBe(realm);
+				else if (realm === 'land') expect(where).toBe('water');
+				else expect(where).toBeNull();
 			}
 		}
 	});
@@ -646,15 +682,15 @@ describe('applyPartyIntent: lead-species', () => {
 	it("leads with the bundle's first animal standing; refuses a bundle of tired ones, and the lead's own", () => {
 		const seen = new Set<string>();
 		for (const party of PARTIES) {
-			const lead = party[leadIndex(party)];
 			for (const bundle of bundles(party)) {
 				const { speciesId } = bundle;
+				// On land a sea animal's card goes first in the water.
+				const sea = !canFightIn(speciesId, 'land');
+				const lead = party[leadIndex(party, sea ? 'water' : 'land')];
 				const step = applyPartyIntent(party, { type: 'lead-species', speciesId }, 'explore');
 				const standing = bundle.animals.find((a) => a.hp > 0);
-				if (!canFightIn(speciesId, 'land')) {
-					expectRejected(party, step, 'cannot-fight-here', { speciesId });
-					seen.add('sea');
-				} else if (lead?.speciesId === speciesId) {
+				if (sea && standing && lead?.speciesId !== speciesId) seen.add('sea');
+				if (lead?.speciesId === speciesId) {
 					expectRejected(party, step, 'already-lead', { animalId: lead.id, speciesId });
 					seen.add('already');
 				} else if (!standing) {
@@ -668,7 +704,7 @@ describe('applyPartyIntent: lead-species', () => {
 						'explore'
 					);
 					expect(step).toEqual(chosen);
-					expect(step.party[leadIndex(step.party)]!.id).toBe(standing.id);
+					expect(step.party[leadIndex(step.party, sea ? 'water' : 'land')]!.id).toBe(standing.id);
 					seen.add('led');
 				}
 			}

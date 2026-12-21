@@ -1,4 +1,4 @@
-import type { AnimalInstance, PartyIntent } from '@mathgame/engine';
+import { leadIndex, type AnimalInstance, type PartyIntent } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
 import type { CueName } from '../src/audio/cues';
 import { sfx } from '../src/audio/sfx.svelte';
@@ -76,37 +76,44 @@ describe('the line about who goes first', () => {
 		expect(hud.message).toBe(t('party.leadAlready', { animal: 'Squirrel' }));
 	});
 
-	it('on land, says a sea animal lives in the sea, by its number or its card', () => {
-		const { edit } = setup('squirrel,crab,whale,whale');
-		const crab = game.party.find((a) => a.speciesId === 'crab')!;
-		edit({ type: 'select-lead', animalId: crab.id });
-		expect(hud.message).toBe(t('party.leadInTheSea', { animal: 'Crab' }));
-		edit({ type: 'lead-species', speciesId: 'crab' });
-		expect(hud.message).toBe(t('party.leadInTheSea', { animal: 'Crab' }));
-		// A card of two: named by their kind.
-		edit({ type: 'lead-species', speciesId: 'whale' });
-		const whales = t('party.leadInTheSea', { animal: animalWords({ speciesId: 'whale' }) });
-		expect(hud.message).toBe(whales);
-		expect(whales).not.toBe(
-			t('party.leadCantSwim', { animal: animalWords({ speciesId: 'whale' }) })
-		);
-		expect(game.party[0]!.speciesId).toBe('squirrel');
-	});
-
-	it('on land, a sea animal’s card put at the top says why it still doesn’t go first', () => {
-		const { edit } = setup('squirrel,rabbit,crab,whale*2');
+	it('on land, a sea animal chosen by its number or its card goes first in the water, and says so', () => {
+		// The otter swims first, until the crab is chosen.
+		const { edit } = setup('squirrel,otter,crab,whale,whale');
 		const cues: CueName[] = [];
 		const stop = sfx.onCue((cue) => cues.push(cue));
-		// Dropped at the top, or moved up to it in the pause menu: on top, and the squirrel leads.
+		const crab = game.party.find((a) => a.speciesId === 'crab')!;
+		const swims = (animal: string) => t('party.leadChosenSwim', { animal });
+		edit({ type: 'select-lead', animalId: crab.id });
+		expect(hud.message).toBe(swims('Crab'));
+		expect(game.party[0]!.speciesId).toBe('crab');
+		// The squirrel still goes first on land: its card is the one tagged active there.
+		expect(game.party[leadIndex(game.party, 'land')]!.speciesId).toBe('squirrel');
+		expect(game.party[leadIndex(game.party, 'water')]!.speciesId).toBe('crab');
+		expect(cues).toEqual(['lead']);
+		// Again: it swims first already.
+		edit({ type: 'lead-species', speciesId: 'crab' });
+		expect(hud.message).toBe(t('party.leadAlreadySwim', { animal: 'Crab' }));
+		// A card of two: its first whale goes first in the water.
+		edit({ type: 'lead-species', speciesId: 'whale' });
+		expect(hud.message).toBe(swims('Humpback whale'));
+		expect(game.party[0]!.speciesId).toBe('whale');
+		expect(cues).toEqual(['lead', 'lead']);
+		stop();
+	});
+
+	it('on land, a sea animal’s card put at the top goes first in the water, and a tired one says so', () => {
+		const { edit } = setup('squirrel,rabbit,crab,whale:0*2');
+		const cues: CueName[] = [];
+		const stop = sfx.onCue((cue) => cues.push(cue));
+		// Dropped at the top, or moved up to it in the pause menu: on top, and it swims first.
 		edit({ type: 'move-species', speciesId: 'crab', to: 0 });
 		expect(game.party[0]!.speciesId).toBe('crab');
-		expect(hud.message).toBe(t('party.leadInTheSea', { animal: 'Crab' }));
+		expect(hud.message).toBe(t('party.leadChosenSwim', { animal: 'Crab' }));
+		expect(cues).toEqual(['lead']);
+		// The whales are tired: on top, nobody of them swims first, and no ding.
 		edit({ type: 'move-species', speciesId: 'whale', to: 0 });
-		expect(hud.message).toBe(
-			t('party.leadInTheSea', { animal: animalWords({ speciesId: 'whale' }) })
-		);
-		// A refusal, heard as none: no ding.
-		expect(cues).toEqual([]);
+		expect(hud.message).toBe(t('party.leadAllTired'));
+		expect(cues).toEqual(['lead']);
 		stop();
 		// Anywhere below the top it makes no promise, and says nothing new.
 		edit({
@@ -115,9 +122,7 @@ describe('the line about who goes first', () => {
 			nickname: 'Hop'
 		});
 		edit({ type: 'move-species', speciesId: 'crab', to: 2 });
-		expect(hud.message).toBe(
-			t('party.leadInTheSea', { animal: animalWords({ speciesId: 'whale' }) })
-		);
+		expect(hud.message).toBe(t('party.leadAllTired'));
 		// A land animal's card at the top goes first, as ever.
 		edit({ type: 'move-species', speciesId: 'rabbit', to: 0 });
 		expect(hud.message).toBe(chosen('Hop'));

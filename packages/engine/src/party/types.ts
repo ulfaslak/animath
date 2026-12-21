@@ -75,10 +75,14 @@ export type PartyRejection =
 	| 'tired'
 	/**
 	 * `select-lead` on an animal, or `lead-species` on a species, that can't
-	 * fight where the player stands: one that can't swim, out on the water.
+	 * go first from where the player stands: one that can't swim, out on the
+	 * water (on land a sea animal goes first in the water: `leadRealmOf`).
 	 */
 	| 'cannot-fight-here'
-	/** `select-lead` on the animal that already leads; `lead-species` when one of its kind does. */
+	/**
+	 * `select-lead` on the animal that already leads where it would
+	 * (`leadRealmOf`); `lead-species` when one of its kind does.
+	 */
 	| 'already-lead'
 	/** `to` is not a whole number naming a slot of the animal's bundle, or a place among the bundles. */
 	| 'no-such-slot'
@@ -91,7 +95,9 @@ export type PartyRejection =
 export type PartyEvent =
 	/**
 	 * The animal now leads: it moved from slot `from` to the front, its bundle
-	 * with it (`select-lead`, or `lead-species`, which chose it).
+	 * with it (`select-lead`, or `lead-species`, which chose it). It leads
+	 * where it can go first from where the player stood (`leadRealmOf`): on
+	 * land, a sea animal leads in the water, and the lead on land stays.
 	 */
 	| { type: 'lead-selected'; animalId: string; from: number }
 	/** The animal moved from slot `from` to slot `to`, within its bundle. */

@@ -233,7 +233,13 @@ export {
 } from './password.js';
 export type { PasswordCheck, PasswordRefusal } from './password.js';
 export { IDEA_MAX_LENGTH } from './idea.js';
-export { applyPartyIntent, leadIndex, leadRefusal, speciesLeadRefusal } from './party/reducer.js';
+export {
+	applyPartyIntent,
+	leadIndex,
+	leadRealmOf,
+	leadRefusal,
+	speciesLeadRefusal
+} from './party/reducer.js';
 export { STARTERS, STARTER_TIER, chooseStarter, isStarter } from './party/starters.js';
 export type { NewGameRejection, Starter, StarterPick } from './party/starters.js';
 export type {
