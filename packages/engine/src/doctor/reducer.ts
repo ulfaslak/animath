@@ -16,7 +16,16 @@ import { puzzleTopic } from '../puzzles/record.js';
 import { checkAnswer, generatePuzzle } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind } from '../puzzles/types.js';
 import { Rng, hashInts } from '../rng.js';
-import { DOORS, doorAnimal, doorDate, doorsOpen, doorsOpened, isDoorDate } from './calendar.js';
+import {
+	DOORS,
+	doorAnimal,
+	doorDate,
+	doorsOpen,
+	doorsOpened,
+	isDoorDate,
+	isSkinDoor
+} from './calendar.js';
+import { drawSkin } from '../skins/catalog.js';
 import { canGoHome, needsHealing, validateParty } from './party.js';
 import { revealChoices } from './reveal.js';
 import { homeTokens, tokenPuzzle } from './tokens.js';
@@ -120,6 +129,8 @@ export interface DoctorVisitOptions {
 	today?: string | null;
 	/** The calendar doors opened, as their dates (`doorDate`). Default none. */
 	doors?: readonly string[];
+	/** The skins the kid owns, by id: a skin door gives one not among them. Default none. */
+	skins?: readonly string[];
 }
 
 /**
@@ -151,6 +162,10 @@ export function startDoctorVisit(
 	if (!Array.isArray(doors) || !doors.every(isDoorDate)) {
 		throw new Error('startDoctorVisit: doors must be a list of door dates');
 	}
+	const skins = options.skins ?? [];
+	if (!Array.isArray(skins) || !skins.every((id) => typeof id === 'string')) {
+		throw new Error('startDoctorVisit: skins must be a list of ids');
+	}
 	const offer = surpriseLand({
 		here: land,
 		unlocked,
@@ -173,6 +188,7 @@ export function startDoctorVisit(
 		book,
 		today: options.today ?? null,
 		doors: [...doors],
+		skins: [...skins],
 		phase: offer ? { kind: 'offering', ...offer } : { kind: 'choose-patient' }
 	};
 }
@@ -351,7 +367,9 @@ function answer(state: DoctorState, seed: number, input: string): DoctorStep {
 				? tell(state, phase.speciesId, judged)
 				: retryReveal(state, seed, phase, judged);
 		case 'opening-door':
-			return correct ? unveil(state, phase.door, judged) : retryDoor(state, seed, phase, judged);
+			return correct
+				? unveil(state, seed, phase.door, judged)
+				: retryDoor(state, seed, phase, judged);
 	}
 }
 
@@ -528,17 +546,21 @@ function retryDoor(
 /**
  * A calendar door's puzzle is solved: the door is open for good this year,
  * the druid tells about its animal, and a kind not seen before is seen.
+ * Behind a skin door (`isSkinDoor`) the kid also wins a random skin they do
+ * not have yet (`drawSkin`), drawn from this step's stream.
  */
-function unveil(state: DoctorState, door: number, judged: DoctorEvent): DoctorStep {
+function unveil(state: DoctorState, seed: number, door: number, judged: DoctorEvent): DoctorStep {
 	const speciesId = doorAnimal(door);
 	const observed = !hasSeen(state.book, speciesId);
+	const skin = isSkinDoor(door) ? drawSkin(rngFor(seed, state), state.skins) : null;
 	return accept(
 		state,
 		{ kind: 'choose-patient' },
-		[judged, { type: 'door-opened', door, speciesId, observed }],
+		[judged, { type: 'door-opened', door, speciesId, observed, skin }],
 		{
 			doors: [...state.doors, doorDate(state.today!, door)],
-			book: seeSpecies(state.book, speciesId)
+			book: seeSpecies(state.book, speciesId),
+			skins: skin === null ? state.skins : [...state.skins, skin]
 		}
 	);
 }
@@ -574,7 +596,9 @@ function accept(
 	state: DoctorState,
 	phase: DoctorPhase,
 	events: DoctorEvent[],
-	changes: Partial<Pick<DoctorState, 'party' | 'tokens' | 'items' | 'book' | 'doors'>> = {}
+	changes: Partial<
+		Pick<DoctorState, 'party' | 'tokens' | 'items' | 'book' | 'doors' | 'skins'>
+	> = {}
 ): DoctorStep {
 	return { state: { ...state, ...changes, step: state.step + 1, phase }, events };
 }

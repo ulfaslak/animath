@@ -4,7 +4,8 @@ import { deepFreeze } from './freeze.js';
 import { EMPTY_BOOK, bookOf, hasSeen, seeSpecies, tellSpecies } from '../src/animals/book.js';
 import { ANIMALS, canFightIn, getAnimal } from '../src/animals/catalog.js';
 import { REALMS, type AnimalInstance, type Realm } from '../src/animals/types.js';
-import { CALENDAR, DOORS, doorAnimal, doorDate } from '../src/doctor/calendar.js';
+import { CALENDAR, DOORS, doorAnimal, doorDate, isSkinDoor } from '../src/doctor/calendar.js';
+import { RARITIES, SKINS, SKIN_IDS, isSkinId } from '../src/skins/catalog.js';
 import { careFor, doctorComes, knockOut } from '../src/doctor/knockout.js';
 import {
 	canGoHome,
@@ -155,9 +156,21 @@ function apply(state: DoctorState, intent: DoctorIntent, seed: number): DoctorSt
 		expect(door.observed).toBe(!hasSeen(state.book, door.speciesId));
 		expect(after.book).toEqual(seeSpecies(state.book, door.speciesId));
 		expect(after.doors).toEqual([...state.doors, doorDate(state.today!, door.door)]);
+		// A skin door gives a skin the kid did not own, while one is left; no other door gives one.
+		const left = SKIN_IDS.some((id) => !state.skins.includes(id));
+		if (isSkinDoor(door.door) && left) {
+			expect(door.skin, 'a skin door gave no skin').not.toBeNull();
+			expect(isSkinId(door.skin)).toBe(true);
+			expect(state.skins).not.toContain(door.skin);
+			expect(after.skins).toEqual([...state.skins, door.skin]);
+		} else {
+			expect(door.skin).toBeNull();
+			expect(after.skins).toBe(state.skins);
+		}
 	} else {
 		expect(after.book).toBe(state.book);
 	}
+	if (door === undefined) expect(after.skins).toBe(state.skins);
 	if (door === undefined) expect(after.doors).toBe(state.doors);
 	expect(after.today).toBe(state.today);
 	return step;
@@ -199,6 +212,7 @@ describe('startDoctorVisit', () => {
 			book: EMPTY_BOOK,
 			today: null,
 			doors: [],
+			skins: [],
 			phase: { kind: 'choose-patient' }
 		});
 		expect(state.party[0]).not.toBe(party[0]);
@@ -235,6 +249,7 @@ describe('startDoctorVisit', () => {
 			'party',
 			'phase',
 			'shop',
+			'skins',
 			'step',
 			'today',
 			'tokens',
@@ -1197,6 +1212,7 @@ describe('replay', () => {
 			book: EMPTY_BOOK,
 			today: null,
 			doors: [],
+			skins: [],
 			phase: { kind: 'ended' }
 		});
 	});
@@ -1839,8 +1855,9 @@ describe('the Christmas calendar', () => {
 	const visit = (
 		today: string | null,
 		doors: string[] = [],
-		book = bookOf([], ['squirrel', 'fox'])
-	) => startDoctorVisit(party, { today, doors, book });
+		book = bookOf([], ['squirrel', 'fox']),
+		skins: string[] = []
+	) => startDoctorVisit(party, { today, doors, book, skins });
 	function opening(state: DoctorState) {
 		if (state.phase.kind !== 'opening-door')
 			throw new Error(`expected a door's puzzle, phase is ${state.phase.kind}`);
@@ -1927,7 +1944,7 @@ describe('the Christmas calendar', () => {
 				kind: puzzle.kind,
 				difficulty: puzzle.difficulty
 			},
-			{ type: 'door-opened', door: 3, speciesId: CALENDAR[2], observed: true }
+			{ type: 'door-opened', door: 3, speciesId: CALENDAR[2], observed: true, skin: null }
 		]);
 		state = step.state;
 		expect(state.phase).toEqual({ kind: 'choose-patient' });
@@ -1968,6 +1985,70 @@ describe('the Christmas calendar', () => {
 		expect(back.events).toEqual([{ type: 'closed' }]);
 		expect(back.state.doors).toEqual([]);
 		expect(back.state.today).toBe('2026-12-10');
+	});
+
+	/** Opens door `door` on `today` with the right answer, the visit's seed `seed`. */
+	function openRight(state: DoctorState, door: number, seed: number): DoctorStep {
+		const asked = apply(state, { type: 'open-door', door }, seed).state;
+		return apply(asked, { type: 'answer', input: answerText(opening(asked).puzzle) }, seed);
+	}
+
+	it('only the last three doors, 22, 23 and 24, give a skin, one the kid does not own', () => {
+		for (let door = 1; door <= DOORS; door++) {
+			const step = openRight(visit('2026-12-25'), door, door);
+			const opened = step.events.find((e) => e.type === 'door-opened');
+			if (opened?.type !== 'door-opened') throw new Error(`door ${door} did not open`);
+			expect(isSkinDoor(door)).toBe(door >= 22);
+			if (door < 22) {
+				expect(opened.skin, `door ${door}`).toBeNull();
+				expect(step.state.skins).toEqual([]);
+			} else {
+				expect(isSkinId(opened.skin), `door ${door}`).toBe(true);
+				expect(step.state.skins).toEqual([opened.skin]);
+			}
+		}
+		// Every skin but one owned: that one is the prize, whatever the seed.
+		const last = SKIN_IDS[17]!;
+		const rest = SKIN_IDS.filter((id) => id !== last);
+		for (let seed = 0; seed < 20; seed++) {
+			const step = openRight(visit('2026-12-24', [], undefined, rest), 24, seed);
+			expect(step.events[1]).toMatchObject({ type: 'door-opened', door: 24, skin: last });
+		}
+		// Every skin owned (and one a later build added): the door still opens, with no prize.
+		const step = openRight(visit('2026-12-24', [], undefined, [...SKIN_IDS, 'later-skin']), 22, 3);
+		expect(step.events[1]).toMatchObject({ type: 'door-opened', door: 22, skin: null });
+		expect(step.state.doors).toEqual(['2026-12-22']);
+	});
+
+	it("the prize is the visit's seed's: the same seed wins the same skin, and seeds win them all", () => {
+		const won = new Set<string>();
+		for (let seed = 0; seed < 2000; seed++) {
+			const step = openRight(visit('2026-12-23'), 23, seed);
+			const again = openRight(visit('2026-12-23'), 23, seed);
+			expect(again.events).toEqual(step.events);
+			const opened = step.events[1];
+			if (opened?.type === 'door-opened' && opened.skin) won.add(opened.skin);
+		}
+		expect([...won].sort()).toEqual([...SKIN_IDS].sort());
+	});
+
+	it('three doors in a row give three different skins, and a reopened door gives nothing', () => {
+		for (let seed = 0; seed < 50; seed++) {
+			let state = visit('2026-12-24');
+			for (const door of [22, 23, 24]) state = openRight(state, door, seed + door).state;
+			expect(new Set(state.skins).size).toBe(3);
+			expect(state.skins.every(isSkinId)).toBe(true);
+			expect(apply(state, { type: 'open-door', door: 23 }, seed).events).toEqual([
+				{ type: 'rejected', reason: 'door-already-open' }
+			]);
+		}
+		expect(RARITIES.every((r) => SKINS.some((s) => s.rarity === r))).toBe(true);
+	});
+
+	it('refuses skins that are not a list of ids as the visit opens', () => {
+		for (const skins of ['crown', [3], {}] as unknown[]) {
+			expect(() => startDoctorVisit(party, { skins: skins as string[] })).toThrow();
+		}
 	});
 
 	it('refuses doors that are not door dates as the visit opens', () => {

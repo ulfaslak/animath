@@ -1329,7 +1329,7 @@ export class LocalAuthority implements Authority {
 			book: this.book,
 			// The calendar's doors are the kid's own day's: the visit keeps the day it opened on.
 			// Only this build's doors go in: a save may hold days a newer build's calendar kept
-			// (`SaveV7.doors`), which the visit would refuse, and they stay in the save as they are.
+			// (`SaveV8.doors`), which the visit would refuse, and they stay in the save as they are.
 			today: this.today,
 			doors: this.doors.filter(isDoorDate)
 		});

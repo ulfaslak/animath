@@ -196,9 +196,27 @@ export {
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
+	FIRST_SKIN_DOOR,
 	isDoorDate,
+	isSkinDoor,
 	todaysDoor
 } from './doctor/calendar.js';
+export {
+	RARITIES,
+	RARITY_WEIGHTS,
+	SKINS,
+	SKIN_IDS,
+	SKIN_SLOTS,
+	drawSkin,
+	getSkin,
+	isSkinId,
+	isSkinSlot,
+	readOutfit,
+	type Outfit,
+	type Rarity,
+	type Skin,
+	type SkinSlot
+} from './skins/catalog.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';
@@ -472,6 +490,7 @@ export type {
 	HiMessage,
 	InviteEnd,
 	InviteMessage,
+	Look,
 	LostMessage,
 	MatchMessage,
 	MatchTimeout,
@@ -547,7 +566,7 @@ export type {
 	SaveProblem,
 	SaveRead,
 	SaveV1,
-	SaveV7,
+	SaveV8,
 	SavedLandStay,
 	SaveWrite,
 	SaveWriteCheck,

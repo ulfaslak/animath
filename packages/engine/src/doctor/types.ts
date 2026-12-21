@@ -94,6 +94,11 @@ export interface DoctorState {
 	 * every year's, in the order opened: the visit's own with them.
 	 */
 	doors: readonly string[];
+	/**
+	 * The skins the kid owns, in the order won, ids a later build added
+	 * among them as kept: a skin door never gives one of these (`drawSkin`).
+	 */
+	skins: readonly string[];
 	phase: DoctorPhase;
 }
 
@@ -206,9 +211,10 @@ export type DoctorEvent =
 	/**
 	 * Calendar door `door` is open: `speciesId` is behind it, and the druid
 	 * tells a fact about it. `observed`: the kid had not seen that kind, and
-	 * now the book has it seen.
+	 * now the book has it seen. `skin`: the skin won with it, behind a skin
+	 * door (`isSkinDoor`) while one is left to win, else null.
 	 */
-	| { type: 'door-opened'; door: number; speciesId: string; observed: boolean }
+	| { type: 'door-opened'; door: number; speciesId: string; observed: boolean; skin: string | null }
 	/** The open puzzle was put away (`back`). */
 	| { type: 'closed' }
 	| { type: 'ended' }

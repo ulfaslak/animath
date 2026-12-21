@@ -535,6 +535,41 @@ describe('the wire protocol', () => {
 		}
 	});
 
+	it('reads what a trainer wears: skins of this build in their own slots, junk refused, the rest as nothing', () => {
+		const where = {
+			t: 'where',
+			world: 7,
+			land: 'nordland',
+			x: 0,
+			y: 0,
+			facing: 'up',
+			lead: null,
+			boat: false,
+			busy: 'explore'
+		} as const;
+		const look = { hat: 'crown', face: 'sunglasses', shirt: 'tuxedo', back: 'red-cape' };
+		expect(parseClientMessage({ ...where, look })).toEqual({ ...where, look });
+		const peer = { ...where, t: 'peer', pid: 'abcdef123', name: 'Ada' } as Record<string, unknown>;
+		delete peer.world;
+		delete peer.land;
+		expect(parseServerMessage({ ...peer, look })).toEqual({ ...peer, look });
+		// A skin of another slot, a slot or a skin a later page has: nothing worn there, the rest kept.
+		expect(
+			parseClientMessage({
+				...where,
+				look: { hat: 'sunglasses', face: 'later-skin', cape: 'red-cape', back: 'red-cape' }
+			})
+		).toEqual({ ...where, look: { back: 'red-cape' } });
+		// Nothing left worn is no look at all.
+		expect(parseClientMessage({ ...where, look: { hat: 'later-skin' } })).toEqual(where);
+		expect(parseClientMessage({ ...where, look: {} })).toEqual(where);
+		const tooMany = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`s${i}`, 'crown']));
+		for (const junk of [null, 'crown', ['crown'], { hat: 3 }, { hat: 'x'.repeat(33) }, tooMany]) {
+			expect(parseClientMessage({ ...where, look: junk }), JSON.stringify(junk)).toBeNull();
+			expect(parseServerMessage({ ...peer, look: junk }), JSON.stringify(junk)).toBeNull();
+		}
+	});
+
 	it('reads a species it does not know as nobody following, and keeps the rest', () => {
 		const parsed = parseClientMessage({
 			t: 'where',
@@ -568,11 +603,12 @@ describe('the wire protocol', () => {
 		// neither: 9; The Arctic's small land animals, #192's first wave: 10; its big ones: 11;
 		// its sea and fishing-hole animals: 12; the plane's `busy`, #191 step 7, which added
 		// neither: 13; doubling and halving, Nordland's `double`: 14; the Arctic's units: 15;
-		// Nordland's number line: 16; the Arctic's ice blocks: 17.
+		// Nordland's number line: 16; the Arctic's ice blocks: 17; skins, which added
+		// neither, so every page open on an older build reloads into the calendar's skin doors: 18.
 		expect(
 			{ version: PROTOCOL_VERSION, species: ANIMALS.length, kinds: ALL_PUZZLE_KINDS.length },
 			'a new species or puzzle kind bumps PROTOCOL_VERSION'
-		).toEqual({ version: 17, species: 100, kinds: 18 });
+		).toEqual({ version: 18, species: 100, kinds: 18 });
 	});
 
 	it('bounds worlds, coordinates, names and rosters', () => {

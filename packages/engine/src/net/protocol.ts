@@ -21,6 +21,7 @@ import {
 	type PuzzleTopic
 } from '../puzzles/types.js';
 import { MAX_SAVE_ID_LENGTH } from '../save.js';
+import { readOutfit, type SkinSlot } from '../skins/catalog.js';
 import type { Direction } from '../world/types.js';
 import { isLandId, type LandId } from '../lands/ids.js';
 import { readFightEvents, readFightView, type FightEvent, type FightView } from './fight.js';
@@ -84,8 +85,12 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * puzzles a version 15 page would drop from a `match` or a `fight`.
  * Version 17: the Arctic's ice blocks, a puzzle kind a version 16 page
  * would drop from a `match` or a `fight`.
+ * Version 18: skins: a `where` and a `peer` carry what the trainer wears
+ * (`look`), which a version 17 server drops. A bump all the same, so every
+ * page still open on an older build reloads into this one: an older page
+ * would open the calendar's skin doors without their skins.
  */
-export const PROTOCOL_VERSION = 17;
+export const PROTOCOL_VERSION = 18;
 
 /**
  * The most a message may take on the wire, in bytes (the server closes a
@@ -235,6 +240,8 @@ export interface WhereMessage {
 	skis?: true;
 	/** The dog sled, only when owned: a lead that pulls one pulls them on it (`canPull`). */
 	sled?: true;
+	/** The skins the trainer wears, by slot, only while one is worn ([[PRODUCT]] §4 "Skins"). */
+	look?: Look;
 	busy: Busy;
 }
 
@@ -403,6 +410,8 @@ export interface PeerMessage {
 	skis?: true;
 	/** The dog sled, only when owned: a lead that pulls one pulls them on it (`canPull`). */
 	sled?: true;
+	/** The skins the trainer wears, by slot, only while one is worn ([[PRODUCT]] §4 "Skins"). */
+	look?: Look;
 	busy: Busy;
 }
 
@@ -686,10 +695,36 @@ function readLead(value: unknown): { ok: true; lead: string | null } | { ok: fal
 	return { ok: true, lead: SPECIES.has(value) ? value : null };
 }
 
+/** What a trainer wears, as presence carries it: a skin of this build by slot (`readOutfit`). */
+export type Look = Partial<Record<SkinSlot, string>>;
+
+/** The most slots a `look` names: more is junk, whatever the slots are. */
+const MAX_LOOK_SLOTS = 8;
+
+/**
+ * A `look` off the socket: absent, or an object of at most `MAX_LOOK_SLOTS`
+ * slots, each a short string. A slot or a skin this build does not know (a
+ * newer page's) reads as nothing worn there, so the rest still counts; an
+ * empty look is none.
+ */
+function readLook(value: unknown): { ok: true; look: Look | null } | { ok: false } {
+	if (value === undefined) return { ok: true, look: null };
+	if (value === null || typeof value !== 'object' || Array.isArray(value)) return { ok: false };
+	const entries = Object.entries(value as Record<string, unknown>);
+	if (entries.length > MAX_LOOK_SLOTS) return { ok: false };
+	for (const [slot, id] of entries) {
+		if (slot.length > 32 || typeof id !== 'string' || id.length > 32) return { ok: false };
+	}
+	const look = readOutfit(value as Record<string, string>);
+	return { ok: true, look: Object.keys(look).length > 0 ? look : null };
+}
+
 /** The fields `where` and `peer` share: a spot in the world and what the player there shows. */
 function readSpot(o: Fields): Omit<WhereMessage, 't' | 'world' | 'land'> | null {
 	const lead = readLead(o.lead);
+	const look = readLook(o.look);
 	if (
+		!look.ok ||
 		!isWireCoord(o.x) ||
 		!isWireCoord(o.y) ||
 		!isDirection(o.facing) ||
@@ -712,6 +747,7 @@ function readSpot(o: Fields): Omit<WhereMessage, 't' | 'world' | 'land'> | null 
 		...(o.harness === true ? { harness: true as const } : {}),
 		...(o.skis === true ? { skis: true as const } : {}),
 		...(o.sled === true ? { sled: true as const } : {}),
+		...(look.look !== null ? { look: look.look } : {}),
 		busy: o.busy
 	};
 }

@@ -51,6 +51,20 @@ export const CALENDAR: readonly string[] = [
 /** How many doors the calendar has: one a day, 1 to 24 December. */
 export const DOORS = CALENDAR.length;
 
+/**
+ * The first door with a skin behind it as well as its animal: the last three
+ * doors before Christmas, 22, 23 and 24, each give a random skin the kid does
+ * not have yet (`drawSkin`), the human's ask (2026-12-21: "make the last three
+ * days until christmas drop a random skin"). Only these, so no door opened
+ * before skins existed owes a prize.
+ */
+export const FIRST_SKIN_DOOR = 22;
+
+/** Whether door `door` gives a skin as well as its animal's fact: 22, 23 or 24. */
+export function isSkinDoor(door: number): boolean {
+	return Number.isInteger(door) && door >= FIRST_SKIN_DOOR && door <= DOORS;
+}
+
 const DECEMBER = '12';
 
 /**

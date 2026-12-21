@@ -1,0 +1,185 @@
+import type { Rng } from '../rng.js';
+
+/**
+ * Skins ([[PRODUCT]] §4 "Skins"): things a kid's trainer wears, a hat, a face
+ * (glasses, a nose, a beard), a shirt or something on the back, each won as a
+ * prize and kept for good. A skin is a look only: it changes nothing in the
+ * game. Other players see what a kid wears.
+ *
+ * The engine knows each skin's id, the slot it is worn in and how rare it is;
+ * its name is the copy files' (`skins.<id>`) and its look the client's
+ * (`render/skins.ts`). An id is never renamed or taken out once a build has
+ * shipped it: a save keeps the ids it has won, and a build keeps an id it does
+ * not have as it is, and draws nothing for it.
+ */
+
+/** Where a skin is worn. One skin a slot at a time. */
+export type SkinSlot = 'hat' | 'face' | 'shirt' | 'back';
+
+/** The slots, in the order the wardrobe lists them. */
+export const SKIN_SLOTS: readonly SkinSlot[] = ['hat', 'face', 'shirt', 'back'];
+
+/** How rare a skin is: a rarer one is less likely to be won (`RARITY_WEIGHTS`). */
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
+
+/** The rarities, commonest first. */
+export const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
+
+export interface Skin {
+	readonly id: string;
+	readonly slot: SkinSlot;
+	readonly rarity: Rarity;
+}
+
+const skin = (id: string, slot: SkinSlot, rarity: Rarity): Skin => ({ id, slot, rarity });
+
+/**
+ * The skin library, slot by slot. New skins join the end of their slot's
+ * list; none ever leaves.
+ */
+export const SKINS: readonly Skin[] = [
+	// Hats: each takes the cap's place (and in The Arctic the warm hat's).
+	skin('santa-hat', 'hat', 'rare'),
+	skin('elf-hat', 'hat', 'common'),
+	skin('reindeer-antlers', 'hat', 'rare'),
+	skin('bobble-hat', 'hat', 'common'),
+	skin('backwards-cap', 'hat', 'common'),
+	skin('top-hat', 'hat', 'rare'),
+	skin('cowboy-hat', 'hat', 'rare'),
+	skin('pirate-hat', 'hat', 'epic'),
+	skin('viking-helmet', 'hat', 'epic'),
+	skin('wizard-hat', 'hat', 'epic'),
+	skin('crown', 'hat', 'legendary'),
+	skin('party-hat', 'hat', 'common'),
+	skin('chef-hat', 'hat', 'common'),
+	skin('bunny-ears', 'hat', 'common'),
+	skin('knight-helmet', 'hat', 'epic'),
+	skin('halo', 'hat', 'legendary'),
+	skin('space-helmet', 'hat', 'legendary'),
+	skin('fox-hood', 'hat', 'rare'),
+	skin('flower-crown', 'hat', 'common'),
+	skin('propeller-cap', 'hat', 'rare'),
+	// The face.
+	skin('round-glasses', 'face', 'common'),
+	skin('sunglasses', 'face', 'common'),
+	skin('party-glasses', 'face', 'rare'),
+	skin('ski-goggles', 'face', 'rare'),
+	skin('moustache', 'face', 'common'),
+	skin('clown-nose', 'face', 'common'),
+	skin('eye-patch', 'face', 'rare'),
+	skin('hero-mask', 'face', 'epic'),
+	skin('santa-beard', 'face', 'rare'),
+	skin('monocle', 'face', 'rare'),
+	// Shirts: each takes the shirt's place, sleeves and all.
+	skin('christmas-jumper', 'shirt', 'rare'),
+	skin('sailor-shirt', 'shirt', 'common'),
+	skin('football-shirt', 'shirt', 'common'),
+	skin('tuxedo', 'shirt', 'epic'),
+	skin('hero-suit', 'shirt', 'epic'),
+	skin('knight-armour', 'shirt', 'epic'),
+	skin('rainbow-shirt', 'shirt', 'legendary'),
+	skin('lumberjack-shirt', 'shirt', 'common'),
+	skin('hoodie', 'shirt', 'common'),
+	skin('space-suit', 'shirt', 'legendary'),
+	skin('golden-armour', 'shirt', 'legendary'),
+	skin('penguin-suit', 'shirt', 'rare'),
+	skin('tiger-stripes', 'shirt', 'rare'),
+	skin('overalls', 'shirt', 'common'),
+	// On the back.
+	skin('red-cape', 'back', 'rare'),
+	skin('royal-cape', 'back', 'legendary'),
+	skin('butterfly-wings', 'back', 'epic'),
+	skin('angel-wings', 'back', 'legendary'),
+	skin('dragon-wings', 'back', 'legendary'),
+	skin('backpack', 'back', 'common'),
+	skin('jetpack', 'back', 'epic'),
+	skin('turtle-shell', 'back', 'rare'),
+	skin('fox-tail', 'back', 'common'),
+	skin('scarf', 'back', 'common'),
+	skin('guitar', 'back', 'rare'),
+	skin('balloon', 'back', 'epic')
+];
+
+const BY_ID: ReadonlyMap<string, Skin> = new Map(SKINS.map((s) => [s.id, s]));
+
+/** Every skin id, in the library's order. */
+export const SKIN_IDS: readonly string[] = SKINS.map((s) => s.id);
+
+/** The skin `id` names, or undefined for an id this build does not have. */
+export function getSkin(id: string): Skin | undefined {
+	return BY_ID.get(id);
+}
+
+/** Whether `id` is a skin of this build. */
+export function isSkinId(id: unknown): id is string {
+	return typeof id === 'string' && BY_ID.has(id);
+}
+
+/** Whether `slot` is a slot of this build. */
+export function isSkinSlot(slot: unknown): slot is SkinSlot {
+	return typeof slot === 'string' && (SKIN_SLOTS as readonly string[]).includes(slot);
+}
+
+/**
+ * What a trainer wears, by slot: a skin id each, a slot left out wearing the
+ * trainer's own (the cap, the shirt) or nothing (the face, the back). A save
+ * keeps a slot or a skin this build does not have as it is
+ * (`readOutfit` draws only the ones it has).
+ */
+export type Outfit = Readonly<Record<string, string>>;
+
+/**
+ * The part of `outfit` this build can draw: each slot it has, worn with a
+ * skin it has of that slot. Anything else is left out, never refused.
+ */
+export function readOutfit(outfit: Outfit | undefined): Partial<Record<SkinSlot, string>> {
+	const out: Partial<Record<SkinSlot, string>> = {};
+	if (outfit === undefined || outfit === null || typeof outfit !== 'object') return out;
+	for (const slot of SKIN_SLOTS) {
+		const id = Object.prototype.hasOwnProperty.call(outfit, slot) ? outfit[slot] : undefined;
+		if (typeof id === 'string' && getSkin(id)?.slot === slot) out[slot] = id;
+	}
+	return out;
+}
+
+/**
+ * How likely each rarity is to be won, in percent (they add up to 100). A
+ * prize picks a rarity first, then a skin of it the kid does not have yet,
+ * each as likely as the next ([[PRODUCT]] §4 "Skins").
+ */
+export const RARITY_WEIGHTS: Readonly<Record<Rarity, number>> = {
+	common: 45,
+	rare: 30,
+	epic: 17,
+	legendary: 8
+};
+
+/**
+ * A prize: a random skin the kid does not own yet (`owned`), its rarity drawn
+ * by `RARITY_WEIGHTS` among the rarities with a skin left to win, then a skin
+ * of that rarity, each as likely. Null when the kid owns every skin. Draws
+ * from `rng` only, so the same stream gives the same prize.
+ */
+export function drawSkin(rng: Rng, owned: readonly string[]): string | null {
+	const have = new Set(owned);
+	const left = new Map<Rarity, string[]>();
+	for (const s of SKINS) {
+		if (have.has(s.id)) continue;
+		const list = left.get(s.rarity) ?? [];
+		list.push(s.id);
+		left.set(s.rarity, list);
+	}
+	const rarities = RARITIES.filter((r) => left.has(r));
+	if (rarities.length === 0) return null;
+	const total = rarities.reduce((sum, r) => sum + RARITY_WEIGHTS[r], 0);
+	let roll = rng.next() * total;
+	let rarity = rarities[rarities.length - 1]!;
+	for (const r of rarities) {
+		roll -= RARITY_WEIGHTS[r];
+		if (roll < 0) {
+			rarity = r;
+			break;
+		}
+	}
+	return rng.pick(left.get(rarity)!);
+}
