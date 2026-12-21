@@ -1,31 +1,35 @@
 /**
  * The kids' requests and what answered each, as `AGENTS/REQUESTS.md` keeps
- * them (its header gives the form). Read by `pnpm roster`, checked by
- * `scripts/check-requests.mjs` in `pnpm lint`.
+ * them (its header gives the form). Read by `pnpm roster`, checked on every
+ * pull request by `scripts/check-requests.mjs`.
  */
 
-export const REQUESTS_FILE = new URL('../../AGENTS/REQUESTS.md', import.meta.url);
-
 /**
- * @typedef {{ pr: number, mergedAt: Date }} Built
  * @typedef {{
  *   title: string,
  *   line: number,
- *   built: Built[],
+ *   prs: number[],
  *   notPlanned: string | null,
  *   ideas: number[]
  * }} Request
  */
 
-/** `gh pr view N --json mergedAt`'s form: `2026-12-21T10:42:04Z`. */
-const MERGED_AT = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
-const BUILT_ITEM = /^ +- #(\d+) (\S+): \S/;
+const FIELD = /^- \*\*(.+?):\*\*(.*)$/;
+const BUILT_ITEM = /^ {2}- #([1-9]\d*): \S/;
 const NOT_PLANNED = /^(\d{4}-\d\d-\d\d): \S/;
+
+/** A real day, `2026-12-21`: not `2026-02-30`, which a Date would roll over. */
+function isDay(/** @type {string} */ day) {
+	const date = new Date(`${day}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
 
 /**
  * Every entry, a `## ` heading each, and what is wrong with the form, as
- * `REQUESTS.md:<line>: <what>`. An entry with a problem is still returned
- * with what could be read of it.
+ * `REQUESTS.md:<line>: <what>`, in the file's order. An entry's fields are the
+ * lines right under its heading, up to the first blank line; any other line
+ * there is a problem, so nothing under Built is ever dropped unseen. An entry
+ * with a problem is still returned with what could be read of it.
  *
  * @param {string} text
  * @returns {{ requests: Request[], problems: string[] }}
@@ -33,80 +37,88 @@ const NOT_PLANNED = /^(\d{4}-\d\d-\d\d): \S/;
 export function parseRequests(text) {
 	/** @type {Request[]} */
 	const requests = [];
-	/** @type {string[]} */
+	/** @type {{ line: number, what: string }[]} */
 	const problems = [];
 	/** @type {Request | null} */
 	let entry = null;
+	/** Where in an entry: before its fields, in them, or in the prose after. */
+	let part = /** @type {'before' | 'fields' | 'prose'} */ ('before');
 	let inBuilt = false;
 	let seenBuilt = false;
-	const lines = text.split('\n');
 	const close = () => {
 		if (!entry) return;
 		if (!seenBuilt && entry.notPlanned === null) {
-			problems.push(
-				`REQUESTS.md:${entry.line}: "${entry.title}" has neither Built nor Not planned`
-			);
-		} else if (seenBuilt && entry.built.length === 0) {
-			problems.push(`REQUESTS.md:${entry.line}: "${entry.title}" is Built by no PR`);
+			problems.push({
+				line: entry.line,
+				what: `"${entry.title}" has neither Built nor Not planned`
+			});
+		} else if (seenBuilt && entry.prs.length === 0) {
+			problems.push({ line: entry.line, what: `"${entry.title}" is Built by no PR` });
 		}
 	};
-	lines.forEach((raw, i) => {
+	text.split('\n').forEach((raw, i) => {
 		const n = i + 1;
+		const problem = (/** @type {string} */ what) => problems.push({ line: n, what });
 		const line = raw.trimEnd();
 		if (line.startsWith('## ')) {
 			close();
-			entry = { title: line.slice(3).trim(), line: n, built: [], notPlanned: null, ideas: [] };
+			entry = { title: line.slice(3).trim(), line: n, prs: [], notPlanned: null, ideas: [] };
+			requests.push(entry);
+			part = 'before';
 			inBuilt = false;
 			seenBuilt = false;
-			requests.push(entry);
 			return;
 		}
 		if (!entry) return;
-		const field = /^- \*\*(.+?):\*\*(.*)$/.exec(line);
-		if (field) {
-			const [, name, rest = ''] = field;
-			const value = rest.trim();
-			inBuilt = false;
-			if (name === 'Built') {
-				if (seenBuilt || entry.notPlanned !== null) {
-					problems.push(`REQUESTS.md:${n}: a second Built or Not planned in "${entry.title}"`);
-				}
-				seenBuilt = true;
-				inBuilt = true;
-				if (value) problems.push(`REQUESTS.md:${n}: Built takes its PRs on the lines below it`);
-			} else if (name === 'Not planned') {
-				if (seenBuilt || entry.notPlanned !== null) {
-					problems.push(`REQUESTS.md:${n}: a second Built or Not planned in "${entry.title}"`);
-				}
-				if (NOT_PLANNED.test(value)) entry.notPlanned = value.slice(0, 10);
-				else problems.push(`REQUESTS.md:${n}: Not planned reads "<YYYY-MM-DD>: why"`);
-			} else if (name === 'Ideas') {
-				for (const id of value.split(',').map((s) => s.trim())) {
-					if (!/^[1-9]\d*$/.test(id)) {
-						problems.push(`REQUESTS.md:${n}: "${id}" is not an idea's number`);
-					} else if (entry.ideas.includes(Number(id))) {
-						problems.push(`REQUESTS.md:${n}: idea ${id} twice`);
-					} else entry.ideas.push(Number(id));
-				}
-			} else problems.push(`REQUESTS.md:${n}: no field "${name}" (Built, Not planned, Ideas)`);
+		if (line === '') {
+			if (part === 'fields') part = 'prose';
 			return;
 		}
-		// A loose list keeps its blank lines: only prose ends Built.
-		if (line === '') return;
-		if (inBuilt && /^ +- /.test(line)) {
-			const item = BUILT_ITEM.exec(line);
-			const at = item?.[2] ?? '';
-			if (!item || !MERGED_AT.test(at) || Number.isNaN(Date.parse(at))) {
-				problems.push(`REQUESTS.md:${n}: a PR under Built reads "- #N <mergedAt>: what it gave"`);
-			} else entry.built.push({ pr: Number(item[1]), mergedAt: new Date(at) });
+		if (part === 'prose') {
+			if (/^\s*- (\*\*(Built|Not planned|Ideas):\*\*|#\d)/.test(line)) {
+				problem('a field or a PR below the prose: the fields come first, with no blank line');
+			}
 			return;
 		}
+		part = 'fields';
+		const field = FIELD.exec(line);
+		if (!field) {
+			if (inBuilt && BUILT_ITEM.test(line)) {
+				const pr = Number(BUILT_ITEM.exec(line)?.[1]);
+				if (entry.prs.includes(pr)) problem(`#${pr} twice`);
+				else entry.prs.push(pr);
+			} else if (inBuilt) {
+				problem('a PR under Built reads "  - #N: what it gave", two spaces in');
+			} else {
+				problem('not a field: the fields come right under the heading, then a blank line');
+			}
+			return;
+		}
+		const [, name, rest = ''] = field;
+		const value = rest.trim();
 		inBuilt = false;
+		if (name === 'Built' || name === 'Not planned') {
+			if (seenBuilt || entry.notPlanned !== null) {
+				problem(`a second Built or Not planned in "${entry.title}"`);
+			}
+		}
+		if (name === 'Built') {
+			seenBuilt = true;
+			inBuilt = true;
+			if (value) problem('Built takes its PRs on the lines below it');
+		} else if (name === 'Not planned') {
+			const day = NOT_PLANNED.exec(value)?.[1];
+			if (day && isDay(day)) entry.notPlanned = day;
+			else problem('Not planned reads "<YYYY-MM-DD>: why", a real day');
+		} else if (name === 'Ideas') {
+			for (const id of value.split(',').map((s) => s.trim())) {
+				if (!/^[1-9]\d*$/.test(id)) problem(`"${id}" is not an idea's number`);
+				else if (entry.ideas.includes(Number(id))) problem(`idea ${id} twice`);
+				else entry.ideas.push(Number(id));
+			}
+		} else problem(`no field "${name}" (Built, Not planned, Ideas)`);
 	});
 	close();
-	for (const r of requests) r.built.sort((a, b) => a.mergedAt.getTime() - b.mergedAt.getTime());
-	// An entry's own problems are found at its end: put them back in the file's order.
-	const at = (/** @type {string} */ p) => Number(/^REQUESTS\.md:(\d+):/.exec(p)?.[1] ?? 0);
-	problems.sort((a, b) => at(a) - at(b));
-	return { requests, problems };
+	problems.sort((a, b) => a.line - b.line);
+	return { requests, problems: problems.map((p) => `REQUESTS.md:${p.line}: ${p.what}`) };
 }
