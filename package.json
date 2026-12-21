@@ -11,6 +11,7 @@
 		"check": "pnpm -r check && pnpm -F @mathgame/client build",
 		"test": "pnpm -r test",
 		"lint": "prettier --check . && node scripts/check-learned.mjs",
+		"check:requests": "node scripts/check-requests.mjs",
 		"format": "prettier --write .",
 		"players": "packages/server/node_modules/.bin/tsx scripts/players.mts",
 		"fit": "packages/server/node_modules/.bin/tsx scripts/fit.mts",
