@@ -699,7 +699,13 @@ function readLead(value: unknown): { ok: true; lead: string | null } | { ok: fal
 export type Look = Partial<Record<SkinSlot, string>>;
 
 /** The most slots a `look` names: more is junk, whatever the slots are. */
-const MAX_LOOK_SLOTS = 8;
+export const MAX_LOOK_SLOTS = 8;
+
+/**
+ * The longest slot or skin id a `look` carries: a longer one refuses the whole
+ * message, so every slot and skin in the library fits it (`skins.test.ts`).
+ */
+export const MAX_LOOK_ID = 32;
 
 /**
  * A `look` off the socket: absent, or an object of at most `MAX_LOOK_SLOTS`
@@ -713,7 +719,8 @@ function readLook(value: unknown): { ok: true; look: Look | null } | { ok: false
 	const entries = Object.entries(value as Record<string, unknown>);
 	if (entries.length > MAX_LOOK_SLOTS) return { ok: false };
 	for (const [slot, id] of entries) {
-		if (slot.length > 32 || typeof id !== 'string' || id.length > 32) return { ok: false };
+		if (slot.length > MAX_LOOK_ID || typeof id !== 'string' || id.length > MAX_LOOK_ID)
+			return { ok: false };
 	}
 	const look = readOutfit(value as Record<string, string>);
 	return { ok: true, look: Object.keys(look).length > 0 ? look : null };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Rng, hashInts } from '../src/rng.js';
 import { isContentId } from '../src/save.js';
+import { MAX_LOOK_ID, MAX_LOOK_SLOTS } from '../src/net/protocol.js';
 import {
 	RARITIES,
 	RARITY_WEIGHTS,
@@ -86,6 +87,13 @@ describe('the skin library', () => {
 			expect(isContentId(id), id).toBe(true);
 			expect(SHIPPED, `add ${id} to SHIPPED`).toContain(id);
 		}
+	});
+
+	it('fits every slot and skin on the wire, where a longer id would refuse the whole message', () => {
+		// A kid wearing a skin whose id is too long would vanish from every other screen.
+		expect(SKIN_SLOTS.length).toBeLessThanOrEqual(MAX_LOOK_SLOTS);
+		for (const slot of SKIN_SLOTS) expect(slot.length, slot).toBeLessThanOrEqual(MAX_LOOK_ID);
+		for (const id of SKIN_IDS) expect(id.length, id).toBeLessThanOrEqual(MAX_LOOK_ID);
 	});
 
 	it('has skins in every slot and of every rarity, and a skin knows its own', () => {
