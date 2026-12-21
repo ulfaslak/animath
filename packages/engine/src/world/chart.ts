@@ -359,16 +359,26 @@ export class Chart {
 		const goal = Math.min(budget, target);
 		const hx = Math.floor(near.x / CHUNK_SIZE);
 		const hy = Math.floor(near.y / CHUNK_SIZE);
-		const far = [...this.chunks.keys()]
-			.map((key) => {
-				const [cx, cy] = key.split(',').map(Number) as [number, number];
-				return { key, cx, cy, distance: (cx - hx) ** 2 + (cy - hy) ** 2 };
-			})
+		const far = [...this.charted()]
+			.map(({ cx, cy }) => ({ cx, cy, distance: (cx - hx) ** 2 + (cy - hy) ** 2 }))
 			.sort((a, b) => b.distance - a.distance || b.cy - a.cy || b.cx - a.cx);
-		const without = (n: number): Chart => {
-			const chunks = new Map(this.chunks);
-			for (let i = 0; i < n; i++) chunks.delete(far[i]!.key);
-			return chunks.size === 0 ? Chart.none : new Chart(chunks);
+		// Each row's chunks along it, each with its place in `far`: the length without the
+		// `n` farthest is worked out from these alone, never a chart made to measure it.
+		const rows = new Map<number, { cx: number; rank: number }[]>();
+		far.forEach(({ cx, cy }, rank) => {
+			const row = rows.get(cy);
+			if (row) row.push({ cx, rank });
+			else rows.set(cy, [{ cx, rank }]);
+		});
+		for (const row of rows.values()) row.sort((a, b) => a.cx - b.cx);
+		const lengthWithout = (n: number): number => {
+			let sum = 0;
+			for (const [cy, row] of rows) {
+				const cxs: number[] = [];
+				for (const c of row) if (c.rank >= n) cxs.push(c.cx);
+				if (cxs.length > 0) sum += rowCost(cy, cxs);
+			}
+			return n >= far.length ? 2 : 1 + sum;
 		};
 		// The fewest of the farthest to forget, found by halving: forgetting none is too long,
 		// forgetting all fits. (A chunk inside a run frees nothing, its place kept by `0000`, so
@@ -377,10 +387,13 @@ export class Chart {
 		let fits = far.length;
 		while (fits - long > 1) {
 			const n = (long + fits) >>> 1;
-			if (without(n).textLength <= goal) fits = n;
+			if (lengthWithout(n) <= goal) fits = n;
 			else long = n;
 		}
-		return without(fits);
+		if (fits >= far.length) return Chart.none;
+		const chunks = new Map(this.chunks);
+		for (let i = 0; i < fits; i++) chunks.delete(keyOf(far[i]!.cx, far[i]!.cy));
+		return new Chart(chunks);
 	}
 
 	/** The text form: a `"cx,cy:masks"` entry for each run of chunks along a row, sorted by `cy`, then `cx`. */
