@@ -86,9 +86,11 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * Version 17: the Arctic's ice blocks, a puzzle kind a version 16 page
  * would drop from a `match` or a `fight`.
  * Version 18: skins: a `where` and a `peer` carry what the trainer wears
- * (`look`), which a version 17 server drops. A bump all the same, so every
- * page still open on an older build reloads into this one: an older page
- * would open the calendar's skin doors without their skins.
+ * (`look`), which a version 17 server drops. A bump all the same, so a page
+ * still open on an older build reloads into this one when it next connects
+ * with nothing on screen: an older page would open the calendar's skin doors
+ * without their skins. One that does anyway (at the druid, or never online)
+ * is mended by the save's v7 → v8 upgrade, which closes those doors again.
  */
 export const PROTOCOL_VERSION = 18;
 
