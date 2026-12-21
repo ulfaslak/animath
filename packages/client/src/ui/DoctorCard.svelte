@@ -6,7 +6,6 @@
 		getLand,
 		getSkin,
 		homeTokens,
-		isPictureKind,
 		isSkinDoor,
 		keepsATeam,
 		mustStay,
@@ -24,6 +23,7 @@
 	import { optionKey, rowKey, tabKey, unfocusable } from '../input/press';
 	import { touch } from '../input/touch.svelte';
 	import { itemName, itemUse, itemWords } from '../items';
+	import { hasPicture } from '../kinds';
 	import { moneyWords } from '../money';
 	import { animalWords, nameOf, speciesName } from '../names';
 	import { book } from '../state/book.svelte';
@@ -129,12 +129,12 @@
 	 * tick), and then the puzzle keeps only the sum, the answer and "Correct!"
 	 * (`done`), on every screen. The styles decide the screen; this only says when.
 	 *
-	 * A puzzle with a picture (the Arctic's kinds, #191, a number line) has the whole card on
+	 * A puzzle with a picture (the Arctic's kinds, #191, a number line, the balance) has the whole card on
 	 * every screen, with a keyboard too, as it has battle's whole panel: beside
 	 * the list, the picture, the question and the pad did not fit a tablet's
 	 * card, and the question ran off it (`pictured`).
 	 */
-	const pictured = $derived(doctor.puzzle !== null && isPictureKind(doctor.puzzle.kind));
+	const pictured = $derived(doctor.puzzle !== null && hasPicture(doctor.puzzle.kind));
 	/**
 	 * The animal the druid told about, or the one behind a calendar door, is
 	 * up: like a picture puzzle, it has the whole card on every screen.
@@ -1647,6 +1647,17 @@
 		/* Safari before 16 knows no container units, and keeps the screen's height alone. */
 		font-size: clamp(40px, 7vh, 64px);
 		font-size: clamp(40px, min(7vh, 12cqi), 64px);
+	}
+	/*
+	 * Beside its picture a balance's sum has the column, not the card, about
+	 * half of it: its size by half the card's width rule. By the whole card's
+	 * width it was 64 px on a screen held upright with a keyboard, two lines
+	 * of it beside the picture, and ran past the card's top; at 44 px there
+	 * it is one line.
+	 */
+	.puzzle :global(.puzzle-panel.pictured:not(.with-pad) .puzzle-prompt:not(.sides)) {
+		font-size: clamp(40px, 7vh, 64px);
+		font-size: clamp(40px, min(7vh, 6cqi), 64px);
 	}
 	/* A sum of five-digit numbers that breaks does so evenly, never leaving "?" alone on its line. */
 	.puzzle :global(.puzzle-prompt) {

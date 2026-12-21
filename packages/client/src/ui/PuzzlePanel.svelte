@@ -15,6 +15,7 @@
 	import PuzzlePicture from './pictures/PuzzlePicture.svelte';
 	import { unfocusable } from '../input/press';
 	import { touch } from '../input/touch.svelte';
+	import { hasPicture } from '../kinds';
 	import HitBadge from './HitBadge.svelte';
 	import NumberPad from './NumberPad.svelte';
 	import BarMark from './pictures/BarMark.svelte';
@@ -40,10 +41,12 @@
 	 * thinking…") where the key reminder would be, and no number pad, since
 	 * nothing here is typed (what they type stays on their screen).
 	 *
-	 * A puzzle with a picture (the Arctic's kinds, #191, a number line) is drawn from its
-	 * face: the picture on the left, filling the card's height, and its
-	 * question in words beside it, picked here in the language on screen
-	 * (`puzzle-words.ts`), over the answer. A puzzle with words and no
+	 * A puzzle with a picture (`hasPicture`: the Arctic's kinds, #191, a
+	 * number line) is drawn from its face: the picture on the left, filling
+	 * the card's height, and its question in words beside it, picked here in
+	 * the language on screen (`puzzle-words.ts`), over the answer; a
+	 * balance's picture has its sum beside it instead, as big as a sum,
+	 * breaking at its "=" first and then only before a sign (`glued`). A puzzle with words and no
 	 * picture is worded the same way, in the sum's place: "Double 8 = ?" as a
 	 * sum is shown, and a sum in words (`units`, "2 hours = ? minutes") a size
 	 * smaller, breaking at its "=" first. A clock's answer is a time: the
@@ -88,13 +91,25 @@
 	} = $props();
 
 	const face = $derived(puzzleFace(puzzle));
-	const pictured = $derived(face !== null && isPictureKind(face.kind));
-	const parts = $derived(face && pictured ? questionParts(face) : null);
+	const pictured = $derived(face !== null && hasPicture(face.kind));
+	const parts = $derived(face && isPictureKind(face.kind) ? questionParts(face) : null);
 	/** The prompt in very large type: a sum's as the engine writes it, a worded one's in words. */
 	const worded = $derived(face ? wordedPrompt(face) : null);
 	const prompt = $derived(shownPrompt(puzzle, face));
 	/** A sum in words (`units`), set as its two sides: "2 hours and 35 minutes", "= ? minutes". */
 	const sides = $derived(face?.kind === 'units' && worded ? worded.split(' = ') : null);
+	/**
+	 * A side of a balance's sum, breaking only before its "+" or its "−":
+	 * each sign held to the number after it, a times to the numbers either
+	 * side of it ("6 × □ − 12" breaks as "6 × □" over "− 12" or not at all).
+	 */
+	function glued(side: string): string {
+		return side.replace(/ × /g, '\u00a0×\u00a0').replace(/ ([+−]) /g, ' $1\u00a0');
+	}
+	/** A balance's sum beside its picture, as its two sides, so it breaks at its "=" first (`glued`). */
+	const halves = $derived(
+		face?.kind === 'balance' && pictured ? prompt.split(' = ').map(glued) : null
+	);
 	const form = $derived(answerForm(puzzle.kind));
 	/** The puzzle's hint, for the kid answering it; none for a puzzle only watched. */
 	const hint = $derived(face && !watch ? puzzleHint(face) : null);
@@ -115,6 +130,7 @@
 	class="puzzle-panel"
 	class:with-pad={touch.on && !watch}
 	class:pictured
+	class:balance={face?.kind === 'balance'}
 	class:sides={sides !== null}
 	class:hinted={shownHint !== null}
 >
@@ -150,6 +166,9 @@
 				{#if sides}
 					<!-- Each side in a box of its own, so a long sum breaks at its "=" first. -->
 					<span class="side">{sides[0]}</span> <span class="side">= {sides[1]}</span>
+				{:else if halves && halves.length === 2}
+					<span class="half">{halves[0]}</span>
+					<span class="half">=&nbsp;{halves[1]}</span>
 				{:else}
 					{prompt}
 				{/if}
@@ -314,6 +333,14 @@
 		.with-pad.pictured .picture-slot {
 			max-width: 26%;
 		}
+		/*
+		 * A balance's picture is narrower (its weights stacked), and its sum
+		 * is a sum's 32 px: "9 × □ − 20" needs more of the column than a
+		 * question in words. Its numbers are still 16 px and more there.
+		 */
+		.with-pad.pictured.balance .picture-slot {
+			max-width: 23%;
+		}
 	}
 	/* The token sum's story: what the numbers are, over them. */
 	.story {
@@ -445,6 +472,17 @@
 	}
 	.puzzle-prompt.sides .side {
 		display: inline-block;
+		text-wrap: balance;
+	}
+	/*
+	 * A balance's sum beside its picture: one line where it fits, else its
+	 * two sides, and a side too wide for its line (a phone's column beside
+	 * the pad held "6 × □ − 12" to the pixel) breaks evenly before its "+" or
+	 * its "−", never inside a number or a "6 × □" (`glued`).
+	 */
+	.puzzle-prompt .half {
+		display: inline-block;
+		overflow-wrap: normal;
 		text-wrap: balance;
 	}
 	/*

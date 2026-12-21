@@ -9,7 +9,7 @@ import {
 	puzzleFace
 } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
-import { kindGlyph, thoughtSum, wholePanel } from '../src/kinds';
+import { hasPicture, kindGlyph, thoughtSum, wholePanel } from '../src/kinds';
 
 /**
  * The thought bubble over a player in a battle ([[UI_SPEC]] § Explore mode,
@@ -48,9 +48,19 @@ describe('a thought bubble', () => {
  * A short question in words ("Double 8 = ?") keeps that card, as a sum does.
  */
 describe('the whole panel', () => {
-	it('goes to the picture kinds and units, and to nothing else', () => {
+	it('goes to the picture kinds, the balance and units, and to nothing else', () => {
 		const whole = ALL_PUZZLE_KINDS.filter(wholePanel);
-		expect(whole).toEqual([...PICTURE_KINDS, 'units']);
+		expect(whole).toEqual([...PICTURE_KINDS, 'balance', 'units']);
+	});
+});
+
+/**
+ * A puzzle's picture: the picture kinds', worded, and the balance's beside
+ * its sum, the one kind whose prompt is a sum and still has one.
+ */
+describe('a picture beside the question', () => {
+	it('goes to the picture kinds and the balance, and to nothing else', () => {
+		expect(ALL_PUZZLE_KINDS.filter(hasPicture)).toEqual([...PICTURE_KINDS, 'balance']);
 	});
 });
 

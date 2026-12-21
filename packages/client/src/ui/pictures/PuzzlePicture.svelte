@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { PuzzleFace } from '@mathgame/engine';
+	import Balance from './Balance.svelte';
 	import BarChart from './BarChart.svelte';
 	import ClockFace from './ClockFace.svelte';
 	import FloorFence from './FloorFence.svelte';
@@ -11,7 +12,7 @@
 
 	/**
 	 * The picture of a puzzle with one (the Arctic's kinds, #191, and the
-	 * number line), drawn by
+	 * number line; the balance's beside its sum, `hasPicture`), drawn by
 	 * the page from the face's numbers alone: no picture ever travels, so a
 	 * friendly match's and a watched battle's are drawn the same way as the
 	 * kid's own. SVG, so it is sharp at any size and its numbers are text in
@@ -36,4 +37,6 @@
 	<NumberLine numbers={face.numbers} />
 {:else if face.kind === 'blocks'}
 	<IceBlocks numbers={face.numbers} />
+{:else if face.kind === 'balance'}
+	<Balance numbers={face.numbers} />
 {/if}
