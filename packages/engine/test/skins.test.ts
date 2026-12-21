@@ -89,9 +89,16 @@ describe('the skin library', () => {
 	});
 
 	it('has skins in every slot and of every rarity, and a skin knows its own', () => {
-		for (const slot of SKIN_SLOTS) expect(SKINS.some((s) => s.slot === slot), slot).toBe(true);
+		for (const slot of SKIN_SLOTS)
+			expect(
+				SKINS.some((s) => s.slot === slot),
+				slot
+			).toBe(true);
 		for (const rarity of RARITIES) {
-			expect(SKINS.some((s) => s.rarity === rarity), rarity).toBe(true);
+			expect(
+				SKINS.some((s) => s.rarity === rarity),
+				rarity
+			).toBe(true);
 		}
 		for (const s of SKINS) expect(getSkin(s.id)).toBe(s);
 		expect(getSkin('later-skin')).toBeUndefined();
@@ -169,8 +176,8 @@ describe('readOutfit', () => {
 		// A skin in another slot's place, a slot or a skin a later build added: nothing worn there.
 		expect(readOutfit({ hat: 'sunglasses', tail: 'fox-tail', back: 'later-skin' })).toEqual({});
 		expect(readOutfit(undefined)).toEqual({});
-		expect(readOutfit({ __proto__: { hat: 'crown' } } as unknown as Record<string, string>)).toEqual(
-			{}
-		);
+		expect(
+			readOutfit({ __proto__: { hat: 'crown' } } as unknown as Record<string, string>)
+		).toEqual({});
 	});
 });

@@ -144,7 +144,10 @@ const patch = (w: number, h: number, hex: number, x: number, y: number, z: numbe
 
 /** Hair, where a hat leaves the head bare: the cap was all that covered it. */
 function hair(): THREE.Mesh[] {
-	return [box(0.25, 0.04, 0.23, C.hair, [0, 0.71, 0]), box(0.25, 0.1, 0.03, C.hair, [0, 0.65, -0.105])];
+	return [
+		box(0.25, 0.04, 0.23, C.hair, [0, 0.71, 0]),
+		box(0.25, 0.1, 0.03, C.hair, [0, 0.65, -0.105])
+	];
 }
 
 const both = (f: (side: -1 | 1) => THREE.Mesh[]): THREE.Mesh[] => [...f(-1), ...f(1)];
@@ -243,7 +246,14 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 			cyl(0.135, 0.125, 0.08, C.gold, [0, 0.755, 0], 10),
 			...[0, 1, 2, 3, 4].map((i) => {
 				const a = (i / 5) * Math.PI * 2;
-				return horn(0.03, C.gold, [Math.sin(a) * 0.12, 0.79, Math.cos(a) * 0.12], [0, 1, 0], 0.07, 4);
+				return horn(
+					0.03,
+					C.gold,
+					[Math.sin(a) * 0.12, 0.79, Math.cos(a) * 0.12],
+					[0, 1, 0],
+					0.07,
+					4
+				);
 			}),
 			gem(0.026, C.red, [0, 0.755, 0.135]),
 			gem(0.02, C.blue, [0.11, 0.755, 0.08]),
@@ -420,7 +430,13 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 		body: [
 			band(0.05, C.fur, 0.42),
 			band(0.025, C.fur, 0.23),
-			at(new THREE.ConeGeometry(0.045, 0.085, 3), C.pine, [0, 0.31, TORSO.front + 0.004], [0, 0, 0], [1, 1, 0.3]),
+			at(
+				new THREE.ConeGeometry(0.045, 0.085, 3),
+				C.pine,
+				[0, 0.31, TORSO.front + 0.004],
+				[0, 0, 0],
+				[1, 1, 0.3]
+			),
 			gem(0.014, C.gold, [0, 0.357, TORSO.front + 0.006])
 		],
 		arm: (s) => [cuff(s, 0.03, C.fur, 0.255)]
@@ -432,7 +448,13 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 			band(0.022, C.navy, 0.31),
 			band(0.022, C.navy, 0.37),
 			box(0.22, 0.05, 0.03, C.navy, [0, 0.46, -0.085]),
-			at(new THREE.ConeGeometry(0.03, 0.06, 3), C.coral, [0, 0.43, TORSO.front + 0.004], [Math.PI, 0, 0], [1, 1, 0.3])
+			at(
+				new THREE.ConeGeometry(0.03, 0.06, 3),
+				C.coral,
+				[0, 0.43, TORSO.front + 0.004],
+				[Math.PI, 0, 0],
+				[1, 1, 0.3]
+			)
 		],
 		arm: (s) => [cuff(s, 0.02, C.navy, 0.3), cuff(s, 0.02, C.navy, 0.36)]
 	}),
@@ -589,7 +611,13 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 		body: [
 			...both((s) =>
 				[0.44, 0.37, 0.3].map((y, i) =>
-					ball(0.1, C.white, [s * (0.17 - i * 0.02), y, -0.13 - i * 0.005], [2 - i * 0.3, 0.6, 0.15], [0, s * 0.3, s * 0.4])
+					ball(
+						0.1,
+						C.white,
+						[s * (0.17 - i * 0.02), y, -0.13 - i * 0.005],
+						[2 - i * 0.3, 0.6, 0.15],
+						[0, s * 0.3, s * 0.4]
+					)
 				)
 			)
 		]

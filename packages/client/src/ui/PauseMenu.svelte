@@ -94,10 +94,10 @@
 	 * naming the menu moves to the top of the screen, clear of the tablet's
 	 * own keyboard.
 	 *
-	 * The "My puzzles" row, the animal book's row, "My badges" and Settings stand on the menu's title
-	 * line, beside "Paused", so the menu keeps its height (where the line has no room for
-	 * them, a phone held sideways, they wrap onto a second line under it); "My badges" opens
-	 * `BadgesPage` in the menu's place; the book's opens it in the menu's place: a
+	 * The "My puzzles" row, the animal book's row, "My badges", Skins and Settings stand on the
+	 * menu's title line, beside "Paused", so the menu keeps its height (where the line has no
+	 * room for them, at 1024 px or a phone held sideways, they wrap onto a second line under
+	 * it); "My badges" opens `BadgesPage` in the menu's place, Skins `SkinsPage`; the book's opens it in the menu's place: a
 	 * card for every species of a land in the book's order (`bookOrder`), a
 	 * page per land with a tab for each over the cards (`bookLands`), in a grid
 	 * that scrolls — a "?" for one never seen, the figure's picture and name
@@ -432,7 +432,7 @@
 	});
 </script>
 
-<!-- A row of the menu: Worlds, Who's here, My puzzles, the book, My badges and Settings as tiles with
+<!-- A row of the menu: Worlds, Who's here, My puzzles, the book, My badges, Skins and Settings as tiles with
      their pictures; Keep playing and Start screen as buttons. -->
 {#snippet menuRow(item: MenuItem)}
 	{@const row = cards.length + items.indexOf(item)}
@@ -474,7 +474,7 @@
 			>
 		{:else if item === 'badges'}
 			<!-- "My badges": its picture and its name. How many are earned is on the right while it
-			     is lit: the title line has no room for a fourth count. -->
+			     is lit: the title line has no room for another count. -->
 			<BadgesIcon />
 			<span class="setting">{itemLabel(item)}</span>
 		{:else if item === 'skins'}
@@ -1107,7 +1107,7 @@
 	 * under it, fits 1024×768 without the menu scrolling. A new row goes beside
 	 * another, or on the Settings screen, or the budget is measured again.
 	 */
-	/* The title, and beside it My puzzles, the book, My badges and Settings; in the book, its count and Back. */
+	/* The title, and beside it My puzzles, the book, My badges, Skins and Settings; in the book, its count and Back. */
 	.title-line {
 		display: flex;
 		align-items: center;

@@ -288,7 +288,7 @@ export class PauseController {
 				const right = key === 'ArrowRight' || key === 'd';
 				if (item === undefined) return false;
 				// Rows side by side (Worlds and Who's here, Keep playing and Start screen, My
-				// puzzles, the book, My badges and Settings): left and right step between them. On a card
+				// puzzles, the book, My badges, Skins and Settings): left and right step between them. On a card
 				// they do nothing.
 				const line = lineOf(item);
 				if (line.length < 2) return false;
