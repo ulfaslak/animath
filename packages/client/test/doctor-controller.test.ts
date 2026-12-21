@@ -1679,7 +1679,7 @@ describe('the Christmas calendar at the druid', () => {
 		expect([doctor.tab, doctor.screen, doctor.active]).toEqual(['calendar', 'list', true]);
 	});
 
-	it('a skin door shows its animal, then on Thank you! the skin it won, worn already; Escape does the same; door 21 has none', () => {
+	it('a skin door shows its animal, then on Thank you! the skin it won, worn already; Escape and a tab do the same; door 21 has none', () => {
 		const t = setup(fit(), { today: '2026-12-24' });
 		t.talk();
 		t.press('c');
@@ -1733,6 +1733,17 @@ describe('the Christmas calendar at the druid', () => {
 		t.press('Escape');
 		expect([doctor.screen, doctor.prize, doctor.tab]).toEqual(['list', false, 'calendar']);
 		expect(t.authority.snapshot().skins).toEqual([skin, second]);
+		// Door 24 by a tab tapped on its animal: the skin first, then the tab.
+		open(24);
+		const third = doctor.unveiled!.skin!;
+		t.run(PICK_QUIET_SECONDS);
+		t.press(tabKey('heal'));
+		expect([doctor.screen, doctor.prize, doctor.tab]).toEqual(['told', true, 'calendar']);
+		t.run(PICK_QUIET_SECONDS);
+		t.press(tabKey('heal'));
+		expect([doctor.screen, doctor.prize, doctor.tab]).toEqual(['list', false, 'heal']);
+		expect(t.authority.snapshot().skins).toEqual([skin, second, third]);
+		t.press('c');
 		// Picked again, a skin door shows its animal alone: the skin was won once.
 		t.run(PICK_QUIET_SECONDS);
 		t.press(rowKey(21));

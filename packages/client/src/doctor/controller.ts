@@ -454,10 +454,13 @@ export class DoctorController {
 	/**
 	 * On the animal told about: Enter, Space or a tap on OK puts it away; a tab goes there, and
 	 * so do C and J to the calendar, while it is up and not already on screen (else the animal stays).
+	 * After a skin door's animal each of them shows the skin won first (`showPrize`), so the
+	 * prize is never skipped: once put away, the door picked again gives none.
 	 */
 	private toldKey(key: string, fresh: boolean): boolean {
 		const tab = tappedTab(key) ?? this.calendarKeyHere(key);
 		if (tab !== undefined) {
+			if (this.showPrize()) return true;
 			this.putToldAway();
 			if (this.canGo(tab)) this.switchTab(tab);
 			return true;
