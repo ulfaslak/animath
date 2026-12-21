@@ -1,6 +1,7 @@
 import {
 	FIRST_WORLD,
 	ITEM_IDS,
+	SKIN_IDS,
 	getAnimal,
 	landSeed,
 	spawnPoint,
@@ -15,6 +16,7 @@ import {
 	parseNudgeSteps,
 	parsePuzzlePreview,
 	parseParty,
+	parseSkins,
 	parseTokens,
 	readFlags
 } from '../src/flags';
@@ -35,6 +37,7 @@ describe('URL switches', () => {
 			lands: false,
 			land: null,
 			day: null,
+			skins: null,
 			throwaway: false
 		});
 		expect(readFlags('?zoo&debug&steps=20&party=fox&new&tokens=40&shop&items=harness')).toEqual({
@@ -50,8 +53,24 @@ describe('URL switches', () => {
 			lands: false,
 			land: null,
 			day: null,
+			skins: null,
 			throwaway: true
 		});
+		// `?skins`: every skin won, none worn; `?skins=` a list: those won, the first of each
+		// slot worn, an id this build lacks left out. Either is a throwaway game.
+		expect(readFlags('?skins')).toMatchObject({
+			skins: { owned: [...SKIN_IDS], outfit: {} },
+			throwaway: true
+		});
+		expect(parseSkins('crown,top-hat,sunglasses,crown,future-hat,red-cape')).toEqual({
+			owned: ['crown', 'top-hat', 'sunglasses', 'red-cape'],
+			outfit: { hat: 'crown', face: 'sunglasses', back: 'red-cape' }
+		});
+		expect(authorityOptions(readFlags('?skins=tuxedo'))).toMatchObject({
+			skins: ['tuxedo'],
+			outfit: { shirt: 'tuxedo' }
+		});
+		expect(authorityOptions(readFlags('')).skins).toBeUndefined();
 		// `?lands`: every land open and unlocked, in a throwaway game.
 		expect(readFlags('?lands')).toMatchObject({ lands: true, throwaway: true });
 		expect(authorityOptions(readFlags('?lands')).lands).toBe(true);

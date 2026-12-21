@@ -617,6 +617,7 @@ describe('the title', () => {
 		const renderer = {
 			setStage() {},
 			setWorld() {},
+			setOutfit() {},
 			setBoat() {},
 			setPlayer() {},
 			ensureChunksAround() {},
@@ -648,6 +649,7 @@ describe('the title', () => {
 		const renderer = {
 			setStage() {},
 			setWorld() {},
+			setOutfit() {},
 			setBoat() {},
 			setPlayer() {},
 			ensureChunksAround() {},
@@ -678,6 +680,7 @@ describe('the title', () => {
 		const renderer = {
 			setStage() {},
 			setWorld() {},
+			setOutfit() {},
 			setBoat() {},
 			setPlayer() {},
 			ensureChunksAround() {},

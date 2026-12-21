@@ -67,6 +67,8 @@ import {
 	recordParty,
 	recordObserved,
 	isDoorDate,
+	getSkin,
+	isSkinSlot,
 	recordTold,
 	recordWentHome,
 	rideMoment,
@@ -195,6 +197,13 @@ export interface LocalAuthorityOptions {
 	 * world ([[PRODUCT]] §4 "Starting out"). Tests pin it.
 	 */
 	homeWorld?: () => number;
+	/**
+	 * Start owning these skins: the `?skins` URL switch, for looking at the
+	 * wardrobe and the trainer in them. Only in a game that is saved nowhere.
+	 */
+	skins?: readonly string[];
+	/** Start wearing these, a skin id by slot (`?skins=crown,tuxedo`). Only in a game that is saved nowhere. */
+	outfit?: Readonly<Record<string, string>>;
 	/**
 	 * The day it is at the start, `YYYY-MM-DD`, as a `day` intent would tell
 	 * it: what the badges count the days played by (`tallyDay`). The host
@@ -376,6 +385,13 @@ export class LocalAuthority implements Authority {
 	 */
 	private doors: readonly string[] = [];
 	/**
+	 * The skins the kid owns, by id, in the order won, ids a later build
+	 * added among them as kept. Saved with the game; it only grows.
+	 */
+	private skins: readonly string[] = [];
+	/** What the trainer wears, a skin id by slot, a later build's slots kept as they are. Saved with the game. */
+	private outfit: Readonly<Record<string, string>> = {};
+	/**
 	 * The firsts that happened during the intent being applied
 	 * (`badges/moments.ts`), handed to `earnBadges` at its end (`award`).
 	 */
@@ -437,6 +453,8 @@ export class LocalAuthority implements Authority {
 		this.started = true;
 		this.tally = game.tally;
 		this.doors = [...game.doors];
+		this.skins = [...game.skins];
+		this.outfit = { ...game.outfit };
 		this.moments = [];
 		// A game picked up is given every badge it already holds, quietly, and a battle it is in
 		// was begun: a new game's come after its welcome, celebrated (`award`).
@@ -469,7 +487,9 @@ export class LocalAuthority implements Authority {
 			edits: [...this.edits.encode()],
 			badges: [...this.badges],
 			counts: this.counts,
-			found: quiet.fresh.length
+			found: quiet.fresh.length,
+			skins: [...this.skins],
+			outfit: { ...this.outfit }
 		});
 		if (game.battle) {
 			// The battle's seed is the one it started with: the steps have not moved since
@@ -539,7 +559,9 @@ export class LocalAuthority implements Authority {
 			unlocked: [...this.unlocked],
 			badges: [...this.badges],
 			tally: this.tally,
-			doors: [...this.doors]
+			doors: [...this.doors],
+			skins: [...this.skins],
+			outfit: { ...this.outfit }
 		};
 	}
 
@@ -585,6 +607,8 @@ export class LocalAuthority implements Authority {
 			pos: land === FIRST_LAND ? started.pos : spawnPoint(landSeed(land, FIRST_WORLD)),
 			tokens: this.options.tokens ?? 0,
 			items: [...(this.options.items ?? [])],
+			skins: [...(this.options.skins ?? [])],
+			outfit: { ...this.options.outfit },
 			unlocked: this.options.lands || land !== FIRST_LAND ? [...LAND_IDS] : [FIRST_LAND]
 		};
 		// A `?party=` brings only the animals of the land the game starts in, as every land's
@@ -638,6 +662,11 @@ export class LocalAuthority implements Authority {
 		if (intent.type === 'choose-name') {
 			// In any mode: a game saved mid-battle asks for the name before it goes on.
 			this.chooseName(intent.name);
+			return;
+		}
+		if (intent.type === 'wear') {
+			// In any mode: a look only, which changes nothing a battle or a visit decides.
+			this.wear(intent.slot, intent.skin);
 			return;
 		}
 		if (intent.type === 'match-answers') {
@@ -1329,9 +1358,10 @@ export class LocalAuthority implements Authority {
 			book: this.book,
 			// The calendar's doors are the kid's own day's: the visit keeps the day it opened on.
 			// Only this build's doors go in: a save may hold days a newer build's calendar kept
-			// (`SaveV7.doors`), which the visit would refuse, and they stay in the save as they are.
+			// (`SaveV8.doors`), which the visit would refuse, and they stay in the save as they are.
 			today: this.today,
-			doors: this.doors.filter(isDoorDate)
+			doors: this.doors.filter(isDoorDate),
+			skins: this.skins
 		});
 		// A fresh seed per visit, keyed like everything else here so a session
 		// replays; the visit count keeps a second visit from asking the same
@@ -1342,6 +1372,25 @@ export class LocalAuthority implements Authority {
 			seed: hashInts(this.seed, DOCTOR_SALT, this.steps, this.visits)
 		};
 		this.emit({ type: 'doctor-visit-started', visit: this.visits, state });
+	}
+
+	/**
+	 * Put on skin `skin` in slot `slot`, or with null take off what the slot
+	 * wears (`wear`): only a slot of this build, and a skin the kid owns of
+	 * that slot. Refused, or already so, it says nothing.
+	 */
+	private wear(slot: unknown, skin: unknown): void {
+		if (!isSkinSlot(slot)) return;
+		if (skin === null) {
+			if (!Object.prototype.hasOwnProperty.call(this.outfit, slot)) return;
+			const { [slot]: _off, ...rest } = this.outfit;
+			this.outfit = rest;
+		} else {
+			if (typeof skin !== 'string' || getSkin(skin)?.slot !== slot) return;
+			if (!this.skins.includes(skin) || this.outfit[slot] === skin) return;
+			this.outfit = { ...this.outfit, [slot]: skin };
+		}
+		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
 	}
 
 	/**
@@ -1369,6 +1418,14 @@ export class LocalAuthority implements Authority {
 		if (events.some((e) => e.type === 'door-opened')) {
 			const kept = new Set(this.doors);
 			this.doors = [...this.doors, ...state.doors.filter((day) => !kept.has(day))];
+		}
+		// A skin won behind a calendar door is the kid's for good, and the trainer puts it on at once.
+		for (const e of events) {
+			if (e.type !== 'door-opened' || e.skin === null || this.skins.includes(e.skin)) continue;
+			const slot = getSkin(e.skin)?.slot;
+			this.skins = [...this.skins, e.skin];
+			if (slot !== undefined) this.outfit = { ...this.outfit, [slot]: e.skin };
+			this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
 		}
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;

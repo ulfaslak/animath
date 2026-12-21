@@ -27,7 +27,7 @@ import {
 	sameProgress,
 	saveDocument,
 	validateSave,
-	type SaveV7,
+	type SaveV8,
 	type SavedGame
 } from '../src/save.js';
 
@@ -448,13 +448,13 @@ describe('the save', () => {
 	});
 
 	it('takes badges together rather than comparing them: a badge more is no reason to be behind, a count more is', () => {
-		const a = doc({ badges: ['solved.atom', 'firsts.imprinting'] }) as SaveV7;
-		const b = doc({ badges: ['firsts.imprinting', 'solved.atom'] }) as SaveV7;
-		const c = doc({ badges: ['firsts.imprinting'] }) as SaveV7;
+		const a = doc({ badges: ['solved.atom', 'firsts.imprinting'] }) as SaveV8;
+		const b = doc({ badges: ['firsts.imprinting', 'solved.atom'] }) as SaveV8;
+		const c = doc({ badges: ['firsts.imprinting'] }) as SaveV8;
 		expect(sameProgress(a, b)).toBe(true);
 		expect(sameProgress(a, c)).toBe(true);
-		expect(sameProgress(c, doc({}) as SaveV7)).toBe(true);
-		expect(sameProgress(doc({}) as SaveV7, doc({ tally: {} }) as SaveV7)).toBe(true);
-		expect(sameProgress(doc({}) as SaveV7, doc({ tally: { catches: 1 } }) as SaveV7)).toBe(false);
+		expect(sameProgress(c, doc({}) as SaveV8)).toBe(true);
+		expect(sameProgress(doc({}) as SaveV8, doc({ tally: {} }) as SaveV8)).toBe(true);
+		expect(sameProgress(doc({}) as SaveV8, doc({ tally: { catches: 1 } }) as SaveV8)).toBe(false);
 	});
 });

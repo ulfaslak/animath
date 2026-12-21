@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { buildAnimalMesh, disposeFigure } from './animals';
+import { getSkin } from '@mathgame/engine';
+import { buildAnimalMesh, buildPlayerMesh, disposeFigure } from './animals';
 import { SUN_FROM, WORLD_LIGHT } from './campfire';
+import { PLAYER_LOOK } from './palette';
 
 /**
  * The animal book's pictures ([[UI_SPEC]] § Pause menu, "The animal book"):
@@ -13,6 +15,10 @@ import { SUN_FROM, WORLD_LIGHT } from './campfire';
  * little above, lower than the world's, and each figure fills its frame: a
  * shrew is as big as a bear here, so every kind reads on a small card. The
  * light is the world's: the sky's fill and the warm sun from the upper right.
+ *
+ * A skin's picture (the Skins page, the druid's prize) is the player's own
+ * trainer wearing that skin alone (`drawSkin`): a hat or a face's close on
+ * the head, a shirt the whole trainer, and a back's from behind, where it is.
  */
 
 /** Pixels a side a picture is drawn at: twice what is kept, so halving it smooths the edges. */
@@ -25,6 +31,8 @@ const YAW = (28 * Math.PI) / 180;
 const PITCH = (16 * Math.PI) / 180;
 /** Room round the figure, as a share of the frame. */
 const MARGIN = 1.1;
+/** Where a hat's or a face's picture cuts the trainer off: under the chin, over the shoulders. */
+const NECK_Y = 0.42;
 
 /** What drawing a picture needs of a `THREE.WebGLRenderer`. */
 export type PortraitRenderer = Pick<
@@ -69,12 +77,35 @@ export class PortraitStudio {
 	 */
 	draw(speciesId: string): string | null {
 		if (this.renderer.getContext().isContextLost()) return null;
+		return this.shoot(buildAnimalMesh(speciesId), YAW, -Infinity);
+	}
+
+	/**
+	 * A picture of skin `skinId` on the player's trainer, as `draw` is an
+	 * animal's: the head alone for a hat or a face, the whole trainer for a
+	 * shirt, and from behind for what is worn on the back. Null while the
+	 * context is lost, as `draw`; an id this build has no skin for throws.
+	 */
+	drawSkin(skinId: string): string | null {
+		const skin = getSkin(skinId);
+		if (!skin) throw new Error(`No skin: ${skinId}`);
+		if (this.renderer.getContext().isContextLost()) return null;
+		const figure = buildPlayerMesh({ ...PLAYER_LOOK, outfit: { [skin.slot]: skin.id } });
+		const head = skin.slot === 'hat' || skin.slot === 'face';
+		return this.shoot(
+			figure,
+			skin.slot === 'back' ? Math.PI + YAW : YAW,
+			head ? NECK_Y : -Infinity
+		);
+	}
+
+	/** Draws `figure` seen from `yaw`, framed on what of it stands above `floor`, then frees it. */
+	private shoot(figure: THREE.Group, yaw: number, floor: number): string | null {
 		// Read into a cleared buffer, so a read that draws nothing can never pass off the last picture.
 		this.pixels.fill(0);
-		const figure = buildAnimalMesh(speciesId);
 		this.scene.add(figure);
 		try {
-			this.aimAt(figure);
+			this.aimAt(figure, yaw, floor);
 			// Stored as sRGB, so the pixels read back are the colours the screen would show.
 			this.target ??= new THREE.WebGLRenderTarget(DRAWN, DRAWN, {
 				colorSpace: THREE.SRGBColorSpace
@@ -102,15 +133,19 @@ export class PortraitStudio {
 		this.target = null;
 	}
 
-	/** The camera on `figure`, its frame fitted round the figure's box as the camera sees it. */
-	private aimAt(figure: THREE.Group): void {
+	/**
+	 * The camera on `figure` from `yaw`, its frame fitted round the figure's
+	 * box as the camera sees it, the box cut off under `floor`.
+	 */
+	private aimAt(figure: THREE.Group, yaw: number, floor: number): void {
 		figure.updateMatrixWorld(true);
 		const box = new THREE.Box3().setFromObject(figure);
+		box.min.y = Math.min(Math.max(box.min.y, floor), box.max.y);
 		const centre = box.getCenter(new THREE.Vector3());
 		const from = new THREE.Vector3(
-			Math.sin(YAW) * Math.cos(PITCH),
+			Math.sin(yaw) * Math.cos(PITCH),
 			Math.sin(PITCH),
-			Math.cos(YAW) * Math.cos(PITCH)
+			Math.cos(yaw) * Math.cos(PITCH)
 		);
 		this.camera.position.copy(centre).addScaledVector(from, 20);
 		this.camera.lookAt(centre);

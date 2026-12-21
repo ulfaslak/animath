@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { motion } from '../motion';
 import { markJoint, instantiate, release, takeShape } from './merge';
+import { outfitKey, outfitParts } from './skins';
 import {
 	ANIMAL_COLORS,
 	ANIMAL_DETAILS,
@@ -2790,32 +2791,43 @@ function limb(name: string, x: number, y: number, parts: THREE.Mesh[], z = 0): T
  */
 export function buildPlayerMesh(look: TrainerLook = PLAYER_LOOK): THREE.Group {
 	const hat = look.warm ? 'warm' : 'cap';
-	return merged(`trainer:${look.shirt}:${look.cap}:${hat}`, () => buildPlayerParts(look));
+	const skins = outfitKey(look.outfit);
+	return merged(`trainer:${look.shirt}:${look.cap}:${hat}:${skins}`, () => buildPlayerParts(look));
 }
 
 /** The trainer part by part, as `buildAnimalParts` is an animal: what `buildPlayerMesh` merges. */
 export function buildPlayerParts(look: TrainerLook = PLAYER_LOOK): THREE.Group {
 	const { playerSkin: skin, playerShorts: shorts } = COLORS;
-	const { shirt, cap } = look;
+	const { cap } = look;
+	// The skins worn: a shirt's colours in the shirt's place, a hat in the cap's (`render/skins.ts`).
+	const worn = outfitParts(look.outfit);
+	const shirt = worn.shirt?.body ?? look.shirt;
+	const sleeves = worn.shirt?.sleeves ?? look.shirt;
 	const dome = new THREE.SphereGeometry(0.15, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+	const hat = worn.hat
+		? []
+		: look.warm
+			? warmHat(cap)
+			: [part(dome, cap, 0, 0.68, 0), box(0.22, 0.03, 0.14, cap, 0, 0.7, 0.16)];
 	const group = wrap([
 		limb('legL', -0.065, HIP_Y, [box(0.1, 0.2, 0.11, shorts, -0.065, 0.1, 0)]),
 		limb('legR', 0.065, HIP_Y, [box(0.1, 0.2, 0.11, shorts, 0.065, 0.1, 0)]),
 		box(0.28, 0.28, 0.17, shirt, 0, 0.34, 0),
 		limb('armL', -0.185, SHOULDER_Y, [
-			box(0.07, 0.24, 0.08, shirt, -0.185, 0.36, 0),
-			box(0.06, 0.06, 0.07, skin, -0.185, 0.21, 0)
+			box(0.07, 0.24, 0.08, sleeves, -0.185, 0.36, 0),
+			box(0.06, 0.06, 0.07, skin, -0.185, 0.21, 0),
+			...worn.arm(-1)
 		]),
 		limb('armR', 0.185, SHOULDER_Y, [
-			box(0.07, 0.24, 0.08, shirt, 0.185, 0.36, 0),
-			box(0.06, 0.06, 0.07, skin, 0.185, 0.21, 0)
+			box(0.07, 0.24, 0.08, sleeves, 0.185, 0.36, 0),
+			box(0.06, 0.06, 0.07, skin, 0.185, 0.21, 0),
+			...worn.arm(1)
 		]),
 		box(0.24, 0.22, 0.22, skin, 0, 0.6, 0),
 		box(0.035, 0.05, 0.02, COLORS.dark, -0.055, 0.61, 0.11),
 		box(0.035, 0.05, 0.02, COLORS.dark, 0.055, 0.61, 0.11),
-		...(look.warm
-			? warmHat(cap)
-			: [part(dome, cap, 0, 0.68, 0), box(0.22, 0.03, 0.14, cap, 0, 0.7, 0.16)])
+		...hat,
+		...worn.body
 	]);
 	group.name = 'player';
 	return group;

@@ -25,6 +25,7 @@ import {
 import { clipIdea, sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
+import { wardrobeOrder, wardrobeRows } from '../state/wardrobe.svelte';
 import { presence } from '../state/presence.svelte';
 import {
 	MENU_ITEMS,
@@ -223,11 +224,13 @@ export class PauseController {
 									? this.puzzlesKey(key)
 									: pause.screen === 'badges'
 										? this.badgesKey(key)
-										: pause.screen === 'settings'
-											? this.settingsKey(key)
-											: pause.screen === 'logOut'
-												? this.logOutKey(key)
-												: this.optionsKey(key);
+										: pause.screen === 'skins'
+											? this.skinsKey(key)
+											: pause.screen === 'settings'
+												? this.settingsKey(key)
+												: pause.screen === 'logOut'
+													? this.logOutKey(key)
+													: this.optionsKey(key);
 		if (handled) e.preventDefault();
 	}
 
@@ -285,7 +288,7 @@ export class PauseController {
 				const right = key === 'ArrowRight' || key === 'd';
 				if (item === undefined) return false;
 				// Rows side by side (Worlds and Who's here, Keep playing and Start screen, My
-				// puzzles, the book, My badges and Settings): left and right step between them. On a card
+				// puzzles, the book, My badges, Skins and Settings): left and right step between them. On a card
 				// they do nothing.
 				const line = lineOf(item);
 				if (line.length < 2) return false;
@@ -342,6 +345,12 @@ export class PauseController {
 				// "My badges" in the menu's place, its first medal lit.
 				sfx.play('confirm');
 				pause.screen = 'badges';
+				pause.option = 0;
+				break;
+			case 'skins':
+				// The Skins page in the menu's place, the first skin lit.
+				sfx.play('confirm');
+				pause.screen = 'skins';
 				pause.option = 0;
 				break;
 			case 'settings':
@@ -659,6 +668,68 @@ export class PauseController {
 			case 'ArrowDown':
 			case 's':
 				return light(across(1));
+		}
+		return false;
+	}
+
+	/**
+	 * The Skins page, in the menu's place: the skins won, slot by slot
+	 * (`wardrobeOrder`), in a grid whose rows are `pause.skinColumns` wide.
+	 * The arrows walk it as "My badges"' (left and right one skin, up and down
+	 * a row, slot to slot, staying put at an edge). Enter, Space, the card's
+	 * button or a tap on the lit skin puts it on, or takes it off when it is
+	 * worn (`wear`); a tap on another lights it. Escape or Back goes back to
+	 * the list, on its row.
+	 */
+	private skinsKey(key: string): boolean {
+		const order = wardrobeOrder(game.skins);
+		const count = order.length;
+		const at = Math.min(pause.option, Math.max(0, count - 1));
+		const light = (to: number): boolean => {
+			if (to !== at) {
+				pause.option = to;
+				sfx.play('move');
+			}
+			return true;
+		};
+		const toggle = (): boolean => {
+			const lit = order[at];
+			if (!lit) return true;
+			const worn = game.outfit[lit.slot] === lit.id;
+			sfx.play(worn ? 'confirm' : 'lead');
+			this.authority.dispatch({ type: 'wear', slot: lit.slot, skin: worn ? null : lit.id });
+			return true;
+		};
+		const tapped = tappedOption(key);
+		if (tapped !== undefined) {
+			if (tapped >= count) return true;
+			return tapped === at ? toggle() : light(tapped);
+		}
+		const rows = wardrobeRows(game.skins, pause.skinColumns);
+		const row = rows.findIndex((r) => at < r.start + r.length);
+		const across = (by: 1 | -1): number => {
+			const to = rows[row + by];
+			return to ? to.start + Math.min(at - rows[row]!.start, to.length - 1) : at;
+		};
+		switch (key) {
+			case 'Escape':
+				this.backToList();
+				return true;
+			case 'Enter':
+			case ' ':
+				return toggle();
+			case 'ArrowLeft':
+			case 'a':
+				return count > 0 ? light(Math.max(0, at - 1)) : true;
+			case 'ArrowRight':
+			case 'd':
+				return count > 0 ? light(Math.min(count - 1, at + 1)) : true;
+			case 'ArrowUp':
+			case 'w':
+				return count > 0 ? light(across(-1)) : true;
+			case 'ArrowDown':
+			case 's':
+				return count > 0 ? light(across(1)) : true;
 		}
 		return false;
 	}

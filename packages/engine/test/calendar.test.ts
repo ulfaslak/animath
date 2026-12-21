@@ -76,7 +76,7 @@ describe('the calendar', () => {
 	it('the book sees the animal behind a door opened, and nothing else', () => {
 		const events: DoctorEvent[] = [
 			{ type: 'door-shown', door: 2, puzzle: undefined as never },
-			{ type: 'door-opened', door: 2, speciesId: 'arctic-fox', observed: true }
+			{ type: 'door-opened', door: 2, speciesId: 'arctic-fox', observed: true, skin: null }
 		];
 		const book = recordObserved(bookOf([], ['squirrel']), events);
 		expect(book.seen).toEqual(['squirrel', 'arctic-fox']);

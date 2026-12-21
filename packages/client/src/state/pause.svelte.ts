@@ -47,6 +47,7 @@ export type PauseScreen =
 	| 'book'
 	| 'puzzles'
 	| 'badges'
+	| 'skins'
 	| 'settings'
 	| 'logOut'
 	| 'idea';
@@ -64,7 +65,7 @@ export type IdeaNote = 'empty' | 'failed' | 'tooMany';
 /**
  * The rows under the team, in order: Worlds and Who's here, side by side,
  * then "Keep playing" and Quit to title, side by side; and last "My
- * puzzles", the animal book, "My badges" and Settings, side by side at the
+ * puzzles", the animal book, "My badges", Skins and Settings, side by side at the
  * top, on the menu's title line, so up from the first card reaches Settings and down
  * from the last row comes round to "My puzzles". A new row is a new id
  * here, its place on a line of `MENU_LINES` (which `PauseMenu.svelte`
@@ -76,8 +77,8 @@ export type IdeaNote = 'empty' | 'failed' | 'tooMany';
  * on the right, where picking one goes to them; `quit` (Start screen) saves
  * the game as it stands and goes back to the title, where Continue picks it
  * up; `puzzles` opens "My puzzles" in the menu's place, `book` the animal
- * book, `badges` "My badges", and `settings` the Settings screen
- * (`SETTINGS`).
+ * book, `badges` "My badges", `skins` the Skins page (the skins won, to put
+ * on and take off), and `settings` the Settings screen (`SETTINGS`).
  */
 export const MENU_ITEMS = [
 	'worlds',
@@ -87,6 +88,7 @@ export const MENU_ITEMS = [
 	'puzzles',
 	'book',
 	'badges',
+	'skins',
 	'settings'
 ] as const;
 export type MenuItem = (typeof MENU_ITEMS)[number];
@@ -94,14 +96,14 @@ export type MenuItem = (typeof MENU_ITEMS)[number];
 /**
  * Rows drawn side by side on one line, so the menu keeps its height (eight
  * cards fit 1024×768): Worlds beside Who's here, Keep playing beside Start
- * screen, and on the title line "My puzzles", the book, "My badges" and
- * Settings. Each line is neighbours in `MENU_ITEMS`. Up and down walk them
+ * screen, and on the title line "My puzzles", the book, "My badges", Skins
+ * and Settings. Each line is neighbours in `MENU_ITEMS`. Up and down walk them
  * in order as any rows; left and right step between them.
  */
 export const MENU_LINES: readonly (readonly MenuItem[])[] = [
 	['worlds', 'players'],
 	['resume', 'quit'],
-	['puzzles', 'book', 'badges', 'settings']
+	['puzzles', 'book', 'badges', 'skins', 'settings']
 ];
 
 /** The rows drawn on the line `item` is on. */
@@ -193,6 +195,8 @@ class PauseView {
 	 * not the menu's state: `reset` leaves it.
 	 */
 	badgeColumns = $state(1);
+	/** How many skins the Skins page lays to a row, told by its grid as `badgeColumns` is. */
+	skinColumns = $state(1);
 	/** The name typed so far. */
 	draft = $state('');
 	/** The world's number typed on the Worlds screen so far: up to `WORLD_DIGITS` digits. */

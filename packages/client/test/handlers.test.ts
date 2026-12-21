@@ -332,6 +332,7 @@ describe('the handlers of the authority’s events', () => {
 		'puzzles-changed',
 		'book-changed',
 		'badges-changed',
+		'wardrobe-changed',
 		'unlocked-changed',
 		'doctor-visit-started',
 		'doctor-visit-updated',

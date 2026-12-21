@@ -58,6 +58,7 @@ const opens = (item: MenuItem | undefined) =>
 	item === 'puzzles' ||
 	item === 'book' ||
 	item === 'badges' ||
+	item === 'skins' ||
 	item === 'settings';
 
 function key(
@@ -88,9 +89,10 @@ function key(
 function setup(
 	startingParty = 'squirrel,rabbit,fox',
 	travel?: (world: number) => void,
-	hooks: PauseHooks = {}
+	hooks: PauseHooks = {},
+	wardrobe: { skins?: string[]; outfit?: Record<string, string> } = {}
 ) {
-	const authority = new LocalAuthority({ party: parseParty(startingParty)! });
+	const authority = new LocalAuthority({ party: parseParty(startingParty)!, ...wardrobe });
 	const controller = new PauseController(authority, { travel, ...hooks });
 	const events: GameEvent[] = [];
 	const sent: Intent[] = [];
@@ -383,12 +385,12 @@ describe('pause menu', () => {
 		}
 	});
 
-	it("rows side by side (Worlds and Who's here, Keep playing and Start screen, My puzzles, the book, My badges and Settings): left and right step between them", () => {
+	it("rows side by side (Worlds and Who's here, Keep playing and Start screen, My puzzles, the book, My badges, Skins and Settings): left and right step between them", () => {
 		const at = (item: MenuItem) => bundles(game.party).length + MENU_ITEMS.indexOf(item);
 		expect(MENU_LINES.map((line) => lineOf(line[0]!))).toEqual([
 			['worlds', 'players'],
 			['resume', 'quit'],
-			['puzzles', 'book', 'badges', 'settings']
+			['puzzles', 'book', 'badges', 'skins', 'settings']
 		]);
 		// Every row is on a line: none stands alone under the team.
 		expect([...MENU_LINES.flat()].sort()).toEqual([...MENU_ITEMS].sort());
@@ -885,10 +887,10 @@ describe('the animal book', () => {
 		book.hopping = null;
 	});
 
-	it('is a row drawn at the top: up from the first card and left from Settings twice reach it, Enter opens it on its first card, Escape comes back to it', () => {
+	it('is a row drawn at the top: up from the first card and left from Settings three times reach it, Enter opens it on its first card, Escape comes back to it', () => {
 		const { press } = setup();
 		const row = bundles(game.party).length + MENU_ITEMS.indexOf('book');
-		press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft');
+		press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft');
 		expect(pause.cursor).toBe(row);
 		// Right steps to "My badges" beside it; left to "My puzzles" on its other side.
 		press('ArrowRight');
@@ -915,7 +917,7 @@ describe('the animal book', () => {
 			pause.reset();
 			const { press } = setup();
 			book.columns = columns;
-			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Enter');
+			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Enter');
 			const rows = Math.ceil(count / columns);
 			for (let from = 0; from < count; from++) {
 				for (const [key, want] of [
@@ -951,7 +953,7 @@ describe('the animal book', () => {
 		const stop = sfx.onCue((cue) => cues.push(cue));
 		try {
 			const { press } = setup('squirrel,fox');
-			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Enter');
+			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Enter');
 			const fox = bookOrder('nordland').findIndex((a) => a.id === 'fox');
 			const bear = bookOrder('nordland').findIndex((a) => a.id === 'bear');
 			cues.length = 0;
@@ -986,7 +988,7 @@ describe('the animal book', () => {
 		try {
 			const { press } = setup();
 			// In Nordland, with The Arctic not built, there is one page and no tab: up stays put.
-			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Enter');
+			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Enter');
 			expect([book.land, book.tabs]).toEqual(['nordland', false]);
 			cues.length = 0;
 			press('ArrowUp');
@@ -1025,7 +1027,7 @@ describe('the animal book', () => {
 
 	it('goes with the menu when something else takes the screen, and opens again on the list', () => {
 		const { authority, press } = setup();
-		press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Enter', 'ArrowRight');
+		press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'Enter', 'ArrowRight');
 		expect([pause.screen, pause.option]).toEqual(['book', 1]);
 		authority.dispatch({ type: 'leave-game' });
 		expect([pause.open, pause.screen, pause.option]).toEqual([false, 'list', 0]);
@@ -1038,19 +1040,19 @@ describe('My badges', () => {
 	});
 
 	/** Presses that open the menu and "My badges": up from the first card to Settings, then left. */
-	const toBadges = ['Escape', 'ArrowUp', 'ArrowLeft', 'Enter'];
+	const toBadges = ['Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Enter'];
 
-	it('is a row drawn at the top, between the book and Settings: Enter or a tap opens it on its first medal, Escape comes back to it', () => {
+	it('is a row drawn at the top, between the book and Skins: Enter or a tap opens it on its first medal, Escape comes back to it', () => {
 		const cues: CueName[] = [];
 		const stop = sfx.onCue((cue) => cues.push(cue));
 		try {
 			const { press, sent } = setup();
 			const row = bundles(game.party).length + MENU_ITEMS.indexOf('badges');
-			press('Escape', 'ArrowUp', 'ArrowLeft');
+			press('Escape', 'ArrowUp', 'ArrowLeft', 'ArrowLeft');
 			expect(pause.cursor).toBe(row);
-			// Right is Settings beside it; left the animal book on its other side.
+			// Right is Skins beside it; left the animal book on its other side.
 			press('ArrowRight');
-			expect(MENU_ITEMS[pause.cursor - bundles(game.party).length]).toBe('settings');
+			expect(MENU_ITEMS[pause.cursor - bundles(game.party).length]).toBe('skins');
 			press('ArrowLeft', 'ArrowLeft');
 			expect(MENU_ITEMS[pause.cursor - bundles(game.party).length]).toBe('book');
 			press('ArrowRight');
@@ -1094,7 +1096,7 @@ describe('My badges', () => {
 			press('Escape');
 			expect([pause.open, pause.screen]).toEqual([true, 'list']);
 			// Opened from the menu, Back is the menu's again, whatever came before.
-			press('ArrowUp', 'ArrowLeft', 'Enter', 'Escape');
+			press('ArrowUp', 'ArrowLeft', 'ArrowLeft', 'Enter', 'Escape');
 			expect([pause.open, pause.screen]).toEqual([true, 'list']);
 			// In the menu the tap means nothing: the HUD is not on screen there.
 			expect(press(BADGES_KEY).prevented).toBe(false);
@@ -1453,6 +1455,96 @@ describe('Log out asks first', () => {
 			'settings',
 			'back',
 			0
+		]);
+	});
+});
+
+describe('Skins', () => {
+	afterEach(() => {
+		pause.skinColumns = 1;
+	});
+
+	/** The wear intents sent. */
+	const worn = (sent: Intent[]) => sent.filter((i) => i.type === 'wear');
+
+	it('is a row on the title line between My badges and Settings: Enter opens it on its first skin, Escape comes back to it', () => {
+		const cues: CueName[] = [];
+		const stop = sfx.onCue((cue) => cues.push(cue));
+		try {
+			const { press } = setup(undefined, undefined, {}, { skins: ['crown'] });
+			const row = bundles(game.party).length + MENU_ITEMS.indexOf('skins');
+			press('Escape', 'ArrowUp', 'ArrowLeft');
+			expect(pause.cursor).toBe(row);
+			press('ArrowRight');
+			expect(MENU_ITEMS[pause.cursor - bundles(game.party).length]).toBe('settings');
+			press('ArrowLeft', 'ArrowLeft');
+			expect(MENU_ITEMS[pause.cursor - bundles(game.party).length]).toBe('badges');
+			press('ArrowRight');
+			cues.length = 0;
+			press('Enter');
+			expect([pause.screen, pause.option, cues]).toEqual(['skins', 0, ['confirm']]);
+			press('Escape');
+			expect([pause.open, pause.screen, pause.cursor]).toEqual([true, 'list', row]);
+		} finally {
+			stop();
+		}
+	});
+
+	it('with no skin won, the arrows, Enter and a tap do nothing and send nothing', () => {
+		const { press, sent } = setup();
+		press('Escape', 'ArrowUp', 'ArrowLeft', 'Enter');
+		expect(pause.screen).toBe('skins');
+		for (const k of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'Enter', ' ', optionKey(0)])
+			expect(press(k).prevented, k).toBe(true);
+		expect([pause.screen, pause.option, worn(sent)]).toEqual(['skins', 0, []]);
+	});
+
+	it('walks the skins slot by slot, each slot starting a row; Enter puts the lit one on and takes it off; a tap lights one, a tap on the lit one wears it', () => {
+		const { press, sent } = setup(
+			undefined,
+			undefined,
+			{},
+			{
+				// A skin a later build has: kept, never shown.
+				skins: ['crown', 'red-cape', 'sunglasses', 'santa-hat', 'future-hat']
+			}
+		);
+		pause.skinColumns = 4;
+		press('Escape', 'ArrowUp', 'ArrowLeft', 'Enter');
+		// The page's order: the hats in the library's order (Santa hat, then the crown), the face, the back.
+		const at = () => pause.option;
+		press('ArrowRight');
+		expect(at()).toBe(1);
+		press('ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight');
+		expect(at()).toBe(3);
+		press('ArrowUp');
+		expect(at()).toBe(2);
+		press('ArrowUp');
+		expect(at()).toBe(0);
+		press('ArrowUp', 'ArrowLeft');
+		expect(at()).toBe(0);
+		press('ArrowRight', 'ArrowDown');
+		expect(at()).toBe(2);
+		press('ArrowUp', 'Enter');
+		expect(worn(sent)).toEqual([{ type: 'wear', slot: 'hat', skin: 'santa-hat' }]);
+		expect(game.outfit).toEqual({ hat: 'santa-hat' });
+		press('ArrowRight', 'Enter');
+		expect(game.outfit).toEqual({ hat: 'crown' });
+		press('Enter');
+		expect(worn(sent).at(-1)).toEqual({ type: 'wear', slot: 'hat', skin: null });
+		expect(game.outfit).toEqual({});
+		// A tap lights the cape, a second tap wears it; a tap past the last does nothing.
+		const before = worn(sent).length;
+		press(optionKey(3));
+		expect([at(), worn(sent).length]).toEqual([3, before]);
+		press(optionKey(3));
+		expect(game.outfit).toEqual({ back: 'red-cape' });
+		press(optionKey(4));
+		expect([at(), worn(sent).length]).toEqual([3, before + 1]);
+		press('Escape');
+		expect([pause.screen, game.skins]).toEqual([
+			'list',
+			['crown', 'red-cape', 'sunglasses', 'santa-hat', 'future-hat']
 		]);
 	});
 });

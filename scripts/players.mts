@@ -25,6 +25,7 @@
  *                 (a comma ends the option): `party=rabbit+fox:3*2`
  *   boat          they own the boat
  *   items=axe+glider  the tools they own, in the order bought (`boat` alone is `items=boat`)
+ *   skins=crown+red-cape  the skins they own, the first of each slot worn
  *   tokens=23     their tokens (0 by default)
  *   solved=312    the puzzles they have solved (0 by default)
  *   caught=49     how many of Nordland's species they have caught (its first ones, in the
@@ -120,6 +121,9 @@ import {
 	getAnimal,
 	newGame,
 	isItemId,
+	isSkinId,
+	getSkin,
+	SKIN_SLOTS,
 	recordParty,
 	saveDocument,
 	startBattle,
@@ -171,6 +175,7 @@ interface Player {
 	facing: Direction;
 	party: AnimalInstance[] | null;
 	items: ItemId[];
+	skins: string[];
 	tokens: number;
 	solved: number;
 	caught: number | string[];
@@ -230,6 +235,7 @@ function parsePlayer(spec: string): Player {
 		facing: 'down',
 		party: null,
 		items: [],
+		skins: [],
 		tokens: 0,
 		solved: 0,
 		caught: 0,
@@ -283,6 +289,12 @@ function parsePlayer(spec: string): Player {
 				break;
 			case 'boat':
 				if (!p.items.includes('boat')) p.items.push('boat');
+				break;
+			case 'skins':
+				for (const id of value.split('+')) {
+					if (!isSkinId(id)) fail(`${label}: no such skin "${id}"`);
+					if (!p.skins.includes(id)) p.skins.push(id);
+				}
 				break;
 			case 'items':
 				for (const id of value.split('+')) {
@@ -402,6 +414,13 @@ function saveOf(p: Player): string {
 			caught: [...new Set([...book.caught, ...caught])],
 			freed: [...new Set([...(game.freed ?? []), ...freed])],
 			items: [...p.items],
+			skins: [...p.skins],
+			outfit: Object.fromEntries(
+				SKIN_SLOTS.flatMap((slot) => {
+					const worn = p.skins.find((id) => getSkin(id)?.slot === slot);
+					return worn ? [[slot, worn]] : [];
+				})
+			),
 			tokens: p.tokens,
 			solved: p.solved,
 			...(p.wild

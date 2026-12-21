@@ -107,9 +107,21 @@ class DoctorView {
 	/**
 	 * The animal behind a calendar door, on the whole card from its beat (or
 	 * a door opened before, picked again) until the kid puts it away:
-	 * `observed` when this opening put it in the book as seen.
+	 * `observed` when this opening put it in the book as seen, `skin` the
+	 * skin this opening won (one of the last three doors, [[PRODUCT]] §4
+	 * "Skins"), null on any other door and on a door picked again.
 	 */
-	unveiled = $state<{ door: number; speciesId: string; observed: boolean } | null>(null);
+	unveiled = $state<{
+		door: number;
+		speciesId: string;
+		observed: boolean;
+		skin: string | null;
+	} | null>(null);
+	/**
+	 * The skin an unveiled door won is on the card in its animal's place: the
+	 * second step of a skin door's reveal, after Thank you! on the animal.
+	 */
+	prize = $state(false);
 	/**
 	 * The animal the druid just told about: the card shows it, its picture,
 	 * what it is like and where to look, on the whole card, from its beat
@@ -177,6 +189,7 @@ class DoctorView {
 		this.todaysDoor = null;
 		this.door = null;
 		this.unveiled = null;
+		this.prize = false;
 		this.told = null;
 		this.offer = null;
 		this.line = null;

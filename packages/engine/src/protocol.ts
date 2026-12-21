@@ -10,6 +10,7 @@ import type { LandId } from './lands/ids.js';
 import type { MatchEvent, MatchSide } from './match/types.js';
 import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
+import type { Outfit } from './skins/catalog.js';
 import type { ChunkRef } from './world/edits.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
@@ -76,6 +77,15 @@ export type Intent =
 	 * player is doing. Answered with `name-chosen`, or `name-refused`.
 	 */
 	| { type: 'choose-name'; name: string }
+	/**
+	 * Put skin `skin` on, in slot `slot` (the wardrobe, [[PRODUCT]] §4
+	 * "Skins"), or with null take off what the slot wears. A look only: it
+	 * changes nothing else. While a game is under way, whatever the player is
+	 * doing. Taken only for a slot of this build and a skin the kid owns of
+	 * that slot. Answered with `wardrobe-changed`, or with nothing when
+	 * refused or when the slot already wears it.
+	 */
+	| { type: 'wear'; slot: string; skin: string | null }
 	/**
 	 * Go to world `world`, a world number as the player chose it. Only while
 	 * exploring: in a battle, at the doctor or in the air it does nothing. The engine's
@@ -198,7 +208,8 @@ export type GameEvent =
 	 * badge it holds and had no badge for yet (a game from before badges, or
 	 * a family a newer build added), and `found` says how many: the client
 	 * says so once, without a celebration for each. A new game's badges come
-	 * after it, in a `badges-changed`.
+	 * after it, in a `badges-changed`. `skins` are the skins the kid owns and
+	 * `outfit` what the trainer wears, as `wardrobe-changed` has them.
 	 */
 	| {
 			type: 'welcome';
@@ -225,6 +236,8 @@ export type GameEvent =
 			badges: string[];
 			counts: BadgeCounts;
 			found: number;
+			skins: string[];
+			outfit: Outfit;
 	  }
 	/** `new-game` was refused, and nothing started: why, as a code. */
 	| { type: 'new-game-refused'; reason: NewGameRejection }
@@ -333,6 +346,12 @@ export type GameEvent =
 	 * both, whole.
 	 */
 	| { type: 'belongings-changed'; tokens: number; items: string[] }
+	/**
+	 * The skins the kid owns (`skins`, in the order won) or what the trainer
+	 * wears (`outfit`, by slot) changed: a skin won behind a calendar door,
+	 * which the trainer puts on at once, or a `wear`. Always both, whole.
+	 */
+	| { type: 'wardrobe-changed'; skins: string[]; outfit: Outfit }
 	/**
 	 * The player solved a puzzle: an answer was judged right (`countSolved`),
 	 * in a battle, at the doctor or in a friendly match. `solved` is the whole

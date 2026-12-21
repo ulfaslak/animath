@@ -101,6 +101,7 @@ function setup(start: SavedGame) {
 	const casts: { hole: GridPos; outcome: string }[] = [];
 	const renderer = {
 		setWorld() {},
+		setOutfit() {},
 		setBoat() {},
 		setGlider() {},
 		castPlaying: false,

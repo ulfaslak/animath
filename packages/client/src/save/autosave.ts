@@ -11,7 +11,7 @@ import {
 	saveVersion,
 	validateSaveWrite,
 	type GameEvent,
-	type SaveV7,
+	type SaveV8,
 	type SaveWrite,
 	type SavedGame
 } from '@mathgame/engine';
@@ -181,7 +181,7 @@ export class Autosave {
 	private writtenText: string | null = null;
 	private writtenSeq = 0;
 	/** The save this page's game grows from: the one it loaded, carried on from, or last wrote. */
-	private base: SaveV7 | null = null;
+	private base: SaveV8 | null = null;
 	/** Fields a newer build left in the loaded save, written back unchanged. */
 	private extras: Record<string, unknown> = {};
 	/** The newest document built, for the server. */
@@ -467,6 +467,8 @@ export class Autosave {
 			case 'tile-cleared':
 			case 'travelled':
 			case 'name-chosen':
+			// A skin won, or one put on or taken off: the kid chose it, as a name.
+			case 'wardrobe-changed':
 				this.changed(true);
 				break;
 			case 'party-edited':
@@ -699,7 +701,7 @@ export class Autosave {
 	}
 
 	/** Take `save` as the one this page's game grows from. */
-	private carryOn(save: SaveV7): void {
+	private carryOn(save: SaveV8): void {
 		this.lineage = saveLineage(save) || this.mintId();
 		this.seq = Math.max(this.seq, saveSeq(save));
 		this.extras = saveExtras(save);
@@ -1008,7 +1010,7 @@ export class Autosave {
 	 * its `replaced` key (or `unreadable`), make the server's the saved
 	 * game, and reload into it.
 	 */
-	private adopt(save: SaveV7, doc: unknown): void {
+	private adopt(save: SaveV8, doc: unknown): void {
 		const store = this.store;
 		if (!store || this.local === 'frozen' || this.local === 'none') return;
 		const current = store.get(this.keys.save);

@@ -756,6 +756,28 @@ describe('Autosave: the save in this browser', () => {
 		}
 	});
 
+	it('a skin won, put on or taken off is saved at once', async () => {
+		const store = new MemoryStore();
+		const tab = new Tab(store, null);
+		await tab.open();
+		await tab.play(
+			(g) => {
+				g.skins = ['crown'];
+				g.outfit = { hat: 'crown' };
+			},
+			{ type: 'wardrobe-changed', skins: ['crown'], outfit: { hat: 'crown' } }
+		);
+		expect(store.save()).toMatchObject({ skins: ['crown'], outfit: { hat: 'crown' } });
+		await tab.play(
+			(g) => {
+				g.outfit = {};
+			},
+			{ type: 'wardrobe-changed', skins: ['crown'], outfit: {} }
+		);
+		expect(store.save()).toMatchObject({ skins: ['crown'] });
+		expect(store.save()).not.toHaveProperty('outfit');
+	});
+
 	it('with no storage the game plays and says it cannot keep the game; ?new plays and says nothing', async () => {
 		const server = new FakeServer();
 		const blocked = new Tab(null, server);

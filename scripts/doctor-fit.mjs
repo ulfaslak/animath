@@ -6,7 +6,8 @@
  * each button (Back, the number pad's keys, the tabs, Set free and Bye, the
  * confirm's choices) cut or covered, each piece of the right-hand side over
  * another, each number or word of a puzzle's picture under 16 px on the
- * screen, and the doctor's line under the badge or the tokens, and exits
+ * screen, a told card (a door's animal or prize, a ware bought) without its
+ * Thank you!, and the doctor's line under the badge or the tokens, and exits
  * non-zero when anything is. A screenshot of one state shows one state:
  * #154, #160, #161, #162 and #166 each found a state or a size the check
  * before them had not looked at.
@@ -186,14 +187,17 @@ const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
 	find: { kind: 'door', door: n },
 	line: { say: 'doorCount', door: n }
 });
-/** The animal behind a door just opened (or opened again), with its fact and what the book says. */
-const unveiled = (n, speciesId, observed = true, more = {}) => ({
+/**
+ * The animal behind a door just opened (or opened again), with its fact and what the book says;
+ * with `skin`, the skin the door won under it (doors 22 to 24).
+ */
+const unveiled = (n, speciesId, observed = true, more = {}, skin = null) => ({
 	party: TEAM,
 	tab: 'calendar',
 	...DECEMBER,
 	screen: 'told',
 	doorsOpened: [n],
-	unveiled: { door: n, speciesId, observed },
+	unveiled: { door: n, speciesId, observed, skin },
 	find: { kind: 'door', door: n },
 	line: { say: observed ? 'doorOpened' : 'doorAgain', door: n, speciesId },
 	...more
@@ -462,6 +466,22 @@ const STATES = {
 		unlocked: ['nordland', 'arctic']
 	}),
 	'calendar-fact-again': unveiled(24, 'reindeer', false),
+	// A skin door's second step: the skin on the card in the animal's place, with the longest
+	// name in Danish ("Skovhuggerskjorte"), and one with the widest rarity ("Legendarisk").
+	'calendar-prize-skin': unveiled(
+		22,
+		'fox',
+		true,
+		{ prize: true, line: { say: 'doorSkin' } },
+		'lumberjack-shirt'
+	),
+	'calendar-prize-legendary': unveiled(
+		24,
+		'reindeer',
+		true,
+		{ prize: true, line: { say: 'doorSkin' } },
+		'golden-armour'
+	),
 	'shop-list': {
 		party: TEAM,
 		tab: 'shop',
@@ -563,6 +583,7 @@ function show(state) {
 		shake: null,
 		revealing: false,
 		told: null,
+		prize: false,
 		// In Nordland with the Arctic to fly to: the Fly tab shows, every tab a kid sees, the
 		// strip at its widest. Not 1 to 27 December: no Christmas button, no calendar.
 		land: 'nordland',
@@ -672,6 +693,14 @@ function measure(safe) {
 			if (r.width < 0.5 || r.height < 0.5) continue;
 			if (!inside(r, box)) out.push(`${which}: ${name(el)} leaves the card (${past(r, box)})`);
 		}
+	}
+	// A card that tells the kid something (a door's animal, its prize, the shop's ware) has its
+	// Thank you! under it: a step drawn without the step's way back leaves the kid stuck.
+	for (const told of card.querySelectorAll('.ware.told')) {
+		if (!shown(told)) continue;
+		const part = told.closest('.card');
+		if (![...(part?.querySelectorAll('.choice') ?? [])].some(shown))
+			out.push(`${name(told)}: no Thank you! under it`);
 	}
 	// Every button whole, in its card and the safe area, and nothing over it.
 	for (const b of card.querySelectorAll(

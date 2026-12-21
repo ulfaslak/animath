@@ -8,7 +8,8 @@ import {
 	type ChunkRef,
 	type Direction,
 	type GridPos,
-	type ItemId
+	type ItemId,
+	type Outfit
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
@@ -27,7 +28,9 @@ import { appearScale, smoothstep } from './ease';
 import { buildGliderMesh, poseGlider } from './glider';
 import { buildPlaneMesh, disposePlane, doorOf, posePlane, type PlanePose } from './plane';
 import { WatchedFights } from './fights';
+import { release } from './merge';
 import { OtherPlayers } from './others';
+import { outfitKey } from './skins';
 import { COLORS, GLIDER_COLORS, PLAYER_LOOK } from './palette';
 import { SIT_DROP, poseRider } from './mount';
 import { Poofs } from './poof';
@@ -181,6 +184,8 @@ export class GameRenderer {
 	private scene = new THREE.Scene();
 	private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
 	private player: THREE.Group;
+	/** The skins the trainer wears (`setOutfit`). */
+	private outfit: Outfit = {};
 	private figures: THREE.Group[] = [];
 	private chunks = new ChunkRing(this.scene);
 	private seed = 0;
@@ -377,22 +382,36 @@ export class GameRenderer {
 	}
 
 	/**
+	 * The trainer in the skins the kid wears ([[PRODUCT]] §4 "Skins"): a hat
+	 * in the cap's place, a shirt in the shirt's, and whatever the face and
+	 * the back wear. Only the figure changes, as `dress` does.
+	 */
+	setOutfit(outfit: Outfit): void {
+		this.outfit = outfit;
+		this.dress(Boolean(this.player.userData.warm));
+	}
+
+	/**
 	 * The trainer in the land's look: in The Arctic the warm hat (`warm`),
-	 * elsewhere the cap. Only the figure changes: what it carries (the boat,
-	 * the glider) stays on it.
+	 * elsewhere the cap, and in the skins worn (`setOutfit`). Only the figure
+	 * changes: what it carries (the boat, the glider) stays on it.
 	 */
 	private dress(warm: boolean): void {
 		const rig = this.player.children[0];
-		if (!rig || Boolean(this.player.userData.warm) === warm) return;
+		const key = `${warm}:${outfitKey(this.outfit)}`;
+		if (!rig || this.player.userData.dressed === key) return;
 		this.endSwing();
-		const dressed = buildPlayerMesh({ ...PLAYER_LOOK, warm }).children[0];
+		const dressed = buildPlayerMesh({ ...PLAYER_LOOK, warm, outfit: this.outfit }).children[0];
 		if (!dressed) return;
 		this.player.remove(rig);
+		// The old figure's shape is shared: let it go, so it is freed once no one wears it.
+		release(rig);
 		this.player.add(dressed);
 		// The rig is the figure's first child: the walk, the breath and the rider's pose read it there.
 		this.player.children.splice(this.player.children.indexOf(dressed), 1);
 		this.player.children.unshift(dressed);
 		this.player.userData.warm = warm;
+		this.player.userData.dressed = key;
 		this.player.userData.airborne = undefined;
 	}
 
@@ -731,6 +750,12 @@ export class GameRenderer {
 	portrait(speciesId: string): string | null {
 		this.studio ??= new PortraitStudio(this.renderer);
 		return this.studio.draw(speciesId);
+	}
+
+	/** A picture of skin `skinId` on the trainer (`PortraitStudio.drawSkin`), as `portrait` is an animal's. */
+	skinPortrait(skinId: string): string | null {
+		this.studio ??= new PortraitStudio(this.renderer);
+		return this.studio.drawSkin(skinId);
 	}
 
 	/**
