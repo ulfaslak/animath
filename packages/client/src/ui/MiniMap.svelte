@@ -76,7 +76,7 @@
 <style>
 	/*
 	 * The top right corner, over the tokens, puzzles, badges and tools, which
-	 * stand on its left (`Hud`). A cream rim, as the HUD's pills have. On a
+	 * stand under it (`Hud`). A cream rim, as the HUD's pills have. On a
 	 * phone held sideways there is no room for it: the map's chip opens the
 	 * whole map there.
 	 */
@@ -96,7 +96,7 @@
 		pointer-events: auto;
 		cursor: pointer;
 	}
-	/* With `?debug` the position and the cues have the corner, as for the column beside it. */
+	/* With `?debug` the position and the cues have the corner, as for the column under it. */
 	.minimap.below-debug {
 		top: calc(100px + var(--safe-top));
 	}
