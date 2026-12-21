@@ -102,10 +102,11 @@ describe('the line about who goes first', () => {
 	});
 
 	it('on land, a sea animal’s card put at the top goes first in the water, and a tired one says so', () => {
-		const { edit } = setup('squirrel,rabbit,crab,whale:0*2');
+		const { edit } = setup('squirrel,rabbit,otter,crab,whale:0*2');
 		const cues: CueName[] = [];
 		const stop = sfx.onCue((cue) => cues.push(cue));
-		// Dropped at the top, or moved up to it in the pause menu: on top, and it swims first.
+		// Dropped at the top, or moved up to it in the pause menu: on top, and it swims first, not
+		// the otter.
 		edit({ type: 'move-species', speciesId: 'crab', to: 0 });
 		expect(game.party[0]!.speciesId).toBe('crab');
 		expect(hud.message).toBe(t('party.leadChosenSwim', { animal: 'Crab' }));
@@ -126,6 +127,54 @@ describe('the line about who goes first', () => {
 		// A land animal's card at the top goes first, as ever.
 		edit({ type: 'move-species', speciesId: 'rabbit', to: 0 });
 		expect(hud.message).toBe(chosen('Hop'));
+	});
+
+	it('on land, an edit that changes only who swims first says so; one that changes nothing, quietly', () => {
+		// The druid's tip for a sea animal names the biggest swimmer: here the otter, which walks too.
+		const { edit } = setup('otter,fox,crab');
+		const cues: CueName[] = [];
+		const stop = sfx.onCue((cue) => cues.push(cue));
+		const swims = (animal: string) => t('party.leadChosenSwim', { animal });
+		const led = (where: 'land' | 'water') => game.party[leadIndex(game.party, where)]!.speciesId;
+		edit({ type: 'select-lead', animalId: game.party.find((a) => a.speciesId === 'crab')!.id });
+		expect(hud.message).toBe(swims('Crab'));
+		expect([led('land'), led('water')]).toEqual(['otter', 'crab']);
+		// The otter chosen, as the tip asks: it leads on land already, and now swims first too.
+		const otter = game.party.find((a) => a.speciesId === 'otter')!;
+		edit({ type: 'select-lead', animalId: otter.id });
+		expect(hud.message).toBe(swims('Otter'));
+		expect([led('land'), led('water')]).toEqual(['otter', 'otter']);
+		expect(cues).toEqual(['lead', 'lead']);
+		// Now it leads in both.
+		edit({ type: 'select-lead', animalId: otter.id });
+		expect(hud.message).toBe(t('party.leadAlready', { animal: 'Otter' }));
+		// The crab's card dropped at the top swims first again; moved off it, the otter does.
+		edit({ type: 'move-species', speciesId: 'crab', to: 0 });
+		expect(hud.message).toBe(swims('Crab'));
+		edit({ type: 'move-species', speciesId: 'crab', to: 2 });
+		expect(hud.message).toBe(swims('Otter'));
+		// The otter's card dropped back over the crab's: it swims first again.
+		edit({ type: 'move-species', speciesId: 'crab', to: 0 });
+		edit({ type: 'move-species', speciesId: 'otter', to: 0 });
+		expect(hud.message).toBe(swims('Otter'));
+		expect(cues).toEqual(['lead', 'lead', 'lead', 'lead', 'lead', 'lead']);
+		stop();
+	});
+
+	it('on land, a sea card that swims first already says so when put at the top, and dings no more', () => {
+		const { edit } = setup('fox,crab*2');
+		const cues: CueName[] = [];
+		const stop = sfx.onCue((cue) => cues.push(cue));
+		edit({ type: 'move-species', speciesId: 'crab', to: 0 });
+		expect(hud.message).toBe(t('party.leadAlreadySwim', { animal: 'Crab' }));
+		expect(cues).toEqual([]);
+		// The second crab moved to the front of its card: it swims first now.
+		const second = game.party.filter((a) => a.speciesId === 'crab')[1]!;
+		edit({ type: 'rename', animalId: second.id, nickname: 'Pinch' });
+		edit({ type: 'reorder', animalId: second.id, to: 0 });
+		expect(hud.message).toBe(t('party.leadChosenSwim', { animal: 'Pinch' }));
+		expect(cues).toEqual(['lead']);
+		stop();
 	});
 
 	it('a new lead dings with its line; a refusal, or an edit that keeps the lead, is quiet', () => {
@@ -172,51 +221,75 @@ describe('the line about who goes first', () => {
 describe('leadNotice', () => {
 	const at = (...hp: number[]): AnimalInstance[] =>
 		hp.map((h, i) => ({ id: `a${i}`, speciesId: 'squirrel', hp: h }));
+	const party = (...kinds: [string, number][]): AnimalInstance[] =>
+		kinds.map(([speciesId, hp], i) => ({ id: `${speciesId}${i}`, speciesId, hp }));
 
-	it('undoes a move to see who led before it', () => {
+	it('names whoever leads after a move that changed it, from the party before and after', () => {
+		const [a0, a1, a2] = at(20, 20, 20);
 		// a0 moved from the front to the back: a1 leads now.
-		const after = [...at(20, 20, 20).slice(1), at(20)[0]!];
-		expect(leadNotice(after, [{ type: 'reordered', animalId: 'a0', from: 0, to: 2 }])).toEqual({
+		const reordered = { type: 'reordered', animalId: 'a0', from: 0, to: 2 } as const;
+		expect(leadNotice([a0!, a1!, a2!], [a1!, a2!, a0!], [reordered])).toEqual({
 			lead: 'chosen',
 			animalId: 'a1'
 		});
 		// Behind a tired a0, a2 moved up past a1: a2 leads now.
-		const tiredFirst = at(0, 20, 20);
-		const moved = [tiredFirst[0]!, tiredFirst[2]!, tiredFirst[1]!];
-		expect(leadNotice(moved, [{ type: 'reordered', animalId: 'a2', from: 2, to: 1 }])).toEqual({
+		const [t0, t1, t2] = at(0, 20, 20);
+		const up = { type: 'reordered', animalId: 'a2', from: 2, to: 1 } as const;
+		expect(leadNotice([t0!, t1!, t2!], [t0!, t2!, t1!], [up])).toEqual({
 			lead: 'chosen',
 			animalId: 'a2'
 		});
 		// The tired a0 moved to the front: a1 still leads, so there is nothing to say.
-		expect(
-			leadNotice(tiredFirst, [{ type: 'reordered', animalId: 'a0', from: 1, to: 0 }])
-		).toBeNull();
+		const front = { type: 'reordered', animalId: 'a0', from: 1, to: 0 } as const;
+		expect(leadNotice([t1!, t0!, t2!], [t0!, t1!, t2!], [front])).toBeNull();
 	});
 
-	it('undoes a card moved to another place to see who led before it', () => {
-		const party = (...kinds: [string, number][]): AnimalInstance[] =>
-			kinds.map(([speciesId, hp], i) => ({ id: `${speciesId}${i}`, speciesId, hp }));
-		// Rabbits, then a fox: the fox's card moved from the back to the top.
-		const after = party(['fox', 30], ['rabbit', 20], ['rabbit', 20]);
+	it('names the lead of a card moved to the top, and nothing for a card of tired ones', () => {
+		const [rabbit0, rabbit1, fox] = party(['rabbit', 20], ['rabbit', 20], ['fox', 30]);
 		const moved = { type: 'species-moved', speciesId: 'fox', from: 1, to: 0 } as const;
-		expect(leadNotice(after, [moved])).toEqual({ lead: 'chosen', animalId: 'fox0' });
-		// A card of tired rabbits moved to the top: the fox still leads.
-		const tired = party(['rabbit', 0], ['rabbit', 0], ['fox', 30]);
+		expect(leadNotice([rabbit0!, rabbit1!, fox!], [fox!, rabbit0!, rabbit1!], [moved])).toEqual({
+			lead: 'chosen',
+			animalId: 'fox2'
+		});
+		const [tired0, tired1, fox2] = party(['rabbit', 0], ['rabbit', 0], ['fox', 30]);
 		const back = { type: 'species-moved', speciesId: 'rabbit', from: 1, to: 0 } as const;
-		expect(leadNotice(tired, [back])).toBeNull();
+		expect(leadNotice([fox2!, tired0!, tired1!], [tired0!, tired1!, fox2!], [back])).toBeNull();
 	});
 
 	it('out on the water, a card that can’t swim put at the top says so; one that swims goes first', () => {
-		const party = (...kinds: [string, number][]): AnimalInstance[] =>
-			kinds.map(([speciesId, hp], i) => ({ id: `${speciesId}${i}`, speciesId, hp }));
-		const after = party(['squirrel', 20], ['otter', 32], ['frog', 21]);
+		const [squirrel, otter, frog] = party(['squirrel', 20], ['otter', 32], ['frog', 21]);
 		const up = { type: 'species-moved', speciesId: 'squirrel', from: 2, to: 0 } as const;
-		expect(leadNotice(after, [up], 'water')).toEqual({ lead: 'cantSwim', speciesId: 'squirrel' });
+		const before = [otter!, frog!, squirrel!];
+		const after = [squirrel!, otter!, frog!];
+		expect(leadNotice(before, after, [up], 'water')).toEqual({
+			lead: 'cantSwim',
+			speciesId: 'squirrel'
+		});
 		// The same card on land leads.
-		expect(leadNotice(after, [up], 'land')).toEqual({ lead: 'chosen', animalId: 'squirrel0' });
+		expect(leadNotice(before, after, [up], 'land')).toEqual({
+			lead: 'chosen',
+			animalId: 'squirrel0'
+		});
 		// The frog's card put above the otter's, out on the water: the frog leads there now.
-		const frogUp = party(['frog', 21], ['otter', 32], ['squirrel', 20]);
-		const moved = { type: 'species-moved', speciesId: 'frog', from: 2, to: 0 } as const;
-		expect(leadNotice(frogUp, [moved], 'water')).toEqual({ lead: 'chosen', animalId: 'frog0' });
+		const frogUp = { type: 'species-moved', speciesId: 'frog', from: 1, to: 0 } as const;
+		expect(leadNotice(after, [frog!, squirrel!, otter!], [frogUp], 'water')).toEqual({
+			lead: 'chosen',
+			animalId: 'frog2'
+		});
+	});
+
+	it('on land, a new lead in the water alone is said to be on the water', () => {
+		const [crab, otter, fox] = party(['crab', 20], ['otter', 32], ['fox', 30]);
+		// The crab's card moved off the top: the otter, which led on land, swims first now.
+		const down = { type: 'species-moved', speciesId: 'crab', from: 0, to: 2 } as const;
+		expect(leadNotice([crab!, otter!, fox!], [otter!, fox!, crab!], [down])).toEqual({
+			lead: 'chosenSwim',
+			animalId: 'otter1'
+		});
+		// Out on the water the same move is a new lead there, said as ever.
+		expect(leadNotice([crab!, otter!, fox!], [otter!, fox!, crab!], [down], 'water')).toEqual({
+			lead: 'chosen',
+			animalId: 'otter1'
+		});
 	});
 });

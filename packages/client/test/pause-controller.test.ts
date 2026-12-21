@@ -608,6 +608,14 @@ describe('why "Make active" is greyed', () => {
 		expect(whyNotFirst(crabFirst, 0, 'land')).toBe('alreadySwim');
 		expect(whyCardNotFirst(crabFirst, 'crab', 'land')).toBe('alreadySwim');
 		expect(whyNotFirst(crabFirst, 1, 'land')).toBe('already');
+		// Behind the crab, an otter that leads on land can still be made active: then it swims first
+		// too, as the druid's tip asks. Greyed only once it leads in both.
+		const otterBehind = bundled(parseParty('crab,otter,fox')!);
+		expect(whyNotFirst(otterBehind, 1, 'land')).toBeNull();
+		expect(whyCardNotFirst(otterBehind, 'otter', 'land')).toBeNull();
+		const otterFirst = bundled(parseParty('otter,crab,fox')!);
+		expect(whyNotFirst(otterFirst, 0, 'land')).toBe('already');
+		expect(whyCardNotFirst(otterFirst, 'otter', 'land')).toBe('already');
 	});
 });
 

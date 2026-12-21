@@ -80,8 +80,9 @@ export type PartyRejection =
 	 */
 	| 'cannot-fight-here'
 	/**
-	 * `select-lead` on the animal that already leads where it would
-	 * (`leadRealmOf`); `lead-species` when one of its kind does.
+	 * `select-lead` on the animal that already leads everywhere it would: where
+	 * `leadRealmOf` says, and on land the water too for one that also swims;
+	 * `lead-species` when one of its kind does.
 	 */
 	| 'already-lead'
 	/** `to` is not a whole number naming a slot of the animal's bundle, or a place among the bundles. */
@@ -97,7 +98,8 @@ export type PartyEvent =
 	 * The animal now leads: it moved from slot `from` to the front, its bundle
 	 * with it (`select-lead`, or `lead-species`, which chose it). It leads
 	 * where it can go first from where the player stood (`leadRealmOf`): on
-	 * land, a sea animal leads in the water, and the lead on land stays.
+	 * land, a sea animal leads in the water, and the lead on land stays; one
+	 * that walks and swims leads on land and in the water.
 	 */
 	| { type: 'lead-selected'; animalId: string; from: number }
 	/** The animal moved from slot `from` to slot `to`, within its bundle. */
