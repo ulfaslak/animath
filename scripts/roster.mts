@@ -494,12 +494,18 @@ function verdict(request: Request, made: Date | null, sent: Date): string {
 	const when = made ?? sent;
 	const had = request.built.filter((b) => b.mergedAt.getTime() <= when.getTime());
 	const after = request.built.filter((b) => b.mergedAt.getTime() > when.getTime());
-	const its = made ? "this idea's build" : 'the game when this idea came in';
-	if (had.length === 0) return `built after ${its}: ${prs(after, true)}`;
-	if (after.length === 0) {
-		return `${its} had it already (${prs(had, true)}): asked for after it shipped`;
+	if (made) {
+		if (had.length === 0) return `built after this idea's build: ${prs(after, true)}`;
+		if (after.length === 0) {
+			return `this idea's build had it already (${prs(had, true)}): asked for after it shipped`;
+		}
+		return `this idea's build had ${prs(had, true)}; built after it: ${prs(after, true)}`;
 	}
-	return `${its} had ${prs(had, true)}; built after it: ${prs(after, true)}`;
+	if (had.length === 0) return `built after this idea came in: ${prs(after, true)}`;
+	if (after.length === 0) {
+		return `built before this idea came in (${prs(had, true)}): asked for after it shipped, if the kid's page had reloaded since`;
+	}
+	return `built before this idea came in: ${prs(had, true)}; after it: ${prs(after, true)}`;
 }
 
 /** The ledger as the roster reads it, or why it can't. */
