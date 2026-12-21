@@ -17,6 +17,7 @@
 		NEEDLE_HALF,
 		NEEDLE_TOP,
 		NEEDLE_X,
+		PAD_X,
 		PLATE_W,
 		PLATE_Y,
 		WIDTH,
@@ -78,10 +79,12 @@
 					class:box={w.box}
 				/>
 				{#each w.lines as line, l (l)}
+					<!-- A column sum's lines lined up on the right, ones under ones; one line in the middle. -->
 					<text
-						x={w.x + w.width / 2}
+						x={w.lines.length > 1 ? w.x + w.width - PAD_X : w.x + w.width / 2}
 						y={w.y + (w.height - w.lines.length * LINE) / 2 + (l + 0.5) * LINE + 1}
 						class="number"
+						class:column={w.lines.length > 1}
 						>{#each line as part, p (p)}{p > 0 ? ' ' : ''}<tspan class:box-mark={part === BOX}
 								>{part}</tspan
 							>{/each}</text
@@ -135,6 +138,9 @@
 		dominant-baseline: central;
 		fill: var(--panel-ink);
 		white-space: pre;
+	}
+	.number.column {
+		text-anchor: end;
 	}
 	.box-mark {
 		fill: var(--accent-edge);

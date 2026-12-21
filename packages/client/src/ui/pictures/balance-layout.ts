@@ -5,7 +5,7 @@
  * the first on top, so it reads top to bottom as the sum reads left to
  * right: a side that is a sum is its numbers as weights of their own ("8"
  * over "□"); a side with a minus is one weight written as a column sum
- * ("73" over "− □"); a times is one weight ("6 × □"); and "a × □ + b" the
+ * ("73" over "− □", its lines lined up on the right, ones under ones); a times is one weight ("6 × □"); and "a × □ + b" the
  * weight "a × □" over the weight "b". Stacked, every side the ladder asks
  * fits a plate as narrow as the picture is beside a phone's number pad.
  */
@@ -30,7 +30,7 @@ export const FONT = 26;
 /** A line of a weight's words, the room above and below them, and either side. */
 export const LINE = 30;
 const PAD_Y = 5;
-const PAD_X = 6;
+export const PAD_X = 6;
 /** The gap between two weights stacked on a plate. */
 const GAP = 4;
 /** The narrowest weight, a two-digit one's, so "5" is a block like "15", not a sliver. */
