@@ -432,19 +432,23 @@ export const MAX_CHARTS = 100;
 
 /**
  * The most characters all the charts of a game may take in a save together,
- * as JSON: 2,500 to 3,500 chunks of a land walked round (4 to 6 characters a
- * chunk), well over half a million tiles seen. Past it the charts of the
- * worlds left longest ago are forgotten first, then the far edges of the
- * world the player is in.
+ * as JSON: 1,300 to 2,000 chunks of a land walked round (4 to 6 characters a
+ * chunk), 340,000 to 510,000 tiles seen: 26 minutes of walking straight into new
+ * ground, 36 of covering it row by row, and a kid wandering about hardly
+ * ever. Past it the charts of the worlds left longest ago are forgotten
+ * first, then the far edges of the world the player is in.
  *
  * It is what is left of the 64 KiB a browser lets the save sent as a page
  * closes carry ([[INVARIANTS]] § Saving) once everything else is at its
- * fullest: `EDITS_BUDGET`'s 24,000 characters, every badge (about 5,300),
- * the book's four lists of every species (about 4,900), a battle and its
- * party (about 4,000) and the rest come to about 43,000 characters, so with
- * these 15,000 a save stays about 7,000 under it.
+ * fullest with six animals a land, named in the widest letters: `EDITS_BUDGET`'s
+ * 24,000 characters, the worlds each land remembers (about 6,200 each),
+ * the land left behind's party, every badge (about 5,300), the book's four
+ * lists of every species (about 4,900), a battle and its party, the puzzle
+ * record by difficulty (about 3,000) and the rest come to about 55,000
+ * bytes, so with these 8,000 such a save stays about 2,000 under it
+ * (`account.test.ts`). A party has no cap ([[DEFERRED]]).
  */
-export const CHARTS_BUDGET = 15_000;
+export const CHARTS_BUDGET = 8_000;
 
 /**
  * What the world the player is in is cut back to once it alone passes the
