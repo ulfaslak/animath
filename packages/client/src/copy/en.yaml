@@ -2702,9 +2702,9 @@ where:
   grassOpen: Look in {grass} {places}, away from trees, rocks and water.
   # An animal of the deep water: met from the boat, with a swimmer in the team.
   sea: Sail out on the deep water {places} in your boat, with an animal that can swim.
-  # After `sea`, for The Arctic's open sea: where it is, by the coordinates in the corner, which
+  # `sea` for The Arctic's open sea, with where it is, by the coordinates in the corner, which
   # count from the start (the band of sea runs east to west just south of it, [[PRODUCT]] §4).
-  openSea: The open sea is the wide water just below y 0. The x and y in the corner show where you are.
+  seaOpen: Sail out in your boat on the deep water {places}, just below y 0, with an animal that can swim.
   # An animal of the water under the ice: hooked at a fishing hole.
   ice: Fish for it through a hole {places}. You need a fishing rod and an animal that can swim.
   # A bird: it notices a kid on the paraglider too, but only one with a bird in the team.

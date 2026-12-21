@@ -63,20 +63,24 @@ describe("the druid's tip on where to look", () => {
 	afterEach(() => language.set('en'));
 
 	it("says where The Arctic's open sea is, for an animal met there, and only there", () => {
-		const openSea =
-			'The open sea is the wide water just below y 0. The x and y in the corner show where you are.';
+		const below = 'just below y 0';
+		const sea = (id: string) => whereLines(id).find((l) => l.startsWith('Sail out'));
 		// Only out at sea: the lumpsucker, north; the elephant seal, south.
-		expect(whereLines('lumpsucker')).toContain(openSea);
-		expect(whereLines('elephant-seal')).toContain(openSea);
-		// Under the ice and at sea: both lines.
-		expect(whereLines('narwhal')).toContain(openSea);
-		// Under a frozen lake and at sea: the char too.
-		expect(whereLines('arctic-char')).toContain(openSea);
-		// Not for Nordland's sea, the middle of its lakes, nor for an animal of the land.
-		expect(whereLines('crab')).not.toContain(openSea);
-		expect(whereLines('polar-bear')).not.toContain(openSea);
-		// It follows the line that sends the kid out to sea.
-		const lines = whereLines('bowhead-whale');
-		expect(lines.indexOf(openSea)).toBe(lines.findIndex((l) => l.startsWith('Sail out')) + 1);
+		expect(sea('lumpsucker')).toBe(
+			'Sail out in your boat on the deep water in the north half of the open sea, just below y 0, with an animal that can swim.'
+		);
+		expect(sea('elephant-seal')).toContain(below);
+		// Under the ice and at sea, under a frozen lake and at sea: the sea's line says it too.
+		expect(sea('narwhal')).toContain(below);
+		expect(sea('arctic-char')).toContain(below);
+		// Not for Nordland's sea, the middle of its lakes; nor any line for an animal of the land.
+		expect(sea('crab')).toBe(
+			'Sail out on the deep water in the middle of the lakes in your boat, with an animal that can swim.'
+		);
+		expect(whereLines('polar-bear').join(' ')).not.toContain(below);
+		language.set('da');
+		expect(whereLines('lumpsucker').find((l) => l.startsWith('Sejl ud'))).toBe(
+			'Sejl ud på havet mod nord i din båd, lige under y 0, hvor vandet er dybt. Du skal have et dyr med, der kan svømme.'
+		);
 	});
 });

@@ -2243,7 +2243,7 @@ where:
   grassRocks: Kig i {grass} {places}, hvor der er store sten tæt på.
   grassOpen: Kig i {grass} {places}, hvor der hverken er træer, sten eller vand tæt på.
   sea: Sejl ud {places} i din båd, hvor vandet er dybt. Du skal have et dyr med, der kan svømme.
-  openSea: Det åbne hav er det store vand lige under y 0. Tallene x og y i hjørnet viser, hvor du er.
+  seaOpen: Sejl ud {places} i din båd, lige under y 0, hvor vandet er dybt. Du skal have et dyr med, der kan svømme.
   ice: Fisk gennem et hul i isen {places}. Du skal have en fiskestang og et dyr, der kan svømme.
   sky: Har du en fugl på dit hold, kan {animal.the} også finde dig, når du flyver med din paraglider.
   lead: Gør {lead.the} til dit aktive dyr, så møder du {animal.a} oftere.
