@@ -57,6 +57,9 @@ jobs:
       # (packages/client/browsers.ts).
       - run: pnpm check
       - run: pnpm lint
+      # Here only, not in deploy.yml's gate: the requests ledger is for agents,
+      # and a slip in it must never hold a fix back from the kids.
+      - run: pnpm check:requests
       - run: pnpm test
       - name: nginx config
         # The server's nginx, as the image renders it, with a stand-in domain
