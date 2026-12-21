@@ -291,9 +291,10 @@ function notFirst(refusal: LeadRefusal | null, elsewhere: boolean): NotFirst | n
 /**
  * What can be done with the animal in slot `index`, where the player stands
  * in `realm`. "Make active" is the engine's `select-lead`, so it is offered only
- * where that would be accepted (`whyNotFirst`): the animal can fight there
- * (out on the water, it swims), is not tired and does not lead there
- * already. Moving is
+ * where that would be accepted (`whyNotFirst`): the animal can go first
+ * from there (out on the water, it swims; on land a sea animal goes first in
+ * the water, `leadRealmOf`), is not tired and does not lead already
+ * everywhere it would. Moving is
  * within its card when the card holds others of its kind (the engine's
  * `reorder`), and the card itself when the animal is alone on it
  * (`move-species`), so it is greyed at the end it can't go past.
@@ -351,8 +352,8 @@ export function cardRows(
 /**
  * What can be done with the card of `speciesId`, where the player stands in
  * `realm`: go first (the engine's `lead-species`, offered while the species
- * can fight there, one of its animals stands and none of them leads there
- * already: `whyCardNotFirst`), move up or down among the cards
+ * can go first from there, one of its animals stands and none of them leads
+ * already everywhere it would: `whyCardNotFirst`), move up or down among the cards
  * (`move-species`), back.
  */
 export function bundleOptions(
