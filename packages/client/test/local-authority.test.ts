@@ -1,5 +1,6 @@
 import {
 	ATTACK_LEVELS,
+	CHARTS_BUDGET,
 	CHART_CELL,
 	CHART_RADIUS,
 	Chart,
@@ -4136,7 +4137,7 @@ describe('LocalAuthority: the map', () => {
 		let chart = Chart.none;
 		for (const e of s.events) {
 			if (e.type === 'welcome' || e.type === 'travelled') chart = Chart.decode(e.chart);
-			else if (e.type === 'charted') chart = chart.with(e.cells);
+			else if (e.type === 'charted') chart = e.whole ? Chart.decode(e.cells) : chart.with(e.cells);
 		}
 		return chart;
 	}
@@ -4217,6 +4218,32 @@ describe('LocalAuthority: the map', () => {
 		expect(pageChart(s).has(-2 - CHART_RADIUS, 6)).toBe(false);
 		doctorIntent(s, { type: 'leave' });
 		expect(pageChart(s).encode()).toEqual(savedChart(s).encode());
+	});
+
+	it("when the save's budget cuts the chart back, the page is told all of it and holds what the save holds", () => {
+		const s = session({ items: ['map'] });
+		const here = position(s);
+		// Long walks far from here, and round here, just under the budget: new ground passes it.
+		const far = Array.from({ length: 120 }, (_, i) =>
+			Array.from({ length: 600 }, (_, j) => ({ x: 5000 + i * 2000 + j, y: i * 700 + (j % 7) }))
+		).flat();
+		const full = Chart.none
+			.along(far)
+			.around(here)
+			.trimmedAround(here, CHARTS_BUDGET - 70, CHARTS_BUDGET - 70);
+		const game = {
+			...s.authority.snapshot(),
+			charts: [{ land: 'nordland', world: 1, cells: [...full.encode()] }]
+		};
+		const t: Session = { authority: new LocalAuthority(), events: [] };
+		t.authority.subscribe(rulesOf(t.events));
+		t.authority.start({ game });
+		expect(welcome(t).chart).toEqual([...full.encode()]);
+		wander(t, 11, 300);
+		expect(t.events.some((e) => e.type === 'charted' && e.whole)).toBe(true);
+		expect(pageChart(t).encode()).toEqual(savedChart(t).encode());
+		expect(savedChart(t).textLength).toBeLessThanOrEqual(CHARTS_BUDGET);
+		expect(showsAround(pageChart(t), position(t))).toBe(true);
 	});
 
 	it('a reload keeps the chart, and the welcome carries it whole', () => {

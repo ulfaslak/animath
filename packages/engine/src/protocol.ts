@@ -321,9 +321,11 @@ export type GameEvent =
 	 * move, a placing, a tile flown or a landing took them near cells not yet
 	 * charted, or they just bought the land's map. `cells` holds every chunk
 	 * that grew, each with its whole mask, in `Chart`'s text form: the chart
-	 * now is the one before `with(cells)`. Only with the land's map.
+	 * now is the one before `with(cells)`. With `whole`, the save's budget cut
+	 * the chart back round the player (`fitCharts`): `cells` is all of it,
+	 * and it replaces the one before. Only with the land's map.
 	 */
-	| { type: 'charted'; playerId: string; cells: string[] }
+	| { type: 'charted'; playerId: string; cells: string[]; whole?: true }
 	/**
 	 * The player was put on a tile without walking there: `go-to` put them
 	 * beside another player (`arrivalSpot`), facing `dir`, towards them. It can

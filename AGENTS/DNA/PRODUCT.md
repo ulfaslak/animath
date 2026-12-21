@@ -342,7 +342,7 @@ The human's words: "a map you can buy (in both worlds) … once you have it you 
 - **The chart.** While the kid owns the land's map, it charts the world round every tile they stand on, step by step, in the boat, on skis and sliding, tile by tile in the air, and wherever a trip puts them: every square of 4 × 4 tiles whose middle is within **24 tiles** (`CHART_RADIUS`) of them. Buying the map charts round where the kid stands at once. What the kid saw before owning the map stays fog: the map fills in from then on, never backwards. A chart only grows (but for the save's room, below).
 - **One chart per world.** Each world of each land has its own chart, kept when the kid travels away and back, flies to another land, or reloads. A trip to a world never visited shows only what its start charts.
 - **What it shows** is the world as it is now, wherever it is charted: the ground's colours, a felled tree or a broken rock as what it left, every druid's tent, and where the kid stands and faces. Never another player, an animal or a bird. In the corner, the 20 tiles round the kid (all of it always charted: the corner never shows fog where they stand); on M, all of the world charted.
-- **The save's room.** Every world's chart is saved with the game, at most **100 worlds** and about **60,000 characters** between them (a square is one bit, a 16 × 16 chunk four hex digits: a long walk in one world costs about 15 characters a chunk). Past that the charts of the worlds visited longest ago are forgotten first, then the far edges of the world the kid is in. A kid who walks a straight line for over an hour in one world might meet it; nobody else will.
+- **The save's room.** Every world's chart is saved with the game, at most **100 worlds** and **15,000 characters** between them (a square is one bit, a 16 × 16 chunk four hex digits, a row of chunks one entry: 4 to 6 characters a chunk of a land walked round, so 2,500 to 3,500 chunks, well over half a million tiles). That is what the 64 KiB a closing page may send leaves once everything else in a save is at its fullest. Past it the charts of the worlds left longest ago are forgotten first (a world left lately that does not fit goes, and every older one with it), then the far edges of the world the kid is in, cut back to a tenth under the budget. A kid who walks new ground for some forty minutes in one world, or a few minutes in each of many, meets it.
 
 ### Asking the druid
 
@@ -545,7 +545,7 @@ The human's words: "let's make some badges to celebrate that kids reach certain 
 | Great journeys | steps | steps | 100, 500, 1,000, 2,500, 5,000, 10,000, 25,000, 50,000, 100,000, 250,000 |
 | Healing body | visits | visits | 1, 5, 10, 25, 50, 100, 250, 500 |
 | Spreading out | worlds | worlds | 2, 3, 5, 10, 25, 50, 100 |
-| Tool users | tools | tools | 1, 3, 5, every tool (12) |
+| Tool users | tools | tools | 1, 3, 5, every tool (14) |
 | Forest workers | clearing | cleared | 1, 10, 50, 200 |
 | Playing together | matches | matches | 1, 5, 10, 25, 50, 100 |
 | Nature's calendar | days | days | 2, 7, 14, 30, 100, 365 |

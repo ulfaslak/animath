@@ -171,7 +171,9 @@ class GameView {
 				this.chart = Chart.decode(event.chart);
 				break;
 			case 'charted':
-				if (event.playerId === this.playerId) this.chart = this.chart.with(event.cells);
+				if (event.playerId !== this.playerId) break;
+				// Cut back to the save's budget: all of it, in place of the one before.
+				this.chart = event.whole ? Chart.decode(event.cells) : this.chart.with(event.cells);
 				break;
 			case 'unlocked-changed':
 				this.unlocked = event.unlocked;
