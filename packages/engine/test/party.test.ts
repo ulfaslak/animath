@@ -734,7 +734,7 @@ describe('applyPartyIntent: lead-species', () => {
 				const step = applyPartyIntent(party, { type: 'lead-species', speciesId }, 'explore');
 				const standing = bundle.animals.find((a) => a.hp > 0);
 				if (sea && standing && !leads) seen.add('sea');
-				if (leads) {
+				if (leads && lead) {
 					expectRejected(party, step, 'already-lead', { animalId: lead.id, speciesId });
 					seen.add('already');
 				} else if (!standing) {
