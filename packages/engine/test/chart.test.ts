@@ -1,0 +1,226 @@
+import { describe, expect, it } from 'vitest';
+import {
+	CHARTS_BUDGET,
+	CHART_CELL,
+	CHART_RADIUS,
+	CHUNK_SIZE,
+	Chart,
+	MAX_CHARTS,
+	Rng,
+	fitCharts,
+	isChartText,
+	swapCharts,
+	type ChartStay,
+	type GridPos
+} from '../src/index.js';
+
+/** A walk of `n` steps from `from`, each one tile up, down, left or right, drawn from `seed`. */
+function walk(seed: number, n: number, from: GridPos = { x: 0, y: 0 }): GridPos[] {
+	const rng = new Rng(seed);
+	const out: GridPos[] = [];
+	let { x, y } = from;
+	for (let i = 0; i < n; i++) {
+		const d = rng.int(0, 3);
+		if (d === 0) x++;
+		else if (d === 1) x--;
+		else if (d === 2) y++;
+		else y--;
+		out.push({ x, y });
+	}
+	return out;
+}
+
+/** The middle of the cell tile `(x, y)` is in. */
+function cellMiddle(x: number, y: number): GridPos {
+	const at = (v: number) => Math.floor(v / CHART_CELL) * CHART_CELL + (CHART_CELL - 1) / 2;
+	return { x: at(x), y: at(y) };
+}
+
+describe('the chart', () => {
+	it('charts exactly the cells whose middle is within reach of where the player stood, at every place of 25 walks', () => {
+		const bad: string[] = [];
+		for (let seed = 1; seed <= 25; seed++) {
+			const places = walk(seed, 60, { x: seed * 37 - 400, y: 200 - seed * 23 });
+			const chart = places.reduce((c, p) => c.around(p), Chart.none);
+			const box = chart.bounds()!;
+			for (let y = box.y0 - CHART_CELL; y <= box.y1 + CHART_CELL; y++) {
+				for (let x = box.x0 - CHART_CELL; x <= box.x1 + CHART_CELL; x++) {
+					const m = cellMiddle(x, y);
+					const want = places.some(
+						(p) => (m.x - p.x) ** 2 + (m.y - p.y) ** 2 <= CHART_RADIUS * CHART_RADIUS
+					);
+					if (chart.has(x, y) !== want) bad.push(`seed ${seed} at ${x},${y}`);
+				}
+			}
+		}
+		expect(bad.slice(0, 20)).toEqual([]);
+	});
+
+	it('only grows: a place charted stays charted, and charting a place again changes nothing', () => {
+		for (let seed = 1; seed <= 10; seed++) {
+			let chart = Chart.none;
+			for (const p of walk(seed, 80)) {
+				const next = chart.around(p);
+				for (const [key, mask] of chart.chunks) {
+					expect((next.chunks.get(key)! & mask) === mask, key).toBe(true);
+				}
+				expect(next.around(p)).toBe(next);
+				chart = next;
+			}
+		}
+	});
+
+	it('charts every tile within the round map of where the player stands, so the corner never shows fog', () => {
+		const chart = Chart.none.around({ x: 5, y: -7 });
+		// The round map shows a disc of CHART_RADIUS tiles less the width of a cell's half-diagonal.
+		const sure = CHART_RADIUS - CHART_CELL;
+		for (let dy = -sure; dy <= sure; dy++) {
+			for (let dx = -sure; dx <= sure; dx++) {
+				if (dx * dx + dy * dy > sure * sure) continue;
+				expect(chart.has(5 + dx, -7 + dy), `${dx},${dy}`).toBe(true);
+			}
+		}
+		expect(chart.has(5 + CHART_RADIUS + CHART_CELL, -7)).toBe(false);
+	});
+
+	it('reads back from its text exactly, which is the same for the same cells however they were charted', () => {
+		for (let seed = 1; seed <= 25; seed++) {
+			const places = walk(seed, 50, { x: -seed * 100, y: seed * 50 });
+			const one = places.reduce((c, p) => c.around(p), Chart.none);
+			const all = Chart.none.along([...places].reverse());
+			expect(all.encode()).toEqual(one.encode());
+			expect(isChartText(one.encode())).toBe(true);
+			const back = Chart.decode(one.encode());
+			expect(back.encode()).toEqual(one.encode());
+			expect([...back.chunks]).toEqual(expect.arrayContaining([...one.chunks]));
+		}
+	});
+
+	it('tells what grew, so a page that hears it has the same chart', () => {
+		for (let seed = 1; seed <= 10; seed++) {
+			let chart = Chart.none;
+			let heard = Chart.none;
+			for (const p of walk(seed, 100)) {
+				const next = chart.around(p);
+				heard = heard.with(next.since(chart));
+				chart = next;
+				expect(heard.encode()).toEqual(chart.encode());
+			}
+		}
+	});
+
+	it('takes only well-formed text: a chunk once, a mask of four hex digits that charts something', () => {
+		expect(isChartText([])).toBe(true);
+		expect(isChartText(['0,0:ffff', '-3,12:0001'])).toBe(true);
+		expect(isChartText(['0,0:0000'])).toBe(false);
+		expect(isChartText(['0,0:fff'])).toBe(false);
+		expect(isChartText(['0,0:FFFF'])).toBe(false);
+		expect(isChartText(['0,0:0001', '0,0:0002'])).toBe(false);
+		expect(isChartText(['0,-0:0001', '0,0:0002'])).toBe(false);
+		expect(isChartText(['1e3,0:0001'])).toBe(false);
+		expect(isChartText(['999999999999999,0:0001'])).toBe(false);
+		expect(isChartText('0,0:0001')).toBe(false);
+		expect(() => Chart.decode(['nope'])).toThrow();
+		// A place too far out for a save charts nothing there.
+		const far = Number.MAX_SAFE_INTEGER - 3;
+		expect(
+			Chart.none
+				.around({ x: far, y: 0 })
+				.encode()
+				.every((e) => isChartText([e]))
+		).toBe(true);
+	});
+
+	it('knows the box of what it holds, in whole cells', () => {
+		expect(Chart.none.bounds()).toBeNull();
+		const chart = Chart.none.around({ x: 0, y: 0 });
+		const box = chart.bounds()!;
+		const mod = (v: number) => ((v % CHART_CELL) + CHART_CELL) % CHART_CELL;
+		for (const v of [box.x0, box.y0]) expect(mod(v)).toBe(0);
+		for (const v of [box.x1, box.y1]) expect(mod(v + 1)).toBe(0);
+		expect(box.x0).toBeLessThanOrEqual(-CHART_RADIUS + CHART_CELL);
+		expect(box.x1).toBeGreaterThanOrEqual(CHART_RADIUS - CHART_CELL);
+		expect(box.x1 - box.x0).toBeLessThanOrEqual(2 * CHART_RADIUS + CHART_CELL);
+	});
+});
+
+describe('the charts of every world', () => {
+	/** A chart of `chunks` whole chunks in a row from `cx`, read from its text (the cheap way). */
+	const wide = (chunks: number, cx = 0): Chart =>
+		Chart.decode(Array.from({ length: chunks }, (_, i) => `${cx + i},0:ffff`));
+	const stay = (land: string, world: number, chart: Chart): ChartStay => ({
+		land,
+		world,
+		cells: [...chart.encode()]
+	});
+
+	it('keeps them all within the budget, the world the player is in whole first, then the latest left', () => {
+		const others = Array.from({ length: 30 }, (_, i) => stay('nordland', i + 2, wide(200)));
+		const here = wide(300);
+		const fitted = fitCharts(
+			{ land: 'nordland', world: 1, chart: here, near: { x: 0, y: 0 } },
+			others
+		);
+		expect(fitted.chart).toBe(here);
+		const length = JSON.stringify([stay('nordland', 1, here), ...fitted.others]).length;
+		expect(length).toBeLessThanOrEqual(CHARTS_BUDGET);
+		// The worlds kept are the ones left most recently, in order.
+		expect(fitted.others).toEqual(others.slice(0, fitted.others.length));
+		expect(fitted.others.length).toBeGreaterThan(5);
+	});
+
+	it('cuts the world the player is in back round them when it alone outgrows the budget', () => {
+		const huge = wide(6000, -3000);
+		const fitted = fitCharts({ land: 'arctic', world: 9, chart: huge, near: { x: 0, y: 0 } }, [
+			stay('arctic', 2, wide(2))
+		]);
+		expect(fitted.chart.textLength).toBeLessThanOrEqual(CHARTS_BUDGET);
+		expect(fitted.chart.has(0, 0)).toBe(true);
+		expect(fitted.chart.has(-3000 * CHUNK_SIZE, 0)).toBe(false);
+		expect(fitted.others).toEqual([]);
+	});
+
+	it('keeps at most MAX_CHARTS worlds, and the same list when everything fits', () => {
+		const others = Array.from({ length: MAX_CHARTS + 20 }, (_, i) =>
+			stay('nordland', i + 2, wide(1))
+		);
+		const fitted = fitCharts(
+			{ land: 'nordland', world: 1, chart: wide(1), near: { x: 0, y: 0 } },
+			others
+		);
+		expect(fitted.others).toHaveLength(MAX_CHARTS - 1);
+		const few = others.slice(0, 3);
+		expect(
+			fitCharts({ land: 'nordland', world: 1, chart: Chart.none, near: { x: 0, y: 0 } }, few).others
+		).toBe(few);
+	});
+
+	it('swaps the chart left for the chart of the world reached, by land and world, and never loses either', () => {
+		const nordland1 = wide(2);
+		const arctic1 = wide(3, 10);
+		const nordland7 = wide(1, -5);
+		const others = [stay('arctic', 1, arctic1), stay('nordland', 7, nordland7)];
+		const there = swapCharts(
+			{ land: 'nordland', world: 1, chart: nordland1 },
+			{ land: 'arctic', world: 1 },
+			others
+		);
+		expect(there.chart.encode()).toEqual(arctic1.encode());
+		expect(there.others).toEqual([stay('nordland', 1, nordland1), stay('nordland', 7, nordland7)]);
+		const back = swapCharts(
+			{ land: 'arctic', world: 1, chart: there.chart },
+			{ land: 'nordland', world: 1 },
+			there.others
+		);
+		expect(back.chart.encode()).toEqual(nordland1.encode());
+		expect(back.others).toEqual([stay('arctic', 1, arctic1), stay('nordland', 7, nordland7)]);
+		// A first visit charts nothing yet, and an empty chart left behind is not kept.
+		const fresh = swapCharts(
+			{ land: 'nordland', world: 1, chart: Chart.none },
+			{ land: 'nordland', world: 42 },
+			[]
+		);
+		expect(fresh.chart.empty).toBe(true);
+		expect(fresh.others).toEqual([]);
+	});
+});

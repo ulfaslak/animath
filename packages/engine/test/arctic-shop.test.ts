@@ -169,6 +169,7 @@ describe("The Arctic's druid", () => {
 		expect(visit.shop).toEqual([
 			'arctic-axe',
 			'ice-pick',
+			'map',
 			'fishing-rod',
 			'skis',
 			'boat',

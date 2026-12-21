@@ -586,7 +586,8 @@ describe('the shop', () => {
 			'ice-pick',
 			'fishing-rod',
 			'skis',
-			'sled'
+			'sled',
+			'map'
 		]);
 		for (const land of LANDS) {
 			const prices = Object.values(land.shop);
@@ -600,6 +601,7 @@ describe('the shop', () => {
 		expect(getLand('nordland').shop).toEqual({
 			axe: 8,
 			pickaxe: 13,
+			map: 13,
 			boat: 21,
 			glider: 34,
 			harness: 34
@@ -608,12 +610,15 @@ describe('the shop', () => {
 		expect(getLand('arctic').shop).toEqual({
 			'arctic-axe': 8,
 			'ice-pick': 13,
+			map: 13,
 			'fishing-rod': 21,
 			skis: 34,
 			boat: 55,
 			glider: 89,
 			sled: 89
 		});
+		// Every land sells a map of itself, whatever else its druid has (`LandSpec.shop`).
+		for (const land of LANDS) expect(shopFor(land.id), land.id).toContain('map');
 		// An item a land does not sell costs what it does where it is sold (the `?shop` look).
 		expect(priceIn('arctic', 'harness')).toBe(34);
 		expect(priceIn('nordland', 'ice-pick')).toBe(13);
@@ -627,7 +632,8 @@ describe('the shop', () => {
 		// sails: water is passable with it; the glider flies (`world/flight.ts`); the
 		// harness rides a big lead (`canRide`, drawn by the client's follower). The arctic
 		// axe and the ice pick clear spruces and ice blocks. The fishing rod fishes, on sale
-		// since #192's third wave gave the holes animals to hook (`arctic-shop.test.ts`).
+		// since #192's third wave gave the holes animals to hook (`arctic-shop.test.ts`). The
+		// map charts what the kid sees, shown in the corner and on the map page (`chart.test.ts`).
 		expect(itemsForSale()).toEqual([
 			'axe',
 			'pickaxe',
@@ -638,12 +644,14 @@ describe('the shop', () => {
 			'ice-pick',
 			'fishing-rod',
 			'skis',
-			'sled'
+			'sled',
+			'map'
 		]);
-		expect(shopFor('nordland')).toEqual(['axe', 'pickaxe', 'boat', 'glider', 'harness']);
+		expect(shopFor('nordland')).toEqual(['axe', 'pickaxe', 'map', 'boat', 'glider', 'harness']);
 		expect(shopFor('arctic')).toEqual([
 			'arctic-axe',
 			'ice-pick',
+			'map',
 			'fishing-rod',
 			'skis',
 			'boat',

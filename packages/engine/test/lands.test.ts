@@ -72,7 +72,7 @@ describe('the land registry', () => {
 		expect(nordland.species).toEqual(ANIMALS.slice(0, 50).map((a) => a.id));
 		expect(nordland.species).toHaveLength(50);
 		expect(nordland.starters).toEqual(STARTERS);
-		expect(shopFor('nordland')).toEqual(['axe', 'pickaxe', 'boat', 'glider', 'harness']);
+		expect(shopFor('nordland')).toEqual(['axe', 'pickaxe', 'map', 'boat', 'glider', 'harness']);
 		expect(nordland.currency).toBe('tokens');
 		expect(nordland.look).toBe('bare');
 	});

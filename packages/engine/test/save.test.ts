@@ -1135,7 +1135,8 @@ describe('newGame and restoreGame', () => {
 			tally: { catches: 0, wins: 0, matches: 0, cleared: 0, days: 0 },
 			doors: [],
 			skins: [],
-			outfit: {}
+			outfit: {},
+			charts: []
 		});
 		expect(newGame(1, testStarter(), 'Nini').name).toBe('Nini');
 		expect(newGame(1, testStarter()).pos).toEqual({ x: -2, y: 6 });

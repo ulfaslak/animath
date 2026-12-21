@@ -311,9 +311,7 @@ export function fitCharts(
 	const chart = place.chart.trimmedAround(place.near, CHARTS_BUDGET - 64);
 	let room =
 		CHARTS_BUDGET -
-		(chart.empty
-			? 0
-			: stayLength({ land: place.land, world: place.world, cells: chart.encode() }));
+		(chart.empty ? 0 : stayLength({ land: place.land, world: place.world, cells: chart.encode() }));
 	const kept: ChartStay[] = [];
 	for (const stay of others) {
 		if (stay.land === place.land && stay.world === place.world) continue;
@@ -339,7 +337,9 @@ export function swapCharts(
 ): { chart: Chart; others: ChartStay[] } {
 	const there = others.find((s) => s.land === to.land && s.world === to.world);
 	const rest = others.filter(
-		(s) => !(s.land === to.land && s.world === to.world) && !(s.land === from.land && s.world === from.world)
+		(s) =>
+			!(s.land === to.land && s.world === to.world) &&
+			!(s.land === from.land && s.world === from.world)
 	);
 	const left: ChartStay[] = from.chart.empty
 		? []
