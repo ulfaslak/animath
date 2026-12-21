@@ -25,10 +25,14 @@ import { CHUNK_SIZE, type GridPos } from './types.js';
 export const CHART_CELL = 4;
 
 /**
- * How far round the player the map charts, in tiles: as far as the round map
- * in the corner shows, so it never shows fog round where the player stands.
+ * How far round the player the map charts, in tiles. The round map in the
+ * corner shows `CHART_RADIUS - CHART_CELL` tiles round them, a little more
+ * than the screen does, and all of that is always charted (a cell is charted
+ * when its middle is near enough, and a cell's middle is never further than
+ * `CHART_CELL` from any of its tiles): it never shows fog round where the
+ * player stands.
  */
-export const CHART_RADIUS = 16;
+export const CHART_RADIUS = 24;
 
 /** Cells along a side of a chunk. */
 const CELLS = CHUNK_SIZE / CHART_CELL;

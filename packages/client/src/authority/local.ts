@@ -608,7 +608,9 @@ export class LocalAuthority implements Authority {
 	 * map is bought), while this land's map is owned. What grew is told
 	 * (`charted`) unless `tell` is false (the `welcome` or `travelled` about
 	 * to be sent carries the whole chart), and every chart stays within the
-	 * save's budget (`fitCharts`).
+	 * save's budget (`fitCharts`). When that budget trims this world's chart,
+	 * the trim is not told: the page keeps showing the far edges it already
+	 * had until its next `welcome` or `travelled`, which is harmless.
 	 */
 	private chartAlong(places: readonly GridPos[], tell = true): void {
 		const before = this.chart;

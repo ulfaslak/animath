@@ -1,5 +1,8 @@
 import {
 	ATTACK_LEVELS,
+	CHART_CELL,
+	CHART_RADIUS,
+	Chart,
 	recordParty,
 	tellSpecies,
 	type AnimalBook,
@@ -1270,6 +1273,7 @@ describe('LocalAuthority: the doctor', () => {
 				'arctic-axe',
 				'pickaxe',
 				'ice-pick',
+				'map',
 				'boat',
 				'fishing-rod',
 				'glider',
@@ -1344,7 +1348,7 @@ describe('LocalAuthority: the doctor', () => {
 		expect(visit(s).shop).toEqual(shopFor('nordland'));
 		// Every tool does its job now (the axe and the pickaxe clear, the boat sails, the
 		// glider flies); anything not on sale can't be bought.
-		expect(visit(s).shop).toEqual(['axe', 'pickaxe', 'boat', 'glider', 'harness']);
+		expect(visit(s).shop).toEqual(['axe', 'pickaxe', 'map', 'boat', 'glider', 'harness']);
 		for (const itemId of ITEM_IDS.filter((id) => !shopFor('nordland').includes(id))) {
 			doctorIntent(s, { type: 'buy', itemId });
 			expect(s.events.at(-1)).toMatchObject({
@@ -2124,7 +2128,8 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: spawnPoint(worldSeed(42)),
 				facing: 'down',
 				edits: [],
-				firstVisit: true
+				firstVisit: true,
+				chart: []
 			}
 		]);
 		const after = s.authority.snapshot();
@@ -2189,7 +2194,8 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: tree.stand,
 				facing: tree.facing,
 				edits: cleared,
-				firstVisit: false
+				firstVisit: false,
+				chart: []
 			}
 		]);
 		// Where the tree stood is ground in World 1 again, and World 7 is remembered.
@@ -4109,5 +4115,157 @@ describe('LocalAuthority: skins', () => {
 		authority.subscribe(rulesOf(events));
 		authority.dispatch({ type: 'wear', slot: 'hat', skin: 'crown' });
 		expect(events).toEqual([]);
+	});
+});
+
+describe('LocalAuthority: the map', () => {
+	/** A save round trip, as a reload does it. */
+	function reload(s: Session, options?: LocalAuthorityOptions): Session {
+		const doc = saveDocument(s.authority.snapshot(), { lineage: 't', seq: 1 });
+		const read = readSave(JSON.parse(JSON.stringify(doc)));
+		if (!read.ok) throw new Error(read.error);
+		const authority = new LocalAuthority(options);
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start({ game: restoreGame(read.save, mint) });
+		return { authority, events };
+	}
+
+	/** The chart as the page holds it: the last `welcome`'s or trip's, grown by every `charted` since. */
+	function pageChart(s: Session): Chart {
+		let chart = Chart.none;
+		for (const e of s.events) {
+			if (e.type === 'welcome' || e.type === 'travelled') chart = Chart.decode(e.chart);
+			else if (e.type === 'charted') chart = chart.with(e.cells);
+		}
+		return chart;
+	}
+
+	/** This world's chart as the save holds it. */
+	function savedChart(s: Session): Chart {
+		const game = s.authority.snapshot();
+		const stay = game.charts.find((c) => c.land === game.land && c.world === game.world);
+		return stay ? Chart.decode(stay.cells) : Chart.none;
+	}
+
+	/** The round map's reach round `pos` is all charted: the corner shows no fog there. */
+	function showsAround(chart: Chart, pos: GridPos): boolean {
+		const r = CHART_RADIUS - CHART_CELL;
+		for (let dy = -r; dy <= r; dy++) {
+			for (let dx = -r; dx <= r; dx++) {
+				if (dx * dx + dy * dy <= r * r && !chart.has(pos.x + dx, pos.y + dy)) return false;
+			}
+		}
+		return true;
+	}
+
+	/** `steps` moves in random directions, running from every battle, and every tile stood on. */
+	function wander(s: Session, seed: number, steps: number): GridPos[] {
+		const rng = new Rng(seed);
+		const dirs: Direction[] = ['up', 'down', 'left', 'right'];
+		const stood = [position(s)];
+		for (let n = 0; n < steps; n++) {
+			const from = s.events.length;
+			move(s, rng.pick(dirs));
+			stood.push(position(s));
+			if (s.events.slice(from).some((e) => e.type === 'battle-started')) runAway(s.authority);
+		}
+		return stood;
+	}
+
+	it('charts nothing without the map: nothing is told and nothing is saved', () => {
+		const s = session({ tokens: 30 });
+		wander(s, 1, 60);
+		expect(welcome(s).chart).toEqual([]);
+		expect(s.events.some((e) => e.type === 'charted')).toBe(false);
+		expect(s.authority.snapshot().charts).toEqual([]);
+	});
+
+	it('with the map, charts round every tile the kid stands on, and the page hears exactly what the save keeps', () => {
+		const failures: string[] = [];
+		for (let seed = 1; seed <= 6; seed++) {
+			const s = session({ items: ['map'] });
+			if (!showsAround(Chart.decode(welcome(s).chart), position(s)))
+				failures.push(`${seed}: spawn`);
+			const stood = wander(s, seed, 150);
+			const page = pageChart(s);
+			for (const pos of stood) {
+				if (!showsAround(page, pos)) failures.push(`${seed}: fog round ${pos.x},${pos.y}`);
+			}
+			if (page.encode().join() !== savedChart(s).encode().join())
+				failures.push(`${seed}: page ≠ save`);
+			// A `charted` tells something new each time, never nothing.
+			for (const e of s.events) {
+				if (e.type === 'charted' && e.cells.length === 0) failures.push(`${seed}: empty charted`);
+			}
+		}
+		expect(failures).toEqual([]);
+	});
+
+	it('the map just bought charts round the druid at once, and only from then on', () => {
+		const s = session({ tokens: 30 });
+		walkToTent(s);
+		s.authority.dispatch({ type: 'interact' });
+		doctorIntent(s, { type: 'buy', itemId: 'map' });
+		answerDoctor(s, true);
+		const bought = lastIndexOf(s, 'belongings-changed');
+		expect(s.events[bought]).toMatchObject({ tokens: 17, items: ['map'] });
+		const told = s.events[bought + 1];
+		expect(told?.type).toBe('charted');
+		// Where the kid stands now is charted; the spawn, seven tiles back, only as far as reaches from here.
+		expect(showsAround(pageChart(s), position(s))).toBe(true);
+		expect(pageChart(s).has(-2 - CHART_RADIUS, 6)).toBe(false);
+		doctorIntent(s, { type: 'leave' });
+		expect(pageChart(s).encode()).toEqual(savedChart(s).encode());
+	});
+
+	it('a reload keeps the chart, and the welcome carries it whole', () => {
+		const s = session({ items: ['map'] });
+		wander(s, 7, 120);
+		const before = savedChart(s).encode();
+		expect(before.length).toBeGreaterThan(0);
+		const t = reload(s);
+		expect(welcome(t).chart).toEqual([...before]);
+		expect(t.events.some((e) => e.type === 'charted')).toBe(false);
+	});
+
+	it('each world keeps its own chart: a trip starts the new one fresh, and going back brings the old one back', () => {
+		const s = session({ items: ['map'] });
+		wander(s, 3, 80);
+		const worldOne = savedChart(s).encode();
+		s.authority.dispatch({ type: 'travel', world: 42 });
+		const there = s.events.at(lastIndexOf(s, 'travelled'));
+		if (there?.type !== 'travelled') throw new Error('no trip');
+		// The map goes along (items are the land's), so World 42 is charted round its spawn only.
+		const fresh = Chart.decode(there.chart);
+		expect(showsAround(fresh, there.pos)).toBe(true);
+		expect(fresh.encode()).toEqual(Chart.none.around(there.pos).encode());
+		expect(s.authority.snapshot().charts).toContainEqual({
+			land: 'nordland',
+			world: 1,
+			cells: [...worldOne]
+		});
+		wander(s, 4, 40);
+		s.authority.dispatch({ type: 'travel', world: 1 });
+		const back = s.events.at(lastIndexOf(s, 'travelled'));
+		if (back?.type !== 'travelled') throw new Error('no trip back');
+		// World 1 as it was, and as much more as standing where the kid comes back to charts.
+		expect(Chart.decode(back.chart).since(Chart.decode(worldOne))).toEqual([]);
+		expect(Chart.decode(worldOne).since(Chart.decode(back.chart))).toEqual([]);
+		expect(s.authority.snapshot().charts.map((c) => c.world)).toEqual([1, 42]);
+	});
+
+	it("a land's map charts only that land: Nordland's map shows nothing of The Arctic", () => {
+		const s = session({ lands: true, tokens: 30, items: ['map'] });
+		walkToTent(s);
+		s.authority.dispatch({ type: 'interact' });
+		doctorIntent(s, { type: 'fly', land: 'arctic' });
+		answerDoctor(s, true);
+		const trip = s.events.at(lastIndexOf(s, 'travelled'));
+		expect(trip).toMatchObject({ type: 'travelled', land: 'arctic', chart: [] });
+		expect(s.events.slice(lastIndexOf(s, 'travelled')).some((e) => e.type === 'charted')).toBe(
+			false
+		);
+		expect(s.authority.snapshot().charts).toMatchObject([{ land: 'nordland', world: 1 }]);
 	});
 });

@@ -1803,7 +1803,7 @@ items:
     name: Kort
     the: kortet
     your: dit kort
-    use: Viser hvor du er, og alle de steder du har været.
+    use: Viser hvor du er og alle de steder du har været.
 
 currency:
   tokens:
@@ -3753,5 +3753,5 @@ ideas:
 map:
   title: Kort
   where: '{land} · Verden {world}'
-  caption: Dit kort bliver fyldt ud, alle de steder du kommer hen.
+  caption: Dit kort tegner sig selv alle de steder du kommer hen.
   open: Åbn kortet
