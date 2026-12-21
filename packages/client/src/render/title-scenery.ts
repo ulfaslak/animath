@@ -45,7 +45,7 @@ export interface TitleView3D {
 	 * The menu's world: the trainer at `pos` in world `seed` (as `edits` leave
 	 * it, the tiles the saved game cleared), facing `facing`, `species` round
 	 * it, and the boat on their back, or under them out on the water, when the
-	 * game has one.
+	 * game has one, the trainer in the skins it wears (`outfit`).
 	 */
 	showWorld(
 		seed: number,
@@ -53,7 +53,8 @@ export interface TitleView3D {
 		facing: Direction,
 		species: readonly string[],
 		edits?: WorldEdits,
-		boat?: boolean
+		boat?: boolean,
+		outfit?: Outfit
 	): void;
 	/** The starter stage, these species in a row, the first lit; snowy for a snowy land's (#191). */
 	showStarters(species: readonly string[], snowy?: boolean): void;

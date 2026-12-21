@@ -15,11 +15,14 @@ import {
 	type Busy,
 	type Direction,
 	type GridPos,
+	type Outfit,
 	type PeerMessage
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
 import { animateIdle, animateWalk, buildPlayerMesh, disposeFigure } from './animals';
+import { release } from './merge';
+import { outfitKey, tagHeight } from './skins';
 import { BOAT_SWING_SECONDS, buildBoatMesh, disposeBoat, poseBoat, standAstern } from './boat';
 import { doubleHop, smoothstep } from './ease';
 import { Follower, type FigureHost } from './follower';
@@ -101,8 +104,6 @@ const CATCH_UP = 2;
 const MAX_BEHIND = 8;
 /** How near the middle of the screen a player must turn up for it to be a poof: on screen. */
 const POOF_NEAR = 12;
-/** How high over a trainer's feet their name sits: just over the cap. */
-const HEAD_HEIGHT = 0.95;
 /** Seconds after the player turns up somewhere during which the others there come without a poof. */
 export const HUSH_SECONDS = 2;
 /** How far from the middle of a shared tile each of a crowd stands (tiles), and how quickly they step there. */
@@ -143,8 +144,12 @@ interface Other {
 	readonly name: string;
 	readonly look: TrainerLook;
 	readonly figure: THREE.Group;
+	/** The skins they wear, as they last said (`look`), by `outfitKey`: what their figure is drawn in. */
+	worn: string;
 	/** The trainer's own materials (copies of the shared ones), faded together. */
-	readonly materials: THREE.Material[];
+	materials: THREE.Material[];
+	/** How high over their feet their name sits: over the cap, or over a taller hat (`tagHeight`). */
+	tagHeight: number;
 	boat: THREE.Group | null;
 	boatMaterials: THREE.Material[];
 	/** Their glider, built the first time they fly in view, with its own materials to fade. */
@@ -279,6 +284,7 @@ export class OtherPlayers {
 		other.busy = peer.busy;
 		other.lead = peer.lead;
 		other.items = itemsOf(peer);
+		if (outfitKey(peer.look) !== other.worn) this.dressOther(other, peer.look ?? {});
 		if (peer.skis && !other.skis) this.addSkis(other);
 		// Turned where they stand (a bump, a word with the druid): their lead turns with them.
 		if (peer.facing !== other.facing && other.queue.length === 0 && other.progress >= 1) {
@@ -626,7 +632,8 @@ export class OtherPlayers {
 	 */
 	heads(): Head[] {
 		return [...this.others.values()].map((other) => {
-			const over = HEAD_HEIGHT + (WING_TOP + 0.12 - HEAD_HEIGHT) * smoothstep(other.lift);
+			const ground = other.tagHeight;
+			const over = ground + (Math.max(WING_TOP + 0.12, ground) - ground) * smoothstep(other.lift);
 			return {
 				pid: other.pid,
 				name: other.name,
@@ -647,8 +654,9 @@ export class OtherPlayers {
 
 	private create(peer: PeerMessage): Other {
 		// In The Arctic everyone wears the warm hat, in the colour of their own cap.
+		// In their skins too: a hat in the cap's place, a shirt in the shirt's.
 		const look = { ...trainerLook(peer.name), warm: this.warm };
-		const figure = buildPlayerMesh(look);
+		const figure = buildPlayerMesh({ ...look, outfit: peer.look });
 		figure.name = `other:${peer.pid}`;
 		figure.userData.idlePhase = (hashString(peer.pid) % 628) / 100;
 		const materials = ownMaterials(figure);
@@ -661,7 +669,9 @@ export class OtherPlayers {
 			name: peer.name,
 			look,
 			figure,
+			worn: outfitKey(peer.look),
 			materials,
+			tagHeight: tagHeight(peer.look),
 			boat: null,
 			boatMaterials: [],
 			glider: null,
@@ -763,6 +773,28 @@ export class OtherPlayers {
 	private addSkis(other: Other): void {
 		other.skis = new Skis();
 		other.figure.add(other.skis.group);
+	}
+
+	/**
+	 * They put a skin on or took one off: their figure, drawn again in what
+	 * they wear now, takes the old one's place (a figure is one mesh), its
+	 * own materials faded as theirs were. What they carry stays on them.
+	 */
+	private dressOther(other: Other, outfit: Outfit): void {
+		const rig = other.figure.children[0];
+		const dressed = buildPlayerMesh({ ...other.look, outfit }).children[0];
+		if (!rig || !dressed) return;
+		other.worn = outfitKey(outfit);
+		other.figure.remove(rig);
+		release(rig);
+		for (const material of other.materials) material.dispose();
+		other.figure.add(dressed);
+		// The rig is the figure's first child: the walk and the breath read it there.
+		other.figure.children.splice(other.figure.children.indexOf(dressed), 1);
+		other.figure.children.unshift(dressed);
+		other.materials = ownMaterials(dressed);
+		other.tagHeight = tagHeight(outfit);
+		this.fade(other, true);
 	}
 
 	private setBoat(other: Other, owns: boolean): void {

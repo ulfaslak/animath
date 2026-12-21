@@ -151,6 +151,7 @@ describe('the explore message line', () => {
 				book: EMPTY_BOOK,
 				today: null,
 				doors: [],
+				skins: [],
 				phase: { kind: 'ended' as const }
 			});
 			hud.apply({ type: 'doctor-visit-started', visit: 1, state: state(before) });
@@ -209,7 +210,9 @@ describe('the explore message line', () => {
 			edits: [],
 			badges: [],
 			counts: {},
-			found: 0
+			found: 0,
+			skins: [],
+			outfit: {}
 		});
 		hud.apply({
 			type: 'doctor-visit-ended',
@@ -226,6 +229,7 @@ describe('the explore message line', () => {
 				book: EMPTY_BOOK,
 				today: null,
 				doors: [],
+				skins: [],
 				phase: { kind: 'ended' }
 			}
 		});
@@ -362,7 +366,9 @@ describe('the explore message line', () => {
 			edits: [],
 			badges: [],
 			counts: {},
-			found: 0
+			found: 0,
+			skins: [],
+			outfit: {}
 		});
 		expect(hud.hint).toBe(t('explore.controls'));
 		game.apply({ type: 'player-blocked', playerId: 'p', dir: 'down' });
@@ -396,7 +402,9 @@ describe('the explore message line', () => {
 			edits: [],
 			badges: [],
 			counts: {},
-			found: 0
+			found: 0,
+			skins: [],
+			outfit: {}
 		});
 		expect(hud.hint).toBe(t('explore.talkPrompt'));
 	});

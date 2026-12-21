@@ -3,6 +3,7 @@ import {
 	FIRST_LAND,
 	bearingVector,
 	isWireCoord,
+	readOutfit,
 	leadIndex,
 	type AnimalInstance,
 	type Authority,
@@ -543,6 +544,8 @@ export class PresenceController {
 			...(game.items.includes('harness') ? { harness: true as const } : {}),
 			...(game.items.includes('skis') ? { skis: true as const } : {}),
 			...(game.items.includes('sled') ? { sled: true as const } : {}),
+			// What the trainer wears, so the others see it on them: only what this build draws.
+			...(Object.keys(readOutfit(game.outfit)).length > 0 ? { look: readOutfit(game.outfit) } : {}),
 			busy: this.busyNow()
 		};
 	}

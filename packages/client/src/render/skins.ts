@@ -717,6 +717,33 @@ export function outfitKey(outfit: Outfit | undefined): string {
 	return Object.values(worn).join('+');
 }
 
+/** How high over a trainer's feet their name sits in the cap: just over it. */
+export const HEAD_HEIGHT = 0.95;
+/** Room between the top of a hat and the name over it. */
+const TAG_ROOM = 0.12;
+const tops = new Map<string, number>();
+
+/**
+ * How high over a trainer's feet their name sits in `outfit`: over the cap
+ * (`HEAD_HEIGHT`), or over a taller hat or a balloon, so the name never
+ * hides what they wear.
+ */
+export function tagHeight(outfit: Outfit | undefined): number {
+	const key = outfitKey(outfit);
+	let top = tops.get(key);
+	if (top === undefined) {
+		const box = new THREE.Box3();
+		for (const part of outfitParts(outfit).body) {
+			part.updateMatrixWorld(true);
+			box.expandByObject(part);
+			part.geometry.dispose();
+		}
+		top = box.isEmpty() ? 0 : box.max.y;
+		tops.set(key, top);
+	}
+	return Math.max(HEAD_HEIGHT, top + TAG_ROOM);
+}
+
 /** Every skin's id this build draws, for tests: the engine's library. */
 export const DRAWN_SKINS: readonly string[] = SKIN_IDS.filter(hasLook);
 
