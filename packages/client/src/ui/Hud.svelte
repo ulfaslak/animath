@@ -524,12 +524,12 @@
 <!-- The player's tokens, the puzzles they have solved and the badges they have earned, the tools
      they own, and the world they are in. -->
 <!-- With `?debug` the position and the cues have the corner; these go under them. -->
-<!-- This land's map, once the kid owns it: the round map in the very corner, the rest on its left. -->
+<!-- This land's map, once the kid owns it: the round map in the very corner, the rest under it. -->
 {#if game.hasMap}<MiniMap />{/if}
 <div
 	class="belongings"
 	class:below-debug={flags.debug}
-	class:beside-map={game.hasMap}
+	class:under-map={game.hasMap}
 	data-keep-clear
 >
 	<!-- Two rows on a phone held sideways (`.counts`, `.kit`); on a taller screen one column. -->
@@ -873,12 +873,34 @@
 		top: calc(100px + var(--safe-top));
 	}
 	/*
-	 * The round map (`MiniMap`, 140 px with its rim) has the very corner; the column stands on
-	 * its left. A phone held sideways has no round map (no room): the corner stays as it was.
+	 * The round map (`MiniMap`, 140 px with its rim) has the very corner; the column stands
+	 * under it, 10 px down, on the same right edge. There the tools are pictures, side by
+	 * side, one row, as on a phone (The Arctic's eight 300 px wide): a column of them, or
+	 * two rows, would reach the light bulb over Fly at 1280×720. A phone held sideways has
+	 * no round map (no room): the corner stays as it was.
 	 */
 	@media (min-height: 561px) {
-		.belongings.beside-map {
-			right: calc(16px + 140px + 10px + var(--safe-right));
+		.belongings.under-map {
+			top: calc(16px + 140px + 10px + var(--safe-top));
+		}
+		.belongings.under-map.below-debug {
+			top: calc(100px + 140px + 10px + var(--safe-top));
+		}
+		.under-map .tools {
+			flex-direction: row;
+			gap: 4px;
+		}
+		.under-map .tool {
+			padding: 3px 5px;
+		}
+		/* The name is still there for a screen reader, only not drawn (as on a phone). */
+		.under-map .tool-name {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
 		}
 	}
 	/* The map's chip opens the whole map: like the badges' pill, a finger's 48 px presses it. */
