@@ -884,6 +884,8 @@
 	/* The map's chip opens the whole map: like the badges' pill, a finger's 48 px presses it. */
 	.map-chip {
 		position: relative;
+		/* Over the badges' pill's reach, which runs up over the tools' row on a phone. */
+		z-index: 1;
 		pointer-events: auto;
 		cursor: pointer;
 	}

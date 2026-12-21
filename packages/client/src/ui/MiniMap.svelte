@@ -8,6 +8,7 @@
 	 */
 	import { CHART_CELL, CHART_RADIUS } from '@mathgame/engine';
 	import { t } from '../copy';
+	import { flags } from '../flags';
 	import { MAP_KEY, unfocusable } from '../input/press';
 	import { drawMap, mapPictures } from '../map/paint';
 	import { game } from '../state/game.svelte';
@@ -63,6 +64,7 @@
 <button
 	type="button"
 	class="minimap"
+	class:below-debug={flags.debug}
 	data-press={MAP_KEY}
 	data-keep-clear
 	aria-label={t('map.open')}
@@ -93,6 +95,10 @@
 		box-shadow: var(--hud-shadow);
 		pointer-events: auto;
 		cursor: pointer;
+	}
+	/* With `?debug` the position and the cues have the corner, as for the column beside it. */
+	.minimap.below-debug {
+		top: calc(100px + var(--safe-top));
 	}
 	.minimap canvas {
 		display: block;
