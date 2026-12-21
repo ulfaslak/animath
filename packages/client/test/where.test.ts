@@ -32,13 +32,15 @@ describe("the druid's tip on which animal to make active", () => {
 
 	it('names a swimmer to make active on the water, as the kid can from land, by a fishing hole', () => {
 		// The son's tip for the krill: his polar cod, a sea animal, behind his ringed seal.
-		expect(leadLines('antarctic-krill', team('arctic-fox', 'ringed-seal', 'polar-cod'), [])).toEqual(
-			['Make Polar cod your active animal on the water, and you meet an Antarctic krill more often.']
-		);
+		expect(
+			leadLines('antarctic-krill', team('arctic-fox', 'ringed-seal', 'polar-cod'), [])
+		).toEqual([
+			'Make Polar cod your active animal on the water, and you meet an Antarctic krill more often.'
+		]);
 		language.set('da');
-		expect(leadLines('antarctic-krill', team('arctic-fox', 'ringed-seal', 'polar-cod'), [])).toEqual(
-			['Gør polartorsken til dit aktive dyr på vandet, så møder du en krill oftere.']
-		);
+		expect(
+			leadLines('antarctic-krill', team('arctic-fox', 'ringed-seal', 'polar-cod'), [])
+		).toEqual(['Gør polartorsken til dit aktive dyr på vandet, så møder du en krill oftere.']);
 	});
 
 	it('says to heal a tired one, and to catch a smaller one when the team is too big', () => {

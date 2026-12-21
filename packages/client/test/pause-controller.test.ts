@@ -547,10 +547,12 @@ describe('why "Make active" is greyed', () => {
 		if (event?.type !== 'rejected') return null;
 		// On land a sea animal goes first in the water: the one already there is said so.
 		const species =
-			intent.type === 'lead-species'
-				? intent.speciesId
-				: party.find((a) => a.id === intent.animalId)!.speciesId;
-		const sea = realm === 'land' && !canFightIn(species, 'land');
+			intent.type === 'select-lead'
+				? party.find((a) => a.id === intent.animalId)!.speciesId
+				: intent.type === 'lead-species'
+					? intent.speciesId
+					: null;
+		const sea = species !== null && realm === 'land' && !canFightIn(species, 'land');
 		const reasons: Record<string, NotFirst> = {
 			'cannot-fight-here': 'cantSwim',
 			tired: 'tired',
