@@ -418,7 +418,8 @@ export class Chart {
  * A world's chart as a save holds it: the land and the world number it
  * belongs to, and its cells in `Chart`'s text form. `land` is any land's id,
  * one this build lacks too, so a newer build's chart is written back as it
- * came.
+ * came. Only these three fields are kept: a build that adds one, or writes
+ * the cells another way, bumps the save's version.
  */
 export interface ChartStay {
 	land: string;
