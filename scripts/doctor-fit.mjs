@@ -6,7 +6,8 @@
  * each button (Back, the number pad's keys, the tabs, Set free and Bye, the
  * confirm's choices) cut or covered, each piece of the right-hand side over
  * another, each number or word of a puzzle's picture under 16 px on the
- * screen, and the doctor's line under the badge or the tokens, and exits
+ * screen, a told card (a door's animal or prize, a ware bought) without its
+ * Thank you!, and the doctor's line under the badge or the tokens, and exits
  * non-zero when anything is. A screenshot of one state shows one state:
  * #154, #160, #161, #162 and #166 each found a state or a size the check
  * before them had not looked at.
@@ -685,6 +686,14 @@ function measure(safe) {
 			if (r.width < 0.5 || r.height < 0.5) continue;
 			if (!inside(r, box)) out.push(`${which}: ${name(el)} leaves the card (${past(r, box)})`);
 		}
+	}
+	// A card that tells the kid something (a door's animal, its prize, the shop's ware) has its
+	// Thank you! under it: a step drawn without the step's way back leaves the kid stuck.
+	for (const told of card.querySelectorAll('.ware.told')) {
+		if (!shown(told)) continue;
+		const part = told.closest('.card');
+		if (![...(part?.querySelectorAll('.choice') ?? [])].some(shown))
+			out.push(`${name(told)}: no Thank you! under it`);
 	}
 	// Every button whole, in its card and the safe area, and nothing over it.
 	for (const b of card.querySelectorAll(
