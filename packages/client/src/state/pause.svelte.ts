@@ -1,5 +1,6 @@
 import {
 	bundles,
+	leadRealmOf,
 	leadRefusal,
 	parseWorldNumber,
 	speciesLeadRefusal,
@@ -242,11 +243,12 @@ export interface OptionRow<T extends string> {
 /**
  * Why "Make active" is greyed, said under the options so a kid knows: the
  * animal can't go first where the player stands (out on the water it can't
- * swim, `cantSwim`; on land it lives in the sea, `inTheSea`), it is tired, or
- * it goes first already. The engine's own refusal (`leadRefusal`,
- * `speciesLeadRefusal`), so the panel says what the number key's line says.
+ * swim, `cantSwim`), it is tired, or it goes first already (on land a sea
+ * animal, which goes first in the water, `alreadySwim`). The engine's own
+ * refusal (`leadRefusal`, `speciesLeadRefusal`), so the panel says what the
+ * number key's line says.
  */
-export type NotFirst = 'cantSwim' | 'inTheSea' | 'tired' | 'already';
+export type NotFirst = 'cantSwim' | 'tired' | 'already' | 'alreadySwim';
 
 /** Why the animal in slot `index` can't go first where the player stands in `realm`; null if it can. */
 export function whyNotFirst(
@@ -255,7 +257,9 @@ export function whyNotFirst(
 	realm: Realm = 'land'
 ): NotFirst | null {
 	const animal = party[index];
-	return animal ? notFirst(leadRefusal(party, animal.id, realm), realm) : null;
+	return animal
+		? notFirst(leadRefusal(party, animal.id, realm), leadRealmOf(animal.speciesId, realm) !== realm)
+		: null;
 }
 
 /** Why the card of `speciesId` can't go first where the player stands in `realm`; null if it can. */
@@ -264,18 +268,25 @@ export function whyCardNotFirst(
 	speciesId: string,
 	realm: Realm = 'land'
 ): NotFirst | null {
-	return notFirst(speciesLeadRefusal(party, speciesId, realm), realm);
+	return notFirst(
+		speciesLeadRefusal(party, speciesId, realm),
+		leadRealmOf(speciesId, realm) !== realm
+	);
 }
 
-/** The engine's refusal, said as the panel says it. */
-function notFirst(refusal: LeadRefusal | null, realm: Realm): NotFirst | null {
+/**
+ * The engine's refusal, said as the panel says it; `elsewhere` when the
+ * animal would go first somewhere else than where the player stands (on
+ * land, a sea animal in the water).
+ */
+function notFirst(refusal: LeadRefusal | null, elsewhere: boolean): NotFirst | null {
 	switch (refusal) {
 		case 'cannot-fight-here':
-			return realm === 'water' ? 'cantSwim' : 'inTheSea';
+			return 'cantSwim';
 		case 'tired':
 			return 'tired';
 		case 'already-lead':
-			return 'already';
+			return elsewhere ? 'alreadySwim' : 'already';
 		case null:
 			return null;
 	}
@@ -284,9 +295,10 @@ function notFirst(refusal: LeadRefusal | null, realm: Realm): NotFirst | null {
 /**
  * What can be done with the animal in slot `index`, where the player stands
  * in `realm`. "Make active" is the engine's `select-lead`, so it is offered only
- * where that would be accepted (`whyNotFirst`): the animal can fight there
- * (out on the water, it swims), is not tired and does not lead there
- * already. Moving is
+ * where that would be accepted (`whyNotFirst`): the animal can go first
+ * from there (out on the water, it swims; on land a sea animal goes first in
+ * the water, `leadRealmOf`), is not tired and does not lead already
+ * everywhere it would. Moving is
  * within its card when the card holds others of its kind (the engine's
  * `reorder`), and the card itself when the animal is alone on it
  * (`move-species`), so it is greyed at the end it can't go past.
@@ -344,8 +356,8 @@ export function cardRows(
 /**
  * What can be done with the card of `speciesId`, where the player stands in
  * `realm`: go first (the engine's `lead-species`, offered while the species
- * can fight there, one of its animals stands and none of them leads there
- * already: `whyCardNotFirst`), move up or down among the cards
+ * can go first from there, one of its animals stands and none of them leads
+ * already everywhere it would: `whyCardNotFirst`), move up or down among the cards
  * (`move-species`), back.
  */
 export function bundleOptions(

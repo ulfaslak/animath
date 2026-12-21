@@ -42,7 +42,9 @@
  * and the busiest of the tabs' screens again with the Christmas button up
  * (`xmas-*`, 1 to 27 December), "24" doors waiting in its bubble: floating
  * in the middle of the world over the card, clear of it, or on a phone held
- * sideways docked in the druid's name's place, his line kept off it.
+ * sideways docked in the druid's name's place, his line kept off it. Of an
+ * animal the druid told about, his tip on who to put first goes only at the
+ * last step (`lean`), after what it is like.
  */
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
@@ -388,6 +390,11 @@ const STATES = {
 	'ask-correct': right(ask('1620 ÷ 18 = ?', 90)),
 	// Met two ways and big: a line for the sea, one for the ice, and the far line.
 	'ask-told-shark': told('greenland-shark', 'arctic'),
+	// The same with a swimmer of the kid's own first, smaller and named with sixteen W's: the
+	// longest tip on who to put first, under the most lines of where to look.
+	'ask-told-shark-far': told('greenland-shark', 'arctic', [
+		{ id: 'a1', speciesId: 'ringed-seal', hp: 74, nickname: 'WWWWWWWWWWWWWWWW' }
+	]),
 	// Grass in two places, the sea, the sky: the most lines a bird gets.
 	'ask-told-goose': told('barnacle-goose', 'arctic'),
 	'ask-told-swan': told('mute-swan', 'nordland'),
@@ -779,6 +786,14 @@ function measure(safe) {
 				if (over(a.r, b.r)) out.push(`overlap: ${name(a.el)} / ${name(b.el)}`);
 			}
 		info.fit = side.dataset.fit ?? '';
+		// Of an animal told about, the tip on who to put first: shown, or `lean` took it, the last
+		// step. It is how the kid meets the animal, so it outlasts every other line but where to look.
+		const tip = side.querySelector('.ware.told .lead');
+		if (tip) {
+			info.tip = shown(tip) ? 'shown' : 'gone';
+			if (!shown(tip) && !info.fit.split(' ').includes('lean'))
+				out.push(`the tip on who to put first went before the last step (${info.fit})`);
+		}
 		// A picture's numbers and words as big as any text, 16 px at least ([[DESIGN]] §
 		// Accessibility): an SVG draws them at its own scale, so measure them on the screen.
 		for (const el of side.querySelectorAll('.picture-slot text')) {

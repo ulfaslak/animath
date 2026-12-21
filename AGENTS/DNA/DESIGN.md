@@ -251,7 +251,7 @@ The words the game uses for its things, the same on every screen:
 | chop (a tree) / break (a rock) | fælde / knuse | the prompts ("Tryk på Enter for at fælde træet", "… for at knuse stenen"), the touch button ("Fæld", "Knus"), "Du skal bruge en økse for at fælde træer." |
 | ice block | isblok (isblokken, isblokke) | broken as a rock is: "Tryk på Enter for at knuse isblokken", "Du skal bruge en ishakke for at knuse isblokke." |
 | can't swim | kan ikke svømme | out on the water: the switch list's tag, "Ræven kan ikke svømme og bliver i båden.", "Dine andre dyr kan ikke svømme." |
-| lives in the sea | bor i havet | on land, a sea animal: the switch list's tag, "Krabben bor i havet!", "Dine andre dyr bor i havet." — never "kan ikke gå", which a crab on a beach can |
+| lives in the sea | bor i havet | on land, a sea animal in a battle: the switch list's tag, "Krabben bor i havet og kæmper kun ude på vandet.", "Dine andre dyr bor i havet." — never "kan ikke gå", which a crab on a beach can |
 | stays in the water / swims home | bliver i vandet / svømmer hjem | the end of a battle at sea, and its Run row: never "græsset" out there |
 | bye bye (an animal set free) | farvel | "Sig farvel til ræven?", "Farvel, Ræv!" — "slip" only in "slip fri", and never "smid ud" or anything that sounds like getting rid of it |
 | leash | snor | the battle row ("Snor"), its card ("Kast snoren"), "Du kaster snoren…" |

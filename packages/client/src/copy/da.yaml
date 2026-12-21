@@ -1458,9 +1458,10 @@ party:
   tired: træt
   leadChosen: '{animal.the} er nu dit aktive dyr!'
   leadCantSwim: '{animal.the} kan ikke svømme! På vandet skal dit aktive dyr kunne svømme.'
-  leadInTheSea: '{animal.the} bor i havet! På land skal dit aktive dyr kunne gå.'
+  leadChosenSwim: '{animal.the} er nu dit aktive dyr på vandet!'
   leadTired: '{animal.the} er træt. Gå til druiden!'
   leadAlready: '{animal.the} er allerede dit aktive dyr!'
+  leadAlreadySwim: '{animal.the} er allerede dit aktive dyr på vandet!'
   leadAllTired: De er alle sammen trætte. Gå til druiden!
 
 battle:
@@ -1838,12 +1839,11 @@ pause:
   pickHelp: Så kan du gøre det aktivt, flytte det eller give det et nyt navn.
   tiredHelp: '{animal.the} er træt og kan ikke være dit aktive dyr.'
   cantSwimHelp: '{animal.the} kan ikke svømme og kan kun være dit aktive dyr på land.'
-  inTheSeaHelp: '{animal.the} bor i havet og kan kun være dit aktive dyr på vandet.'
   leadHelp: '{animal.the} er allerede dit aktive dyr.'
+  leadHelpSwim: '{animal.the} er allerede dit aktive dyr på vandet.'
   pickOne: Vælg et af dem for at flytte det eller give det et navn.
   allTiredHelp: De er alle sammen trætte og kan ikke være aktive.
   allCantSwimHelp: De kan ikke svømme og kan kun være aktive på land.
-  allInTheSeaHelp: De bor i havet og kan kun være aktive på vandet.
   nameTitle: Nyt navn til {animal.the}
   nameRule: Bogstaver og tal, op til {max}.
   willBe: Navnet bliver {name}.
@@ -2245,10 +2245,12 @@ where:
   grassRocks: Kig i {grass} {places}, hvor der er store sten tæt på.
   grassOpen: Kig i {grass} {places}, hvor der hverken er træer, sten eller vand tæt på.
   sea: Sejl ud {places} i din båd, hvor vandet er dybt. Du skal have et dyr med, der kan svømme.
+  seaOpen: Sejl ud {places} i din båd, lige under y 0, hvor vandet er dybt. Du skal have et dyr med, der kan svømme.
   ice: Fisk gennem et hul i isen {places}. Du skal have en fiskestang og et dyr, der kan svømme.
   sky: Har du en fugl på dit hold, kan {animal.the} også finde dig, når du flyver med din paraglider.
   lead: Gør {lead.the} til dit aktive dyr, så møder du {animal.a} oftere.
   leadKeep: Behold {lead.the} som dit aktive dyr, så møder du {animal.a} oftere.
+  leadSwim: Gør {lead.the} til dit aktive dyr på vandet, så møder du {animal.a} oftere.
   leadKeepSwim: På vandet er {lead.the} allerede dit aktive dyr. Det er godt, for så møder du {animal.a} oftere.
   far: '{lead.the} er mindre end {animal.the}, så du skal lede langt væk fra der, hvor du startede.'
   tired: '{lead.the} er træt. Gør {lead.the} rask først!'

@@ -1,11 +1,11 @@
 import {
-	bundles,
 	canFightIn,
 	canTalkToDoctor,
 	clearableAhead,
 	holeAhead,
 	shopFor,
 	leadIndex,
+	leadRealmOf,
 	type AnimalInstance,
 	type ClearableKind,
 	type GameEvent,
@@ -63,16 +63,20 @@ export const MESSAGE_SECONDS = 5;
 export const HINT_STEPS = 5;
 
 /**
- * A line about who goes first, after a party edit: the new lead (`chosen`),
- * or why the one asked for can't be (`tired`, `already`, out on the water
- * `cantSwim`, and on land `inTheSea`, a sea animal). The animal is named by
- * id and its name read when the line is shown, so a new name shows at once;
- * a card whose animals are all tired, or can't go first where the player
- * is, is named by its species (`speciesId`).
+ * A line about who goes first, after a party edit: the new lead (`chosen`;
+ * on land a sea animal, which goes first in the water, `chosenSwim`), or why
+ * the one asked for can't be (`tired`, `already` or for that sea animal
+ * `alreadySwim`, and out on the water `cantSwim`). The animal is named by id
+ * and its name read when the line is shown, so a new name shows at once; a
+ * card whose animals are all tired, or can't go first where the player is, is
+ * named by its species (`speciesId`).
  */
 export type PartyNotice =
-	| { lead: 'chosen' | 'tired' | 'already' | 'cantSwim' | 'inTheSea'; animalId: string }
-	| { lead: 'tired' | 'cantSwim' | 'inTheSea'; speciesId: string };
+	| {
+			lead: 'chosen' | 'chosenSwim' | 'tired' | 'already' | 'alreadySwim' | 'cantSwim';
+			animalId: string;
+	  }
+	| { lead: 'tired' | 'cantSwim'; speciesId: string };
 
 /** A line on the message line, as data. */
 export type Said =
@@ -219,10 +223,9 @@ function partyWords(notice: PartyNotice): string {
 	if ('speciesId' in notice) {
 		const kin = game.party.filter((a) => a.speciesId === notice.speciesId);
 		// A card of animals that can't go first here: one is named, several by their kind.
-		if (notice.lead === 'cantSwim' || notice.lead === 'inTheSea') {
+		if (notice.lead === 'cantSwim') {
 			const named = kin.length === 1 ? kin[0]! : { speciesId: notice.speciesId };
-			const key = notice.lead === 'cantSwim' ? 'party.leadCantSwim' : 'party.leadInTheSea';
-			return t(key, { animal: animalWords(named) });
+			return t('party.leadCantSwim', { animal: animalWords(named) });
 		}
 		// A card whose animals are all tired: one is named, several are "all".
 		if (kin.length > 1) return t('party.leadAllTired');
@@ -234,97 +237,83 @@ function partyWords(notice: PartyNotice): string {
 	switch (notice.lead) {
 		case 'chosen':
 			return t('party.leadChosen', params);
+		case 'chosenSwim':
+			return t('party.leadChosenSwim', params);
 		case 'tired':
 			return t('party.leadTired', params);
 		case 'already':
 			return t('party.leadAlready', params);
+		case 'alreadySwim':
+			return t('party.leadAlreadySwim', params);
 		case 'cantSwim':
 			return t('party.leadCantSwim', params);
-		case 'inTheSea':
-			return t('party.leadInTheSea', params);
 	}
 }
 
 /**
  * The line a party edit puts on the message line, if any, from the party
- * after it and what happened. A lead that can't be chosen is told why —
- * nothing else on screen would say — and so is a card put at the top that
- * can't go first where the player stands (a sea animal's on land, one that
- * can't swim out on the water), since the card at the top goes first
- * everywhere else. Otherwise, whenever the edit changed who goes first (a
- * number key, a card dropped at the top, a move in the pause menu), the line
- * names the new lead, so an earlier "Fox is now your active animal!" never outlives the
- * fox's place at the front. A move is undone on a copy to see who led before
- * it.
+ * before it and after it and what happened. A lead that can't be chosen is
+ * told why (nothing else on screen would say), and so is a card put at the
+ * top that can't go first out on the water (one that can't swim), since the
+ * card at the top goes first everywhere else. Otherwise, whenever the edit
+ * changed who goes first where the player stands (a number key, a card
+ * dropped at the top, a move in the pause menu), the line names the new lead,
+ * so an earlier "Fox is now your active animal!" never outlives the fox's
+ * place at the front. On land the water's lead counts too, since a fishing
+ * hole's battle is in the water (`leadRealmOf`): an edit that changes only
+ * who goes first there says "on the water", as the card tagged "active" on
+ * land stays where it was; and a sea animal's card put at the top that goes
+ * first there already says so. Up in the air nothing is picked (a flight is
+ * three seconds, and the engine refuses it), so there is no line.
  */
 export function leadNotice(
+	before: readonly AnimalInstance[],
 	after: readonly AnimalInstance[],
 	events: readonly PartyEvent[],
 	realm: Realm = 'land'
 ): PartyNotice | null {
+	const leadOf = (party: readonly AnimalInstance[], where: Realm) => party[leadIndex(party, where)];
+	/** On land, an animal of the sea: it goes first in the water. */
+	const swimsFirst = (speciesId: string | undefined) =>
+		realm === 'land' && speciesId !== undefined && leadRealmOf(speciesId, realm) === 'water';
+	const speciesOf = (id: string) => after.find((a) => a.id === id)?.speciesId;
 	for (const e of events) {
-		if (e.type === 'rejected') {
-			// Out on the water an animal that can't swim can't go first, and on land a sea animal.
-			const lead = cannotLead(realm);
-			if (e.reason === 'cannot-fight-here' && lead) {
-				if (e.animalId !== undefined) return { lead, animalId: e.animalId };
-				if (e.speciesId !== undefined) return { lead, speciesId: e.speciesId };
-			}
-			if (e.reason === 'tired' && e.animalId !== undefined) {
-				return { lead: 'tired', animalId: e.animalId };
-			}
-			if (e.reason === 'tired' && e.speciesId !== undefined) {
-				return { lead: 'tired', speciesId: e.speciesId };
-			}
-			if (e.reason === 'already-lead' && e.animalId !== undefined) {
-				return { lead: 'already', animalId: e.animalId };
-			}
+		if (e.type !== 'rejected') continue;
+		// Out on the water an animal that can't swim can't go first.
+		if (e.reason === 'cannot-fight-here' && realm === 'water') {
+			if (e.animalId !== undefined) return { lead: 'cantSwim', animalId: e.animalId };
+			if (e.speciesId !== undefined) return { lead: 'cantSwim', speciesId: e.speciesId };
 		}
-		if (e.type === 'lead-selected') return { lead: 'chosen', animalId: e.animalId };
-		// On top, and still not first: its animals can't fight here, so the lead stays where it was.
-		const cannot = cannotLead(realm);
-		if (e.type === 'species-moved' && e.to === 0 && !canFightIn(e.speciesId, realm) && cannot) {
-			return { lead: cannot, speciesId: e.speciesId };
+		if (e.reason === 'tired' && e.animalId !== undefined) {
+			return { lead: 'tired', animalId: e.animalId };
 		}
-		if (e.type === 'reordered' || e.type === 'species-moved') {
-			const before =
-				e.type === 'reordered' ? unmoved(after, e.from, e.to) : unmovedBundle(after, e.from, e.to);
-			const was = before[leadIndex(before, realm)];
-			const is = after[leadIndex(after, realm)];
-			if (is && was?.id !== is.id) return { lead: 'chosen', animalId: is.id };
+		if (e.reason === 'tired' && e.speciesId !== undefined) {
+			return { lead: 'tired', speciesId: e.speciesId };
+		}
+		if (e.reason === 'already-lead' && e.animalId !== undefined) {
+			const lead = swimsFirst(speciesOf(e.animalId)) ? 'alreadySwim' : 'already';
+			return { lead, animalId: e.animalId };
+		}
+	}
+	// A new lead where the player stands; on land, else a new one in the water.
+	const is = leadOf(after, realm);
+	if (is && leadOf(before, realm)?.id !== is.id) return { lead: 'chosen', animalId: is.id };
+	const swimmer = realm === 'land' ? leadOf(after, 'water') : undefined;
+	if (swimmer && leadOf(before, 'water')?.id !== swimmer.id) {
+		return { lead: 'chosenSwim', animalId: swimmer.id };
+	}
+	// On top, and still not first here: out on the water its animals can't swim, so the lead
+	// stays where it was; on land a sea animal's card goes first in the water, if one stands.
+	for (const e of events) {
+		if (e.type !== 'species-moved' || e.to !== 0 || canFightIn(e.speciesId, realm)) continue;
+		if (realm === 'water') return { lead: 'cantSwim', speciesId: e.speciesId };
+		if (swimsFirst(e.speciesId)) {
+			return swimmer?.speciesId === e.speciesId
+				? { lead: 'alreadySwim', animalId: swimmer.id }
+				: { lead: 'tired', speciesId: e.speciesId };
 		}
 	}
 	return null;
-}
-
-/**
- * Why an animal can't go first where the player is: out on the water it
- * can't swim, on land it lives in the sea. Up in the air nothing is picked (a
- * flight is three seconds, and the engine refuses it), so there is no line.
- */
-function cannotLead(realm: Realm): 'cantSwim' | 'inTheSea' | null {
-	if (realm === 'water') return 'cantSwim';
-	return realm === 'land' ? 'inTheSea' : null;
-}
-
-/** The party as it was before the animal in slot `from` moved to slot `to`. */
-function unmoved(after: readonly AnimalInstance[], from: number, to: number): AnimalInstance[] {
-	const before = [...after];
-	const [moved] = before.splice(to, 1);
-	before.splice(from, 0, moved!);
-	return before;
-}
-
-/** The party as it was before the bundle in place `from` moved to place `to`. */
-function unmovedBundle(
-	after: readonly AnimalInstance[],
-	from: number,
-	to: number
-): AnimalInstance[] {
-	const list = bundles(after);
-	const [moved] = list.splice(to, 1);
-	list.splice(from, 0, moved!);
-	return list.flatMap((b) => b.animals);
 }
 
 class HudView {
@@ -346,6 +335,11 @@ class HudView {
 	 * said meanwhile takes its place.
 	 */
 	private later: { said: Said; in: number } | null = null;
+	/**
+	 * The party as the last event left it, `game`'s after it: the party before
+	 * the next event, for a party edit's line to see who led before it.
+	 */
+	private party: readonly AnimalInstance[] = [];
 	/** The items owned as the doctor's visit began: what the kid buys there is what is new at its end. */
 	private itemsBefore: readonly string[] = [];
 
@@ -421,8 +415,13 @@ class HudView {
 						: ''
 	);
 
-	/** Call after `game.apply(event)`, which knows who the player is and which way they face. */
+	/**
+	 * Call after `game.apply(event)`, which knows who the player is and which
+	 * way they face, with every event, so it knows the party before each one.
+	 */
 	apply(event: GameEvent): void {
+		const before = this.party;
+		this.party = game.party;
 		switch (event.type) {
 			case 'player-blocked': {
 				// The first bump into a tree, a rock, an ice block or a fishing hole the kid has no
@@ -497,10 +496,10 @@ class HudView {
 				if (event.playerId === game.playerId) this.say({ follows: event.speciesId });
 				break;
 			case 'party-edited': {
-				const notice = leadNotice(event.party, event.events, game.realm);
+				const notice = leadNotice(before, event.party, event.events, game.realm);
 				if (notice) this.say({ party: notice });
-				// A new animal in front: ding-ding, with its "is now your active animal!" line.
-				if (notice?.lead === 'chosen') sfx.play('lead');
+				// A new animal in front (on land a sea animal, in the water): ding-ding, with its line.
+				if (notice?.lead === 'chosen' || notice?.lead === 'chosenSwim') sfx.play('lead');
 				break;
 			}
 			case 'party-changed':
