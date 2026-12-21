@@ -752,6 +752,12 @@ export class GameRenderer {
 		return this.studio.draw(speciesId);
 	}
 
+	/** A picture of skin `skinId` on the trainer (`PortraitStudio.drawSkin`), as `portrait` is an animal's. */
+	skinPortrait(skinId: string): string | null {
+		this.studio ??= new PortraitStudio(this.renderer);
+		return this.studio.drawSkin(skinId);
+	}
+
 	/**
 	 * Draw `stage` instead of the world (a battle, the starter stage), or
 	 * `null` for the world. The first time a stage is shown, everything in its

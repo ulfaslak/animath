@@ -64,6 +64,8 @@ export type DoctorLine =
 	| { say: 'doorOpened'; door: number; speciesId: string }
 	/** A door opened before, picked again: `speciesId` is behind it. */
 	| { say: 'doorAgain'; door: number; speciesId: string }
+	/** The skin a door won is on the card. */
+	| { say: 'doorSkin' }
 	| { say: 'goodbye' };
 
 export function doctorWords(line: DoctorLine): string {
@@ -167,6 +169,8 @@ export function doctorWords(line: DoctorLine): string {
 				door: line.door,
 				animal: animalWords({ speciesId: line.speciesId })
 			});
+		case 'doorSkin':
+			return t('doctor.calendar.skin');
 		case 'goodbye':
 			return t('doctor.goodbye');
 	}

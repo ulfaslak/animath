@@ -179,9 +179,9 @@ export function parseSkins(text: string | null): SkinsFlag {
 	const outfit: Record<string, string> = {};
 	for (const id of text.split(',').map((s) => s.trim())) {
 		const skin = getSkin(id);
-		if (!skin || outfit[skin.slot] !== undefined) continue;
+		if (!skin || owned.includes(id)) continue;
 		owned.push(id);
-		outfit[skin.slot] = id;
+		outfit[skin.slot] ??= id;
 	}
 	return { owned, outfit };
 }

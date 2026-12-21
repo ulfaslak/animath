@@ -184,14 +184,17 @@ const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
 	find: { kind: 'door', door: n },
 	line: { say: 'doorCount', door: n }
 });
-/** The animal behind a door just opened (or opened again), with its fact and what the book says. */
-const unveiled = (n, speciesId, observed = true, more = {}) => ({
+/**
+ * The animal behind a door just opened (or opened again), with its fact and what the book says;
+ * with `skin`, the skin the door won under it (doors 22 to 24).
+ */
+const unveiled = (n, speciesId, observed = true, more = {}, skin = null) => ({
 	party: TEAM,
 	tab: 'calendar',
 	...DECEMBER,
 	screen: 'told',
 	doorsOpened: [n],
-	unveiled: { door: n, speciesId, observed },
+	unveiled: { door: n, speciesId, observed, skin },
 	find: { kind: 'door', door: n },
 	line: { say: observed ? 'doorOpened' : 'doorAgain', door: n, speciesId },
 	...more
@@ -455,6 +458,22 @@ const STATES = {
 		unlocked: ['nordland', 'arctic']
 	}),
 	'calendar-fact-again': unveiled(24, 'reindeer', false),
+	// A skin door's second step: the skin on the card in the animal's place, with the longest
+	// name in Danish ("Skovhuggerskjorte"), and one with the widest rarity ("Legendarisk").
+	'calendar-prize-skin': unveiled(
+		22,
+		'fox',
+		true,
+		{ prize: true, line: { say: 'doorSkin' } },
+		'lumberjack-shirt'
+	),
+	'calendar-prize-legendary': unveiled(
+		24,
+		'reindeer',
+		true,
+		{ prize: true, line: { say: 'doorSkin' } },
+		'golden-armour'
+	),
 	'shop-list': {
 		party: TEAM,
 		tab: 'shop',
@@ -556,6 +575,7 @@ function show(state) {
 		shake: null,
 		revealing: false,
 		told: null,
+		prize: false,
 		// In Nordland with the Arctic to fly to: the Fly tab shows, every tab a kid sees, the
 		// strip at its widest. Not 1 to 27 December: no Christmas button, no calendar.
 		land: 'nordland',

@@ -46,6 +46,7 @@ export type PauseScreen =
 	| 'book'
 	| 'puzzles'
 	| 'badges'
+	| 'skins'
 	| 'settings'
 	| 'logOut'
 	| 'idea';
@@ -75,8 +76,8 @@ export type IdeaNote = 'empty' | 'failed' | 'tooMany';
  * on the right, where picking one goes to them; `quit` (Start screen) saves
  * the game as it stands and goes back to the title, where Continue picks it
  * up; `puzzles` opens "My puzzles" in the menu's place, `book` the animal
- * book, `badges` "My badges", and `settings` the Settings screen
- * (`SETTINGS`).
+ * book, `badges` "My badges", `skins` the Skins page (the skins won, to put
+ * on and take off), and `settings` the Settings screen (`SETTINGS`).
  */
 export const MENU_ITEMS = [
 	'worlds',
@@ -86,6 +87,7 @@ export const MENU_ITEMS = [
 	'puzzles',
 	'book',
 	'badges',
+	'skins',
 	'settings'
 ] as const;
 export type MenuItem = (typeof MENU_ITEMS)[number];
@@ -100,7 +102,7 @@ export type MenuItem = (typeof MENU_ITEMS)[number];
 export const MENU_LINES: readonly (readonly MenuItem[])[] = [
 	['worlds', 'players'],
 	['resume', 'quit'],
-	['puzzles', 'book', 'badges', 'settings']
+	['puzzles', 'book', 'badges', 'skins', 'settings']
 ];
 
 /** The rows drawn on the line `item` is on. */
@@ -192,6 +194,8 @@ class PauseView {
 	 * not the menu's state: `reset` leaves it.
 	 */
 	badgeColumns = $state(1);
+	/** How many skins the Skins page lays to a row, told by its grid as `badgeColumns` is. */
+	skinColumns = $state(1);
 	/** The name typed so far. */
 	draft = $state('');
 	/** The world's number typed on the Worlds screen so far: up to `WORLD_DIGITS` digits. */

@@ -380,6 +380,7 @@ export class DoctorController {
 				this.backToList();
 				break;
 			case 'told':
+				if (this.showPrize()) break;
 				sfx.play('move');
 				this.putToldAway();
 				break;
@@ -429,8 +430,25 @@ export class DoctorController {
 	private putToldAway(): void {
 		doctor.told = null;
 		doctor.unveiled = null;
+		doctor.prize = false;
 		doctor.screen = 'list';
 		this.guard.show();
+	}
+
+	/**
+	 * A skin door's second step ([[PRODUCT]] §4 "Skins"): the animal behind
+	 * it goes, and the skin the door won takes its place on the card, with the
+	 * badge's fanfare, until Thank you! or Escape puts it away. False when
+	 * there is no skin to show, or it is up already.
+	 */
+	private showPrize(): boolean {
+		if (!doctor.unveiled?.skin || doctor.prize) return false;
+		doctor.prize = true;
+		this.said = { say: 'doorSkin' };
+		doctor.line = this.said;
+		sfx.play('badge');
+		this.guard.show();
+		return true;
 	}
 
 	/**
@@ -447,7 +465,7 @@ export class DoctorController {
 		if (calendarKey(key)) return true;
 		const option = tappedOption(key);
 		if (option !== undefined || key === 'Enter' || key === ' ') {
-			if (fresh) {
+			if (fresh && !this.showPrize()) {
 				sfx.play('confirm');
 				this.putToldAway();
 			}
@@ -613,7 +631,7 @@ export class DoctorController {
 				if (doctor.doorsOpened.includes(row.door)) {
 					sfx.play('confirm');
 					const speciesId = doorAnimal(row.door);
-					doctor.unveiled = { door: row.door, speciesId, observed: false };
+					doctor.unveiled = { door: row.door, speciesId, observed: false, skin: null };
 					this.said = { say: 'doorAgain', door: row.door, speciesId };
 					doctor.line = this.said;
 					doctor.screen = 'told';
@@ -939,7 +957,12 @@ export class DoctorController {
 							// The puzzle is done with: the animal behind the door takes its place.
 							doctor.puzzle = null;
 							doctor.door = null;
-							doctor.unveiled = { door: e.door, speciesId: e.speciesId, observed: e.observed };
+							doctor.unveiled = {
+								door: e.door,
+								speciesId: e.speciesId,
+								observed: e.observed,
+								skin: e.skin
+							};
 							doctor.line = line;
 							sfx.play('heal');
 						},

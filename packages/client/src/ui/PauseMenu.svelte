@@ -2,10 +2,12 @@
 	import {
 		BADGE_IDS,
 		MAX_NICKNAME_LENGTH,
+		SKIN_IDS,
 		bookOrder,
 		bundles,
 		canFightIn,
 		getAnimal,
+		isSkinId,
 		leadIndex,
 		normalizeNickname,
 		parseWorldNumber
@@ -43,6 +45,8 @@
 	} from '../state/pause.svelte';
 	import BadgesIcon from './BadgesIcon.svelte';
 	import BadgesPage from './BadgesPage.svelte';
+	import SkinsIcon from './SkinsIcon.svelte';
+	import SkinsPage from './SkinsPage.svelte';
 	import BookIcon from './BookIcon.svelte';
 	import PlayersIcon from './PlayersIcon.svelte';
 	import PuzzlesIcon from './PuzzlesIcon.svelte';
@@ -169,6 +173,14 @@
 		})
 	);
 
+	/** The Skins page's count: the skins won that this build has, of every skin there is. */
+	const skinsOwned = $derived(
+		t('skins.owned', {
+			count: game.skins.filter((id) => isSkinId(id)).length,
+			total: SKIN_IDS.length
+		})
+	);
+
 	/** The animal book: what the kid has seen, caught and set free, and the kinds on their team now. */
 	const seen = $derived(new Set(game.seen));
 	const caught = $derived(new Set(game.caught));
@@ -281,6 +293,7 @@
 			pause.screen !== 'book' &&
 			pause.screen !== 'puzzles' &&
 			pause.screen !== 'badges' &&
+			pause.screen !== 'skins' &&
 			pause.screen !== 'settings' &&
 			pause.screen !== 'logOut'
 	);
@@ -317,6 +330,8 @@
 				return t('book.title');
 			case 'badges':
 				return t('badges.title');
+			case 'skins':
+				return t('skins.title');
 			case 'settings':
 				return t('settings.title');
 		}
@@ -462,6 +477,10 @@
 			     is lit: the title line has no room for a fourth count. -->
 			<BadgesIcon />
 			<span class="setting">{itemLabel(item)}</span>
+		{:else if item === 'skins'}
+			<!-- Skins: its picture and its name; how many are won is on the right while it is lit. -->
+			<SkinsIcon />
+			<span class="setting">{itemLabel(item)}</span>
 		{:else}
 			<span class="button" class:secondary={item !== 'resume'}>{itemLabel(item)}</span>
 		{/if}
@@ -510,7 +529,8 @@
 		class="menu"
 		class:book-open={pause.screen === 'book' ||
 			pause.screen === 'puzzles' ||
-			pause.screen === 'badges'}
+			pause.screen === 'badges' ||
+			pause.screen === 'skins'}
 	>
 		<div class="title-line" class:tiles={tilesOnTitle}>
 			<div class="title">
@@ -522,9 +542,11 @@
 							? t('puzzles.title')
 							: pause.screen === 'badges'
 								? t('badges.title')
-								: pause.screen === 'settings' || pause.screen === 'logOut'
-									? t('settings.title')
-									: t('pause.title')}
+								: pause.screen === 'skins'
+									? t('skins.title')
+									: pause.screen === 'settings' || pause.screen === 'logOut'
+										? t('settings.title')
+										: t('pause.title')}
 			</div>
 			{#if pause.screen === 'book'}
 				<!-- The counts, side by side or one over the other where there is no room, and Back
@@ -552,6 +574,14 @@
 				<button type="button" class="pill back" data-press="Escape" {@attach unfocusable}>
 					{t('pause.back')}
 				</button>
+			{:else if pause.screen === 'skins'}
+				<!-- How many skins are won, of all there are, and Back (Escape). -->
+				<span class="book-counts">
+					<span class="book-count">{skinsOwned}</span>
+				</span>
+				<button type="button" class="pill back" data-press="Escape" {@attach unfocusable}>
+					{t('pause.back')}
+				</button>
 			{:else if pause.screen === 'settings' || pause.screen === 'logOut'}
 				<!-- Back: the Settings screen's last row, drawn here, as the menu's own last rows are. -->
 				<button
@@ -567,6 +597,7 @@
 				{@render menuRow('puzzles')}
 				{@render menuRow('book')}
 				{@render menuRow('badges')}
+				{@render menuRow('skins')}
 				{@render menuRow('settings')}
 			{/if}
 		</div>
@@ -692,6 +723,9 @@
 		{:else if pause.screen === 'badges'}
 			<!-- "My badges", in the menu's place: every badge's medal, family by family, and the lit one's card. -->
 			<BadgesPage />
+		{:else if pause.screen === 'skins'}
+			<!-- Skins, in the menu's place: the skins won, slot by slot, and the lit one's card. -->
+			<SkinsPage />
 		{:else if pause.screen === 'settings' || pause.screen === 'logOut'}
 			<!-- Settings, in the menu's place: Language and Sound in one box, the account's rows
 			     in another under who is playing; on the right, what the lit row does. -->
@@ -990,6 +1024,10 @@
 						<div class="side-title">{t('badges.title')}</div>
 						<div class="note">{t('badges.help')}</div>
 						<div class="note">{badgesEarned}</div>
+					{:else if itemLit === 'skins'}
+						<div class="side-title">{t('skins.title')}</div>
+						<div class="note">{t('skins.help')}</div>
+						<div class="note">{skinsOwned}</div>
 					{:else if itemLit === 'settings'}
 						<div class="side-title">{t('settings.title')}</div>
 						<div class="note">{settingsHold}</div>
@@ -1019,6 +1057,8 @@
 					{t('puzzles.keys')}
 				{:else if pause.screen === 'badges'}
 					{t('badges.keys')}
+				{:else if pause.screen === 'skins'}
+					{t('skins.keys')}
 				{:else if pause.screen === 'players'}
 					{t('pause.keysPlayers')}
 				{:else}

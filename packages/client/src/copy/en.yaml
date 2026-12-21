@@ -1875,6 +1875,10 @@ doctor:
     # The right-hand side, about the highlighted door, under its title (the row's own words).
     title: Door {door}
     how: Solve one puzzle to open it. Behind it is an animal, and something amazing about it!
+    # What the druid says when Thank you! on the animal behind one of those doors shows the skin won.
+    skin: And a present for you! A skin to wear!
+    # The same, for the last three doors (22, 23 and 24), which hide a random skin as well (skins.*).
+    howSkin: Solve one puzzle to open it. Behind it is an animal, and a surprise skin to wear!
     later: This door opens on {door} December.
     behind: You opened it! Behind it is {animal.a}.
     # How many doors the kid has opened this year.
@@ -4074,6 +4078,104 @@ badges:
           name: 'Food chain'
           line: 'Small, medium, big: everyone has a place.'
           goal: 'Have an animal of every size on your team, from the smallest to the biggest'
+
+# Skins ([[PRODUCT]] §4 "Skins"): things the trainer wears, won as prizes. The
+# pause menu's tile on its title line, beside "My badges", opens the page of
+# the skins the kid has won, slot by slot, where Enter puts one on or takes it
+# off. Other players see what the kid wears.
+skins:
+  title: Skins
+  # Beside the page's title, and in the panel while the tile is lit: the
+  # skins won, of every skin there is.
+  owned:
+    one: '{count} of {total} skins'
+    other: '{count} of {total} skins'
+  # The panel beside the tile while it is lit.
+  help: Put on the skins you have won. The other players see what you wear!
+  # The page with no skin won yet, and how to win one: as prizes, and while
+  # the druid's Christmas calendar is up, behind its last three doors.
+  empty: No skins yet!
+  emptyHow: Skins are prizes. Win one, and put it on here.
+  emptyCalendar: Open door 22, 23 or 24 of the druid's Christmas calendar to win one!
+  # A slot's heading over its skins on the page.
+  slots:
+    hat: Hats
+    face: Face
+    shirt: Shirts
+    back: On your back
+  # How rare a skin is: a rarer one is less likely to be won.
+  rarity:
+    common: Common
+    rare: Rare
+    epic: Epic
+    legendary: Legendary
+  # The lit skin's card: wearing it, and the button that puts it on or takes it off.
+  wearing: You are wearing this skin!
+  putOn: Put on
+  takeOff: Take off
+  # The key reminder under the page.
+  keys: ← ↑ → ↓ choose · Enter put on or take off · Esc back
+  # On the druid's card, under a calendar door's fact, when a skin came with it.
+  won: You won a skin!
+  wornNow: You are wearing it now. Change your skins in the menu.
+  # Every skin's name.
+  names:
+    santa-hat: Santa hat
+    elf-hat: Elf hat
+    reindeer-antlers: Reindeer antlers
+    bobble-hat: Bobble hat
+    backwards-cap: Backwards cap
+    top-hat: Top hat
+    cowboy-hat: Cowboy hat
+    pirate-hat: Pirate hat
+    viking-helmet: Viking helmet
+    wizard-hat: Wizard hat
+    crown: Crown
+    party-hat: Party hat
+    chef-hat: Chef's hat
+    bunny-ears: Bunny ears
+    knight-helmet: Knight's helmet
+    halo: Halo
+    space-helmet: Space helmet
+    fox-hood: Fox hood
+    flower-crown: Flower crown
+    propeller-cap: Propeller cap
+    round-glasses: Round glasses
+    sunglasses: Sunglasses
+    party-glasses: Party glasses
+    ski-goggles: Ski goggles
+    moustache: Moustache
+    clown-nose: Clown nose
+    eye-patch: Eye patch
+    hero-mask: Hero mask
+    santa-beard: Santa beard
+    monocle: Monocle
+    christmas-jumper: Christmas jumper
+    sailor-shirt: Sailor shirt
+    football-shirt: Football shirt
+    tuxedo: Tuxedo
+    hero-suit: Hero suit
+    knight-armour: Knight's armour
+    rainbow-shirt: Rainbow shirt
+    lumberjack-shirt: Lumberjack shirt
+    hoodie: Hoodie
+    space-suit: Space suit
+    golden-armour: Golden armour
+    penguin-suit: Penguin suit
+    tiger-stripes: Tiger stripes
+    overalls: Overalls
+    red-cape: Red cape
+    royal-cape: Royal cape
+    butterfly-wings: Butterfly wings
+    angel-wings: Angel wings
+    dragon-wings: Dragon wings
+    backpack: Backpack
+    jetpack: Jetpack
+    turtle-shell: Turtle shell
+    fox-tail: Fox tail
+    scarf: Scarf
+    guitar: Guitar
+    balloon: Balloon
 
 # The "?" button at the bottom right of the explore screen, and the card it
 # opens at the bottom of the screen: one tip at a time about how to play.

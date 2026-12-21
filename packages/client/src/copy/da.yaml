@@ -1646,6 +1646,8 @@ doctor:
     cost: Én opgave
     title: Låge {door}
     how: Løs én opgave for at åbne den. Bag den er der et dyr og noget helt vildt om det!
+    skin: Og en gave til dig! Et skin, du kan tage på!
+    howSkin: Løs én opgave for at åbne den. Bag den er der et dyr og et skin, du kan tage på!
     later: Den låge åbner den {door}. december.
     behind: Du har åbnet den! Bag den er der {animal.a}.
     tally:
@@ -3573,6 +3575,89 @@ badges:
           name: 'Fødekæde'
           line: 'Små, mellem, store: alle har en plads.'
           goal: 'Hav et dyr i hver størrelse på dit hold, fra de mindste til de største'
+
+skins:
+  title: Skins
+  owned:
+    one: '{count} af {total} skins'
+    other: '{count} af {total} skins'
+  help: Tag de skins på, du har vundet. De andre spillere kan se, hvad du har på!
+  empty: Ingen skins endnu!
+  emptyHow: Skins er præmier. Vind et, og tag det på her.
+  emptyCalendar: Åbn låge 22, 23 eller 24 i druidens julekalender for at vinde et!
+  slots:
+    hat: Hatte
+    face: Ansigt
+    shirt: Trøjer
+    back: På ryggen
+  rarity:
+    common: Almindelig
+    rare: Sjælden
+    epic: Episk
+    legendary: Legendarisk
+  wearing: Du har det her skin på!
+  putOn: Tag på
+  takeOff: Tag af
+  keys: ← ↑ → ↓ flyt · Enter tag på eller af · Esc tilbage
+  won: Du vandt et skin!
+  wornNow: Du har det på nu. Skift dine skins i menuen.
+  names:
+    santa-hat: Nissehue
+    elf-hat: Grøn nissehue
+    reindeer-antlers: Rensdyrgevir
+    bobble-hat: Hue med kvast
+    backwards-cap: Omvendt kasket
+    top-hat: Høj hat
+    cowboy-hat: Cowboyhat
+    pirate-hat: Pirathat
+    viking-helmet: Vikinghjelm
+    wizard-hat: Troldmandshat
+    crown: Krone
+    party-hat: Festhat
+    chef-hat: Kokkehue
+    bunny-ears: Kaninører
+    knight-helmet: Ridderhjelm
+    halo: Glorie
+    space-helmet: Rumhjelm
+    fox-hood: Rævehætte
+    flower-crown: Blomsterkrans
+    propeller-cap: Propelhue
+    round-glasses: Runde briller
+    sunglasses: Solbriller
+    party-glasses: Festbriller
+    ski-goggles: Skibriller
+    moustache: Overskæg
+    clown-nose: Klovnenæse
+    eye-patch: Øjeklap
+    hero-mask: Heltemaske
+    santa-beard: Julemandsskæg
+    monocle: Monokel
+    christmas-jumper: Julesweater
+    sailor-shirt: Sømandsbluse
+    football-shirt: Fodboldtrøje
+    tuxedo: Smoking
+    hero-suit: Heltedragt
+    knight-armour: Ridderrustning
+    rainbow-shirt: Regnbuetrøje
+    lumberjack-shirt: Skovhuggerskjorte
+    hoodie: Hættetrøje
+    space-suit: Rumdragt
+    golden-armour: Guldrustning
+    penguin-suit: Pingvindragt
+    tiger-stripes: Tigerstriber
+    overalls: Smækbukser
+    red-cape: Rød kappe
+    royal-cape: Kongekappe
+    butterfly-wings: Sommerfuglevinger
+    angel-wings: Englevinger
+    dragon-wings: Dragevinger
+    backpack: Rygsæk
+    jetpack: Jetpack
+    turtle-shell: Skildpaddeskjold
+    fox-tail: Rævehale
+    scarf: Halstørklæde
+    guitar: Guitar
+    balloon: Ballon
 
 tips:
   button: Tips

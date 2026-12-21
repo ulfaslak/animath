@@ -4,8 +4,10 @@
 		doorAnimal,
 		getAnimal,
 		getLand,
+		getSkin,
 		homeTokens,
 		isPictureKind,
+		isSkinDoor,
 		keepsATeam,
 		mustStay,
 		needsHealing,
@@ -26,6 +28,7 @@
 	import { animalWords, nameOf, speciesName } from '../names';
 	import { book } from '../state/book.svelte';
 	import { game } from '../state/game.svelte';
+	import { skinPictures } from '../state/wardrobe.svelte';
 	import {
 		calendarButton,
 		doctor,
@@ -39,6 +42,7 @@
 	} from '../state/doctor.svelte';
 	import ChristmasButton from './ChristmasButton.svelte';
 	import Coin from './Coin.svelte';
+	import GiftIcon from './GiftIcon.svelte';
 	import HpBar from './HpBar.svelte';
 	import ItemIcon from './ItemIcon.svelte';
 	import PuzzlePanel from './PuzzlePanel.svelte';
@@ -604,7 +608,13 @@
 						{@attach unfocusable}
 					>
 						<span class="caret">▸</span>
-						<span class="label">{t('doctor.calendar.title', { door: row.door })}</span>
+						<span class="label"
+							>{t('doctor.calendar.title', {
+								door: row.door
+							})}{#if isSkinDoor(row.door) && !opened}<span class="gift"
+									><GiftIcon size={20} /></span
+								>{/if}</span
+						>
 						<span class="worth">
 							{#if opened}
 								<Tick size={16} />{speciesName(doorAnimal(row.door))}
@@ -859,21 +869,40 @@
 			{/if}
 		{:else if doctor.tab === 'calendar'}
 			{#if doctor.unveiled}
-				<!-- The animal behind the door: its picture and name, the druid's fact, and the book. -->
-				{@const shown = doctor.unveiled}
-				{@const picture = book.portraits[shown.speciesId]}
-				<div class="ware told">
-					<span class="told-picture">
-						{#if picture}<img src={picture} alt="" draggable="false" />{/if}
-					</span>
-					<div class="where">
-						<div class="ware-name">{speciesName(shown.speciesId)}</div>
-						<div class="detail">{factWords(shown.speciesId)}</div>
-						{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
-							<div class="detail strong">{line}</div>
-						{/each}
+				{#if doctor.prize && doctor.unveiled.skin}
+					<!-- A skin door's second step: the skin it won, on a disc in its rarity's colour, its
+					     name and rarity, and that the kid wears it now. -->
+					{@const prize = doctor.unveiled.skin}
+					{@const rarity = getSkin(prize)?.rarity ?? 'common'}
+					{@const prizePicture = skinPictures.pictures[prize]}
+					<div class="ware told prize {rarity}">
+						<span class="prize-picture">
+							{#if prizePicture}<img src={prizePicture} alt="" draggable="false" />{/if}
+						</span>
+						<div class="where">
+							<div class="prize-won"><GiftIcon size={22} />{t('skins.won')}</div>
+							<div class="ware-name">{t(`skins.names.${prize}`)}</div>
+							<div><span class="rarity">{t(`skins.rarity.${rarity}`)}</span></div>
+							<div class="detail strong">{t('skins.wornNow')}</div>
+						</div>
 					</div>
-				</div>
+				{:else}
+					<!-- The animal behind the door: its picture and name, the druid's fact, and the book. -->
+					{@const shown = doctor.unveiled}
+					{@const picture = book.portraits[shown.speciesId]}
+					<div class="ware told">
+						<span class="told-picture">
+							{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+						</span>
+						<div class="where">
+							<div class="ware-name">{speciesName(shown.speciesId)}</div>
+							<div class="detail">{factWords(shown.speciesId)}</div>
+							{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
+								<div class="detail strong">{line}</div>
+							{/each}
+						</div>
+					</div>
+				{/if}
 				<div class="choices">
 					<button
 						type="button"
@@ -894,8 +923,11 @@
 						{t('doctor.calendar.behind', { animal: animalWords({ speciesId: doorAnimal(door) }) })}
 					</div>
 				{:else if door <= doctor.doorsOpen}
-					<div class="detail">{t('doctor.calendar.how')}</div>
+					<div class="detail">
+						{isSkinDoor(door) ? t('doctor.calendar.howSkin') : t('doctor.calendar.how')}
+					</div>
 				{:else}
+					{#if isSkinDoor(door)}<div class="detail">{t('doctor.calendar.howSkin')}</div>{/if}
 					<div class="detail strong">{t('doctor.calendar.later', { door })}</div>
 				{/if}
 				<div class="tally">
@@ -1804,6 +1836,60 @@
 		width: 100%;
 		height: 100%;
 		object-fit: contain;
+	}
+	/* The present on each of the calendar's last three doors, a skin behind it, till it is open. */
+	.gift {
+		margin-left: 6px;
+	}
+	/* The rarities' colours, as on the Skins page. */
+	.prize.common {
+		--rarity: #56c271;
+	}
+	.prize.rare {
+		--rarity: #3d7be8;
+	}
+	.prize.epic {
+		--rarity: #9b6bd6;
+	}
+	.prize.legendary {
+		--rarity: #f5b83d;
+	}
+	/* A calendar door's skin, in its animal's place: the told card, its picture on its rarity's disc. */
+	.prize-picture {
+		flex: none;
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+		background: #eef3f8;
+		box-shadow: inset 0 0 0 4px var(--rarity);
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+	}
+	.prize-picture img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.prize-won {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-weight: 800;
+		font-size: 16px;
+		color: #b52b2b;
+	}
+	.prize .rarity {
+		display: inline-block;
+		padding: 1px 10px;
+		border-radius: 999px;
+		background: var(--rarity);
+		color: white;
+		font-weight: 800;
+		font-size: 14px;
+	}
+	.prize.legendary .rarity {
+		color: #5a3d00;
 	}
 	.where {
 		display: flex;

@@ -1,5 +1,5 @@
 import './styles.css';
-import { calendarUp, type GameEvent, type SavedGame } from '@mathgame/engine';
+import { calendarUp, isSkinId, type GameEvent, type SavedGame } from '@mathgame/engine';
 import { flushSync, mount } from 'svelte';
 import {
 	SessionCheck,
@@ -51,6 +51,7 @@ import { account } from './state/account.svelte';
 import { battle } from './state/battle.svelte';
 import { behind } from './state/behind.svelte';
 import { book } from './state/book.svelte';
+import { skinPictures } from './state/wardrobe.svelte';
 import { doctor } from './state/doctor.svelte';
 import { game } from './state/game.svelte';
 import { hud } from './state/hud.svelte';
@@ -704,6 +705,25 @@ function drawPortrait(species: readonly string[]): void {
 	}
 }
 
+/**
+ * The skins' pictures (`PortraitStudio.drawSkin`), as `drawPortrait` the
+ * animals': one a frame, for the first skin asked for that has none yet;
+ * one that cannot be drawn keeps its plain disc.
+ */
+function drawSkinPicture(skins: readonly string[]): void {
+	for (const skinId of skins) {
+		if (skinPictures.pictures[skinId] !== undefined || !isSkinId(skinId)) continue;
+		try {
+			const picture = renderer.skinPortrait(skinId);
+			if (picture !== null) skinPictures.pictures[skinId] = picture;
+		} catch (error) {
+			console.error(error);
+			skinPictures.pictures[skinId] = '';
+		}
+		return;
+	}
+}
+
 let last = performance.now();
 function frame(now: number) {
 	const dt = Math.min(0.1, (now - last) / 1000);
@@ -752,6 +772,8 @@ function frame(now: number) {
 		if (pause.open && pause.screen === 'book') drawPortrait([...game.seen, ...game.told]);
 		if (doctor.active && doctor.told !== null) drawPortrait([doctor.told]);
 		if (doctor.active && doctor.unveiled !== null) drawPortrait([doctor.unveiled.speciesId]);
+		if (pause.open && pause.screen === 'skins') drawSkinPicture(game.skins);
+		if (doctor.active && doctor.unveiled?.skin) drawSkinPicture([doctor.unveiled.skin]);
 		renderer.render();
 	}
 	// The tip on the explore screen goes for good when anything else takes the screen.
