@@ -22,7 +22,8 @@ export type ItemId =
 	| 'ice-pick'
 	| 'fishing-rod'
 	| 'skis'
-	| 'sled';
+	| 'sled'
+	| 'map';
 
 export interface ItemSpec {
 	id: ItemId;
@@ -61,7 +62,11 @@ export const ITEMS: readonly ItemSpec[] = [
 	/** Speed on the snow: built up while a way is held, coasting on after it (`world/skis.ts`). */
 	{ id: 'skis', available: true },
 	/** The Arctic's harness: a lead that can pull one (`canPull`) pulls the kid on it on land. A look only. */
-	{ id: 'sled', available: true }
+	{ id: 'sled', available: true },
+	// Every land's druid sells one, a map of that land (`LandSpec.shop` asks every land for
+	// its price): the round map in the corner, and the whole map, charted as the kid goes
+	// (`world/chart.ts`; [[PRODUCT]] §4 "The map").
+	{ id: 'map', available: true }
 ];
 
 /** Every item id, in catalog order. */

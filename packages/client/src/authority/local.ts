@@ -1,4 +1,5 @@
 import {
+	Chart,
 	EMPTY_BOOK,
 	EMPTY_TALLY,
 	FIRST_LAND,
@@ -13,6 +14,8 @@ import {
 	addToTally,
 	applyBattleIntent,
 	applyDoctorIntent,
+	fitCharts,
+	swapCharts,
 	applyPartyIntent,
 	arrivalSpot,
 	badgeCounts,
@@ -90,6 +93,7 @@ import {
 	type BadgeCounts,
 	type BadgeMoment,
 	type BadgeProgress,
+	type ChartStay,
 	type LandId,
 	type LandStay,
 	type AnimalInstance,
@@ -310,6 +314,18 @@ export class LocalAuthority implements Authority {
 	 */
 	private worlds: readonly WorldStay[] = [];
 	/**
+	 * What this land's map has charted of this world (`Chart`): it grows round
+	 * the player wherever they go while they own the map (`chartAlong`).
+	 * Saved with the game.
+	 */
+	private chart = Chart.none;
+	/**
+	 * Every other world's chart, in every land, the one left most recently
+	 * first (`ChartStay`), within the save's budget (`fitCharts`). Saved with
+	 * the game.
+	 */
+	private charts: readonly ChartStay[] = [];
+	/**
 	 * Completed steps in this game, in every world, saved with it. Keys the
 	 * encounter roll and the battle and doctor seeds, with the world's seed.
 	 */
@@ -443,6 +459,11 @@ export class LocalAuthority implements Authority {
 		if (game.battle) this.book = recordBattle(this.book, game.battle);
 		this.edits = WorldEdits.decode(game.edits);
 		this.worlds = game.worlds.map(copyStay);
+		const charted = game.charts.find((c) => c.land === game.land && c.world === game.world);
+		this.chart = charted ? Chart.decode(charted.cells) : Chart.none;
+		this.charts = game.charts.filter((c) => c !== charted).map(copyChart);
+		// A game picked up with the map charts round where it stands: the welcome brings it.
+		this.chartAlong([this.pos], false);
 		this.unlocked = unlockLands(game.unlocked, this.book.caught);
 		this.battle = null;
 		this.doctor = null;
@@ -489,7 +510,8 @@ export class LocalAuthority implements Authority {
 			counts: this.counts,
 			found: quiet.fresh.length,
 			skins: [...this.skins],
-			outfit: { ...this.outfit }
+			outfit: { ...this.outfit },
+			chart: [...this.chart.encode()]
 		});
 		if (game.battle) {
 			// The battle's seed is the one it started with: the steps have not moved since
@@ -561,8 +583,46 @@ export class LocalAuthority implements Authority {
 			tally: this.tally,
 			doors: [...this.doors],
 			skins: [...this.skins],
-			outfit: { ...this.outfit }
+			outfit: { ...this.outfit },
+			// Coming down from a flight, the map has charted round the landing tile too.
+			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart)
 		};
+	}
+
+	/** The charts as a save holds them: this world's `chart` first (once it holds anything), then the others. */
+	private savedCharts(chart: Chart): ChartStay[] {
+		const here: ChartStay[] = chart.empty
+			? []
+			: [{ land: this.land, world: this.world, cells: [...chart.encode()] }];
+		return [...here, ...this.charts.map(copyChart)];
+	}
+
+	/** This world's chart with every place in `places` charted round, when this land's map is owned. */
+	private charted(places: readonly GridPos[]): Chart {
+		return hasItem({ items: this.items }, 'map') ? this.chart.along(places) : this.chart;
+	}
+
+	/**
+	 * The map charts round every place in `places` (where a move went, tile by
+	 * tile; where the player was put or came down; where they stand when the
+	 * map is bought), while this land's map is owned. What grew is told
+	 * (`charted`) unless `tell` is false (the `welcome` or `travelled` about
+	 * to be sent carries the whole chart), and every chart stays within the
+	 * save's budget (`fitCharts`).
+	 */
+	private chartAlong(places: readonly GridPos[], tell = true): void {
+		const before = this.chart;
+		const grown = this.charted(places);
+		if (grown === before) return;
+		const fitted = fitCharts(
+			{ land: this.land, world: this.world, chart: grown, near: this.pos },
+			this.charts
+		);
+		this.chart = fitted.chart;
+		this.charts = fitted.others;
+		if (!tell) return;
+		const cells = this.chart.since(before);
+		if (cells.length > 0) this.emit({ type: 'charted', playerId: this.playerId, cells });
 	}
 
 	/**
@@ -832,6 +892,7 @@ export class LocalAuthority implements Authority {
 		}
 		const tiles = path.length > 1 ? { tiles: path.length } : {};
 		this.emit({ type: 'player-moved', playerId: this.playerId, pos: next, dir, ...tiles });
+		this.chartAlong(path);
 
 		// Only an encounter tile can start a battle, and the engine draws nothing
 		// on any other: the ground around one is read only there. A slide is
@@ -906,6 +967,7 @@ export class LocalAuthority implements Authority {
 			speeds: [...moved.speeds],
 			...(coasting ? { coast: true as const } : {})
 		});
+		this.chartAlong(path);
 		if (!moved.roll) return;
 		this.rollAt(tile, next);
 	}
@@ -934,6 +996,7 @@ export class LocalAuthority implements Authority {
 			pos: { ...arrival.pos },
 			dir: arrival.facing
 		});
+		this.chartAlong([this.pos]);
 		this.careForTeam();
 	}
 
@@ -983,6 +1046,7 @@ export class LocalAuthority implements Authority {
 		const here = trip.whereabouts;
 		const moment = tripMoment(this.world, here.world, this.home);
 		if (moment) this.moments.push(moment);
+		const left = { land: this.land, world: this.world };
 		this.world = here.world;
 		this.seed = landSeed(this.land, here.world);
 		this.spawn = spawnPoint(this.seed);
@@ -990,6 +1054,7 @@ export class LocalAuthority implements Authority {
 		this.facing = here.facing;
 		this.edits = here.edits;
 		this.worlds = here.worlds.map(copyStay);
+		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
 			playerId: this.playerId,
@@ -999,7 +1064,8 @@ export class LocalAuthority implements Authority {
 			pos: { ...this.pos },
 			facing: this.facing,
 			edits: [...this.edits.encode()],
-			firstVisit: trip.firstVisit
+			firstVisit: trip.firstVisit,
+			chart: [...this.chart.encode()]
 		});
 		this.careForTeam();
 	}
@@ -1060,6 +1126,7 @@ export class LocalAuthority implements Authority {
 		this.pos = flightPos(next);
 		this.steps += 1;
 		this.emit({ type: 'glided', playerId: this.playerId, pos: { ...this.pos }, flown: next.flown });
+		this.chartAlong([this.pos]);
 		if (this.chaser) return;
 		const bird = this.skyRoll(this.pos, this.steps);
 		if (bird) this.follows(bird, this.pos, next.flown);
@@ -1095,6 +1162,7 @@ export class LocalAuthority implements Authority {
 			dir: flight.dir,
 			flown: landing.flown
 		});
+		this.chartAlong([this.pos]);
 		if (cleared) {
 			const { pos, was, tool, regrown } = cleared;
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
@@ -1431,6 +1499,8 @@ export class LocalAuthority implements Authority {
 			this.tokens = state.tokens;
 			this.items = [...state.items];
 			this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
+			// The map just bought charts round the tent at once.
+			this.chartAlong([this.pos]);
 		}
 		if (state.phase.kind !== 'ended') return;
 		this.doctor = null;
@@ -1472,6 +1542,7 @@ export class LocalAuthority implements Authority {
 		);
 		if (!trip.ok) return;
 		const here = trip.place;
+		const left = { land: this.land, world: this.world };
 		this.land = here.land;
 		this.seed = landSeed(here.land, here.world);
 		this.spawn = spawnPoint(this.seed);
@@ -1483,6 +1554,7 @@ export class LocalAuthority implements Authority {
 		this.tokens = here.tokens;
 		this.items = [...here.items];
 		this.lands = here.lands.map(copyLand);
+		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
 			playerId: this.playerId,
@@ -1492,11 +1564,29 @@ export class LocalAuthority implements Authority {
 			pos: { ...this.pos },
 			facing: this.facing,
 			edits: [...this.edits.encode()],
-			firstVisit: trip.firstVisit
+			firstVisit: trip.firstVisit,
+			chart: [...this.chart.encode()]
 		});
 		this.emit({ type: 'party-changed', party: this.partyCopy() });
 		this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
 		this.askStarter();
+	}
+
+	/**
+	 * Gone from world `left` to the world the player is in now (another
+	 * number, or another land): the chart left behind joins the others, and
+	 * this world's comes out of them and charts round where the player
+	 * stands, with this land's map. The `travelled` about to be sent tells it.
+	 */
+	private swapChart(left: { land: LandId; world: number }): void {
+		const swapped = swapCharts(
+			{ ...left, chart: this.chart },
+			{ land: this.land, world: this.world },
+			this.charts
+		);
+		this.chart = swapped.chart;
+		this.charts = swapped.others;
+		this.chartAlong([this.pos], false);
 	}
 
 	/**
@@ -1745,6 +1835,10 @@ function copyLand(stay: LandStay): LandStay {
 }
 
 /** A copy of a world left behind, so the authority's own never leaves it. */
+function copyChart(stay: ChartStay): ChartStay {
+	return { land: stay.land, world: stay.world, cells: [...stay.cells] };
+}
+
 function copyStay(stay: WorldStay): WorldStay {
 	return {
 		world: stay.world,

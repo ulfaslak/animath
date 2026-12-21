@@ -1351,7 +1351,8 @@ describe('the Worlds screen', () => {
 			pos: { x: 0, y: 0 },
 			facing: 'down',
 			edits: [],
-			firstVisit: true
+			firstVisit: true,
+			chart: []
 		});
 		expect([pause.open, pause.screen, pause.worldDraft]).toEqual([true, 'worlds', '4']);
 		authority.dispatch({ type: 'travel', world: 12 });

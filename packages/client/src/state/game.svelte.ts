@@ -1,5 +1,6 @@
 import {
 	FIRST_LAND,
+	Chart,
 	WorldEdits,
 	editedTileAt,
 	tileRealm,
@@ -100,6 +101,14 @@ class GameView {
 	 */
 	edits = $state.raw<WorldEdits>(WorldEdits.none);
 	/**
+	 * What the map has charted of this world (`Chart`): `welcome`'s or
+	 * `travelled`'s, grown by every `charted`. Immutable, replaced, never
+	 * changed in place. Empty without this land's map.
+	 */
+	chart = $state.raw<Chart>(Chart.none);
+	/** Whether the kid owns this land's map: the round map in the corner, and M (`hasItem`). */
+	hasMap = $derived(this.items.includes('map'));
+	/**
 	 * Up in the air with the glider, as the authority has it: from `took-off`
 	 * until `landed`. Meanwhile `pos` is the tile the glider is over.
 	 */
@@ -130,6 +139,7 @@ class GameView {
 				this.freed = event.freed;
 				this.told = event.told;
 				this.edits = WorldEdits.decode(event.edits);
+				this.chart = Chart.decode(event.chart);
 				this.flying = false;
 				this.mode = 'explore';
 				break;
@@ -158,6 +168,10 @@ class GameView {
 				this.pos = event.pos;
 				this.facing = event.facing;
 				this.edits = WorldEdits.decode(event.edits);
+				this.chart = Chart.decode(event.chart);
+				break;
+			case 'charted':
+				if (event.playerId === this.playerId) this.chart = this.chart.with(event.cells);
 				break;
 			case 'unlocked-changed':
 				this.unlocked = event.unlocked;

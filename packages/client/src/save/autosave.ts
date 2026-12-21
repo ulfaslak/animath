@@ -487,6 +487,9 @@ export class Autosave {
 			case 'glided':
 			case 'bird-follows':
 			case 'landed':
+			// The map charted more: always after a move, a placing, a glide or a purchase, which
+			// save too, so the chart grown is in the same write.
+			case 'charted':
 			// A cast at a fishing hole is a step of the count, so the next cast rolls anew after a
 			// reload too; a bite saves as its battle.
 			case 'line-cast':

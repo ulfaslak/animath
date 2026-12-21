@@ -210,6 +210,8 @@ export type GameEvent =
 	 * says so once, without a celebration for each. A new game's badges come
 	 * after it, in a `badges-changed`. `skins` are the skins the kid owns and
 	 * `outfit` what the trainer wears, as `wardrobe-changed` has them.
+	 * `chart` is what the map has charted of `world` (`Chart`'s text form):
+	 * empty without the land's map, and before it charted anything.
 	 */
 	| {
 			type: 'welcome';
@@ -238,6 +240,7 @@ export type GameEvent =
 			found: number;
 			skins: string[];
 			outfit: Outfit;
+			chart: string[];
 	  }
 	/** `new-game` was refused, and nothing started: why, as a code. */
 	| { type: 'new-game-refused'; reason: NewGameRejection }
@@ -256,7 +259,8 @@ export type GameEvent =
 	 * a tent either way (`tentArrival`). Across world numbers the party,
 	 * tokens and items travel unchanged; to another land, that land's own
 	 * follow at once (`party-changed`, `belongings-changed`), and
-	 * `starter-wanted` when it has none of the player's animals yet.
+	 * `starter-wanted` when it has none of the player's animals yet. `chart`
+	 * is what the map has charted of the world reached, as `welcome`'s.
 	 */
 	| {
 			type: 'travelled';
@@ -268,6 +272,7 @@ export type GameEvent =
 			facing: Direction;
 			edits: string[];
 			firstVisit: boolean;
+			chart: string[];
 	  }
 	/** `travel` went nowhere: why, as a code. */
 	| { type: 'travel-refused'; reason: TravelRejection }
@@ -311,6 +316,14 @@ export type GameEvent =
 			coast?: true;
 	  }
 	| { type: 'player-blocked'; playerId: string; dir: Direction }
+	/**
+	 * The map charted more of the world the player is in (`Chart.around`): a
+	 * move, a placing, a tile flown or a landing took them near cells not yet
+	 * charted, or they just bought the land's map. `cells` holds every chunk
+	 * that grew, each with its whole mask, in `Chart`'s text form: the chart
+	 * now is the one before `with(cells)`. Only with the land's map.
+	 */
+	| { type: 'charted'; playerId: string; cells: string[] }
 	/**
 	 * The player was put on a tile without walking there: `go-to` put them
 	 * beside another player (`arrivalSpot`), facing `dir`, towards them. It can
