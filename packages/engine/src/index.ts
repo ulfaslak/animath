@@ -357,6 +357,17 @@ export {
 } from './world/edits.js';
 export type { ChunkRef } from './world/edits.js';
 export {
+	CHARTS_BUDGET,
+	CHART_CELL,
+	CHART_RADIUS,
+	Chart,
+	MAX_CHARTS,
+	fitCharts,
+	isChartText,
+	swapCharts
+} from './world/chart.js';
+export type { ChartStay, TileBox } from './world/chart.js';
+export {
 	clearLanding,
 	clearTile,
 	clearableAhead,

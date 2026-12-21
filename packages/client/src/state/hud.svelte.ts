@@ -89,10 +89,21 @@ export type Said =
 	 * doctor's goodbye when it was just bought (`holdToFly`); a take-off with
 	 * nowhere to land that way (`tooFar`); the doctor's goodbye when the
 	 * harness was just bought (`rideBig`); the druid has a surprise
-	 * (`surprise`, `state/surprise.svelte.ts`).
+	 * (`surprise`, `state/surprise.svelte.ts`); the goodbye when the map was
+	 * just bought says how to see all of it (`mapHow`), and M without the map
+	 * where to get one (`noMap`).
 	 */
 	| {
-			explore: 'notAtTent' | 'holdToFly' | 'tooFar' | 'rideBig' | 'skiHow' | 'sledHow' | 'surprise';
+			explore:
+				| 'notAtTent'
+				| 'holdToFly'
+				| 'tooFar'
+				| 'rideBig'
+				| 'skiHow'
+				| 'sledHow'
+				| 'surprise'
+				| 'mapHow'
+				| 'noMap';
 	  }
 	/** Up in the air, a wild bird of this species noticed the glider and follows it down. */
 	| { follows: string }
@@ -156,6 +167,8 @@ export function saidWords(said: Said): string {
 	if (said.explore === 'skiHow') return t('explore.skiHow');
 	if (said.explore === 'sledHow') return t('explore.sledHow');
 	if (said.explore === 'surprise') return t('explore.surprise');
+	if (said.explore === 'mapHow') return touch.on ? t('explore.mapHowTouch') : t('explore.mapHow');
+	if (said.explore === 'noMap') return t('explore.noMap');
 	return t('explore.notAtTent');
 }
 
@@ -458,7 +471,8 @@ class HudView {
 				this.itemsBefore = event.state.items;
 				break;
 			case 'doctor-visit-ended':
-				// Just bought the glider or the harness: the goodbye gives way to how to use it.
+				// Just bought a tool with something to learn (the glider, the harness, the skis, the
+				// sled, the map): the goodbye gives way to how to use it.
 				this.say(
 					this.bought(event.state.items, 'glider')
 						? { explore: 'holdToFly' }
@@ -468,7 +482,9 @@ class HudView {
 								? { explore: 'skiHow' }
 								: this.bought(event.state.items, 'sled')
 									? { explore: 'sledHow' }
-									: { doctor: { say: 'goodbye' } }
+									: this.bought(event.state.items, 'map')
+										? { explore: 'mapHow' }
+										: { doctor: { say: 'goodbye' } }
 				);
 				break;
 			case 'line-cast':
@@ -551,6 +567,11 @@ class HudView {
 	/** The druid's surprise party started (`surprise.tick`): where to find him. */
 	surprise(): void {
 		this.say({ explore: 'surprise' });
+	}
+
+	/** M without this land's map (`pause/controller.ts`): the druid sells one. */
+	noMap(): void {
+		this.say({ explore: 'noMap' });
 	}
 
 	/** Put a line on the message line; it stays for `MESSAGE_SECONDS` of the HUD on screen. */

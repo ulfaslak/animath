@@ -1115,13 +1115,13 @@ describe('the shop', () => {
 		t.run(PICK_QUIET_SECONDS);
 		t.press(tabKey('shop'));
 		expect(doctor.tab).toBe('shop');
-		expect(doctor.shop).toEqual(['axe', 'pickaxe', 'boat', 'glider', 'harness']);
+		expect(doctor.shop).toEqual(['axe', 'pickaxe', 'map', 'boat', 'glider', 'harness']);
 		return t;
 	};
 
 	it('sells the paraglider, the dearest tool, for 34: the sum of the tokens left buys it', () => {
 		const t = shop(40);
-		t.press('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); // the paraglider, 34
+		t.press('ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); // the paraglider, 34
 		expect(doctor.trade).toEqual({ kind: 'buy', itemId: 'glider', price: 34 });
 		expect(doctor.puzzle?.prompt).toBe('40 − 34 = ?');
 		t.press('6', 'Enter');
@@ -1178,12 +1178,12 @@ describe('the shop', () => {
 
 	it('Escape in the sum, or a tap on Back, puts it away and buys nothing', () => {
 		const t = shop(30);
-		t.press('ArrowDown', 'ArrowDown', 'Enter'); // the boat, 21
+		t.press('ArrowDown', 'ArrowDown', 'ArrowDown', 'Enter'); // the boat, 21
 		expect(doctor.puzzle?.prompt).toBe('30 − 21 = ?');
 		t.press('9', 'Escape');
 		expect(doctor.screen).toBe('list');
 		expect(doctor.tab).toBe('shop');
-		expect(doctor.cursor).toBe(2);
+		expect(doctor.cursor).toBe(3);
 		expect(t.saved()).toMatchObject({ tokens: 30, items: [] });
 		// Bye in the list leaves at any time, from a sum too.
 		t.run(PICK_QUIET_SECONDS);

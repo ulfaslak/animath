@@ -13,7 +13,8 @@ import {
 	type GameEvent,
 	type SaveV8,
 	type SaveWrite,
-	type SavedGame
+	type SavedGame,
+	type ChartStay
 } from '@mathgame/engine';
 import type { SaveServer } from './api';
 import type { BehindCause } from './behind';
@@ -98,9 +99,15 @@ export interface AutosaveOptions {
 	 * Another tab of this game walked further and this page carries on from
 	 * its save: raise the authority's step and visit counts to those, so the
 	 * next encounters and doctor puzzles follow on rather than repeat, and
-	 * add its badges to the authority's, so none it earned is lost.
+	 * add its badges and its map's charts to the authority's, so none it
+	 * earned or charted is lost.
 	 */
-	catchUp?: (counts: { steps: number; visits: number; badges: readonly string[] }) => void;
+	catchUp?: (counts: {
+		steps: number;
+		visits: number;
+		badges: readonly string[];
+		charts: readonly ChartStay[];
+	}) => void;
 	/** `?new`: a throwaway game that reads and writes nothing, and says nothing about it. */
 	throwaway?: boolean;
 	timers?: Timers;
@@ -164,7 +171,13 @@ export class Autosave {
 	private readonly snapshot: () => SavedGame;
 	private readonly mintId: () => string;
 	private readonly catchUp:
-		((counts: { steps: number; visits: number; badges: readonly string[] }) => void) | null;
+		| ((counts: {
+				steps: number;
+				visits: number;
+				badges: readonly string[];
+				charts: readonly ChartStay[];
+		  }) => void)
+		| null;
 	private readonly throwaway: boolean;
 	private readonly timers: Timers;
 	private readonly bootWaitMs: number;
@@ -527,6 +540,11 @@ export class Autosave {
 			case 'message':
 			case 'nothing-to-interact':
 			case 'tool-needed':
+			// The map charted more: after a move, a placing, a glide, a purchase or a trip, which
+			// save, the chart grown in the same write; or another tab's charts joined as this
+			// page carries on from its save, which holds them already. Saving then would write
+			// this page's own whereabouts over the tab being played.
+			case 'charted':
 			// A starter asked for after a flight (the flight saved), or a pick refused.
 			case 'starter-wanted':
 			case 'starter-refused':
@@ -731,7 +749,8 @@ export class Autosave {
 		this.catchUp?.({
 			steps: read.save.steps ?? 0,
 			visits: read.save.visits ?? 0,
-			badges: read.save.badges ?? []
+			badges: read.save.badges ?? [],
+			charts: read.save.charts ?? []
 		});
 		return true;
 	}

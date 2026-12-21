@@ -48,8 +48,11 @@ export interface LandSpec {
 	/**
 	 * What its druid's shop can sell, and the price of each in the
 	 * land's money; only the items `available` are on sale (`shopFor`).
+	 * Every land sells a map of itself (`map`), so a land added later has
+	 * its map, its chart and the round map in the corner without more ado:
+	 * it only names the price.
 	 */
-	shop: Readonly<Partial<Record<ItemId, number>>>;
+	shop: Readonly<Partial<Record<ItemId, number>> & { map: number }>;
 	/** What it pays in. A land's money is its own, like its party and items. */
 	currency: CurrencyId;
 	/** The puzzle kinds a flight to it asks (`farePuzzle`): a taste of what waits there. */
@@ -192,7 +195,8 @@ export const LANDS: readonly LandSpec[] = [
 		// The prices run on as Fibonacci numbers: 8, 13, 21, 34, and the harness costs what the
 		// paraglider does, the human's call. How long each takes to reach in ordinary play is
 		// [[PRODUCT]] §4's model ("Tokens and the druid's shop").
-		shop: { axe: 8, pickaxe: 13, boat: 21, glider: 34, harness: 34 },
+		// The map costs what the pickaxe does: a second step of the ladder, in reach early.
+		shop: { axe: 8, pickaxe: 13, map: 13, boat: 21, glider: 34, harness: 34 },
 		currency: 'tokens',
 		travelKinds: ['add', 'sub'],
 		look: 'bare'
@@ -209,6 +213,8 @@ export const LANDS: readonly LandSpec[] = [
 		shop: {
 			'arctic-axe': 8,
 			'ice-pick': 13,
+			// The map: as in Nordland, the ladder's second step.
+			map: 13,
 			'fishing-rod': 21,
 			skis: 34,
 			boat: 55,

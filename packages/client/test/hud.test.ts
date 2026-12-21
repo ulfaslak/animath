@@ -213,7 +213,8 @@ describe('the explore message line', () => {
 			counts: {},
 			found: 0,
 			skins: [],
-			outfit: {}
+			outfit: {},
+			chart: []
 		});
 		hud.apply({
 			type: 'doctor-visit-ended',
@@ -369,7 +370,8 @@ describe('the explore message line', () => {
 			counts: {},
 			found: 0,
 			skins: [],
-			outfit: {}
+			outfit: {},
+			chart: []
 		});
 		expect(hud.hint).toBe(t('explore.controls'));
 		game.apply({ type: 'player-blocked', playerId: 'p', dir: 'down' });
@@ -405,7 +407,8 @@ describe('the explore message line', () => {
 			counts: {},
 			found: 0,
 			skins: [],
-			outfit: {}
+			outfit: {},
+			chart: []
 		});
 		expect(hud.hint).toBe(t('explore.talkPrompt'));
 	});

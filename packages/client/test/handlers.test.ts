@@ -320,6 +320,7 @@ describe('the handlers of the authority’s events', () => {
 		'new-game-refused',
 		'player-moved',
 		'player-blocked',
+		'charted',
 		'player-placed',
 		'go-to-refused',
 		'battle-started',

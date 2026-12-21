@@ -1,5 +1,18 @@
 import {
+	ALL_PUZZLE_KINDS,
+	ALL_PUZZLE_TOPICS,
+	ANIMALS,
+	BADGE_IDS,
+	LADDER_VERSION,
+	MAX_WORLDS_KEPT,
+	SKINS,
+	SKIN_IDS,
+	SKIN_SLOTS,
+	shopFor,
+	CHARTS_BUDGET,
+	Chart,
 	EDITS_BUDGET,
+	fitCharts,
 	MAX_NICKNAME_LENGTH,
 	MAX_SAVE_DEPTH,
 	SAVE_VERSION,
@@ -950,7 +963,7 @@ describe('the account save', () => {
 		expect(await (await browser.getSave()).json()).toEqual(sent);
 	});
 
-	it('stores the most cleared tiles a save can hold, beside six named animals mid-battle, under the body limits', async () => {
+	it('stores the fullest save of six animals a land: the most cleared tiles, the fullest map, every world remembered, mid-battle, everything earned, under the body limits', async () => {
 		// The worst case for the overlay's text: one tile in each of many far-flung chunks,
 		// grown back to its budget as a clear would leave it.
 		let edits = WorldEdits.none;
@@ -958,15 +971,103 @@ describe('the account save', () => {
 		edits = edits.trimmedAround({ x: 0, y: 0 }).edits;
 		expect(edits.textLength).toBeLessThanOrEqual(EDITS_BUDGET);
 		expect(edits.textLength).toBeGreaterThan(EDITS_BUDGET - 40);
-		const party = Array.from({ length: 6 }, (_, i) =>
-			animal(i, { speciesId: 'bear', hp: 100, nickname: 'W'.repeat(MAX_NICKNAME_LENGTH) })
+		// Six animals in each land, of the longest species id, named in the widest letters.
+		const nickname = normalizeNickname('\u{10400}'.repeat(MAX_NICKNAME_LENGTH + 5))!;
+		const longest = ANIMALS.map((a) => a.id).reduce((a, b) => (b.length > a.length ? b : a));
+		const team = () =>
+			Array.from({ length: 6 }, (_, i) =>
+				animal(i, { id: randomUUID(), speciesId: longest, hp: 100, nickname })
+			);
+		const party = team();
+		// And the map's charts at their fullest: long walks far apart, cut back to the budget,
+		// beside the charts of other worlds in what is left.
+		const walks = Array.from({ length: 120 }, (_, i) =>
+			Array.from({ length: 600 }, (_, j) => ({ x: i * 2000 + j, y: i * 700 + (j % 7) }))
+		).flat();
+		const others = Array.from({ length: 40 }, (_, i) => ({
+			land: i % 2 ? 'arctic' : 'nordland',
+			world: 9_000 + i,
+			cells: [...Chart.none.along([{ x: i * 100, y: 0 }]).encode()]
+		}));
+		const fitted = fitCharts(
+			{ land: 'nordland', world: 7, chart: Chart.none.along(walks), near: { x: 0, y: 0 } },
+			others
 		);
-		const sent = doc(1, 'game-a', { party, edits: [...edits.encode()], battle: { party } });
-		expect(JSON.stringify(sent).length).toBeLessThan(SAVE_MAX_BYTES);
-		// And under the 64 KiB a browser lets the save sent as the page closes carry.
-		expect(JSON.stringify(sent).length).toBeLessThan(64 * 1024);
+		const charts = [
+			{ land: 'nordland', world: 7, cells: [...fitted.chart.encode()] },
+			...fitted.others
+		];
+		expect(JSON.stringify(charts).length).toBeGreaterThan(CHARTS_BUDGET * 0.95);
+		// Every world a land remembers, each at the farthest place a save holds.
+		const remembered = (skip: number) =>
+			Array.from({ length: MAX_WORLDS_KEPT + 1 }, (_, i) => 9_000 + i)
+				.filter((w) => w !== skip)
+				.slice(0, MAX_WORLDS_KEPT)
+				.map((world) => ({ world, pos: { x: -99_999, y: -99_999 }, facing: 'right' }));
+		const species = ANIMALS.map((a) => a.id);
+		const ten = Array.from({ length: 10 }, () => [99_999, 99_999]);
+		const sent = doc(1, 'game-a', {
+			name: 'W'.repeat(16),
+			party,
+			edits: [...edits.encode()],
+			battle: { party },
+			worlds: remembered(7),
+			lands: [
+				{
+					land: 'arctic',
+					party: team(),
+					tokens: 99_999,
+					items: shopFor('arctic'),
+					worlds: remembered(-1)
+				}
+			],
+			unlocked: ['nordland', 'arctic'],
+			tokens: 99_999,
+			items: shopFor('nordland'),
+			solved: 99_999,
+			charts,
+			puzzles: Object.fromEntries(
+				ALL_PUZZLE_TOPICS.map((t) => [t, { tried: 99_999, right: 99_999, recent: '1'.repeat(20) }])
+			),
+			byDifficulty: {
+				ladder: LADDER_VERSION,
+				topics: Object.fromEntries(
+					ALL_PUZZLE_TOPICS.map((t) => [
+						t,
+						Object.fromEntries(
+							ALL_PUZZLE_KINDS.filter((k) => t === k || t.startsWith(k))
+								.slice(0, 2)
+								.map((k) => [k, ten])
+						)
+					])
+				)
+			},
+			badges: [...BADGE_IDS],
+			tally: {
+				catches: 99_999,
+				wins: 99_999,
+				matches: 99_999,
+				cleared: 99_999,
+				days: 99_999,
+				lastDay: '2026-12-21'
+			},
+			doors: Array.from({ length: 24 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`),
+			skins: [...SKIN_IDS],
+			outfit: Object.fromEntries(
+				SKIN_SLOTS.map((slot) => [slot, SKINS.find((k) => k.slot === slot)!.id])
+			),
+			seen: species,
+			caught: species,
+			freed: species,
+			told: species
+		});
+		const body = JSON.stringify(sent);
+		expect(Buffer.byteLength(body)).toBeLessThan(SAVE_MAX_BYTES);
+		// And under the 64 KiB a browser lets the save sent as the page closes carry, with
+		// room to spare for a few more animals: 63,423 bytes when the map's budget was set.
+		expect(Buffer.byteLength(body)).toBeLessThan(64 * 1024 - 1_000);
 		const { browser } = await account();
-		expect((await browser.putSave(sent)).status).toBe(200);
+		expect((await browser.putSave(body)).status).toBe(200);
 		expect(await (await browser.getSave()).json()).toEqual(sent);
 	});
 

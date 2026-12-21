@@ -133,7 +133,7 @@ export class Sfx {
 		}
 	}
 
-	/** The M key: flip the setting, and let the sound chip say so. */
+	/** The N key: flip the setting, and let the sound chip say so. */
 	flip(): void {
 		this.set(!this.on);
 		this.flips += 1;

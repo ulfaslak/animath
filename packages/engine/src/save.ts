@@ -24,6 +24,7 @@ import {
 	type TopicRecord
 } from './puzzles/record.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
+import { MAX_CHARTS, isChartText, type ChartStay } from './world/chart.js';
 import { WorldEdits, editedTileAt, isEditsText } from './world/edits.js';
 import { spawnPoint } from './world/spawn.js';
 import type { Direction, GridPos } from './world/types.js';
@@ -211,6 +212,13 @@ export interface SavedGame {
 	 * this build lacks is kept as it is and draws nothing (`readOutfit`).
 	 */
 	outfit: Record<string, string>;
+	/**
+	 * The map's charts (`world/chart.ts`): what the player has seen of each
+	 * world with that land's map, one chart per land and world, the world
+	 * the player is in (`land`, `world`) among them, then the one left most
+	 * recently first. Within `MAX_CHARTS` and `CHARTS_BUDGET`.
+	 */
+	charts: ChartStay[];
 }
 
 /**
@@ -427,6 +435,14 @@ export interface SaveV8 {
 	 * build lacks is kept as it is and draws nothing.
 	 */
 	outfit?: Record<string, string>;
+	/**
+	 * The map's charts, one per land and world (`ChartStay`): the cells of
+	 * each world the player has seen with that land's map. Written only once
+	 * something is charted. No version for it: an older build has no map, so
+	 * carrying on with it unread loses nothing (it keeps it as an extra). A
+	 * land this build lacks is kept as it is.
+	 */
+	charts?: ChartStay[];
 }
 
 /** The tally as a save holds it: a number left out is 0, and `lastDay` is absent before the first day counted. */
@@ -477,7 +493,8 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'tally',
 	'doors',
 	'skins',
-	'outfit'
+	'outfit',
+	'charts'
 ]);
 
 /**
@@ -500,9 +517,10 @@ const WHEREABOUTS: ReadonlySet<string> = new Set([
  * on adds the other page's to its own (`LocalAuthority.catchUp`). A walk earns
  * badges (steps, a first take-off, a ride), and a game picked up is given its
  * badges before it writes, so comparing them would put a page behind another
- * that only walked.
+ * that only walked. The map's charts, which only grow too, and with every
+ * walk: the page carrying on joins the other page's to its own.
  */
-const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges']);
+const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges', 'charts']);
 
 /** The animal book's lists of species ids. */
 const BOOK_KEYS = ['seen', 'caught', 'freed', 'told'] as const;
@@ -1014,6 +1032,28 @@ export function isContentId(v: unknown): v is string {
 	return isId(v) && CONTENT_ID.test(v);
 }
 
+/** The map's charts (`ChartStay`): the error, or null. Each land and world once, within `MAX_CHARTS`. */
+function validateCharts(charts: unknown): string | null {
+	if (!Array.isArray(charts)) return 'charts must be a list';
+	if (charts.length > MAX_CHARTS) return `charts must hold at most ${MAX_CHARTS} worlds`;
+	const seen = new Set<string>();
+	for (let i = 0; i < charts.length; i++) {
+		const c: unknown = charts[i];
+		if (!isRecord(c)) return `charts[${i}] must be an object`;
+		if (!isContentId(c.land)) return `charts[${i}].land must be a land id`;
+		if (!isWorldNumber(c.world)) {
+			return `charts[${i}].world must be a whole number from ${FIRST_WORLD} to ${LAST_WORLD}`;
+		}
+		if (!isChartText(c.cells)) {
+			return `charts[${i}].cells must be a list of "cx,cy:" entries with a mask in hex`;
+		}
+		const key = `${c.land} ${c.world}`;
+		if (seen.has(key)) return `charts[${i}] repeats a land and world`;
+		seen.add(key);
+	}
+	return null;
+}
+
 function findSaveError(input: Doc): string | null {
 	const unstorable = findUnstorable(input, '');
 	if (unstorable) return unstorable;
@@ -1093,6 +1133,10 @@ function findSaveError(input: Doc): string | null {
 	const doors = input.doors;
 	if (doors !== undefined && (!Array.isArray(doors) || !doors.every(isTallyDay))) {
 		return 'doors must be a list of days written YYYY-MM-DD';
+	}
+	if (input.charts !== undefined) {
+		const error = validateCharts(input.charts);
+		if (error) return error;
 	}
 	const skins = input.skins;
 	if (skins !== undefined && (!Array.isArray(skins) || !skins.every(isContentId))) {
@@ -1313,7 +1357,8 @@ export function newGame(
 		tally: EMPTY_TALLY,
 		doors: [],
 		skins: [],
-		outfit: {}
+		outfit: {},
+		charts: []
 	};
 }
 
@@ -1442,7 +1487,8 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		tally: readTally(save.tally),
 		doors: [...new Set(save.doors ?? [])],
 		skins: [...new Set(save.skins ?? [])],
-		outfit: { ...(save.outfit ?? {}) }
+		outfit: { ...(save.outfit ?? {}) },
+		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }))
 	};
 }
 
@@ -1681,6 +1727,11 @@ export function saveDocument(
 	// Only once a skin is won, and while something is worn.
 	if (game.skins.length > 0) doc.skins = [...game.skins];
 	if (Object.keys(game.outfit).length > 0) doc.outfit = { ...game.outfit };
+	// Only once something is charted.
+	const charts = game.charts.filter((c) => c.cells.length > 0);
+	if (charts.length > 0) {
+		doc.charts = charts.map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }));
+	}
 	return doc;
 }
 
@@ -1754,8 +1805,9 @@ export function replacesAnotherGame(
 /**
  * Whether two saves hold the same progress: they may differ in where the
  * player is in the world they are in (position, facing, steps, doctor
- * visits), in which write they are, and in the badges earned, which the page
- * carrying on takes together with its own (`TAKEN_TOGETHER`), and in nothing
+ * visits), in which write they are, and in the badges earned and the map's
+ * charts, which the page carrying on takes together with its own
+ * (`TAKEN_TOGETHER`), and in nothing
  * else — not the party,
  * not a battle, not the puzzles solved, not the animal book, not the world
  * they are in or the worlds they left, not the land they are in, the lands

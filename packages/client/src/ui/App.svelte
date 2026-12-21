@@ -18,6 +18,7 @@
 	import DoctorCard from './DoctorCard.svelte';
 	import Hud from './Hud.svelte';
 	import IdeaCard from './IdeaCard.svelte';
+	import MapPage from './MapPage.svelte';
 	import Iris from './Iris.svelte';
 	import MatchCard from './MatchCard.svelte';
 	import Others from './Others.svelte';
@@ -50,6 +51,9 @@
 {:else if pause.open && pause.screen === 'idea'}
 	<!-- The explore HUD's light bulb: the idea card, in the menu's place. -->
 	<IdeaCard />
+{:else if pause.open && pause.screen === 'map'}
+	<!-- M, or the round map: the whole map, in the menu's place. -->
+	<MapPage />
 {:else if pause.open}
 	<PauseMenu />
 {:else}

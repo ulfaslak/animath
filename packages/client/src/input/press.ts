@@ -72,6 +72,9 @@ export const BADGES_KEY = 'badges';
 /** The key name of the explore HUD's light bulb: the idea card, from the game. */
 export const IDEAS_KEY = 'ideas';
 
+/** The key name of the explore HUD's round map, and the map's chip: the whole map, from the game. */
+export const MAP_KEY = 'map';
+
 /** The key name of a tap on row `i` of the list on screen. */
 export function rowKey(i: number): string {
 	return `row:${i}`;

@@ -19,6 +19,7 @@
 	import { TIP_KEY } from '../explore/tip-card';
 	import {
 		BADGES_KEY,
+		MAP_KEY,
 		IDEAS_KEY,
 		animalKey,
 		bundleKey,
@@ -36,6 +37,7 @@
 	import { game } from '../state/game.svelte';
 	import { hud } from '../state/hud.svelte';
 	import { team } from '../state/team.svelte';
+	import MiniMap from './MiniMap.svelte';
 	import BundleAnimals from './BundleAnimals.svelte';
 	import BundleCard from './BundleCard.svelte';
 	import ChallengeButton from './ChallengeButton.svelte';
@@ -522,7 +524,14 @@
 <!-- The player's tokens, the puzzles they have solved and the badges they have earned, the tools
      they own, and the world they are in. -->
 <!-- With `?debug` the position and the cues have the corner; these go under them. -->
-<div class="belongings" class:below-debug={flags.debug} data-keep-clear>
+<!-- This land's map, once the kid owns it: the round map in the very corner, the rest on its left. -->
+{#if game.hasMap}<MiniMap />{/if}
+<div
+	class="belongings"
+	class:below-debug={flags.debug}
+	class:beside-map={game.hasMap}
+	data-keep-clear
+>
 	<!-- Two rows on a phone held sideways (`.counts`, `.kit`); on a taller screen one column. -->
 	<div class="counts">
 		<div class="purse">
@@ -537,9 +546,17 @@
 			<div class="tools">
 				{#each tools as id (id)}
 					<!-- On a phone held sideways, the picture alone; the name stays for a screen reader. -->
-					<div class="tool">
-						<ItemIcon {id} size={24} /><span class="tool-name">{itemName(id)}</span>
-					</div>
+					{#if id === 'map'}
+						<!-- The map's chip opens the whole map, as M and the round map do: on a phone
+						     held sideways, where the round map has no room, the one way by touch. -->
+						<button type="button" class="tool map-chip" data-press={MAP_KEY} {@attach unfocusable}>
+							<ItemIcon {id} size={24} /><span class="tool-name">{itemName(id)}</span>
+						</button>
+					{:else}
+						<div class="tool">
+							<ItemIcon {id} size={24} /><span class="tool-name">{itemName(id)}</span>
+						</div>
+					{/if}
 				{/each}
 			</div>
 		{/if}
@@ -855,6 +872,33 @@
 	.belongings.below-debug {
 		top: calc(100px + var(--safe-top));
 	}
+	/*
+	 * The round map (`MiniMap`, 140 px with its rim) has the very corner; the column stands on
+	 * its left. A phone held sideways has no round map (no room): the corner stays as it was.
+	 */
+	@media (min-height: 561px) {
+		.belongings.beside-map {
+			right: calc(16px + 140px + 10px + var(--safe-right));
+		}
+	}
+	/* The map's chip opens the whole map: like the badges' pill, a finger's 48 px presses it. */
+	.map-chip {
+		position: relative;
+		/* Over the badges' pill's reach, which runs up over the tools' row on a phone. */
+		z-index: 1;
+		pointer-events: auto;
+		cursor: pointer;
+	}
+	.map-chip::before {
+		content: '';
+		position: absolute;
+		inset: -6px -3px;
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.map-chip:hover {
+			background: white;
+		}
+	}
 	/* On a tall screen the two rows are not there: their pills stand in the one column. */
 	.counts,
 	.kit {
@@ -932,23 +976,38 @@
 	 * the badges under them, so it ends above Fly, which stands over Talk
 	 * under the right thumb (at 740×360 Fly's top is 117 px down). The tokens
 	 * and the puzzles side by side, in the tools' and the world's size; under
-	 * them the tools as pictures, side by side, and the world at the end of
-	 * that row; under those the badges alone, since neither row has room for
-	 * them. Each row as wide as it needs: with the widest party name (its
-	 * cards 320 px) and four-digit counts it still keeps clear of the party at
-	 * 667 px. The note
+	 * them the tools as pictures, side by side, a row of their own (six of
+	 * Nordland's, the map one of them, and eight of The Arctic's); under
+	 * those the world and the badges, slimmer. Each row as wide as it needs:
+	 * with the widest party name (its cards 320 px) and four-digit counts it
+	 * still keeps clear of the party at 667 px. The note
 	 * that would stand at the top of the screen between the corners stands
 	 * over the message line instead (`PresenceNote`).
 	 */
 	@media (max-height: 560px) {
-		.counts,
-		.kit {
+		.belongings {
+			display: grid;
+			grid-template-columns: auto auto;
+			justify-content: end;
+			justify-items: end;
+			align-items: center;
+		}
+		.counts {
 			display: flex;
 			align-items: center;
 			gap: 6px;
+			grid-column: 1 / -1;
+			order: 0;
 		}
 		.tools {
 			flex-direction: row;
+			gap: 4px;
+			grid-column: 1 / -1;
+			order: 1;
+		}
+		.world {
+			order: 2;
+			padding: 2px 10px;
 		}
 		.solved,
 		.purse {
@@ -960,7 +1019,7 @@
 		 * 112 px down, clear of Fly (117 px down at 740×360).
 		 */
 		.earned {
-			margin-top: -2px;
+			order: 3;
 			padding: 2px 10px 2px 5px;
 			font-size: 16px;
 		}
@@ -973,7 +1032,7 @@
 			inset: -18px -3px -4px;
 		}
 		.tool {
-			padding: 3px 6px;
+			padding: 3px 5px;
 		}
 		/* The name is still there for a screen reader, only not drawn. */
 		.tool-name {

@@ -17,6 +17,7 @@ import { PickGuard } from '../input/pick-guard';
 import {
 	BADGES_KEY,
 	IDEAS_KEY,
+	MAP_KEY,
 	tappedLand,
 	tappedLanguage,
 	tappedOption,
@@ -25,6 +26,7 @@ import {
 import { clipIdea, sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
+import { hud } from '../state/hud.svelte';
 import { wardrobeOrder, wardrobeRows } from '../state/wardrobe.svelte';
 import { presence } from '../state/presence.svelte';
 import {
@@ -182,6 +184,16 @@ export class PauseController {
 				pause.screen = 'badges';
 				pause.fromPlay = true;
 				e.preventDefault();
+			} else if (e.key === MAP_KEY || (keyName(e) === 'm' && !isShortcut(e))) {
+				// M, or a tap on the round map or the map's chip: the whole map, and Back or M
+				// goes back to the game. Without this land's map, where to get one.
+				e.preventDefault();
+				if (e.repeat) return;
+				if (game.hasMap) {
+					this.open();
+					pause.screen = 'map';
+					pause.fromPlay = true;
+				} else hud.noMap();
 			} else if (e.key === IDEAS_KEY) {
 				// The HUD's light bulb: the idea card, and Back goes back to the game.
 				this.open();
@@ -210,28 +222,41 @@ export class PauseController {
 		}
 		const key = keyName(e);
 		const handled =
-			pause.screen === 'list'
-				? this.listKey(key)
-				: pause.screen === 'bundle'
-					? this.cardKey(key)
-					: pause.screen === 'worlds'
-						? this.worldsKey(key)
-						: pause.screen === 'players'
-							? this.playersKey(key)
-							: pause.screen === 'book'
-								? this.bookKey(key)
-								: pause.screen === 'puzzles'
-									? this.puzzlesKey(key)
-									: pause.screen === 'badges'
-										? this.badgesKey(key)
-										: pause.screen === 'skins'
-											? this.skinsKey(key)
-											: pause.screen === 'settings'
-												? this.settingsKey(key)
-												: pause.screen === 'logOut'
-													? this.logOutKey(key)
-													: this.optionsKey(key);
+			pause.screen === 'map'
+				? this.mapKey(key)
+				: pause.screen === 'list'
+					? this.listKey(key)
+					: pause.screen === 'bundle'
+						? this.cardKey(key)
+						: pause.screen === 'worlds'
+							? this.worldsKey(key)
+							: pause.screen === 'players'
+								? this.playersKey(key)
+								: pause.screen === 'book'
+									? this.bookKey(key)
+									: pause.screen === 'puzzles'
+										? this.puzzlesKey(key)
+										: pause.screen === 'badges'
+											? this.badgesKey(key)
+											: pause.screen === 'skins'
+												? this.skinsKey(key)
+												: pause.screen === 'settings'
+													? this.settingsKey(key)
+													: pause.screen === 'logOut'
+														? this.logOutKey(key)
+														: this.optionsKey(key);
 		if (handled) e.preventDefault();
+	}
+
+	/**
+	 * The whole map, in the menu's place, from the game (M, or a tap on the
+	 * round map or the map's chip): Escape, Back or M again goes back to the
+	 * game. It only shows the map: nothing here does anything else.
+	 */
+	private mapKey(key: string): boolean {
+		if (key !== 'Escape' && key !== 'm' && key !== MAP_KEY) return false;
+		this.close();
+		return true;
 	}
 
 	private open(): void {

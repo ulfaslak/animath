@@ -4,22 +4,23 @@ import { pause } from '../state/pause.svelte';
 import { isShortcut, keyName } from './keyboard';
 
 /**
- * The M key: sound off and on, over any screen (UI_SPEC § Sound and juice).
- * `main.ts` asks these two before it hands a key to a screen.
+ * The N key: sound off and on, over any screen (UI_SPEC § Sound and juice).
+ * M is the map's (`pause/controller.ts`). `main.ts` asks these two before it
+ * hands a key to a screen.
  */
 
-/** M, with Caps Lock or Shift or neither, and never with Ctrl, Cmd or Alt (those are the browser's). */
+/** N, with Caps Lock or Shift or neither, and never with Ctrl, Cmd or Alt (those are the browser's). */
 export function isSoundKey(
 	e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey'>
 ): boolean {
-	return keyName(e) === 'm' && !isShortcut(e);
+	return keyName(e) === 'n' && !isShortcut(e);
 }
 
 /**
  * Whether a key pressed now is typing: an answer in a battle or at the
  * doctor, a name in the pause menu's name box, an idea in the idea card's
  * box, or anything in a text box.
- * There M is a letter (or nothing), never the sound key.
+ * There N is a letter (or nothing), never the sound key.
  */
 export function typingNow(target: EventTarget | null): boolean {
 	return (

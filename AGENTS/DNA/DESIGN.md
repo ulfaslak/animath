@@ -302,7 +302,7 @@ Gentle, synthesized, short. Every sound is made while the game runs, with WebAud
 - **A miss is a soft bonk.** One round, low note. Never a buzzer, never a falling "wah-wah" that could sound like teasing. A key that can't do anything (a tired animal picked, a greyed row) makes no sound: the screen already says why, and a kid mashing keys must not be scolded. Only where the druid answers the pick, saying why (a locked land on Fly, Ask with every animal caught), does the bonk come, with his words.
 - **A bird calls.** When a wild bird notices the glider, a squawk: a high mewing cry gliding down and wavering, twice, the second shorter, as a buzzard calls over the fields, with a breath of wind under it. Surprised, never scary; it comes with the bird's "!" and the message line.
 - **Every cue goes with something on screen.** Sound is never the only signal. The chime comes with "Correct!", the thump with the shake and the "−10", the puff with the animal lying down, the fanfare with the result card. A kid playing with the sound off misses nothing.
-- **Off is always one step away.** Sound is on by default. The Sound row (on the title and in the pause menu's Settings) and the M key turn it off and on, and the choice is remembered on this device. Turning it off cuts what is playing.
+- **Off is always one step away.** Sound is on by default. The Sound row (on the title and in the pause menu's Settings) and the N key turn it off and on, and the choice is remembered on this device. Turning it off cuts what is playing.
 - **Silent until the first press.** Browsers let a page make sound only after a key press, a click or a tap they count as the player's (Escape and the modifier keys don't count), so the game starts silent and wakes on the first one.
 
 ## Accessibility
@@ -310,7 +310,7 @@ Gentle, synthesized, short. Every sound is made while the game runs, with WebAud
 - Every state is readable without colour (numbers on HP bars, icons plus text for hit/miss, "active" on the lead's card).
 - A word shown beside a colour says exactly what the colour encodes, and no more. If the word promises something the colour does not measure ("good chance" on a colour that only tracks HP), change what the colour measures or change the word.
 - Every state is readable without sound (§ Sound): no cue plays for something the screen does not show.
-- Keyboard-only play is complete: arrows/WASD, letters for a name, number keys, minus and Backspace, `:` or `.` in a time, Enter, Space, Escape, Tab on the account card, C (a friendly match), H (a hint) and M ([[CHEATSHEET]] § Controls).
+- Keyboard-only play is complete: arrows/WASD, letters for a name, number keys, minus and Backspace, `:` or `.` in a time, Enter, Space, Escape, Tab on the account card, C (a friendly match), H (a hint), M (the map) and N (the sound) ([[CHEATSHEET]] § Controls).
 - Touch-only play is complete: the D-pad, Talk, Fly, Menu, the number pad, and a tap on every row, button and card ([[UI_SPEC]] § Pointer and touch). A mouse reaches everything a finger does but walking, which is the keyboard's on a laptop. Nothing is only on hover.
 - Motion is gentle; no full-screen flashes on a hit. The iris into a battle is a wipe, not a flash.
 - A system set to reduce motion (`prefers-reduced-motion: reduce`) gets less of it, and what happened still shows ([[UI_SPEC]] § Sound and juice, "Reduced motion").

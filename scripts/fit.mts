@@ -136,6 +136,7 @@ const OVERLAPS = `(() => {
 		['.belongings .earned', 'badges'],
 		['.belongings .tool', 'tool'],
 		['.belongings .world', 'world'],
+		['.minimap', 'round map'],
 		['.coords', 'coordinates'],
 		['.corner .ask', 'the light bulb and ?'],
 		['.dpad .arrow, .dpad .hub', 'D-pad'],

@@ -526,8 +526,8 @@ watchTaps(
 // (`keyScreen`), so a key that closes a screen is used up there: the Enter on
 // Continue or on the result card is never also a step or a word with the
 // doctor. Explore reads its keys through `keyboard`, which hears only what is
-// handed to it here. M turns the sound on or off on every screen, the title's
-// too, except while an answer or a name is being typed. A page that is behind
+// handed to it here. N turns the sound on or off on every screen, the title's
+// too, except while an answer or a name is being typed (M is the map's). A page that is behind
 // the save takes no key at all. A click or a tap arrives here too, as a key
 // press (`input/press.ts`).
 window.addEventListener('keydown', (e) => {

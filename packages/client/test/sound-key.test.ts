@@ -24,13 +24,13 @@ beforeEach(() => {
 });
 
 describe('the sound key', () => {
-	it('is M or Shift+M, never with Ctrl, Cmd or Alt, and no other letter', () => {
-		expect(isSoundKey(key('m'))).toBe(true);
-		expect(isSoundKey(key('M'))).toBe(true);
-		expect(isSoundKey(key('m', { ctrlKey: true }))).toBe(false);
-		expect(isSoundKey(key('m', { metaKey: true }))).toBe(false);
-		expect(isSoundKey(key('m', { altKey: true }))).toBe(false);
-		for (const other of ['n', 'Enter', 'Escape', '1', ' '])
+	it('is N or Shift+N, never with Ctrl, Cmd or Alt, and no other letter: M is the map', () => {
+		expect(isSoundKey(key('n'))).toBe(true);
+		expect(isSoundKey(key('N'))).toBe(true);
+		expect(isSoundKey(key('n', { ctrlKey: true }))).toBe(false);
+		expect(isSoundKey(key('n', { metaKey: true }))).toBe(false);
+		expect(isSoundKey(key('n', { altKey: true }))).toBe(false);
+		for (const other of ['m', 'M', 'Enter', 'Escape', '1', ' '])
 			expect(isSoundKey(key(other))).toBe(false);
 	});
 

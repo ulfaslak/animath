@@ -1135,7 +1135,8 @@ describe('newGame and restoreGame', () => {
 			tally: { catches: 0, wins: 0, matches: 0, cleared: 0, days: 0 },
 			doors: [],
 			skins: [],
-			outfit: {}
+			outfit: {},
+			charts: []
 		});
 		expect(newGame(1, testStarter(), 'Nini').name).toBe('Nini');
 		expect(newGame(1, testStarter()).pos).toEqual({ x: -2, y: 6 });
@@ -1204,7 +1205,14 @@ describe('newGame and restoreGame', () => {
 			doors: ['2025-12-24', '2026-12-01', '2026-12-03'],
 			// 'later-skin' is a skin this build doesn't have: kept, doing nothing.
 			skins: ['crown', 'later-skin', 'sunglasses'],
-			outfit: { hat: 'crown', face: 'sunglasses' }
+			outfit: { hat: 'crown', face: 'sunglasses' },
+			// The map's charts: this world's, another world's, and one of a land this build
+			// doesn't have, kept as it is.
+			charts: [
+				{ land: 'nordland', world: FIRST_WORLD, cells: ['-1,0:ffff', '0,0:0f30'] },
+				{ land: 'nordland', world: 4321, cells: ['5,-2:0001'] },
+				{ land: 'jungle', world: 7, cells: ['0,0:8000'] }
+			]
 		};
 		const doc = saveDocument(game, { lineage: 'L', seq: 9 });
 		expect(validateSaveWrite(doc).ok).toBe(true);

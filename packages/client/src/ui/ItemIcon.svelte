@@ -5,7 +5,7 @@
 	 * A picture of a shop item, flat and chunky like the world's props: the
 	 * axe, the pickaxe, the boat, the paraglider, the harness, and The Arctic's
 	 * axe (a red handle and a blue blade, never Nordland's), ice pick, fishing
-	 * rod, skis and dog sled. Always beside the item's
+	 * rod, skis and dog sled, and every land's map. Always beside the item's
 	 * name, so it is decoration (`aria-hidden`). The colours are the world's
 	 * own (DESIGN § Palette): the trees' trunk brown, the rocks' grey, the
 	 * water's blue, the trainer's coral, the figures' cream.
@@ -99,6 +99,15 @@
 		<rect class="wood" x="5" y="10" width="2.5" height="15" rx="1" />
 		<rect class="wood" x="4" y="9" width="7" height="2.5" rx="1" />
 		<path class="wood-line" d="M10 21v4M17 21v4M23 21v4" />
+	{:else if id === 'map'}
+		<!-- A map folded in three: green land, a blue lake, a dashed way to a red cross. -->
+		<path class="paper" d="M2.5 7.5 11 4.5l10 3 8.5-3v20l-8.5 3-10-3-8.5 3Z" />
+		<path class="land" d="M4 9.2 11 6.8v8.4c-2.6 1.4-4.6.2-7 1.6Z" />
+		<path class="land" d="M21 9.3 28 6.9v6.4c-2.3.4-4.7 2-7 1.1Z" />
+		<circle class="water" cx="24.2" cy="20.4" r="2.7" />
+		<path class="fold" d="M11 4.5v20M21 7.5v20" />
+		<path class="trail" d="M5.5 23c2.5-2.6 5-.6 7.5-3.1s4.3-6.2 7.6-6.9" />
+		<path class="cross" d="m20.6 9.6 3.4 3.4m0-3.4-3.4 3.4" />
 	{:else if id === 'boat'}
 		<path class="water" d="M1 26c3-2 5-2 8 0s5 2 8 0 5-2 8 0 4 2 6 1v4H1Z" />
 		<path class="wood" d="M3 20h26l-4 6H7Z" />
@@ -164,6 +173,34 @@
 	}
 	.sled-load {
 		fill: #2f6fb3;
+	}
+	/* The map: paper, the meadow's green, folds a shade darker than the paper. */
+	.paper {
+		fill: #f6edd8;
+		stroke: #b59a6a;
+		stroke-width: 1;
+		stroke-linejoin: round;
+	}
+	.land {
+		fill: #8bd66b;
+	}
+	.fold {
+		fill: none;
+		stroke: #b59a6a;
+		stroke-width: 1;
+	}
+	.trail {
+		fill: none;
+		stroke: var(--coral);
+		stroke-width: 1.6;
+		stroke-linecap: round;
+		stroke-dasharray: 2 2;
+	}
+	.cross {
+		fill: none;
+		stroke: #c0392b;
+		stroke-width: 2;
+		stroke-linecap: round;
 	}
 	.wood-line {
 		fill: none;
