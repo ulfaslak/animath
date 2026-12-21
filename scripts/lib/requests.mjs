@@ -105,5 +105,8 @@ export function parseRequests(text) {
 	});
 	close();
 	for (const r of requests) r.built.sort((a, b) => a.mergedAt.getTime() - b.mergedAt.getTime());
+	// An entry's own problems are found at its end: put them back in the file's order.
+	const at = (/** @type {string} */ p) => Number(/^REQUESTS\.md:(\d+):/.exec(p)?.[1] ?? 0);
+	problems.sort((a, b) => at(a) - at(b));
 	return { requests, problems };
 }

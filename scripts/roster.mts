@@ -483,6 +483,9 @@ function prs(built: readonly { pr: number; mergedAt: Date }[], short = false): s
 	return built.map(one).join(', ');
 }
 
+/** An entry with no answer the roster could read: never shown as one. */
+const UNREAD = 'no PR the roster could read (the "Unread" lines below)';
+
 /**
  * What a request an idea is listed under says about it: whether the build the
  * idea was sent from had each PR that built it, by the time the build's commit
@@ -491,6 +494,7 @@ function prs(built: readonly { pr: number; mergedAt: Date }[], short = false): s
  */
 function verdict(request: Request, made: Date | null, sent: Date): string {
 	if (request.notPlanned !== null) return `not planned (${request.notPlanned})`;
+	if (request.built.length === 0) return UNREAD;
 	const when = made ?? sent;
 	const had = request.built.filter((b) => b.mergedAt.getTime() <= when.getTime());
 	const after = request.built.filter((b) => b.mergedAt.getTime() > when.getTime());
@@ -567,7 +571,11 @@ function ideasReport(fetched: Fetched): string[] {
 	);
 	for (const request of requests) {
 		const answer =
-			request.notPlanned !== null ? `not planned (${request.notPlanned})` : prs(request.built);
+			request.notPlanned !== null
+				? `not planned (${request.notPlanned})`
+				: request.built.length === 0
+					? UNREAD
+					: prs(request.built);
 		const ideas = request.ideas.length > 0 ? ` · ideas ${request.ideas.join(', ')}` : '';
 		lines.push(`  ${request.title}: ${answer}${ideas}`);
 	}
