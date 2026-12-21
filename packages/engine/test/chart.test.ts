@@ -210,6 +210,21 @@ describe('the chart', () => {
 			const cut = chart.trimmedAround(from, chart.textLength - 50);
 			if (cut.textLength !== JSON.stringify(cut.encode()).length) failures.push(`${n}: trimmed`);
 		}
+		// Scattered places on a few rows: runs with gaps of none to several chunks between them.
+		let chart = Chart.none;
+		expect(chart.textLength).toBe(2);
+		let seed = 7;
+		const next = (n: number) => (seed = (seed * 1103515245 + 12345) % 2 ** 31) % n;
+		for (let k = 0; k < 300; k++) {
+			const x = (next(40) - 20) * 16 * (1 + next(3)) + next(16);
+			const y = (next(6) - 3) * 64 + next(16);
+			chart = chart.along([
+				{ x, y },
+				{ x: -x, y: y + 3 }
+			]);
+			const real = JSON.stringify(chart.encode()).length;
+			if (chart.textLength !== real) failures.push(`scattered ${k}: ${chart.textLength} ≠ ${real}`);
+		}
 		expect(failures).toEqual([]);
 	});
 
