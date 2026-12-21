@@ -462,6 +462,13 @@ export class LocalAuthority implements Authority {
 		const charted = game.charts.find((c) => c.land === game.land && c.world === game.world);
 		this.chart = charted ? Chart.decode(charted.cells) : Chart.none;
 		this.charts = game.charts.filter((c) => c !== charted).map(copyChart);
+		// Within the budget from the start, whatever the save held (a hand-edited one may hold more).
+		const fitted = fitCharts(
+			{ land: this.land, world: this.world, chart: this.chart, near: this.pos },
+			this.charts
+		);
+		this.chart = fitted.chart;
+		this.charts = fitted.others;
 		// A game picked up with the map charts round where it stands: the welcome brings it.
 		this.chartAlong([this.pos], false);
 		this.unlocked = unlockLands(game.unlocked, this.book.caught);

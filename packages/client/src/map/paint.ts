@@ -265,21 +265,38 @@ export function drawMap(
 	// The fog, a pixel a cell, with `FOG_RIM` cells more of it all round, and the whole canvas
 	// fog: drawn smooth, its edge then fades into fog, never into a transparent rim that lets
 	// the tiles under it show through.
+	// No bigger than the atlas may be: a chart of two patches far apart (a go-to to a far
+	// player) is a box of millions of cells, then several to a pixel.
 	const fogAcross = across / CHART_CELL + 2 * FOG_RIM;
 	const fogDown = down / CHART_CELL + 2 * FOG_RIM;
-	const fog = canvasOf('fog', fogAcross, fogDown);
+	const fogScale = Math.min(1, MAX_ATLAS / Math.max(fogAcross, fogDown));
+	const fog = canvasOf('fog', Math.ceil(fogAcross * fogScale), Math.ceil(fogDown * fogScale));
 	const fctx = fog.getContext('2d')!;
 	fctx.fillStyle = MAP_COLORS.fog;
 	fctx.fillRect(0, 0, fog.width, fog.height);
 
-	// Nearest the middle first: a picture asked for first is painted first.
+	// The charted chunks in the box, nearest the middle first: a picture asked for first is
+	// painted first. Read the box chunk by chunk when it is small (the round map), else the
+	// chart's chunks: a box can hold far more chunks than any chart does.
 	const chunks: { cx: number; cy: number; mask: number; d: number }[] = [];
 	const mid = { cx: view.center.x / CHUNK_SIZE, cy: view.center.y / CHUNK_SIZE };
-	for (let cy = Math.floor(y0 / CHUNK_SIZE); cy * CHUNK_SIZE < y1; cy++) {
-		for (let cx = Math.floor(x0 / CHUNK_SIZE); cx * CHUNK_SIZE < x1; cx++) {
-			const mask = chart.maskOf(cx, cy);
-			if (mask === 0) continue;
-			chunks.push({ cx, cy, mask, d: (cx + 0.5 - mid.cx) ** 2 + (cy + 0.5 - mid.cy) ** 2 });
+	const cx0 = Math.floor(x0 / CHUNK_SIZE);
+	const cy0 = Math.floor(y0 / CHUNK_SIZE);
+	const cx1 = Math.ceil(x1 / CHUNK_SIZE) - 1;
+	const cy1 = Math.ceil(y1 / CHUNK_SIZE) - 1;
+	const take = (cx: number, cy: number, mask: number): void => {
+		chunks.push({ cx, cy, mask, d: (cx + 0.5 - mid.cx) ** 2 + (cy + 0.5 - mid.cy) ** 2 });
+	};
+	if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) <= chart.chunks.size) {
+		for (let cy = cy0; cy <= cy1; cy++) {
+			for (let cx = cx0; cx <= cx1; cx++) {
+				const mask = chart.maskOf(cx, cy);
+				if (mask !== 0) take(cx, cy, mask);
+			}
+		}
+	} else {
+		for (const { cx, cy, mask } of chart.charted()) {
+			if (cx >= cx0 && cx <= cx1 && cy >= cy0 && cy <= cy1) take(cx, cy, mask);
 		}
 	}
 	chunks.sort((a, b) => a.d - b.d);
@@ -299,7 +316,7 @@ export function drawMap(
 			if (((mask >>> bit) & 1) === 0) continue;
 			const fx = (cx * CHUNK_SIZE - x0) / CHART_CELL + (bit % CELLS) + FOG_RIM;
 			const fy = (cy * CHUNK_SIZE - y0) / CHART_CELL + Math.floor(bit / CELLS) + FOG_RIM;
-			fctx.clearRect(fx, fy, 1, 1);
+			fctx.clearRect(fx * fogScale, fy * fogScale, fogScale, fogScale);
 		}
 		for (const tent of picture.tents) if (chart.has(tent.x, tent.y)) tents.push(tent);
 	}
@@ -325,8 +342,8 @@ export function drawMap(
 		fog,
 		0,
 		0,
-		fogAcross,
-		fogDown,
+		fogAcross * fogScale,
+		fogDown * fogScale,
 		x0 - rim,
 		y0 - rim,
 		across + 2 * rim,

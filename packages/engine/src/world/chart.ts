@@ -12,10 +12,13 @@ import { CHUNK_SIZE, type GridPos } from './types.js';
  * keeps it within a budget.
  *
  * It is authority state, saved with the game (`SavedGame.charts`, one chart
- * per land and world) in a compact text form: one entry per chunk,
- * `"cx,cy:"` and the mask as four hex digits, the entries sorted by `cy`,
- * then `cx`, and never a chunk with nothing charted. The same cells always
- * give the same text.
+ * per land and world) in a compact text form, a row of chunks to an entry:
+ * `"cx,cy:"`, then the mask of chunk `(cx, cy)` as four hex digits, and of
+ * `(cx + 1, cy)` after it, and so on along the row. A run of up to `GAP`
+ * chunks with nothing charted inside a row is written as `0000`s, since
+ * that costs less than a new entry; a longer one starts a new entry. Entries
+ * are sorted by `cy`, then `cx`, and never start or end with an empty chunk.
+ * The same cells always give the same text.
  *
  * Immutable: every change returns a new chart and leaves this one as it was,
  * and a change that charts nothing new returns the same chart.
@@ -37,8 +40,14 @@ export const CHART_RADIUS = 24;
 /** Cells along a side of a chunk. */
 const CELLS = CHUNK_SIZE / CHART_CELL;
 
-/** An entry of the text form: the chunk's coordinates and its mask in hex. */
-const ENTRY = /^(-?\d{1,15}),(-?\d{1,15}):([0-9a-f]{4})$/;
+/** An entry of the text form: its first chunk's coordinates, then a mask in hex for each chunk of its run. */
+const ENTRY = /^(-?\d{1,15}),(-?\d{1,15}):((?:[0-9a-f]{4})+)$/;
+
+/**
+ * The most empty chunks in a row an entry spans with `0000`s rather than end
+ * there: two cost 8 characters, a new entry's head (`"-12,-34:",`) about 11.
+ */
+const GAP = 2;
 
 /** The largest chunk coordinate a chart holds: every tile of the chunk a safe integer. */
 const MAX_CHUNK = Math.floor(Number.MAX_SAFE_INTEGER / CHUNK_SIZE) - 1;
@@ -49,27 +58,67 @@ function isChunkCoordinate(c: number): boolean {
 	return Number.isSafeInteger(c) && Math.abs(c) <= MAX_CHUNK;
 }
 
-/** A chunk and the cells of it charted, as the text form holds it. */
-function entryOf(cx: number, cy: number, mask: number): string {
-	return `${cx},${cy}:${mask.toString(16).padStart(4, '0')}`;
-}
+/** A chunk's mask as the text form writes it: four hex digits. */
+const hexOf = (mask: number): string => mask.toString(16).padStart(4, '0');
 
-/** Whether `value` is a chart's text form (`Chart.encode`): any order, but each chunk once and none empty. */
-export function isChartText(value: unknown): value is string[] {
-	if (!Array.isArray(value)) return false;
-	const seen = new Set<string>();
+/**
+ * The chunks a text form holds, each with its mask, or null when it is not
+ * one: an array of entries (`ENTRY`), none starting or ending with an empty
+ * chunk, every chunk of a run within reach (`MAX_CHUNK`), and no chunk
+ * charted by two entries. Entries in any order.
+ */
+function readText(value: unknown): Map<string, number> | null {
+	if (!Array.isArray(value)) return null;
+	const chunks = new Map<string, number>();
 	for (const entry of value as unknown[]) {
 		const match = typeof entry === 'string' ? ENTRY.exec(entry) : null;
-		if (!match) return false;
+		if (!match) return null;
+		// `+ 0` turns a "-0" into 0, so every chunk has one key.
 		const cx = Number(match[1]) + 0;
 		const cy = Number(match[2]) + 0;
-		if (!isChunkCoordinate(cx) || !isChunkCoordinate(cy)) return false;
-		if (parseInt(match[3]!, 16) === 0) return false;
-		const key = keyOf(cx, cy);
-		if (seen.has(key)) return false;
-		seen.add(key);
+		const hex = match[3]!;
+		const run = hex.length / 4;
+		if (!isChunkCoordinate(cx) || !isChunkCoordinate(cy) || !isChunkCoordinate(cx + run - 1)) {
+			return null;
+		}
+		if (hex.startsWith('0000') || hex.endsWith('0000')) return null;
+		for (let i = 0; i < run; i++) {
+			const mask = parseInt(hex.slice(4 * i, 4 * i + 4), 16);
+			if (mask === 0) continue;
+			const key = keyOf(cx + i, cy);
+			if (chunks.has(key)) return null;
+			chunks.set(key, mask);
+		}
 	}
-	return true;
+	return chunks;
+}
+
+/** Whether `value` is a chart's text form (`Chart.encode`): any order, but each chunk once. */
+export function isChartText(value: unknown): value is string[] {
+	return readText(value) !== null;
+}
+
+/** The text form of `chunks` (`Chart.encode`): runs along each row, rows from the top. */
+function encodeChunks(chunks: ReadonlyMap<string, number>): string[] {
+	const sorted = [...chunks.entries()]
+		.map(([key, mask]) => {
+			const [cx, cy] = key.split(',').map(Number) as [number, number];
+			return { cx, cy, mask };
+		})
+		.sort((a, b) => a.cy - b.cy || a.cx - b.cx);
+	const out: string[] = [];
+	let run: { cx: number; cy: number; last: number; hex: string } | null = null;
+	for (const c of sorted) {
+		if (run && c.cy === run.cy && c.cx - run.last - 1 <= GAP) {
+			run.hex += '0000'.repeat(c.cx - run.last - 1) + hexOf(c.mask);
+			run.last = c.cx;
+			continue;
+		}
+		if (run) out.push(`${run.cx},${run.cy}:${run.hex}`);
+		run = { cx: c.cx, cy: c.cy, last: c.cx, hex: hexOf(c.mask) };
+	}
+	if (run) out.push(`${run.cx},${run.cy}:${run.hex}`);
+	return out;
 }
 
 /** A box of tiles, both ends included. */
@@ -94,15 +143,9 @@ export class Chart {
 
 	/** The chart a text form holds (`isChartText`); throws for anything else. */
 	static decode(text: readonly string[]): Chart {
-		if (!isChartText(text)) throw new Error('Chart.decode: that is not a chart as text');
-		if (text.length === 0) return Chart.none;
-		const chunks = new Map<string, number>();
-		for (const entry of text) {
-			const [, x, y, hex] = ENTRY.exec(entry)!;
-			// `+ 0` turns a "-0" into 0, so every chunk has one key.
-			chunks.set(keyOf(Number(x) + 0, Number(y) + 0), parseInt(hex!, 16));
-		}
-		return new Chart(chunks);
+		const chunks = readText(text);
+		if (!chunks) throw new Error('Chart.decode: that is not a chart as text');
+		return chunks.size === 0 ? Chart.none : new Chart(chunks);
 	}
 
 	/** Whether nothing is charted. */
@@ -120,6 +163,14 @@ export class Chart {
 		const i = Math.floor((x - cx * CHUNK_SIZE) / CHART_CELL);
 		const j = Math.floor((y - cy * CHUNK_SIZE) / CHART_CELL);
 		return ((mask >>> (j * CELLS + i)) & 1) === 1;
+	}
+
+	/** Every chunk with something charted, its coordinates and mask, in no particular order. */
+	*charted(): Generator<{ cx: number; cy: number; mask: number }> {
+		for (const [key, mask] of this.chunks) {
+			const [cx, cy] = key.split(',').map(Number) as [number, number];
+			yield { cx, cy, mask };
+		}
 	}
 
 	/** The mask of chunk `(cx, cy)`: 0 when nothing of it is charted. */
@@ -175,13 +226,11 @@ export class Chart {
 	 * only grew from `before`.
 	 */
 	since(before: Chart): string[] {
-		const out: { cx: number; cy: number; mask: number }[] = [];
+		const changed = new Map<string, number>();
 		for (const [key, mask] of this.chunks) {
-			if (before.chunks.get(key) === mask) continue;
-			const [cx, cy] = key.split(',').map(Number) as [number, number];
-			out.push({ cx, cy, mask });
+			if (before.chunks.get(key) !== mask) changed.set(key, mask);
 		}
-		return out.sort((a, b) => a.cy - b.cy || a.cx - b.cx).map((c) => entryOf(c.cx, c.cy, c.mask));
+		return encodeChunks(changed);
 	}
 
 	/**
@@ -227,41 +276,42 @@ export class Chart {
 
 	/**
 	 * The chart within `budget` characters of text (as JSON): past it, the
-	 * chunks farthest from `near` are forgotten, farthest first, so what is
-	 * round the player stays. The same chart when it fits.
+	 * chunks farthest from `near` are forgotten, farthest first, until it is
+	 * within `target` (the budget unless smaller), so what is round the
+	 * player stays. The same chart when it fits.
 	 */
-	trimmedAround(near: GridPos, budget: number): Chart {
+	trimmedAround(near: GridPos, budget: number, target = budget): Chart {
 		if (this.textLength <= budget) return this;
+		const goal = Math.min(budget, target);
 		const hx = Math.floor(near.x / CHUNK_SIZE);
 		const hy = Math.floor(near.y / CHUNK_SIZE);
-		const far = [...this.chunks.entries()]
-			.map(([key, mask]) => {
+		const far = [...this.chunks.keys()]
+			.map((key) => {
 				const [cx, cy] = key.split(',').map(Number) as [number, number];
-				const distance = (cx - hx) ** 2 + (cy - hy) ** 2;
-				return { key, distance, length: entryOf(cx, cy, mask).length + 3, cx, cy };
+				return { key, cx, cy, distance: (cx - hx) ** 2 + (cy - hy) ** 2 };
 			})
 			.sort((a, b) => b.distance - a.distance || b.cy - a.cy || b.cx - a.cx);
-		const chunks = new Map(this.chunks);
-		let length = this.textLength;
-		for (const chunk of far) {
-			if (length <= budget) break;
-			chunks.delete(chunk.key);
-			length -= chunk.length;
+		const without = (n: number): Chart => {
+			const chunks = new Map(this.chunks);
+			for (let i = 0; i < n; i++) chunks.delete(far[i]!.key);
+			return chunks.size === 0 ? Chart.none : new Chart(chunks);
+		};
+		// The fewest of the farthest to forget, found by halving: forgetting none is too long,
+		// forgetting all fits. (A chunk inside a run frees nothing, its place kept by `0000`, so
+		// the length is not quite monotone; what is returned fits all the same.)
+		let long = 0;
+		let fits = far.length;
+		while (fits - long > 1) {
+			const n = (long + fits) >>> 1;
+			if (without(n).textLength <= goal) fits = n;
+			else long = n;
 		}
-		return chunks.size === 0 ? Chart.none : new Chart(chunks);
+		return without(fits);
 	}
 
-	/** The text form: one `"cx,cy:mask"` entry per chunk, sorted by `cy`, then `cx`. */
+	/** The text form: a `"cx,cy:masks"` entry for each run of chunks along a row, sorted by `cy`, then `cx`. */
 	encode(): readonly string[] {
-		if (this.#text) return this.#text;
-		const entries = [...this.chunks.entries()]
-			.map(([key, mask]) => {
-				const [cx, cy] = key.split(',').map(Number) as [number, number];
-				return { cx, cy, mask };
-			})
-			.sort((a, b) => a.cy - b.cy || a.cx - b.cx)
-			.map((c) => entryOf(c.cx, c.cy, c.mask));
-		this.#text = Object.freeze(entries);
+		this.#text ??= Object.freeze(encodeChunks(this.chunks));
 		return this.#text;
 	}
 
@@ -289,11 +339,26 @@ export const MAX_CHARTS = 100;
 
 /**
  * The most characters all the charts of a game may take in a save together,
- * as JSON: about 4,000 chunks, a million tiles seen. Past it the charts of
- * the worlds left longest ago are forgotten first, then the far edges of the
+ * as JSON: 2,500 to 3,500 chunks of a land walked round (4 to 6 characters a
+ * chunk), well over half a million tiles seen. Past it the charts of the
+ * worlds left longest ago are forgotten first, then the far edges of the
  * world the player is in.
+ *
+ * It is what is left of the 64 KiB a browser lets the save sent as a page
+ * closes carry ([[INVARIANTS]] § Saving) once everything else is at its
+ * fullest: `EDITS_BUDGET`'s 24,000 characters, every badge (about 5,300),
+ * the book's four lists of every species (about 4,900), a battle and its
+ * party (about 4,000) and the rest come to about 43,000 characters, so with
+ * these 15,000 a save stays about 7,000 under it.
  */
-export const CHARTS_BUDGET = 60_000;
+export const CHARTS_BUDGET = 15_000;
+
+/**
+ * What the world the player is in is cut back to once it alone passes the
+ * budget: a tenth less, so a kid walking on at the edge of it is not cut
+ * back at every step.
+ */
+const TRIMMED_TO = Math.floor(CHARTS_BUDGET * 0.9);
 
 /** The characters a chart's cells take in a save, its land and number too. */
 function stayLength(stay: ChartStay): number {
@@ -302,26 +367,29 @@ function stayLength(stay: ChartStay): number {
 
 /**
  * The charts to keep: `chart`, the chart of the world the player is in
- * (`land`, `world`), cut back round `near` to the budget when it alone
- * passes it, then `others` (the other worlds' charts, the one left most
- * recently first) in order while they fit beside it, at most `MAX_CHARTS`
- * in all. `others` never holds the world the player is in: one that does is
- * left out. The same `others` array when everything fits.
+ * (`land`, `world`), cut back round `near` to a tenth under the budget
+ * when it alone passes it, then `others` (the other worlds' charts, the one left most
+ * recently first) in order up to the first that does not fit beside them,
+ * at most `MAX_CHARTS` in all: the worlds left longest ago are the ones
+ * forgotten. `others` never holds the world the player is in: one that does
+ * is left out. The same `others` array when everything fits.
  */
 export function fitCharts(
 	place: { land: string; world: number; chart: Chart; near: GridPos },
 	others: readonly ChartStay[]
 ): { chart: Chart; others: readonly ChartStay[] } {
-	const chart = place.chart.trimmedAround(place.near, CHARTS_BUDGET - 64);
+	const chart = place.chart.trimmedAround(place.near, CHARTS_BUDGET - 64, TRIMMED_TO);
 	let room =
 		CHARTS_BUDGET -
 		(chart.empty ? 0 : stayLength({ land: place.land, world: place.world, cells: chart.encode() }));
 	const kept: ChartStay[] = [];
 	for (const stay of others) {
 		if (stay.land === place.land && stay.world === place.world) continue;
-		if (stay.cells.length === 0 || kept.length >= MAX_CHARTS - 1) continue;
+		if (stay.cells.length === 0) continue;
+		if (kept.length >= MAX_CHARTS - 1) break;
 		const length = stayLength(stay);
-		if (length > room) continue;
+		// The first that does not fit, and every older one with it: the latest left are kept.
+		if (length > room) break;
 		room -= length;
 		kept.push(stay);
 	}

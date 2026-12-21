@@ -109,9 +109,21 @@ describe('the chart', () => {
 		}
 	});
 
-	it('takes only well-formed text: a chunk once, a mask of four hex digits that charts something', () => {
+	it('takes only well-formed text: a chunk once, masks of four hex digits, runs that start and end charted', () => {
 		expect(isChartText([])).toBe(true);
 		expect(isChartText(['0,0:ffff', '-3,12:0001'])).toBe(true);
+		// A run along the row, empty chunks inside it, but none at its ends.
+		expect(isChartText(['-1,5:ffff00000001'])).toBe(true);
+		expect(isChartText(['0,0:0000ffff'])).toBe(false);
+		expect(isChartText(['0,0:ffff0000'])).toBe(false);
+		expect(isChartText(['0,0:ffffff'])).toBe(false);
+		// Two runs over one chunk, though one of them has nothing there.
+		expect(isChartText(['0,0:ffff0001', '1,0:0002'])).toBe(false);
+		expect(isChartText(['0,0:ffff00000001', '1,0:0002'])).toBe(true);
+		// A run that ends past the farthest chunk a save holds.
+		const edge = Math.floor(Number.MAX_SAFE_INTEGER / CHUNK_SIZE) - 1;
+		expect(isChartText([`${edge},0:0001`])).toBe(true);
+		expect(isChartText([`${edge},0:00010001`])).toBe(false);
 		expect(isChartText(['0,0:0000'])).toBe(false);
 		expect(isChartText(['0,0:fff'])).toBe(false);
 		expect(isChartText(['0,0:FFFF'])).toBe(false);
@@ -129,6 +141,51 @@ describe('the chart', () => {
 				.encode()
 				.every((e) => isChartText([e]))
 		).toBe(true);
+	});
+
+	it('writes each row as runs, empty chunks inside a run as 0000 up to two, and reads any order back the same', () => {
+		const chunks = [
+			'0,3:0001',
+			'1,3:0002',
+			'3,3:0004',
+			'6,3:0008',
+			'10,3:0010',
+			'-2,-1:ffff',
+			'-1,-1:00f0'
+		];
+		const chart = Chart.decode(chunks);
+		expect(chart.encode()).toEqual([
+			'-2,-1:ffff00f0',
+			'0,3:0001000200000004000000000008',
+			// Three empty chunks before it: an entry of its own.
+			'10,3:0010'
+		]);
+		expect(Chart.decode([...chart.encode()].reverse()).encode()).toEqual(chart.encode());
+		expect(Chart.decode(['0,3:0001' + '0000'.repeat(8) + '0010']).encode()).toEqual([
+			'0,3:0001',
+			'9,3:0010'
+		]);
+		expect([...chart.charted()]).toHaveLength(chunks.length);
+	});
+
+	it('costs a save about 4 to 6 characters a chunk of a walk, in a straight line, a diagonal or round about', () => {
+		const failures: string[] = [];
+		const ways: [string, (i: number, p: GridPos) => GridPos][] = [
+			['east', (_, p) => ({ x: p.x + 1, y: p.y })],
+			['south', (_, p) => ({ x: p.x, y: p.y + 1 })],
+			['diagonal', (i, p) => (i % 2 ? { x: p.x + 1, y: p.y } : { x: p.x, y: p.y - 1 })]
+		];
+		for (const [name, next] of ways) {
+			let p: GridPos = { x: 0, y: 0 };
+			const places: GridPos[] = [];
+			for (let i = 0; i < 3000; i++) places.push((p = next(i, p)));
+			const chart = Chart.none.along(places);
+			const each = chart.textLength / chart.chunks.size;
+			if (each > 8) failures.push(`${name}: ${each.toFixed(2)} a chunk`);
+		}
+		const round = Chart.none.along(walk(5, 20000));
+		if (round.textLength / round.chunks.size > 6.5) failures.push('round about');
+		expect(failures).toEqual([]);
 	});
 
 	it('knows the box of what it holds, in whole cells', () => {
@@ -169,6 +226,57 @@ describe('the charts of every world', () => {
 		expect(fitted.others.length).toBeGreaterThan(5);
 	});
 
+	it('forgets the worlds left longest ago first: a world left lately that does not fit goes with every older one', () => {
+		const here = wide(100);
+		const others = [
+			stay('nordland', 2, wide(10)),
+			stay('nordland', 3, wide(4000, 50)),
+			stay('nordland', 4, wide(1))
+		];
+		const fitted = fitCharts(
+			{ land: 'nordland', world: 1, chart: here, near: { x: 0, y: 0 } },
+			others
+		);
+		expect(fitted.others).toEqual([others[0]]);
+	});
+
+	it('cuts a far-flung world back round the player to a tenth under the budget, keeping the round map whole', () => {
+		const failures: string[] = [];
+		for (let seed = 1; seed <= 3; seed++) {
+			// Sixty long walks from starts far apart, east or down by turns, wandering a little:
+			// patches everywhere, more than a save holds.
+			const rng = new Rng(seed);
+			const places = Array.from({ length: 60 }, (_, i) => {
+				let p: GridPos = { x: (i % 8) * 1000 - 4000, y: Math.floor(i / 8) * 600 - 2000 };
+				return Array.from({ length: 400 }, () => {
+					const r = rng.int(0, 9);
+					p =
+						r < 7
+							? i % 2
+								? { x: p.x + 1, y: p.y }
+								: { x: p.x, y: p.y + 1 }
+							: r < 8
+								? { x: p.x, y: p.y - 1 }
+								: { x: p.x - 1, y: p.y };
+					return p;
+				});
+			}).flat();
+			const big = Chart.none.along(places);
+			const near = places[places.length - 1]!;
+			const fitted = fitCharts({ land: 'nordland', world: 1, chart: big, near }, []);
+			const length = fitted.chart.textLength;
+			if (big.textLength <= CHARTS_BUDGET) failures.push(`${seed}: not over the budget`);
+			if (length > CHARTS_BUDGET * 0.9 || length < CHARTS_BUDGET * 0.88)
+				failures.push(`${seed}: ${length}`);
+			const sure = CHART_RADIUS - CHART_CELL;
+			for (let dy = -sure; dy <= sure; dy += 4)
+				for (let dx = -sure; dx <= sure; dx += 4)
+					if (dx * dx + dy * dy <= sure * sure && !fitted.chart.has(near.x + dx, near.y + dy))
+						failures.push(`${seed}: fog at ${dx},${dy}`);
+		}
+		expect(failures).toEqual([]);
+	});
+
 	it('cuts the world the player is in back round them when it alone outgrows the budget', () => {
 		const huge = wide(6000, -3000);
 		const fitted = fitCharts({ land: 'arctic', world: 9, chart: huge, near: { x: 0, y: 0 } }, [
@@ -177,7 +285,8 @@ describe('the charts of every world', () => {
 		expect(fitted.chart.textLength).toBeLessThanOrEqual(CHARTS_BUDGET);
 		expect(fitted.chart.has(0, 0)).toBe(true);
 		expect(fitted.chart.has(-3000 * CHUNK_SIZE, 0)).toBe(false);
-		expect(fitted.others).toEqual([]);
+		// A tenth of the budget is left beside it: room for a small world left lately.
+		expect(fitted.others).toEqual([stay('arctic', 2, wide(2))]);
 	});
 
 	it('keeps at most MAX_CHARTS worlds, and the same list when everything fits', () => {

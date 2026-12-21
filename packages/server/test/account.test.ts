@@ -1,5 +1,10 @@
 import {
+	ANIMALS,
+	BADGE_IDS,
+	CHARTS_BUDGET,
+	Chart,
 	EDITS_BUDGET,
+	fitCharts,
 	MAX_NICKNAME_LENGTH,
 	MAX_SAVE_DEPTH,
 	SAVE_VERSION,
@@ -950,7 +955,7 @@ describe('the account save', () => {
 		expect(await (await browser.getSave()).json()).toEqual(sent);
 	});
 
-	it('stores the most cleared tiles a save can hold, beside six named animals mid-battle, under the body limits', async () => {
+	it('stores the most cleared tiles and the fullest map a save can hold, beside six named animals mid-battle, every badge and a full book, under the body limits', async () => {
 		// The worst case for the overlay's text: one tile in each of many far-flung chunks,
 		// grown back to its budget as a clear would leave it.
 		let edits = WorldEdits.none;
@@ -961,7 +966,27 @@ describe('the account save', () => {
 		const party = Array.from({ length: 6 }, (_, i) =>
 			animal(i, { speciesId: 'bear', hp: 100, nickname: 'W'.repeat(MAX_NICKNAME_LENGTH) })
 		);
-		const sent = doc(1, 'game-a', { party, edits: [...edits.encode()], battle: { party } });
+		// And the map's charts at their fullest: long walks far apart, cut back to the budget.
+		const walks = Array.from({ length: 40 }, (_, i) =>
+			Array.from({ length: 600 }, (_, j) => ({ x: i * 2000 + j, y: i * 700 + (j % 7) }))
+		).flat();
+		const chart = fitCharts(
+			{ land: 'nordland', world: 7, chart: Chart.none.along(walks), near: { x: 0, y: 0 } },
+			[]
+		).chart;
+		expect(chart.textLength).toBeGreaterThan(CHARTS_BUDGET * 0.85);
+		const species = ANIMALS.map((a) => a.id);
+		const sent = doc(1, 'game-a', {
+			party,
+			edits: [...edits.encode()],
+			battle: { party },
+			charts: [{ land: 'nordland', world: 7, cells: [...chart.encode()] }],
+			badges: [...BADGE_IDS],
+			seen: species,
+			caught: species,
+			freed: species,
+			told: species
+		});
 		expect(JSON.stringify(sent).length).toBeLessThan(SAVE_MAX_BYTES);
 		// And under the 64 KiB a browser lets the save sent as the page closes carry.
 		expect(JSON.stringify(sent).length).toBeLessThan(64 * 1024);
