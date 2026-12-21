@@ -119,13 +119,24 @@ export function kindGlyph(topic: PuzzleTopic): string {
 }
 
 /**
+ * Whether a kind's puzzle has a picture beside its question (`PuzzlePicture`):
+ * the picture kinds, whose question is in words, and the balance, whose
+ * question is its sum ("8 + □ = 5 + 6") and whose picture is that sum on a
+ * pan balance standing level, both pans weighing the same. Drawn from the
+ * face's numbers on the page alone, so its prompt stays the sum on the wire.
+ */
+export function hasPicture(kind: PuzzleKind): boolean {
+	return isPictureKind(kind) || kind === 'balance';
+}
+
+/**
  * Whether a kind's question has the whole battle panel, as the preview's
  * page too: a picture's, and a sum in words (`units`: "2 hours and 35
  * minutes = ? minutes"), too long for the card beside the party list. A
  * short question in words ("Double 8 = ?") has that card, as a sum does.
  */
 export function wholePanel(kind: PuzzleKind): boolean {
-	return isPictureKind(kind) || kind === 'units';
+	return hasPicture(kind) || kind === 'units';
 }
 
 /**

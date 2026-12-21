@@ -19,8 +19,10 @@ export type PuzzleKind =
 	| 'units';
 
 /**
- * The kinds the puzzle panel draws a picture for: the Arctic's (#191) but
- * the balance and units, and Nordland's number line. The client words their question and draws their
+ * The kinds whose question the client words and draws: the Arctic's (#191)
+ * but the balance and units, and Nordland's number line. (The balance has a
+ * picture too, but its prompt is its sum, shown as it is: the client draws
+ * the picture beside it, its `hasPicture`.) The client words their question and draws their
  * picture from the face's numbers, so their prompt is the face written out
  * (`facePrompt`), never shown as it is. Not one land's list: the Arctic's
  * fare names its kinds one by one.

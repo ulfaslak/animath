@@ -15,6 +15,7 @@
 	import PuzzlePicture from './pictures/PuzzlePicture.svelte';
 	import { unfocusable } from '../input/press';
 	import { touch } from '../input/touch.svelte';
+	import { hasPicture } from '../kinds';
 	import HitBadge from './HitBadge.svelte';
 	import NumberPad from './NumberPad.svelte';
 	import BarMark from './pictures/BarMark.svelte';
@@ -43,7 +44,9 @@
 	 * A puzzle with a picture (the Arctic's kinds, #191, a number line) is drawn from its
 	 * face: the picture on the left, filling the card's height, and its
 	 * question in words beside it, picked here in the language on screen
-	 * (`puzzle-words.ts`), over the answer. A puzzle with words and no
+	 * (`puzzle-words.ts`), over the answer; a balance's picture has its sum
+	 * beside it instead, as big as a sum, breaking at its "=" when it must
+	 * (`hasPicture`). A puzzle with words and no
 	 * picture is worded the same way, in the sum's place: "Double 8 = ?" as a
 	 * sum is shown, and a sum in words (`units`, "2 hours = ? minutes") a size
 	 * smaller, breaking at its "=" first. A clock's answer is a time: the
@@ -88,13 +91,15 @@
 	} = $props();
 
 	const face = $derived(puzzleFace(puzzle));
-	const pictured = $derived(face !== null && isPictureKind(face.kind));
-	const parts = $derived(face && pictured ? questionParts(face) : null);
+	const pictured = $derived(face !== null && hasPicture(face.kind));
+	const parts = $derived(face && isPictureKind(face.kind) ? questionParts(face) : null);
 	/** The prompt in very large type: a sum's as the engine writes it, a worded one's in words. */
 	const worded = $derived(face ? wordedPrompt(face) : null);
 	const prompt = $derived(shownPrompt(puzzle, face));
 	/** A sum in words (`units`), set as its two sides: "2 hours and 35 minutes", "= ? minutes". */
 	const sides = $derived(face?.kind === 'units' && worded ? worded.split(' = ') : null);
+	/** A balance's sum beside its picture, as its two sides, so it breaks at its "=" and never inside a number. */
+	const halves = $derived(face?.kind === 'balance' && pictured ? prompt.split(' = ') : null);
 	const form = $derived(answerForm(puzzle.kind));
 	/** The puzzle's hint, for the kid answering it; none for a puzzle only watched. */
 	const hint = $derived(face && !watch ? puzzleHint(face) : null);
@@ -150,6 +155,8 @@
 				{#if sides}
 					<!-- Each side in a box of its own, so a long sum breaks at its "=" first. -->
 					<span class="side">{sides[0]}</span> <span class="side">= {sides[1]}</span>
+				{:else if halves && halves.length === 2}
+					<span class="half">{halves[0]}</span> <span class="half">= {halves[1]}</span>
 				{:else}
 					{prompt}
 				{/if}
@@ -446,6 +453,11 @@
 	.puzzle-prompt.sides .side {
 		display: inline-block;
 		text-wrap: balance;
+	}
+	/* A balance's sum beside its picture: one line where it fits, else its two sides, each whole. */
+	.puzzle-prompt .half {
+		display: inline-block;
+		white-space: nowrap;
 	}
 	/*
 	 * On a phone held sideways the card is 220 px tall: a sum in words is a
