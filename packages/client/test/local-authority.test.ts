@@ -4246,6 +4246,34 @@ describe('LocalAuthority: the map', () => {
 		expect(showsAround(pageChart(t), position(t))).toBe(true);
 	});
 
+	it("carrying on from another tab's save joins its charts to this one's, and the map shows what grew here", () => {
+		const s = session({ items: ['map'] });
+		const mine = savedChart(s);
+		// The other tab walked far to the east here, and charted World 9 and an Arctic world.
+		const there = Chart.none.around({ x: 400, y: 6 });
+		const nine = Chart.none.around({ x: 0, y: 0 });
+		s.authority.catchUp({
+			steps: 0,
+			visits: 0,
+			charts: [
+				{ land: 'nordland', world: 1, cells: [...mine.with(there.encode()).encode()] },
+				{ land: 'nordland', world: 9, cells: [...nine.encode()] },
+				{ land: 'arctic', world: 1, cells: [...nine.encode()] }
+			]
+		});
+		expect(savedChart(s).encode()).toEqual(mine.with(there.encode()).encode());
+		expect(pageChart(s).encode()).toEqual(savedChart(s).encode());
+		expect(s.authority.snapshot().charts.map((c) => `${c.land} ${c.world}`)).toEqual([
+			'nordland 1',
+			'nordland 9',
+			'arctic 1'
+		]);
+		// Nothing new: nothing told.
+		const told = s.events.length;
+		s.authority.catchUp({ steps: 0, visits: 0, charts: s.authority.snapshot().charts });
+		expect(s.events.length).toBe(told);
+	});
+
 	it('a reload keeps the chart, and the welcome carries it whole', () => {
 		const s = session({ items: ['map'] });
 		wander(s, 7, 120);

@@ -188,6 +188,31 @@ describe('the chart', () => {
 		expect(failures).toEqual([]);
 	});
 
+	it('knows the length of its text without writing it, step by step as it grows, wherever it is', () => {
+		const failures: string[] = [];
+		const starts: GridPos[] = [
+			{ x: 0, y: 0 },
+			{ x: -1000, y: -90 },
+			{ x: 123_456, y: -9_876_543 }
+		];
+		for (const [n, from] of starts.entries()) {
+			let chart = Chart.none;
+			// Asked once at the start, then worked out only for the rows each step grew.
+			expect(chart.textLength).toBe(2);
+			for (const p of walk(n + 1, 400, from)) {
+				chart = chart.around(p);
+				const real = JSON.stringify(chart.encode()).length;
+				if (chart.textLength !== real) failures.push(`${n}: ${chart.textLength} ≠ ${real}`);
+			}
+			// Read from its text, and cut back, it works it out afresh: the same.
+			const back = Chart.decode(chart.encode());
+			if (back.textLength !== JSON.stringify(back.encode()).length) failures.push(`${n}: decoded`);
+			const cut = chart.trimmedAround(from, chart.textLength - 50);
+			if (cut.textLength !== JSON.stringify(cut.encode()).length) failures.push(`${n}: trimmed`);
+		}
+		expect(failures).toEqual([]);
+	});
+
 	it('knows the box of what it holds, in whole cells', () => {
 		expect(Chart.none.bounds()).toBeNull();
 		const chart = Chart.none.around({ x: 0, y: 0 });

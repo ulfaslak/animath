@@ -98,6 +98,38 @@ export function isChartText(value: unknown): value is string[] {
 	return readText(value) !== null;
 }
 
+/**
+ * The characters a row's entries take in the text form as JSON, each with
+ * its quotes and the comma after it: `cxs` the row's chunks, sorted. The
+ * whole text is one more than the rows' together (its brackets, less the
+ * last comma), or 2 with nothing charted.
+ */
+function rowCost(cy: number, cxs: readonly number[]): number {
+	// An entry's head past its `cx` (`,cy:`), its two quotes and its comma.
+	const tail = String(cy).length + 2 + 2 + 1;
+	let cost = 0;
+	let start = 0;
+	for (let i = 1; i <= cxs.length; i++) {
+		if (i < cxs.length && cxs[i]! - cxs[i - 1]! - 1 <= GAP) continue;
+		const first = cxs[start]!;
+		cost += String(first).length + tail + 4 * (cxs[i - 1]! - first + 1);
+		start = i;
+	}
+	return cost;
+}
+
+/** Where `value` goes in the sorted `list`: the first place whose number is not smaller. */
+function placeOf(list: readonly number[], value: number): number {
+	let lo = 0;
+	let hi = list.length;
+	while (lo < hi) {
+		const mid = (lo + hi) >>> 1;
+		if (list[mid]! < value) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
+}
+
 /** The text form of `chunks` (`Chart.encode`): runs along each row, rows from the top. */
 function encodeChunks(chunks: ReadonlyMap<string, number>): string[] {
 	const sorted = [...chunks.entries()]
@@ -134,7 +166,17 @@ export class Chart {
 	static readonly none = new Chart(new Map());
 
 	#text: readonly string[] | null = null;
-	#textLength = -1;
+	/**
+	 * What the text form's length is worked out from, once asked for
+	 * (`textLength`): each row's chunks, sorted (`cy` → its `cx`s), each
+	 * row's cost (`rowCost`) and their sum. A chart grown from one that has
+	 * them works out only the rows that grew (`along`): a step costs what
+	 * its rows do, not what the whole chart does. Rows are shared between
+	 * charts, never changed once made.
+	 */
+	#rows: Map<number, readonly number[]> | null = null;
+	#costs: Map<number, number> | null = null;
+	#sum = 0;
 
 	private constructor(
 		/** Each chunk with something charted, by `"cx,cy"`: its 16-bit mask, cell `cy * 4 + cx` its bit. */
@@ -191,6 +233,7 @@ export class Chart {
 	/** `around` every place in `places`, in one go: one new chart, or this one. */
 	along(places: readonly GridPos[]): Chart {
 		let grown: Map<string, number> | null = null;
+		const added: { cx: number; cy: number }[] = [];
 		const r2 = CHART_RADIUS * CHART_RADIUS;
 		for (const pos of places) {
 			if (!Number.isSafeInteger(pos.x) || !Number.isSafeInteger(pos.y)) continue;
@@ -213,10 +256,41 @@ export class Chart {
 					if (mask & bit) continue;
 					grown ??= new Map(this.chunks);
 					grown.set(key, (mask | bit) & 0xffff);
+					if (mask === 0) added.push({ cx, cy });
 				}
 			}
 		}
-		return grown ? new Chart(grown) : this;
+		if (!grown) return this;
+		const next = new Chart(grown);
+		next.#grownFrom(this, added);
+		return next;
+	}
+
+	/** This chart's rows and their costs, from `before`'s with the chunks `added` (none of them in it). */
+	#grownFrom(before: Chart, added: readonly { cx: number; cy: number }[]): void {
+		if (!before.#rows || !before.#costs) return;
+		const rows = new Map(before.#rows);
+		const costs = new Map(before.#costs);
+		const copied = new Set<number>();
+		for (const { cx, cy } of added) {
+			let row = rows.get(cy);
+			if (!copied.has(cy)) {
+				row = row ? [...row] : [];
+				rows.set(cy, row);
+				copied.add(cy);
+			}
+			const list = row as number[];
+			list.splice(placeOf(list, cx), 0, cx);
+		}
+		let sum = before.#sum;
+		for (const cy of copied) {
+			const cost = rowCost(cy, rows.get(cy)!);
+			sum += cost - (costs.get(cy) ?? 0);
+			costs.set(cy, cost);
+		}
+		this.#rows = rows;
+		this.#costs = costs;
+		this.#sum = sum;
 	}
 
 	/**
@@ -317,8 +391,26 @@ export class Chart {
 
 	/** The characters the text form takes as JSON: what a save spends on it. */
 	get textLength(): number {
-		if (this.#textLength < 0) this.#textLength = JSON.stringify(this.encode()).length;
-		return this.#textLength;
+		if (!this.#rows) {
+			const rows = new Map<number, number[]>();
+			for (const { cx, cy } of this.charted()) {
+				const row = rows.get(cy);
+				if (row) row.push(cx);
+				else rows.set(cy, [cx]);
+			}
+			const costs = new Map<number, number>();
+			let sum = 0;
+			for (const [cy, row] of rows) {
+				row.sort((a, b) => a - b);
+				const cost = rowCost(cy, row);
+				costs.set(cy, cost);
+				sum += cost;
+			}
+			this.#rows = rows;
+			this.#costs = costs;
+			this.#sum = sum;
+		}
+		return this.chunks.size === 0 ? 2 : 1 + this.#sum;
 	}
 }
 
@@ -360,9 +452,20 @@ export const CHARTS_BUDGET = 15_000;
  */
 const TRIMMED_TO = Math.floor(CHARTS_BUDGET * 0.9);
 
-/** The characters a chart's cells take in a save, its land and number too. */
-function stayLength(stay: ChartStay): number {
-	return JSON.stringify(stay).length + 1;
+/** The characters a chart's cells take in a save, its land and number too, and a comma. */
+function stayLength(land: string, world: number, cellsLength: number): number {
+	return JSON.stringify({ land, world, cells: [] }).length - 2 + cellsLength + 1;
+}
+
+/** `stayLength` of a chart kept for another world, worked out once (a stay is never changed). */
+const STAY_LENGTHS = new WeakMap<ChartStay, number>();
+function keptLength(stay: ChartStay): number {
+	let length = STAY_LENGTHS.get(stay);
+	if (length === undefined) {
+		length = stayLength(stay.land, stay.world, JSON.stringify(stay.cells).length);
+		STAY_LENGTHS.set(stay, length);
+	}
+	return length;
 }
 
 /**
@@ -380,14 +483,13 @@ export function fitCharts(
 ): { chart: Chart; others: readonly ChartStay[] } {
 	const chart = place.chart.trimmedAround(place.near, CHARTS_BUDGET - 64, TRIMMED_TO);
 	let room =
-		CHARTS_BUDGET -
-		(chart.empty ? 0 : stayLength({ land: place.land, world: place.world, cells: chart.encode() }));
+		CHARTS_BUDGET - (chart.empty ? 0 : stayLength(place.land, place.world, chart.textLength));
 	const kept: ChartStay[] = [];
 	for (const stay of others) {
 		if (stay.land === place.land && stay.world === place.world) continue;
 		if (stay.cells.length === 0) continue;
 		if (kept.length >= MAX_CHARTS - 1) break;
-		const length = stayLength(stay);
+		const length = keptLength(stay);
 		// The first that does not fit, and every older one with it: the latest left are kept.
 		if (length > room) break;
 		room -= length;

@@ -500,9 +500,7 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 /**
  * Fields that say where the player is in the world they are in, or which
  * write a document is — not what they have. Travelling to another world is
- * progress, not whereabouts: `world`, `home` and `worlds` are compared. The
- * map's charts grow with every walk, so they are where the player has been:
- * a page that only walked about takes the save back as it was.
+ * progress, not whereabouts: `world`, `home` and `worlds` are compared.
  */
 const WHEREABOUTS: ReadonlySet<string> = new Set([
 	'pos',
@@ -510,8 +508,7 @@ const WHEREABOUTS: ReadonlySet<string> = new Set([
 	'steps',
 	'visits',
 	'lineage',
-	'seq',
-	'charts'
+	'seq'
 ]);
 
 /**
@@ -520,9 +517,10 @@ const WHEREABOUTS: ReadonlySet<string> = new Set([
  * on adds the other page's to its own (`LocalAuthority.catchUp`). A walk earns
  * badges (steps, a first take-off, a ride), and a game picked up is given its
  * badges before it writes, so comparing them would put a page behind another
- * that only walked.
+ * that only walked. The map's charts, which only grow too, and with every
+ * walk: the page carrying on joins the other page's to its own.
  */
-const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges']);
+const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges', 'charts']);
 
 /** The animal book's lists of species ids. */
 const BOOK_KEYS = ['seen', 'caught', 'freed', 'told'] as const;
@@ -1807,8 +1805,9 @@ export function replacesAnotherGame(
 /**
  * Whether two saves hold the same progress: they may differ in where the
  * player is in the world they are in (position, facing, steps, doctor
- * visits), in which write they are, and in the badges earned, which the page
- * carrying on takes together with its own (`TAKEN_TOGETHER`), and in nothing
+ * visits), in which write they are, and in the badges earned and the map's
+ * charts, which the page carrying on takes together with its own
+ * (`TAKEN_TOGETHER`), and in nothing
  * else — not the party,
  * not a battle, not the puzzles solved, not the animal book, not the world
  * they are in or the worlds they left, not the land they are in, the lands

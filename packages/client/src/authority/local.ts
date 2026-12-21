@@ -15,6 +15,7 @@ import {
 	applyBattleIntent,
 	applyDoctorIntent,
 	fitCharts,
+	isChartText,
 	swapCharts,
 	applyPartyIntent,
 	arrivalSpot,
@@ -620,16 +621,25 @@ export class LocalAuthority implements Authority {
 	 * save forgot.
 	 */
 	private chartAlong(places: readonly GridPos[], tell = true): void {
-		const before = this.chart;
 		const grown = this.charted(places);
-		if (grown === before) return;
+		if (grown === this.chart) return;
+		this.keepCharts(grown, this.charts, tell);
+	}
+
+	/**
+	 * This world's chart is `grown` now, and the others' `others`: within the
+	 * save's budget (`fitCharts`), and what changed told (`charted`) unless
+	 * `tell` is false: what grew, or all of it when the budget cut it back.
+	 */
+	private keepCharts(grown: Chart, others: readonly ChartStay[], tell: boolean): void {
+		const before = this.chart;
 		const fitted = fitCharts(
 			{ land: this.land, world: this.world, chart: grown, near: this.pos },
-			this.charts
+			others
 		);
 		this.chart = fitted.chart;
 		this.charts = fitted.others;
-		if (!tell) return;
+		if (!tell || this.chart === before) return;
 		if (fitted.chart !== grown) {
 			const cells = [...fitted.chart.encode()];
 			this.emit({ type: 'charted', playerId: this.playerId, cells, whole: true });
@@ -652,7 +662,12 @@ export class LocalAuthority implements Authority {
 	 * here in the save right after it started, before its seed was used: only
 	 * then can another tab's save hold the same progress with more steps.)
 	 */
-	catchUp(counts: { steps: number; visits: number; badges?: readonly string[] }): void {
+	catchUp(counts: {
+		steps: number;
+		visits: number;
+		badges?: readonly string[];
+		charts?: readonly ChartStay[];
+	}): void {
 		// Badges only grow: the other page's join this one's, after them, and are told
 		// with the next telling, as a badge another page earned is no news here.
 		const more = (counts.badges ?? []).filter((id) => !this.badges.includes(id));
@@ -660,10 +675,36 @@ export class LocalAuthority implements Authority {
 			this.badges = [...this.badges, ...new Set(more)];
 			this.counts = {};
 		}
+		if (counts.charts && counts.charts.length > 0) this.joinCharts(counts.charts);
 		this.visits = Math.max(this.visits, counts.visits);
 		if (counts.steps <= this.steps) return;
 		this.steps = counts.steps;
 		if (this.battle) this.battle.seed = this.battleSeed();
+	}
+
+	/**
+	 * Another page's charts join this one's (a chart only grows): each world's
+	 * cells together, a world only it charted after this page's own. What
+	 * grew of this world's is told, as the map shows it.
+	 */
+	private joinCharts(stays: readonly ChartStay[]): void {
+		let grown = this.chart;
+		const others = [...this.charts];
+		for (const stay of stays) {
+			if (!isChartText(stay.cells)) continue;
+			if (stay.land === this.land && stay.world === this.world) {
+				grown = grown.with(stay.cells);
+				continue;
+			}
+			const i = others.findIndex((o) => o.land === stay.land && o.world === stay.world);
+			if (i < 0) {
+				others.push(copyChart(stay));
+				continue;
+			}
+			const joined = Chart.decode(others[i]!.cells).with(stay.cells);
+			others[i] = { land: stay.land, world: stay.world, cells: [...joined.encode()] };
+		}
+		this.keepCharts(grown, others, true);
 	}
 
 	/**
