@@ -2,13 +2,14 @@ import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import { deepFreeze } from './freeze.js';
 import { ANIMALS, canFightIn } from '../src/animals/catalog.js';
-import { REALMS, type AnimalInstance } from '../src/animals/types.js';
+import { REALMS, type AnimalInstance, type Realm } from '../src/animals/types.js';
 import { startBattle } from '../src/battle/reducer.js';
 import { bundled, bundles, isBundled, joinParty } from '../src/party/bundles.js';
 import { MAX_NICKNAME_LENGTH, normalizeNickname } from '../src/party/names.js';
 import {
 	applyPartyIntent,
 	leadIndex,
+	leadRealmOf,
 	leadRefusal,
 	speciesLeadRefusal
 } from '../src/party/reducer.js';
@@ -376,6 +377,16 @@ const BIG = Array.from({ length: 12 }, (_, i) => {
 	return deepFreeze(randomParty(rng, rng.int(60, 150), rng.int(1, ANIMALS.length)));
 });
 
+/**
+ * Where choosing an animal of the species on land makes it go first, read off
+ * the catalog: on land; in the water too when it also swims, since the top of
+ * the party leads in both; in the water alone for a sea animal.
+ */
+function leadsFrom(speciesId: string): Realm[] {
+	if (!canFightIn(speciesId, 'land')) return ['water'];
+	return canFightIn(speciesId, 'water') ? ['land', 'water'] : ['land'];
+}
+
 /** Refused: the very same party back, and one `rejected` event naming what it was about. */
 function expectRejected(
 	party: readonly AnimalInstance[],
@@ -547,6 +558,8 @@ describe('bundles', () => {
 describe('applyPartyIntent: select-lead', () => {
 	it('puts a standing animal first, and its bundle with it; refuses a tired one and the lead', () => {
 		let chosen = 0;
+		let sea = 0;
+		let both = 0;
 		for (const party of PARTIES) {
 			for (const [from, animal] of party.entries()) {
 				const step = applyPartyIntent(
@@ -554,22 +567,22 @@ describe('applyPartyIntent: select-lead', () => {
 					{ type: 'select-lead', animalId: animal.id },
 					'explore'
 				);
-				// A sea animal never goes first on land: it can't fight there.
-				if (!canFightIn(animal.speciesId, 'land')) {
-					expectRejected(party, step, 'cannot-fight-here', { animalId: animal.id });
-					continue;
-				}
+				// On land a sea animal goes first in the water: it is the one that swims at a fishing
+				// hole. One that walks and swims goes first in both, so it leads only when it leads both.
+				const where = leadsFrom(animal.speciesId);
 				if (animal.hp === 0) {
 					expectRejected(party, step, 'tired', { animalId: animal.id });
 					continue;
 				}
-				if (leadIndex(party) === from) {
+				if (where.every((r) => leadIndex(party, r) === from)) {
 					expectRejected(party, step, 'already-lead', { animalId: animal.id });
 					continue;
 				}
 				chosen++;
+				if (!where.includes('land')) sea++;
+				if (where.length === 2 && leadIndex(party, 'land') === from) both++;
 				expect(step.events).toEqual([{ type: 'lead-selected', animalId: animal.id, from }]);
-				expect(leadIndex(step.party)).toBe(0);
+				for (const r of where) expect(leadIndex(step.party, r)).toBe(0);
 				// It, the rest of its kind in their order, then the other bundles in theirs.
 				const kin = party.filter((a) => a.speciesId === animal.speciesId && a !== animal);
 				const rest = party.filter((a) => a.speciesId !== animal.speciesId);
@@ -579,6 +592,8 @@ describe('applyPartyIntent: select-lead', () => {
 			}
 		}
 		expect(chosen).toBeGreaterThan(100);
+		expect(sea).toBeGreaterThan(20);
+		expect(both).toBeGreaterThan(0);
 	});
 
 	it('the chosen lead is the animal that steps into the next battle', () => {
@@ -592,6 +607,69 @@ describe('applyPartyIntent: select-lead', () => {
 				);
 				const battle = startBattle(step.party, wild);
 				expect(battle.party[battle.active]!.id).toBe(animal.id);
+			}
+		}
+	});
+
+	it('on land a sea animal chosen fights the next battle in the water, and the lead on land stays', () => {
+		// A fishing hole is fished from its bank: its battle is in the water, so a kid on land
+		// chooses who swims for them there (and the druid's tip, read on land, can be followed).
+		const wild: AnimalInstance = { id: 'wild', speciesId: 'polar-cod', hp: 46 };
+		let chosen = 0;
+		for (const party of PARTIES) {
+			const onLand = party[leadIndex(party, 'land')];
+			for (const animal of party.filter((a) => a.hp > 0 && !canFightIn(a.speciesId, 'land'))) {
+				const step = applyPartyIntent(
+					party,
+					{ type: 'select-lead', animalId: animal.id },
+					'explore',
+					'land'
+				);
+				if (step.events[0]?.type !== 'lead-selected') continue;
+				chosen++;
+				const battle = startBattle(step.party, wild, { realm: 'water' });
+				expect(battle.party[battle.active]!.id).toBe(animal.id);
+				expect(step.party[leadIndex(step.party, 'land')]?.id).toBe(onLand?.id);
+			}
+		}
+		expect(chosen).toBeGreaterThan(20);
+	});
+
+	it('on land an animal that walks and swims, behind a sea animal, goes first in both', () => {
+		// The druid's tip "Make Otter your active animal on the water" names the otter, the biggest
+		// swimmer, while a crab chosen on land swims first and the otter leads on land.
+		const party: AnimalInstance[] = [
+			{ id: 'crab', speciesId: 'crab', hp: 20 },
+			{ id: 'otter', speciesId: 'otter', hp: 32 },
+			{ id: 'fox', speciesId: 'fox', hp: 30 }
+		];
+		const step = applyPartyIntent(party, { type: 'select-lead', animalId: 'otter' }, 'explore');
+		expect(step.events).toEqual([{ type: 'lead-selected', animalId: 'otter', from: 1 }]);
+		expect(ids(step.party)).toEqual(['otter', 'crab', 'fox']);
+		const card = applyPartyIntent(party, { type: 'lead-species', speciesId: 'otter' }, 'explore');
+		expect(card).toEqual(step);
+		// Now it leads in both: choosing it again changes nothing.
+		const again = applyPartyIntent(
+			step.party,
+			{ type: 'select-lead', animalId: 'otter' },
+			'explore'
+		);
+		expectRejected(step.party, again, 'already-lead', { animalId: 'otter' });
+		expect(leadRefusal(party, 'otter')).toBeNull();
+		expect(speciesLeadRefusal(party, 'otter')).toBeNull();
+		expect(leadRefusal(step.party, 'otter')).toBe('already-lead');
+		// Out on the water only the water counts: behind a land animal, it leads there already.
+		const swimming = [party[2]!, party[1]!, party[0]!];
+		expect(leadRefusal(swimming, 'otter', 'water')).toBe('already-lead');
+	});
+
+	it('leadRealmOf: where it can fight, else on land a swimmer in the water, else nowhere', () => {
+		for (const spec of ANIMALS) {
+			for (const realm of REALMS) {
+				const where = leadRealmOf(spec.id, realm);
+				if (canFightIn(spec.id, realm)) expect(where).toBe(realm);
+				else if (realm === 'land') expect(where).toBe('water');
+				else expect(where).toBeNull();
 			}
 		}
 	});
@@ -646,15 +724,17 @@ describe('applyPartyIntent: lead-species', () => {
 	it("leads with the bundle's first animal standing; refuses a bundle of tired ones, and the lead's own", () => {
 		const seen = new Set<string>();
 		for (const party of PARTIES) {
-			const lead = party[leadIndex(party)];
 			for (const bundle of bundles(party)) {
 				const { speciesId } = bundle;
+				// On land a sea animal's card goes first in the water; one that walks and swims, in both.
+				const where = leadsFrom(speciesId);
+				const sea = !where.includes('land');
+				const leads = where.every((r) => party[leadIndex(party, r)]?.speciesId === speciesId);
+				const lead = party[leadIndex(party, where[0]!)];
 				const step = applyPartyIntent(party, { type: 'lead-species', speciesId }, 'explore');
 				const standing = bundle.animals.find((a) => a.hp > 0);
-				if (!canFightIn(speciesId, 'land')) {
-					expectRejected(party, step, 'cannot-fight-here', { speciesId });
-					seen.add('sea');
-				} else if (lead?.speciesId === speciesId) {
+				if (sea && standing && !leads) seen.add('sea');
+				if (leads && lead) {
 					expectRejected(party, step, 'already-lead', { animalId: lead.id, speciesId });
 					seen.add('already');
 				} else if (!standing) {
@@ -668,7 +748,7 @@ describe('applyPartyIntent: lead-species', () => {
 						'explore'
 					);
 					expect(step).toEqual(chosen);
-					expect(step.party[leadIndex(step.party)]!.id).toBe(standing.id);
+					for (const r of where) expect(step.party[leadIndex(step.party, r)]!.id).toBe(standing.id);
 					seen.add('led');
 				}
 			}

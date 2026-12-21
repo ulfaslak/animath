@@ -50,12 +50,43 @@ export function applyPartyIntent(
 }
 
 /**
+ * Where choosing an animal of `speciesId` makes it go first, for a player
+ * standing in `realm`: there, when it can fight there; on land, a sea animal
+ * goes first in the water, since a fishing hole is fished from its bank and
+ * its battle is in the water (the human, of a kid: "it's impossible to catch
+ * water animals in the arctic world", when the druid's tip named a sea animal
+ * to put first and the game refused it at the druid's and at the hole); null
+ * where it can't go first at all (out on the water, one that can't swim).
+ */
+export function leadRealmOf(speciesId: string, realm: Realm): Realm | null {
+	if (canFightIn(speciesId, realm)) return realm;
+	return realm === 'land' && canFightIn(speciesId, 'water') ? 'water' : null;
+}
+
+/**
+ * Every realm where choosing an animal of `speciesId` from `realm` makes it go
+ * first: `leadRealmOf`'s, and on land the water too for one that also swims,
+ * since the top of the party leads in both. An otter chosen on land behind a
+ * crab goes first at the fishing hole too, as the druid's tip "Make Otter your
+ * active animal on the water" asks. Empty where it can't go first at all.
+ */
+function leadRealmsOf(speciesId: string, realm: Realm): Realm[] {
+	const where = leadRealmOf(speciesId, realm);
+	if (!where) return [];
+	return realm === 'land' && where === 'land' && canFightIn(speciesId, 'water')
+		? ['land', 'water']
+		: [where];
+}
+
+/**
  * Why `select-lead` refuses the animal `animalId` where the player stands in
- * `realm`, in the order it refuses in: it can't fight there (out on the
- * water, it can't swim; on land, it lives in the sea), it is tired, or it
- * leads there already. Null when it would be chosen, and for an animal not in
- * the party (refused as `unknown-animal`). What the pause menu greys "Make
- * active" by, so it offers only what the engine accepts.
+ * `realm`, in the order it refuses in: it can't go first from there (out on
+ * the water, it can't swim), it is tired, or it leads already everywhere it
+ * would (`leadRealmsOf`: on land, a sea animal in the water, and one that
+ * walks and swims on land and in the water). Null when it would be
+ * chosen, and for an animal not in the party (refused as `unknown-animal`).
+ * What the pause menu greys "Make active" by, so it offers only what the
+ * engine accepts.
  */
 export function leadRefusal(
 	party: readonly AnimalInstance[],
@@ -69,10 +100,10 @@ export function leadRefusal(
 
 /**
  * Why `lead-species` refuses the card of `speciesId` where the player stands
- * in `realm`, in the order it refuses in: it can't fight there, one of its
- * kind leads there already, or every one of its kind is tired. Null when it
- * would be chosen, and for a species not in the party (refused as
- * `unknown-species`).
+ * in `realm`, in the order it refuses in: it can't go first from there, one of
+ * its kind leads already everywhere it would (`leadRealmsOf`), or every one of
+ * its kind is tired. Null when it would be chosen, and for a species not in the
+ * party (refused as `unknown-species`).
  */
 export function speciesLeadRefusal(
 	party: readonly AnimalInstance[],
@@ -82,33 +113,37 @@ export function speciesLeadRefusal(
 	return speciesRefusal(bundled(party), speciesId, realm);
 }
 
-/** Why `base[from]` can't go first in `realm`, `base` a party in bundles; null if it can. */
+/** Why `base[from]` can't go first from `realm`, `base` a party in bundles; null if it can. */
 function refusalAt(
 	base: readonly AnimalInstance[],
 	from: number,
 	realm: Realm
 ): LeadRefusal | null {
 	const animal = base[from]!;
-	if (!canFightIn(animal.speciesId, realm)) return 'cannot-fight-here';
+	const where = leadRealmsOf(animal.speciesId, realm);
+	if (where.length === 0) return 'cannot-fight-here';
 	if (animal.hp <= 0) return 'tired';
-	return leadIndex(base, realm) === from ? 'already-lead' : null;
+	return where.every((r) => leadIndex(base, r) === from) ? 'already-lead' : null;
 }
 
-/** Why the species can't go first in `realm`, `base` a party in bundles holding it; null if it can. */
+/** Why the species can't go first from `realm`, `base` a party in bundles holding it; null if it can. */
 function speciesRefusal(
 	base: readonly AnimalInstance[],
 	speciesId: string,
 	realm: Realm
 ): LeadRefusal | null {
 	if (!base.some((a) => a.speciesId === speciesId)) return null;
-	if (!canFightIn(speciesId, realm)) return 'cannot-fight-here';
-	if (base[leadIndex(base, realm)]?.speciesId === speciesId) return 'already-lead';
+	const where = leadRealmsOf(speciesId, realm);
+	if (where.length === 0) return 'cannot-fight-here';
+	if (where.every((r) => base[leadIndex(base, r)]?.speciesId === speciesId)) return 'already-lead';
 	return base.some((a) => a.speciesId === speciesId && a.hp > 0) ? null : 'tired';
 }
 
 /**
- * Choose who goes first where the player stands: an animal that can fight
- * there (out on the water, one that swims) and isn't tired goes to the front.
+ * Choose who goes first: an animal that isn't tired and can go first from
+ * where the player stands (`leadRealmOf`: out on the water, one that swims; on
+ * land any, a sea animal to go first in the water) goes to the front, unless
+ * it leads already everywhere it would (`leadRealmsOf`).
  */
 function selectLead(party: readonly AnimalInstance[], animalId: unknown, realm: Realm): PartyStep {
 	const base = bundled(party);
@@ -131,7 +166,9 @@ function leadSpecies(
 	}
 	const refusal = speciesRefusal(base, speciesId, realm);
 	if (refusal === 'already-lead') {
-		return reject(party, refusal, { animalId: base[leadIndex(base, realm)]!.id, speciesId });
+		// The one of its kind that leads: the same animal in every realm it leads in.
+		const where = leadRealmOf(speciesId, realm)!;
+		return reject(party, refusal, { animalId: base[leadIndex(base, where)]!.id, speciesId });
 	}
 	if (refusal) return reject(party, refusal, { speciesId });
 	return leadFrom(

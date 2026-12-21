@@ -42,7 +42,11 @@ export function whereLines(speciesId: string): string[] {
 				break;
 		}
 	}
-	if (places.sea.length > 0) lines.push(t('where.sea', { places: placesWords(places.sea) }));
+	if (places.sea.length > 0) {
+		// The Arctic's open sea is one band of water by the start, whatever the kid sees around them.
+		const key = places.sea.some((b) => OPEN_SEA.has(b)) ? 'where.seaOpen' : 'where.sea';
+		lines.push(t(key, { places: placesWords(places.sea) }));
+	}
 	if (places.ice.length > 0) lines.push(t('where.ice', { places: placesWords(places.ice) }));
 	// A bird met in the grass is met in the sky too: the one line that says so.
 	if (places.sky.length > 0) lines.push(t('where.sky', { animal: animalWords({ speciesId }) }));
@@ -74,11 +78,23 @@ export function leadLines(
 	const water = best.realm === 'water';
 	if (best.big) return [t(water ? 'where.tooBigSwim' : 'where.tooBig', words)];
 	const keep = water ? 'where.leadKeepSwim' : 'where.leadKeep';
-	const lines = [t(best.leads ? keep : 'where.lead', words)];
+	const make = water ? 'where.leadSwim' : 'where.lead';
+	const lines = [t(best.leads ? keep : make, words)];
 	if (lead.hp === 0) lines.push(t('where.tired', words));
 	if (best.far) lines.push(t('where.far', words));
 	return lines;
 }
+
+/**
+ * The open sea of The Arctic: the band of deep water that runs east to west
+ * just south of every Arctic world's start ([[PRODUCT]] §4 "The Arctic's
+ * map"), north half and south half. Far from it the sea ice's leads are
+ * water too, but shallow, where nothing comes out, so the druid says where
+ * the open sea is, by the corner's coordinates, in the line that sends the
+ * kid out to sea: a line of its own would leave his tip on who to put first
+ * no room on the card.
+ */
+const OPEN_SEA: ReadonlySet<Biome> = new Set<Biome>(['arctic-ocean', 'southern-ocean']);
 
 /** What an animal is like, as the druid tells it. */
 export function aboutWords(speciesId: string): string {

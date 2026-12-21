@@ -1,7 +1,7 @@
 import { getAnimal, type AnimalInstance } from '@mathgame/engine';
 import { afterEach, describe, expect, it } from 'vitest';
 import { language } from '../src/copy';
-import { leadLines } from '../src/where';
+import { leadLines, whereLines } from '../src/where';
 
 const team = (...ids: string[]): AnimalInstance[] =>
 	ids.map((speciesId, i) => ({ id: `t${i}`, speciesId, hp: getAnimal(speciesId).maxHp }));
@@ -30,6 +30,19 @@ describe("the druid's tip on which animal to make active", () => {
 		]);
 	});
 
+	it('names a swimmer to make active on the water, as the kid can from land, by a fishing hole', () => {
+		// The son's tip for the krill: his polar cod, a sea animal, behind his ringed seal.
+		expect(
+			leadLines('antarctic-krill', team('arctic-fox', 'ringed-seal', 'polar-cod'), [])
+		).toEqual([
+			'Make Polar cod your active animal on the water, and you meet an Antarctic krill more often.'
+		]);
+		language.set('da');
+		expect(
+			leadLines('antarctic-krill', team('arctic-fox', 'ringed-seal', 'polar-cod'), [])
+		).toEqual(['Gør polartorsken til dit aktive dyr på vandet, så møder du en krill oftere.']);
+	});
+
 	it('says to heal a tired one, and to catch a smaller one when the team is too big', () => {
 		const [bear, squirrel] = team('bear', 'squirrel');
 		expect(leadLines('shrew', [{ ...bear!, hp: 0 }, squirrel!], [])).toEqual([
@@ -43,5 +56,31 @@ describe("the druid's tip on which animal to make active", () => {
 		expect(leadLines('shrew', [bear!], [])).toEqual([
 			'Bjørnen er meget større end spidsmusen. Fang et mindre dyr og gør det til dit aktive dyr, så møder du spidsmusen oftere.'
 		]);
+	});
+});
+
+describe("the druid's tip on where to look", () => {
+	afterEach(() => language.set('en'));
+
+	it("says where The Arctic's open sea is, for an animal met there, and only there", () => {
+		const below = 'just below y 0';
+		const sea = (id: string) => whereLines(id).find((l) => l.startsWith('Sail out'));
+		// Only out at sea: the lumpsucker, north; the elephant seal, south.
+		expect(sea('lumpsucker')).toBe(
+			'Sail out in your boat on the deep water in the north half of the open sea, just below y 0, with an animal that can swim.'
+		);
+		expect(sea('elephant-seal')).toContain(below);
+		// Under the ice and at sea, under a frozen lake and at sea: the sea's line says it too.
+		expect(sea('narwhal')).toContain(below);
+		expect(sea('arctic-char')).toContain(below);
+		// Not for Nordland's sea, the middle of its lakes; nor any line for an animal of the land.
+		expect(sea('crab')).toBe(
+			'Sail out on the deep water in the middle of the lakes in your boat, with an animal that can swim.'
+		);
+		expect(whereLines('polar-bear').join(' ')).not.toContain(below);
+		language.set('da');
+		expect(whereLines('lumpsucker').find((l) => l.startsWith('Sejl ud'))).toBe(
+			'Sejl ud på havet mod nord i din båd, lige under y 0, hvor vandet er dybt. Du skal have et dyr med, der kan svømme.'
+		);
 	});
 });

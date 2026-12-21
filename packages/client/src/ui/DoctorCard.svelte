@@ -226,13 +226,17 @@
 	 * a time and only while it is still too tall: its lines closer, its words
 	 * a size smaller (as on a phone), the hints gone, then the sum and the
 	 * question at their smallest, then, with a puzzle's hint up, the story
-	 * over its sum (the hint says what to do with the sum), and last the
-	 * druid's tip's story, which his line over the card says already (a phone
-	 * has no room for it beside the pad with a picture and its Hint button).
+	 * over its sum (the hint says what to do with the sum), then the druid's
+	 * tip's story, which his line over the card says already (a phone has no
+	 * room for it beside the pad with a picture and its Hint button), and
+	 * last, for an animal told about, which animal to put first. Of an animal
+	 * told about, what it is like goes with the hints, before who to put
+	 * first: the fact is for fun, the tip is how the kid meets it, and the
+	 * book keeps neither. `lean` brings the fact back in the tip's place.
 	 * The doctor's line over it, the story over a sum and three names of
 	 * twelve W's all take its room.
 	 */
-	const SIDE_STEPS = ['close', 'small', 'bare', 'least', 'hinted', 'said'] as const;
+	const SIDE_STEPS = ['close', 'small', 'bare', 'least', 'hinted', 'said', 'lean'] as const;
 
 	function tabName(tab: DoctorTab): string {
 		switch (tab) {
@@ -923,7 +927,7 @@
 					<!-- Beside the picture, so the picture takes no line of its own. -->
 					<div class="where">
 						<div class="ware-name">{speciesName(told)}</div>
-						<div class="detail">{aboutWords(told)}</div>
+						<div class="detail about">{aboutWords(told)}</div>
 						{#each whereLines(told) as line, i (i)}
 							<div class="detail strong">{line}</div>
 						{/each}
@@ -1666,8 +1670,11 @@
 	.puzzle:global([data-fit~='small']) .ware-name {
 		font-size: 22px;
 	}
-	/* `bare`: the hints go (the keys, the Hint button's key cap, the tap hints, the note, which animal to put first), and what they hint at stays. */
-	.puzzle:global([data-fit~='bare']) .lead,
+	/*
+	 * `bare`: the hints go (the keys, the Hint button's key cap, the tap hints, the note), and what
+	 * they hint at stays; of an animal told about, what it is like goes too, and who to put first stays.
+	 */
+	.puzzle:global([data-fit~='bare']) .about,
 	.puzzle:global([data-fit~='bare']) .keys,
 	.puzzle:global([data-fit~='bare']) :global(.keys),
 	.puzzle:global([data-fit~='bare']) :global(.hint-button kbd) {
@@ -1704,6 +1711,13 @@
 	/* `said`: the tip's story goes, hint or none; the druid's line over the card says the same. */
 	.puzzle.tip:global([data-fit~='said']) :global(.story) {
 		display: none;
+	}
+	/* `lean`, last: an animal told about whose tip on who to put first does not fit either, as on a phone: the tip goes, and what it is like comes back in its place. */
+	.puzzle:global([data-fit~='lean']) .lead {
+		display: none;
+	}
+	.puzzle:global([data-fit~='lean']) .about {
+		display: block;
 	}
 	.soft {
 		font-weight: 800;

@@ -1567,12 +1567,15 @@ party:
   leadChosen: '{animal.name} is now your active animal!'
   # The message line, out on the water, when the number of an animal that can't swim was pressed.
   leadCantSwim: "{animal.name} can't swim! On the water, your active animal has to swim."
-  # The message line, on land, when the number of a sea animal was pressed.
-  leadInTheSea: '{animal.name} lives in the sea! On land, your active animal has to walk.'
+  # The message line, on land, when the number of a sea animal was pressed, or its card put at
+  # the top: it goes first in the water (at a fishing hole, out at sea), and the lead on land stays.
+  leadChosenSwim: '{animal.name} is now your active animal on the water!'
   # The message line, when the number of a tired animal was pressed.
   leadTired: '{animal.name} is tired. Visit the druid!'
   # The message line, when the lead's own number was pressed.
   leadAlready: '{animal.name} is already your active animal!'
+  # The same, on land, for the sea animal that goes first in the water.
+  leadAlreadySwim: '{animal.name} is already your active animal on the water!'
   # The message line, when the number of a card whose animals are all tired was pressed.
   leadAllTired: They are all tired. Visit the druid!
 
@@ -2126,18 +2129,16 @@ pause:
   tiredHelp: "{animal.name} is tired, so it can't be your active animal."
   # Under the options, out on the water, of an animal that can't swim, whose "Make active" is greyed.
   cantSwimHelp: "{animal.name} can't swim, so it can only be your active animal on land."
-  # Under the options, on land, of a sea animal, whose "Make active" is greyed.
-  inTheSeaHelp: '{animal.name} lives in the sea, so it can only be your active animal on the water.'
   # Under the options of the animal that is active already, whose "Make active" is greyed.
   leadHelp: '{animal.name} is already your active animal.'
+  # The same, on land, for the sea animal that goes first in the water.
+  leadHelpSwim: '{animal.name} is already your active animal on the water.'
   # A card of several animals, under its options: its animals are listed below.
   pickOne: Pick one of them to move it or give it a name.
   # The same, when they are all tired and the card's "Make active" is greyed.
   allTiredHelp: "They are all tired, so they can't be active."
   # The same, out on the water, when they can't swim and the card's "Make active" is greyed.
   allCantSwimHelp: "They can't swim, so they can only be active on land."
-  # The same, on land, when they live in the sea and the card's "Make active" is greyed.
-  allInTheSeaHelp: They live in the sea, so they can only be active on the water.
   # Above the name box.
   nameTitle: New name for {animal.name}
   # Under the name box; {max} is the most characters a name can have.
@@ -2701,6 +2702,9 @@ where:
   grassOpen: Look in {grass} {places}, away from trees, rocks and water.
   # An animal of the deep water: met from the boat, with a swimmer in the team.
   sea: Sail out on the deep water {places} in your boat, with an animal that can swim.
+  # `sea` for The Arctic's open sea, with where it is, by the coordinates in the corner, which
+  # count from the start (the band of sea runs east to west just south of it, [[PRODUCT]] §4).
+  seaOpen: Sail out in your boat on the deep water {places}, just below y 0, with an animal that can swim.
   # An animal of the water under the ice: hooked at a fishing hole.
   ice: Fish for it through a hole {places}. You need a fishing rod and an animal that can swim.
   # A bird: it notices a kid on the paraglider too, but only one with a bird in the team.
@@ -2709,6 +2713,8 @@ where:
   # one ({animal}) most often; `leadKeep` when it is active already.
   lead: Make {lead.name} your active animal, and you meet {animal.a} more often.
   leadKeep: Keep {lead.name} as your active animal, and you meet {animal.a} more often.
+  # The same as `lead`, for an animal of the water: out there the first that swims is the active one.
+  leadSwim: Make {lead.name} your active animal on the water, and you meet {animal.a} more often.
   # The same, for an animal of the water: out there the first that swims is the active one.
   leadKeepSwim: On the water {lead.name} is already your active animal. Good, then you meet {animal.a} more often.
   # After `lead` or `leadKeep`, when the animal is bigger than that one: near home it hardly

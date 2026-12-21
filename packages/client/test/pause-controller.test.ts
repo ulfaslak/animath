@@ -5,6 +5,7 @@ import {
 	applyPartyIntent,
 	bundled,
 	bundles,
+	canFightIn,
 	type GameEvent,
 	type Intent,
 	type PartyIntent,
@@ -544,10 +545,18 @@ describe('why "Make active" is greyed', () => {
 	function refusal(party: ReturnType<typeof bundled>, intent: PartyIntent, realm: Realm) {
 		const [event] = applyPartyIntent(party, intent, 'explore', realm).events;
 		if (event?.type !== 'rejected') return null;
+		// On land a sea animal goes first in the water: the one already there is said so.
+		const species =
+			intent.type === 'select-lead'
+				? party.find((a) => a.id === intent.animalId)!.speciesId
+				: intent.type === 'lead-species'
+					? intent.speciesId
+					: null;
+		const sea = species !== null && realm === 'land' && !canFightIn(species, 'land');
 		const reasons: Record<string, NotFirst> = {
-			'cannot-fight-here': realm === 'water' ? 'cantSwim' : 'inTheSea',
+			'cannot-fight-here': 'cantSwim',
 			tired: 'tired',
-			'already-lead': 'already'
+			'already-lead': sea ? 'alreadySwim' : 'already'
 		};
 		return reasons[event.reason] ?? event.reason;
 	}
@@ -579,14 +588,34 @@ describe('why "Make active" is greyed', () => {
 		}
 	});
 
-	it('says the sea first: a tired squirrel out on the water can’t swim, a tired crab on land lives in the sea', () => {
+	it('says the sea first: a tired squirrel out on the water can’t swim; on land a tired crab is tired', () => {
 		const party = bundled(parseParty('otter,squirrel:0,crab:0')!);
 		const index = (id: string) => party.findIndex((a) => a.speciesId === id);
 		expect(whyNotFirst(party, index('squirrel'), 'water')).toBe('cantSwim');
 		expect(whyNotFirst(party, index('squirrel'), 'land')).toBe('tired');
-		expect(whyNotFirst(party, index('crab'), 'land')).toBe('inTheSea');
+		expect(whyNotFirst(party, index('crab'), 'land')).toBe('tired');
 		expect(whyNotFirst(party, index('crab'), 'water')).toBe('tired');
 		expect(whyNotFirst(party, index('otter'), 'water')).toBe('already');
+	});
+
+	it('on land a sea animal can be made active, for the water: greyed only when it swims first already', () => {
+		const party = bundled(parseParty('squirrel,otter,crab')!);
+		const index = (id: string) => party.findIndex((a) => a.speciesId === id);
+		// The otter swims first, so the crab can go first in the water from land, by the bank of a hole.
+		expect(whyNotFirst(party, index('crab'), 'land')).toBeNull();
+		expect(whyCardNotFirst(party, 'crab', 'land')).toBeNull();
+		const crabFirst = bundled(parseParty('crab,squirrel,otter')!);
+		expect(whyNotFirst(crabFirst, 0, 'land')).toBe('alreadySwim');
+		expect(whyCardNotFirst(crabFirst, 'crab', 'land')).toBe('alreadySwim');
+		expect(whyNotFirst(crabFirst, 1, 'land')).toBe('already');
+		// Behind the crab, an otter that leads on land can still be made active: then it swims first
+		// too, as the druid's tip asks. Greyed only once it leads in both.
+		const otterBehind = bundled(parseParty('crab,otter,fox')!);
+		expect(whyNotFirst(otterBehind, 1, 'land')).toBeNull();
+		expect(whyCardNotFirst(otterBehind, 'otter', 'land')).toBeNull();
+		const otterFirst = bundled(parseParty('otter,crab,fox')!);
+		expect(whyNotFirst(otterFirst, 0, 'land')).toBe('already');
+		expect(whyCardNotFirst(otterFirst, 'otter', 'land')).toBe('already');
 	});
 });
 

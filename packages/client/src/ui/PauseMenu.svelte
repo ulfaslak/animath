@@ -850,12 +850,12 @@
 						<!-- Why "Make active" is greyed, when it is: a kid can't tell from the grey alone. -->
 						{#if pickedNotFirst === 'cantSwim'}
 							<div class="note">{t('pause.cantSwimHelp', { animal: animalWords(picked) })}</div>
-						{:else if pickedNotFirst === 'inTheSea'}
-							<div class="note">{t('pause.inTheSeaHelp', { animal: animalWords(picked) })}</div>
 						{:else if pickedNotFirst === 'tired'}
 							<div class="note">{t('pause.tiredHelp', { animal: animalWords(picked) })}</div>
 						{:else if pickedNotFirst === 'already'}
 							<div class="note">{t('pause.leadHelp', { animal: animalWords(picked) })}</div>
+						{:else if pickedNotFirst === 'alreadySwim'}
+							<div class="note">{t('pause.leadHelpSwim', { animal: animalWords(picked) })}</div>
 						{/if}
 					{:else if pause.screen === 'bundle' && card}
 						<div class="side-title">
@@ -880,11 +880,9 @@
 						<div class="note">
 							{cardNotFirst === 'cantSwim'
 								? t('pause.allCantSwimHelp')
-								: cardNotFirst === 'inTheSea'
-									? t('pause.allInTheSeaHelp')
-									: cardNotFirst === 'tired'
-										? t('pause.allTiredHelp')
-										: t('pause.pickOne')}
+								: cardNotFirst === 'tired'
+									? t('pause.allTiredHelp')
+									: t('pause.pickOne')}
 						</div>
 						<BundleAnimals
 							animals={card.animals}
