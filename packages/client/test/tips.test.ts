@@ -51,7 +51,7 @@ const BLANK: TipContext = {
 	home: 7,
 	others: 0,
 	canMakeAccount: false,
-	calendar: false
+	festival: null
 };
 
 const at = (over: Partial<TipContext>): TipContext => ({ ...BLANK, ...over });
@@ -87,7 +87,7 @@ function anyContext(rng: Rng): TipContext {
 		home: rng.int(1, 3),
 		others: rng.int(0, 2),
 		canMakeAccount: rng.chance(0.5),
-		calendar: rng.chance(0.5)
+		festival: rng.pick([null, 'fastelavn', 'easter', 'halloween', 'christmas'] as const)
 	};
 }
 
@@ -195,7 +195,10 @@ describe('the tips', () => {
 		const conditions: Record<string, [Partial<TipContext>, Partial<TipContext>]> = {
 			grass: [{ land: 'nordland' }, { land: 'arctic' }],
 			deepSnow: [{ land: 'arctic' }, { land: 'nordland' }],
-			christmas: [{ calendar: true }, { calendar: false }],
+			christmas: [{ festival: 'christmas' }, { festival: null }],
+			fastelavn: [{ festival: 'fastelavn' }, { festival: 'easter' }],
+			easter: [{ festival: 'easter' }, { festival: 'halloween' }],
+			halloween: [{ festival: 'halloween' }, { festival: 'christmas' }],
 			active: [{ party: ['squirrel', 'rabbit'] }, { party: ['squirrel', 'squirrel'] }],
 			switch: [{ party: ['squirrel', 'squirrel'] }, { party: ['squirrel'] }],
 			lead: [{ party: ['squirrel', 'rabbit'] }, { party: ['rabbit', 'rabbit'] }],

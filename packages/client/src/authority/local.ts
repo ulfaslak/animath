@@ -1939,7 +1939,9 @@ export class LocalAuthority implements Authority {
 			this.doors = [...this.doors, ...state.doors.filter((day) => !kept.has(day))];
 		}
 		for (const e of events) {
-			if (e.type === 'door-opened' && e.skin !== null) this.winSkin(e.skin, 'calendar');
+			if (e.type === 'door-opened' && e.skin !== null) {
+				this.winSkin(e.skin, e.festival === 'christmas' ? 'calendar' : 'holiday');
+			}
 		}
 		for (const e of events) {
 			if (e.type !== 'quest-taken') continue;

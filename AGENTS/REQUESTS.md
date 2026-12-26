@@ -46,4 +46,4 @@ Nobody walks on open water: the boat sails it, and in The Arctic a kid walks and
   - #280: skins, worn from the Skins tile on the pause menu: hats, things for the face, shirts and things on the back
 - **Ideas:** 6
 
-The Christmas calendar's doors 22, 23 and 24 each give a random skin, so a kid has three at most, won from 22 to 27 December, when the calendar goes away until next December. Other players see what a kid wears. There are no shoes.
+The Christmas calendar's doors 22, 23 and 24 each give a random skin, so a kid has three at most, won from 22 to 27 December, when the calendar goes away until next December. Three doors at each of Fastelavn, Easter and Halloween give a skin of that holiday's own, eight a holiday. Other players see what a kid wears. There are no shoes.

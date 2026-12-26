@@ -1,6 +1,7 @@
 import {
 	ANIMALS,
 	CHUNK_SIZE,
+	FESTIVALS,
 	STARTERS,
 	WorldEdits,
 	onTentLattice,
@@ -222,13 +223,15 @@ describe('the chunks around the player', () => {
 					else (o.material === GLOW_MATERIAL ? glows : own).add(o.geometry);
 				});
 			look();
-			// And with the druids in their Christmas hats (1 to 27 December): shared shapes too.
-			dressDruids(true);
+			// And with the druids in their festivals' hats: shared shapes too.
 			try {
-				ring.forEachDoctor((doctor) => doctor.animate(1, null, null, false));
-				look();
+				for (const { id } of FESTIVALS) {
+					dressDruids(id);
+					ring.forEachDoctor((doctor) => doctor.animate(1, null, null, false));
+					look();
+				}
 			} finally {
-				dressDruids(false);
+				dressDruids(null);
 			}
 		}
 		expect([...own].map((g) => g.type)).toEqual([]);

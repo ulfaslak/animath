@@ -7,7 +7,7 @@ import { optionKey } from '../src/input/press';
 import { BADGE_NOTE_SECONDS, badges } from '../src/state/badges.svelte';
 import { prize } from '../src/state/prize.svelte';
 
-const won = (skin: string, from: 'calendar' | 'chest' = 'chest') =>
+const won = (skin: string, from: 'calendar' | 'chest' | 'holiday' = 'chest') =>
 	({ type: 'skin-won', skin, from, skins: [skin], outfit: {} }) satisfies GameEvent;
 
 /** The card, with `play`'s cues and a key press as `main.ts` hands it on. */
@@ -78,6 +78,7 @@ describe('the prize card over the world', () => {
 	it('leaves the calendar’s skins to the druid’s card', () => {
 		const { card } = setup();
 		card.handle(won('crown', 'calendar'));
+		card.handle(won('jester-hat', 'holiday'));
 		card.update(1, true);
 		expect(prize.shown).toBeNull();
 	});

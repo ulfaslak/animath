@@ -189,17 +189,22 @@ export { bestLead, meetingPlaces, revealChoices } from './doctor/reveal.js';
 export {
 	CALENDAR,
 	DOORS,
+	FESTIVALS,
 	LAST_DAY,
-	calendarUp,
 	doorAnimal,
 	doorDate,
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
+	easterSunday,
+	festivalUp,
+	getFestival,
 	FIRST_SKIN_DOOR,
 	isDoorDate,
 	isSkinDoor,
-	todaysDoor
+	todaysDoor,
+	type Festival,
+	type FestivalId
 } from './doctor/calendar.js';
 export {
 	RARITIES,

@@ -627,6 +627,16 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 
 To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sentence: `pnpm db:migrate` from a linked worktree refuses the database `mathgame` unless told otherwise.
 
+### 2026-12-26 — the holidays at the druid's (feat/holidays) — a cleanup command that hit the whole machine, a default two branches spelled differently, and a row one name too long `[not codified]`
+
+- **A cleanup that matched everyone.** `pkill -f "vitest run" -u 501 -f "feat-holidays.*vitest"`, meant for one test run, took `-u`, `501` and `-f` as patterns too, because macOS stops reading `pkill`'s options at the first pattern. It sent SIGTERM to every process of the user with one of them in its command line: Chrome's helpers, two system agents, and very likely other agents' commands. Seen from its "Operation not permitted" lines, and confirmed in the system log. Told to everyone at once. [[ENVIRONMENT_NOTES]] already warned that a kill by name reaches siblings, and was not read again before cleaning up; it now names the macOS trap too, and says to stop a process by its pid or its port.
+- **A default two branches spelled differently.** This branch said "no holiday" with `null`, the pools' branch with `undefined`, compared with `===`. Merged as they were, every Christmas door would have found its pool empty and given no skin. Found reading the merge. Fixed: a festival holds the pool `drawSkin` takes (`{}` for Christmas), so there is nothing to translate; `calendar.test.ts` and `doctor.test.ts` hold it.
+- **A row one name too long** (`scripts/doctor-fit.mjs`, as it should). "Pumpkin 6 ✓ Great grey owl" was cut on a 667×375 phone in English. Fixed: the row's picture is smaller on a short screen.
+- **Prose that outlived its code** (cold review). [[INVARIANTS]] tied a holiday's last day to `LAST_DAY`, which is Christmas's alone, and the hat to a function nothing called any more; a type's comment said "or null" after null was gone.
+
+To become `[learned]`: a line in CLAUDE.md's Phase 4 that a process is stopped by its pid or its port, never by a pattern.
+- **A guard against zero that ate the negatives.** `Math.max(1e-4, scale)` kept a copy from vanishing and flattened every mirrored one, so each bat had one wing. The test asked only for finite numbers, and two agents looked at the picture and called it right. A test of something drawn asks for its size; a look at a picture counts the parts.
+
 ### 2026-12-26 — one way to win a skin, and a prize card over the world (feat/skin-prizes, PR #285) — a copy handed out before a new way to change the original, and a screen added without asking what its siblings switch off `[not codified]`
 
 - **A copy that a new writer of the original did not reach** (cold review). A druid's visit copies the skins owned as it starts; the new `winSkin`, callable at any moment, changed the game's and not the visit's, so a skin won during a visit could be drawn again by a calendar door, which celebrated it, gave nothing and was spent. Fixed: `winSkin` tells the visit too; `local-authority.test.ts` pins it. Until then only the visit itself could win a skin, so the copy was safe.

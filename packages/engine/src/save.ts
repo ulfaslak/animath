@@ -2,7 +2,7 @@ import type { AnimalInstance, Realm } from './animals/types.js';
 import { ATTACK_LEVELS, REALMS } from './animals/types.js';
 import { bookOf, recordParty, seeSpecies, type AnimalBook } from './animals/book.js';
 import { EMPTY_TALLY, isTallyDay, type Tally } from './badges/tally.js';
-import { isDoorDate, isSkinDoor } from './doctor/calendar.js';
+import { isChristmasSkinDate } from './doctor/calendar.js';
 import { isQuest, type Quest } from './doctor/quest.js';
 import { ANIMALS, canFightIn, getAnimal } from './animals/catalog.js';
 import type { BattleState } from './battle/types.js';
@@ -206,8 +206,8 @@ export interface SavedGame {
 	/** What the game counts for the badges alone (`badges/tally.ts`). Only grows. */
 	tally: Tally;
 	/**
-	 * The doors of the druid's Christmas calendar opened, as their dates
-	 * (`doorDate`, `YYYY-12-DD`), every year's, each once, in the order
+	 * The doors of the druid's Christmas calendar and of the holidays opened, as their dates
+	 * (`doorDate`, `YYYY-MM-DD`), every year's, each once, in the order
 	 * opened. Only grows.
 	 */
 	doors: string[];
@@ -433,8 +433,9 @@ export interface SaveV8 {
 	 */
 	tally?: SavedTally;
 	/**
-	 * The doors of the druid's Christmas calendar opened (`doctor/calendar.ts`),
-	 * as their dates, `YYYY-12-DD`. Written only once one is open: a save
+	 * The doors of the druid's Christmas calendar opened, and since the
+	 * holidays theirs too (`doctor/calendar.ts`), as their dates, `YYYY-MM-DD`:
+	 * no two festivals share a day, so a date says whose door it is. Written only once one is open: a save
 	 * without it has opened none. No version for it: an older build has no
 	 * calendar, so carrying on with it unread loses nothing (it keeps it as
 	 * an extra). Any day `YYYY-MM-DD` is kept as it is, so a newer build's
@@ -724,7 +725,7 @@ const NAMED_SINCE_V8 = ['skins', 'outfit'] as const;
  * has won none and wears none, and everything else stays exactly as it was
  * but one thing; a v7 extra under a key v8 has taken goes under `V7_KEPT`. A
  * bump, not an optional field: an older build would carry on opening the
- * calendar's skin doors (`isSkinDoor`) without giving their skins
+ * calendar's skin doors (`isChristmasSkinDate`) without giving their skins
  * ([[DECISIONS]] § Saves). The bump stops that only once the older page meets
  * a v8 save, and a page left open since before the update may open one
  * first: so the skin doors a v7 save opened, which gave no skin, are closed
@@ -807,7 +808,7 @@ export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 		}
 		const doors = out.doors;
 		if (Array.isArray(doors)) {
-			const open = doors.filter((date) => !(isDoorDate(date) && isSkinDoor(Number(date.slice(8)))));
+			const open = doors.filter((date) => !isChristmasSkinDate(date));
 			if (open.length < doors.length) {
 				kept.doors = doors;
 				out.doors = open;

@@ -178,6 +178,9 @@ describe('the effect of a whole set', () => {
 		for (const { id } of SKIN_SETS) {
 			const { figure, aura } = dressed(id, true);
 			let [out, top, low, solid] = [0, -Infinity, Infinity, true];
+			// The largest each copy gets, by its thinnest side: a mirrored wing must show as well.
+			const largest = Array.from({ length: SET_EFFECTS[id]!.count }, () => 0);
+			const [x, y, z] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 			for (let k = 0; k < 400; k++) {
 				aura.update(1e5 + k * 0.05, 0.05, k % 80 > 40, 1, false);
 				const mesh = figure.children.at(-1) as THREE.InstancedMesh;
@@ -185,12 +188,15 @@ describe('the effect of a whole set', () => {
 				for (let i = 0; i < mesh.count; i++) {
 					mesh.getMatrixAt(i, at);
 					p.setFromMatrixPosition(at);
+					at.extractBasis(x, y, z);
+					largest[i] = Math.max(largest[i]!, Math.min(x.length(), y.length(), z.length()));
 					out = Math.max(out, Math.hypot(p.x, p.z));
 					top = Math.max(top, p.y);
 					low = Math.min(low, p.y);
 				}
 			}
 			expect(solid, id).toBe(true);
+			expect(Math.min(...largest), id).toBeGreaterThan(0.01);
 			expect(out, id).toBeLessThan(1.6);
 			expect(top, id).toBeLessThan(1.6);
 			expect(low, id).toBeGreaterThan(-0.35);

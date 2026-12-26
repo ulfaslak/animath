@@ -440,7 +440,7 @@ export type GameEvent =
 	 * order won) and `outfit` (what the trainer wears, by slot) are both whole,
 	 * after it; no `wardrobe-changed` comes beside it. Never sent for a skin
 	 * owned already. A client celebrates it on a card of its own, but for one
-	 * from `calendar`, which the druid's card shows.
+	 * from `calendar` or `holiday` (a holiday's door), which the druid's card shows.
 	 */
 	| { type: 'skin-won'; skin: string; from: SkinSource; skins: string[]; outfit: Outfit }
 	/**
