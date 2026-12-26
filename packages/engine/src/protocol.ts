@@ -16,7 +16,6 @@ import type { SkinSource } from './skins/give.js';
 import type { ChunkRef } from './world/edits.js';
 import type { ChestRef } from './chests/marks.js';
 import type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
-import type { ChunkArea } from './world/shared.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
 import type { TravelRejection } from './world/worlds.js';
@@ -192,19 +191,18 @@ export type Intent =
 	 */
 	| { type: 'met-player' }
 	/**
-	 * What others cleared in this land and world, as the server says: with
-	 * `area`, everything cleared in those chunks; without, tiles somebody
-	 * cleared just now. In any mode, since the world goes on round a battle.
-	 * For another land or world (one just left) it is nothing. The player's
-	 * own clearings always stay. Answered with `others-cleared` when the world
+	 * What the players cleared in this land and world, as the server says:
+	 * `live`, somebody just now; else at some time before. In any mode, since the world goes on round a battle.
+	 * For another land or world (one just left) it is nothing. It only ever
+	 * clears tiles: none comes back. Answered with `others-cleared` when the world
 	 * changed, else with nothing.
 	 */
 	| {
 			type: 'share-clearings';
 			land: LandId;
 			world: number;
-			area?: ChunkArea;
 			cleared: readonly string[];
+			live: boolean;
 	  }
 	/** At a treasure chest: an answer to its puzzle, or `leave`. Answered with `chest-visit-updated` or `chest-visit-ended`. */
 	| { type: 'chest'; intent: ChestIntent }
@@ -216,17 +214,15 @@ export type Intent =
 	 */
 	| { type: 'chest-word'; chest: ChestRef; word: 'yours' | 'taken' | 'none'; by?: string }
 	/**
-	 * The treasure chests opened in this land and world, as the server says, in
-	 * `WorldEdits`' text form: with `area`, all of them in those chunks;
-	 * without, ones somebody opened just now (`by`, their name when known). A
-	 * kid at one of these has lost it. In any mode. For another land or world it
-	 * is nothing. Answered with `chests-changed` when any went or came back.
+	 * Treasure chests opened in this land and world, as the server says, in
+	 * `WorldEdits`' text form (`by`: who opened one just now, when known). A kid
+	 * at one of these has lost it. None comes back. In any mode. For another
+	 * land or world it is nothing. Answered with `chests-changed` when any went.
 	 */
 	| {
 			type: 'share-chests';
 			land: LandId;
 			world: number;
-			area?: ChunkArea;
 			opened: readonly string[];
 			by?: string;
 	  }

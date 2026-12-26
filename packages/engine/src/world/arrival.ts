@@ -65,9 +65,16 @@ export function arrivalSpot(
 	if (!target || !Number.isSafeInteger(target.x) || !Number.isSafeInteger(target.y)) {
 		throw new Error(`arrivalSpot: target must be a whole-number grid position`);
 	}
-	const { kindAt, move, isStop } = movesIn(seed, edits, gear);
+	const kindAt = (p: GridPos) => editedTileAt(seed, edits, p.x, p.y).kind;
+	const move: Move = (p, way) => {
+		const path = moveFrom(seed, edits, p, way, gear)?.path;
+		// Not `.at(-1)`: Safari 15.0 lacks it ([[INVARIANTS]] § Serving).
+		return path ? path[path.length - 1]! : null;
+	};
 	// Open or closed, by tile: tiles joined up share the answer, so one search settles a whole pocket.
 	const known = new Map<string, boolean>();
+	// A tile a kid stops on when moving: anything but the ice, where a slide goes on.
+	const isStop = (p: GridPos) => !isIce(kindAt(p));
 	for (const ring of arrivalRings(target)) {
 		// Ground first, then water, at the same number of steps.
 		for (const wet of [false, true]) {
@@ -80,27 +87,6 @@ export function arrivalSpot(
 		}
 	}
 	return null;
-}
-
-/**
- * Whether a player at `pos` can get `ESCAPE_REACH` tiles from it, across or
- * down, in world `seed` as `edits` leave it: false when they are shut in.
- */
-export function opensOutFrom(seed: number, pos: GridPos, edits: WorldEdits, gear: Gear): boolean {
-	const { move, isStop } = movesIn(seed, edits, gear);
-	return opensOut(pos, pos, move, isStop, new Map());
-}
-
-function movesIn(seed: number, edits: WorldEdits, gear: Gear) {
-	const kindAt = (p: GridPos) => editedTileAt(seed, edits, p.x, p.y).kind;
-	const move: Move = (p, way) => {
-		const path = moveFrom(seed, edits, p, way, gear)?.path;
-		// Not `.at(-1)`: Safari 15.0 lacks it ([[INVARIANTS]] § Serving).
-		return path ? path[path.length - 1]! : null;
-	};
-	// A tile a kid stops on when moving: anything but the ice, where a slide goes on.
-	const isStop = (p: GridPos) => !isIce(kindAt(p));
-	return { kindAt, move, isStop };
 }
 
 /**

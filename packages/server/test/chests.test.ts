@@ -10,7 +10,7 @@ import {
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createAccount, deleteUser, findUser } from '../src/accounts.js';
 import { pool } from '../src/db/index.js';
-import { Chests, type ChestOptions } from '../src/presence/chests.js';
+import { Chests } from '../src/presence/chests.js';
 import { PresenceHub, type Peer } from '../src/presence/hub.js';
 import { Terrain } from '../src/presence/terrain.js';
 import { changesIn } from '../src/world-changes.js';
@@ -18,7 +18,8 @@ import { changesIn } from '../src/world-changes.js';
 // Who opened a treasure chest first, on the server. Against the test database.
 
 afterAll(() => pool.end());
-beforeEach(() => pool.query('truncate world_changes'));
+// Only its own kind: the other kind's test file runs at the same time, on the same table.
+beforeEach(() => pool.query("delete from world_changes where kind = 'opened'"));
 
 const PLACE = { land: 'nordland' as LandId, world: 42 };
 const CHESTS = chestsInBox(landSeed(PLACE.land, PLACE.world), {
@@ -29,9 +30,9 @@ const CHESTS = chestsInBox(landSeed(PLACE.land, PLACE.world), {
 });
 const AT = CHESTS[0]!;
 
-function server(options: ChestOptions = {}) {
+function server() {
 	const hub = new PresenceHub({ pidFor: (key, n) => `${key}-${n}` });
-	const chests = new Chests(hub, new Terrain(hub), options);
+	const chests = new Chests(hub, new Terrain(hub));
 	const join = (key: string, name = key, world = PLACE.world) => {
 		const got: ServerMessage[] = [];
 		const peer: Peer = { send: (m) => got.push(m), close: () => {} };
@@ -43,13 +44,13 @@ function server(options: ChestOptions = {}) {
 			/** What it heard of chests, and nothing of who else is there. */
 			heard: () => got.filter((m) => m.t === 'chest' || m.t === 'marked'),
 			words: () => got.filter((m): m is ChestMessage => m.t === 'chest'),
-			open: (pos = AT, address = 'home') =>
-				chests.open(peer, address, { t: 'open', ...PLACE, ...pos })
+			open: (pos = AT) => chests.open(peer, { t: 'open', ...PLACE, ...pos })
 		};
 	};
 	return { hub, join };
 }
-const rows = async () => (await pool.query('select * from world_changes')).rows;
+const rows = async () =>
+	(await pool.query("select * from world_changes where kind = 'opened'")).rows;
 
 describe('the race for a chest', () => {
 	it('the first is told it is theirs, everyone else there who it was before the chest goes', async () => {
@@ -69,7 +70,7 @@ describe('the race for a chest', () => {
 	});
 
 	it('eight right answers at once, on four copies of the server: one winner, seven told it is taken', async () => {
-		const players = Array.from({ length: 4 }, server).flatMap((s, i) => [
+		const players = Array.from({ length: 4 }, () => server()).flatMap((s, i) => [
 			s.join(`guest:${i}a`),
 			s.join(`guest:${i}b`)
 		]);
@@ -112,6 +113,13 @@ describe('the race for a chest', () => {
 });
 
 describe('what a page may ask', () => {
+	it('as many chests as the kid solved, all at once after a time offline', async () => {
+		const ada = server().join('guest:a');
+		for (const at of CHESTS) await ada.open(at);
+		expect(ada.words().map((w) => w.word)).toEqual(CHESTS.map(() => 'yours'));
+		expect(await rows()).toHaveLength(CHESTS.length);
+	});
+
 	it('nothing where no chest stands', async () => {
 		const s = server();
 		const ada = s.join('guest:a');
@@ -120,18 +128,5 @@ describe('what a page may ask', () => {
 		expect(ada.heard()).toEqual([]);
 		expect(await rows()).toEqual([]);
 		expect((await changesIn(PLACE, { cx: -8, cy: -8, w: 16, h: 16 })).opened).toBeUndefined();
-	});
-
-	it('past the allowance it is told when to ask again, and then may', async () => {
-		let now = 0;
-		const s = server({ playerChests: 1, playerSeconds: 60, now: () => now });
-		const ada = s.join('guest:a');
-		await ada.open(CHESTS[0]);
-		await ada.open(CHESTS[1]);
-		expect(ada.words()[1]).toMatchObject({ word: 'wait', wait: 60_000 });
-		expect(await rows()).toHaveLength(1);
-		now = 60_000;
-		await ada.open(CHESTS[1]);
-		expect(ada.words()[2]).toMatchObject({ word: 'yours' });
 	});
 });

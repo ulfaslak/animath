@@ -32,16 +32,15 @@ import {
 	applyDoctorIntent,
 	fitCharts,
 	fitShared,
-	inArea,
 	isEditsText,
 	sharedAt,
 	type ChunkRef,
 	type PlaceEdits,
+	type Stand,
 	isChartText,
 	swapCharts,
 	applyPartyIntent,
 	arrivalSpot,
-	opensOutFrom,
 	badgeCounts,
 	battleMoment,
 	bookOf,
@@ -371,6 +370,8 @@ export class LocalAuthority implements Authority {
 	private shared = WorldEdits.none;
 	/** What others cleared in the worlds left lately (`fitShared`). Saved with the game. */
 	private sharedElsewhere: readonly PlaceEdits[] = [];
+	/** `savedShared`'s last answer, and what it was made from. */
+	private fittedShared: { from: readonly unknown[]; places: PlaceEdits[] } | null = null;
 	/**
 	 * The worlds the player has been to and left, the one left most recently
 	 * first: where they stood and what they cleared in each (`travel`). Saved
@@ -679,10 +680,7 @@ export class LocalAuthority implements Authority {
 			// Coming down from a flight, the map has charted round the landing tile too.
 			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart),
 			chests: [...this.chests],
-			shared: fitShared(
-				{ land: this.land, world: this.world, edits: this.shared, near: landing?.pos ?? this.pos },
-				this.sharedElsewhere
-			)
+			shared: this.savedShared(landing?.pos ?? this.pos)
 		};
 	}
 
@@ -1227,9 +1225,9 @@ export class LocalAuthority implements Authority {
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { x: here.pos.x, y: here.pos.y };
 		this.facing = here.facing;
+		this.worlds = here.worlds.map(copyStay);
 		this.swapEdits(left, here.edits);
 		this.stepOffChest();
-		this.worlds = here.worlds.map(copyStay);
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
@@ -1562,13 +1560,36 @@ export class LocalAuthority implements Authority {
 		this.edits = this.mine.union(this.shared).withChests(this.chestsGone());
 	}
 
+	/** Where the player stood in every world they left. */
+	private stands(): Stand[] {
+		const of = (land: LandId, worlds: readonly WorldStay[]) =>
+			worlds.map((w) => ({ land, world: w.world, pos: w.pos }));
+		return [...of(this.land, this.worlds), ...this.lands.flatMap((l) => of(l.land, l.worlds))];
+	}
+
+	/**
+	 * What others cleared, as a save holds it with the player at `near`. Every
+	 * step saves, and in a busy world cutting the copy to its budget takes many
+	 * milliseconds, so it is done again only when something it reads changed.
+	 */
+	private savedShared(near: GridPos): PlaceEdits[] {
+		const { cx, cy } = chunkOf(near);
+		const from = [this.shared, this.sharedElsewhere, this.worlds, this.lands, cx, cy];
+		if (!this.fittedShared || from.some((v, i) => v !== this.fittedShared!.from[i])) {
+			const here = { land: this.land, world: this.world, edits: this.shared, near };
+			this.fittedShared = { from, places: fitShared(here, this.sharedElsewhere, this.stands()) };
+		}
+		return this.fittedShared.places.map((p) => ({ ...p, edits: [...p.edits] }));
+	}
+
 	/** From the world `left` to the one the player is in now, where they cleared `mine` themselves. */
 	private swapEdits(left: { land: LandId; world: number; pos: GridPos }, mine: WorldEdits): void {
 		// Read before the copies are cut to their budget, as `travel` read it to stand them there.
 		const there = sharedAt(this.sharedElsewhere, this.land, this.world);
 		this.sharedElsewhere = fitShared(
 			{ ...left, edits: this.shared, near: left.pos },
-			this.sharedElsewhere
+			this.sharedElsewhere,
+			this.stands()
 		);
 		this.mine = mine;
 		this.shared = there.minus(mine);
@@ -1577,33 +1598,15 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
-	 * `share-clearings`: what others cleared here, as the server says. Whole
-	 * chunks (`area`) take the place of what was known of them, so what an
-	 * operator put back stands again, but never under the player's feet, nor
-	 * where it would shut them in (asked again later, once they have gone on),
-	 * and not while they fly: the reach they took off with stays a place to land.
+	 * `share-clearings`: what others cleared here, as the server says, joined
+	 * with what was known. It only opens the way, so it can come at any moment:
+	 * nobody stands on a tree, and a glide's reach stays a place to land.
 	 */
 	private shareClearings(told: Intent & { type: 'share-clearings' }): void {
 		if (told.land !== this.land || told.world !== this.world) return;
 		if (!isEditsText(told.cleared)) return;
-		const { area } = told;
-		let next = this.shared.union(WorldEdits.decode(told.cleared));
-		if (area && !this.flight) {
-			const stands = this.shared.has(this.pos.x, this.pos.y);
-			next = this.shared
-				.filter((cx, cy) => !inArea(area, cx, cy))
-				.union(WorldEdits.decode(told.cleared));
-			if (stands) next = next.with(this.pos);
-			const grown = this.shared.minus(next);
-			if (
-				grown.size > 0 &&
-				!opensOutFrom(this.seed, this.pos, this.mine.union(next), gearOf({ items: this.items }))
-			) {
-				next = next.union(grown);
-			}
-		}
 		const before = this.edits;
-		this.shared = next.minus(this.mine);
+		this.shared = this.shared.union(WorldEdits.decode(told.cleared)).minus(this.mine);
 		this.joinEdits();
 		const seen = new Map(
 			[...before.chunkRefs(), ...this.edits.chunkRefs()].map((c) => [`${c.cx},${c.cy}`, c])
@@ -1616,7 +1619,7 @@ export class LocalAuthority implements Authority {
 			playerId: this.playerId,
 			chunks,
 			cleared: [...this.edits.filter((cx, cy) => changed.has(`${cx},${cy}`)).encode()],
-			live: area === undefined
+			live: told.live
 		});
 	}
 
@@ -1746,18 +1749,9 @@ export class LocalAuthority implements Authority {
 	 */
 	private shareChests(told: Intent & { type: 'share-chests' }): void {
 		if (told.land !== this.land || told.world !== this.world || !isEditsText(told.opened)) return;
-		const { area } = told;
 		const opened = WorldEdits.decode(told.opened);
-		const keys = new Set(opened.tiles().map((p) => chestKey(p.x, p.y)));
-		for (const key of this.chestsOpened) {
-			const [x, y] = key.split(',').map(Number) as [number, number];
-			const { cx, cy } = chunkOf({ x, y });
-			// All of `area`'s are told: one no longer named was put back by an operator. Never under
-			// the player's feet, nor in the way of a flight.
-			const stays =
-				!area || !inArea(area, cx, cy) || this.flight || key === chestKey(this.pos.x, this.pos.y);
-			if (stays) keys.add(key);
-		}
+		const keys = new Set(this.chestsOpened);
+		for (const p of opened.tiles()) keys.add(chestKey(p.x, p.y));
 		// One the kid had tried is lost to them, whether they are at it or not.
 		const at = this.chest;
 		let marks = this.chests;
@@ -2003,13 +1997,13 @@ export class LocalAuthority implements Authority {
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { ...here.pos };
 		this.facing = here.facing;
-		this.swapEdits(left, here.edits);
-		this.stepOffChest();
 		this.worlds = here.worlds.map(copyStay);
 		this.party = here.party.map((a) => ({ ...a }));
 		this.tokens = here.tokens;
 		this.items = [...here.items];
 		this.lands = here.lands.map(copyLand);
+		this.swapEdits(left, here.edits);
+		this.stepOffChest();
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',

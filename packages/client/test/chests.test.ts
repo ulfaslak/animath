@@ -345,20 +345,15 @@ describe('asking the server who was first', () => {
 		expect(never.told).toEqual(['none']);
 	});
 
-	it('back online, tells what was opened meanwhile, one at a time, and waits when told to', () => {
+	it('back online, tells what was opened meanwhile, one at a time', () => {
 		const s = claims();
 		s.state.owed = [REF, { ...REF, x: 9 }];
 		s.c.update();
 		s.c.update();
 		expect(s.sent).toHaveLength(1);
-		s.say('wait', { wait: 5000 });
-		s.c.update();
-		expect(s.sent).toHaveLength(1);
-		s.state.now = 5.1;
-		s.c.update();
 		s.say('yours');
 		s.c.update();
-		expect(s.sent.map((m) => (m as { x: number }).x)).toEqual([REF.x, REF.x, 9]);
+		expect(s.sent.map((m) => (m as { x: number }).x)).toEqual([REF.x, 9]);
 	});
 
 	it('somebody else’s chest is not an answer', () => {

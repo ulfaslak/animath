@@ -371,11 +371,7 @@ pnpm admin clear-home <name>                       # forgets the account's own b
 pnpm admin import-save [--name <name>] [--origin <address>] < save.json             # an account for it, with no password, and a welcome link
 pnpm admin errors [--since 7d] [--new] [--json]    # the error reports the game's pages sent, by message and build (§ Errors and health)
 pnpm admin ideas [--days 14]                       # the ideas the kids sent, newest first (§ Ideas)
-pnpm admin changes [--land <land>] [--world <n>]    # who cleared how much of the landscape, by land and world, a guest by a hash of their id
-pnpm admin undo-changes <name | guest:<hash>> [--land <land>] [--world <n>] [--since 24h] [--yes]   # puts one player's clearings back; without --yes, only says how many
 ```
-
-`undo-changes` marks the rows and deletes nothing. Pages near the place see the trees back within two minutes or so; the player's own page keeps what its save holds, for itself alone. `account:deleted` stands for every account deleted since, and what a kid cleared as a guest, before their account, stays listed under the guest.
 
 `import-save` moves a kid's game from one server to another (below).
 

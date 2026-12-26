@@ -437,6 +437,30 @@ describe("the account's save, as the autosave's server", () => {
 		expect(seen).toEqual([me, me]);
 	});
 
+	it('keeps only the tile underfoot of what others cleared in a save too big for a closing page, and only then', async () => {
+		const bodies: string[] = [];
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			if (url === me) return reply({ status: 200, json: { user: { name: 'Ida' } } });
+			bodies.push(String(init?.body));
+			return reply({ status: 200, json: { ok: true } });
+		});
+		const server = accountSaveServer(new SessionCheck('Ida'));
+		// The kid stands on tile 1 of the first chunk, someone else's clearing.
+		const edits = Array.from({ length: 1000 }, (_, i) => `${i},0:0102`);
+		const small = {
+			...doc,
+			pos: { x: 1, y: 0 },
+			shared: [{ land: 'nordland', world: 7, edits }]
+		} as unknown as SaveWrite;
+		// Letters of two bytes: it is the bytes a browser counts.
+		const big = { ...small, notes: 'ø'.repeat(27_000) } as unknown as SaveWrite;
+		await server.putSave(small, true);
+		await server.putSave(big, true);
+		await server.putSave(big);
+		const least = { ...big, shared: [{ land: 'nordland', world: 7, edits: ['0,0:01'] }] };
+		expect(bodies.map((b) => JSON.parse(b) as unknown)).toEqual([small, least, big]);
+	});
+
 	it('names its account in each request to the save routes and in the logout', async () => {
 		const heard: [string, string | null][] = [];
 		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {

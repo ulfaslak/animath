@@ -41,6 +41,8 @@ export const NEAR = 3;
 export const STALE_MS = 120_000;
 /** An answer that takes longer is not coming (a database that is away): asked or told again. */
 export const ANSWER_MS = 10_000;
+/** A `clear` waits this long after the last: a save with many worlds leaves room for what else the page says. */
+export const TELL_GAP_MS = 300;
 /** The most characters of tiles in one `clear`: with the rest of it, under `MAX_MESSAGE_BYTES`. */
 const MAX_CELLS_LENGTH = 3_500;
 
@@ -49,18 +51,10 @@ interface Place {
 	world: number;
 }
 
-/** What the kid cleared in one place and the server has not confirmed. */
-interface Untold {
-	/** Cleared since the page started: told as `fresh`, however long it takes to get through. */
-	made: WorldEdits;
-	/** Out of the save the game started from. */
-	saved: WorldEdits;
-}
-
 export interface TerrainDeps {
 	send(message: ClientMessage): boolean;
-	/** What the server said was changed: `area`'s chunks whole, or tiles changed just now. */
-	apply(place: Place, marks: Marks, area?: ChunkArea): void;
+	/** What the server said was changed: `live`, just now. */
+	apply(place: Place, marks: Marks, live: boolean): void;
 	/** Milliseconds. */
 	now(): number;
 }
@@ -76,16 +70,9 @@ export class TerrainSync {
 	private known = new Map<string, number>();
 	private asked: { area: ChunkArea; left: Set<string>; at: number } | null = null;
 	/** What the kid cleared that the server has not confirmed, by place. */
-	private untold = new Map<string, { place: Place } & Untold>();
-	private telling: {
-		n: number;
-		key: string;
-		which: keyof Untold;
-		edits: WorldEdits;
-		at: number;
-	} | null = null;
-	/** When each may be told again, after the server said to wait. */
-	private tellAgainAt = { made: 0, saved: 0 };
+	private untold = new Map<string, { place: Place; edits: WorldEdits }>();
+	private telling: { n: number; key: string; edits: WorldEdits; at: number } | null = null;
+	private toldAt = -Infinity;
 	private n = 0;
 
 	constructor(private readonly deps: TerrainDeps) {}
@@ -94,7 +81,7 @@ export class TerrainSync {
 	begin(place: Place, own: readonly PlaceEdits[]): void {
 		this.untold.clear();
 		this.telling = null;
-		for (const p of own) this.owe(p, 'saved', WorldEdits.decode(p.edits));
+		for (const p of own) this.owe(p, WorldEdits.decode(p.edits));
 		this.moveTo(place);
 	}
 
@@ -108,13 +95,12 @@ export class TerrainSync {
 	connected(): void {
 		this.forget();
 		this.telling = null;
-		this.tellAgainAt = { made: 0, saved: 0 };
 	}
 
 	/** The kid cleared `pos`; the chunks `regrown` were let go of, so they are asked for again. */
 	cleared(pos: GridPos, regrown: readonly ChunkRef[]): void {
 		if (!this.place) return;
-		this.owe(this.place, 'made', WorldEdits.none.with(pos));
+		this.owe(this.place, WorldEdits.none.with(pos));
 		for (const c of regrown) this.known.delete(chunkKey(c));
 	}
 
@@ -129,14 +115,10 @@ export class TerrainSync {
 				const told = this.telling;
 				if (told?.n !== m.n) return;
 				this.telling = null;
-				if (m.wait !== undefined) {
-					this.tellAgainAt[told.which] = this.deps.now() + m.wait;
-					return;
-				}
 				const owed = this.untold.get(told.key);
 				if (!owed) return;
-				owed[told.which] = owed[told.which].minus(told.edits);
-				if (owed.made.size + owed.saved.size === 0) this.untold.delete(told.key);
+				owed.edits = owed.edits.minus(told.edits);
+				if (owed.edits.size === 0) this.untold.delete(told.key);
 				return;
 			}
 			case 'marks': {
@@ -147,11 +129,11 @@ export class TerrainSync {
 					this.asked?.left.delete(chunkKey(c));
 				}
 				if (this.asked?.left.size === 0) this.asked = null;
-				this.deps.apply(this.place!, m.marks, m.area);
+				this.deps.apply(this.place!, m.marks, false);
 				return;
 			}
 			case 'marked':
-				if (this.isHere(m)) this.deps.apply(this.place!, m.marks);
+				if (this.isHere(m)) this.deps.apply(this.place!, m.marks, true);
 		}
 	}
 
@@ -182,40 +164,30 @@ export class TerrainSync {
 	}
 
 	/** To be told to the server, what the wire can carry of it. */
-	private owe(place: Place, which: keyof Untold, edits: WorldEdits): void {
+	private owe(place: Place, edits: WorldEdits): void {
 		const told = edits.filter((cx, cy) => onWire({ cx, cy }));
 		if (told.size === 0) return;
 		const key = placeKey(place);
 		const owed = this.untold.get(key) ?? {
 			place: { land: place.land, world: place.world },
-			made: WorldEdits.none,
-			saved: WorldEdits.none
+			edits: WorldEdits.none
 		};
-		owed[which] = owed[which].union(told);
+		owed.edits = owed.edits.union(told);
 		this.untold.set(key, owed);
 	}
 
 	private tell(now: number): void {
 		if (this.telling && now - this.telling.at > ANSWER_MS) this.telling = null;
 		if (this.telling || this.untold.size === 0 || !this.place) return;
-		// What the kid just did goes first, whatever a big old save waits for: a friend beside
-		// them is watching. And the place they are in before the others.
-		const here = this.untold.get(placeKey(this.place));
-		const places = here ? [here, ...this.untold.values()] : [...this.untold.values()];
-		for (const which of ['made', 'saved'] as const) {
-			const from = places.find((p) => p[which].size > 0);
-			if (!from || now < this.tellAgainAt[which]) continue;
-			const edits = firstOf(from[which]);
-			const n = ++this.n;
-			const sent = this.deps.send({
-				t: 'clear',
-				n,
-				...from.place,
-				cells: [...edits.encode()],
-				...(which === 'made' ? { fresh: true as const } : {})
-			});
-			if (sent) this.telling = { n, key: placeKey(from.place), which, edits, at: now };
-			return;
+		if (now - this.toldAt < TELL_GAP_MS) return;
+		// The place the kid is in goes first: a friend may be watching.
+		const from = this.untold.get(placeKey(this.place)) ?? [...this.untold.values()][0]!;
+		const edits = firstOf(from.edits);
+		const n = ++this.n;
+		const cells = [...edits.encode()];
+		if (this.deps.send({ t: 'clear', n, ...from.place, cells })) {
+			this.telling = { n, key: placeKey(from.place), edits, at: now };
+			this.toldAt = now;
 		}
 	}
 

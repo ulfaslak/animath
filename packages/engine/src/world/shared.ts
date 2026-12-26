@@ -77,30 +77,58 @@ export interface PlaceEdits {
  * recently. Only a copy: the server's answer takes its place.
  */
 export const SHARED_BUDGET = 12_000;
-/** The most worlds that copy covers. */
+/** The most worlds that copy covers whole. */
 export const MAX_SHARED_PLACES = 20;
+/** The most it lists, those of a single tile (`underfoot`) among them: more than every world a game remembers. */
+export const MAX_SHARED_LISTED = 500;
+
+/** Where the player stands, or stood when they left, in one land of one world. */
+export interface Stand {
+	land: string;
+	world: number;
+	pos: GridPos;
+}
+
+/**
+ * Of `places`, only the tile the player stands on in each (`stands`): what no
+ * cut may take, since without it the spot they left reads as a tree and they
+ * come back at the spawn.
+ */
+export function underfoot(places: readonly PlaceEdits[], stands: readonly Stand[]): PlaceEdits[] {
+	return places.flatMap((place) => {
+		const pos = stands.find((s) => s.land === place.land && s.world === place.world)?.pos;
+		if (!pos || !WorldEdits.decode(place.edits).has(pos.x, pos.y)) return [];
+		const edits = [...WorldEdits.none.with(pos).encode()];
+		return [{ land: place.land, world: place.world, edits }];
+	});
+}
 
 /**
  * `here` (the player's own world, at `near`) and then `others`, within
  * `SHARED_BUDGET`: the first is cut back round the player, and the others
- * follow for as long as they fit whole.
+ * follow for as long as they fit whole; of the rest only the tile under the
+ * player's feet is kept, past the budget (`stands`: the worlds they left).
  */
 export function fitShared(
 	here: { land: LandId; world: number; edits: WorldEdits; near: GridPos },
-	others: readonly PlaceEdits[]
+	others: readonly PlaceEdits[],
+	stands: readonly Stand[]
 ): PlaceEdits[] {
 	const kept = here.edits.trimmedAround(here.near, SHARED_BUDGET).edits;
 	const out: PlaceEdits[] =
 		kept.size > 0 ? [{ land: here.land, world: here.world, edits: [...kept.encode()] }] : [];
+	const rest = others.filter(
+		(p) => p.edits.length > 0 && !(p.land === here.land && p.world === here.world)
+	);
 	let room = SHARED_BUDGET - (kept.size > 0 ? kept.textLength : 0);
-	for (const place of others) {
-		if (place.edits.length === 0) continue;
-		if (place.land === here.land && place.world === here.world) continue;
+	let whole = 0;
+	for (const place of rest) {
 		room -= JSON.stringify(place.edits).length;
 		if (room < 0 || out.length >= MAX_SHARED_PLACES) break;
 		out.push({ land: place.land, world: place.world, edits: [...place.edits] });
+		whole++;
 	}
-	return out;
+	return [...out, ...underfoot(rest.slice(whole), stands)].slice(0, MAX_SHARED_LISTED);
 }
 
 /** The overlay `places` hold for one land of one world; none when they have none for it. */

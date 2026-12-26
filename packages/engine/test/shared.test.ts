@@ -157,9 +157,11 @@ describe('the copy a save keeps', () => {
 		for (let cx = -40; cx < 40; cx++)
 			for (let cy = -40; cy < 40; cy++) huge = huge.with({ x: cx * 16, y: cy * 16 });
 		const here = { land: 'nordland' as const, world: 7, near: { x: 0, y: 0 } };
-		const big = fitShared({ ...here, edits: huge }, [
-			{ land: 'nordland', world: 9, edits: others }
-		]);
+		const big = fitShared(
+			{ ...here, edits: huge },
+			[{ land: 'nordland', world: 9, edits: others }],
+			[]
+		);
 		expect(JSON.stringify(big.map((p) => p.edits)).length).toBeLessThan(SHARED_BUDGET + 100);
 		expect(WorldEdits.decode(big[0]!.edits).has(0, 0)).toBe(true);
 		const places = Array.from({ length: 50 }, (_, i) => ({
@@ -167,7 +169,7 @@ describe('the copy a save keeps', () => {
 			world: i + 1,
 			edits: others
 		}));
-		const kept = fitShared({ ...here, edits: WorldEdits.decode(others) }, places);
+		const kept = fitShared({ ...here, edits: WorldEdits.decode(others) }, places, []);
 		expect(kept.map((p) => p.world).slice(0, 3)).toEqual([7, 1, 2]);
 		expect(new Set(kept.map((p) => p.world)).size).toBe(kept.length);
 		expect(readSave(JSON.parse(JSON.stringify(doc({ shared: kept })))).ok).toBe(true);
@@ -196,16 +198,14 @@ describe('the landscape on the wire', () => {
 	it('reads back each message, through JSON, unchanged', () => {
 		for (const m of [
 			{ t: 'look', ...place, area },
-			{ t: 'clear', n: 3, ...place, cells },
-			{ t: 'clear', n: 3, ...place, cells, fresh: true }
+			{ t: 'clear', n: 3, ...place, cells }
 		])
 			expect(parseClientMessage(JSON.parse(JSON.stringify(m)))).toEqual(m);
 		for (const m of [
 			{ t: 'marks', ...place, area, marks: { cleared: cells } },
 			{ t: 'marks', ...place, area, marks: {} },
 			{ t: 'marked', ...place, marks: { cleared: cells } },
-			{ t: 'kept', n: 3 },
-			{ t: 'kept', n: 3, wait: 500 }
+			{ t: 'kept', n: 3 }
 		])
 			expect(parseServerMessage(JSON.parse(JSON.stringify(m)))).toEqual(m);
 	});

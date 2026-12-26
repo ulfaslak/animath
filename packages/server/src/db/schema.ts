@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
 	bigint,
 	bigserial,
@@ -187,10 +188,8 @@ export const ideas = pgTable(
  * What the players of a land of a world changed in it (`world-changes.ts`):
  * one row a tile and kind (`MARK_KINDS`), at `tile` (`y * 16 + x`) of chunk
  * (`cx`, `cy`). The key says each is made once, whoever is first, on any copy
- * of the server. Who and when are for an operator alone, who can undo a
- * player's (`admin undo-changes`): `undone_at` keeps the row, so a save that
- * still holds the tile does not bring it back. `guest` is a hash, never the
- * id the browser holds. Deleting an account keeps the change, with nobody's name.
+ * of the server. Who made it is kept for one kind alone, an opened treasure
+ * chest (`accountId`, or `guest`, a hash), and when never.
  */
 export const worldChanges = pgTable(
 	'world_changes',
@@ -202,16 +201,15 @@ export const worldChanges = pgTable(
 		kind: text('kind').notNull(),
 		tile: smallint('tile').notNull(),
 		accountId: uuid('account_id').references(() => users.id, { onDelete: 'set null' }),
-		guest: text('guest'),
-		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		undoneAt: timestamp('undone_at', { withTimezone: true })
+		guest: text('guest')
 	},
 	(t) => [
+		index('world_changes_account_id_idx')
+			.on(t.accountId)
+			.where(sql`${t.accountId} is not null`),
 		primaryKey({
 			name: 'world_changes_pkey',
 			columns: [t.land, t.world, t.cx, t.cy, t.kind, t.tile]
-		}),
-		index('world_changes_account_id_idx').on(t.accountId),
-		index('world_changes_guest_idx').on(t.guest)
+		})
 	]
 );

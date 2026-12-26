@@ -211,16 +211,10 @@ export class PresenceController {
 		this.clock = options.clock ?? (() => performance.now() / 1000);
 		this.terrain = new TerrainSync({
 			send: (m) => this.connection.send(m),
-			apply: (place, marks, area) => {
-				const where = { ...place, ...(area ? { area } : {}) };
-				const { cleared, opened } = marks;
-				// Whole chunks say it all, nothing changed there included.
-				if (area || cleared) {
-					options.authority.dispatch({ type: 'share-clearings', ...where, cleared: cleared ?? [] });
-				}
-				if (area || opened) {
-					options.authority.dispatch({ type: 'share-chests', ...where, opened: opened ?? [] });
-				}
+			apply: (place, { cleared, opened }, live) => {
+				if (cleared)
+					options.authority.dispatch({ type: 'share-clearings', ...place, cleared, live });
+				if (opened) options.authority.dispatch({ type: 'share-chests', ...place, opened });
 			},
 			now: () => this.clock() * 1000
 		});

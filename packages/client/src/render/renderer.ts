@@ -482,8 +482,7 @@ export class GameRenderer {
 	}
 
 	/**
-	 * Others cleared tiles in `chunks` (or an operator put some back): the
-	 * world is as `edits` leave it. The chunks are built again a few a frame,
+	 * Others cleared tiles in `chunks`: the world is as `edits` leave it. The chunks are built again a few a frame,
 	 * since a whole area can come at once.
 	 */
 	othersCleared(edits: WorldEdits, chunks: readonly ChunkRef[]): void {

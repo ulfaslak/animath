@@ -18,10 +18,10 @@ import {
 } from '@mathgame/engine';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { clientAddress, rateKey } from '../request.js';
-import { Chests, type ChestOptions } from './chests.js';
+import { Chests } from './chests.js';
 import { PresenceHub, type Peer } from './hub.js';
 import { Matches, type MatchOptions } from './matches.js';
-import { Terrain, type TerrainOptions } from './terrain.js';
+import { Terrain } from './terrain.js';
 
 /**
  * The presence socket: a WebSocket at `/api/ws` on the API's own HTTP
@@ -72,8 +72,8 @@ import { Terrain, type TerrainOptions } from './terrain.js';
  *   a second (a kid plays a step every second or two), so what one page can
  *   make the server send each player near it stays small.
  * - **The landscape.** What the players change in a world goes over it too
- *   (`look`, `clear`): `terrain.ts`, with limits of its own on how much; and
- *   who opened a treasure chest (`open`): `chests.ts`.
+ *   (`look`, `clear`): `terrain.ts`; and who opened a treasure chest
+ *   (`open`): `chests.ts`.
  */
 export const PRESENCE_PATH = '/api/ws';
 
@@ -129,10 +129,6 @@ export interface PresenceOptions {
 	log?: (line: string) => void;
 	/** The friendly matches' times and limits (`matches.ts`). */
 	matches?: MatchOptions;
-	/** How much of the landscape a player may change (`terrain.ts`). */
-	terrain?: TerrainOptions;
-	/** How many treasure chests a player may open (`chests.ts`). */
-	chests?: ChestOptions;
 }
 
 export interface Presence {
@@ -195,8 +191,8 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 		maxPerWorld: options.maxPerWorld
 	});
 	const matches = new Matches(hub, { log, ...options.matches });
-	const terrain = new Terrain(hub, { log, ...options.terrain });
-	const chests = new Chests(hub, terrain, { log, ...options.chests });
+	const terrain = new Terrain(hub, log);
+	const chests = new Chests(hub, terrain, log);
 	const wss = new WebSocketServer({
 		noServer: true,
 		maxPayload: MAX_MESSAGE_BYTES,
@@ -252,13 +248,13 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				if (stopping) return refuse(socket, '503 Service Unavailable');
 				wss.handleUpgrade(req, socket, head, (ws) => {
 					socket.off('error', quiet);
-					open(ws, account, address);
+					open(ws, account);
 				});
 			});
 	};
 	server.on('upgrade', onUpgrade);
 
-	function open(ws: WebSocket, account: Account | null, address: string): void {
+	function open(ws: WebSocket, account: Account | null): void {
 		const now = Date.now();
 		const state: SocketState = {
 			alive: true,
@@ -377,13 +373,13 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 					hub.find(peer, message.pid);
 					return;
 				case 'open':
-					void chests.open(peer, address, message);
+					void chests.open(peer, message);
 					return;
 				case 'look':
 					void terrain.look(peer, message);
 					return;
 				case 'clear':
-					void terrain.clear(peer, address, message);
+					void terrain.clear(peer, message);
 					return;
 				case 'challenge':
 				case 'withdraw':

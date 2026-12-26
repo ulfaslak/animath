@@ -76,11 +76,6 @@ export class ChestClaims {
 		}
 		if (claim) this.claims = this.claims.filter((c) => c !== claim);
 		if (told) this.telling = null;
-		if (m.word === 'wait') {
-			this.tellAgainAt = this.deps.now() + (m.wait ?? 0) / 1000;
-			if (claim) this.deps.tell({ type: 'chest-word', chest, word: 'none' });
-			return true;
-		}
 		const by = m.word === 'taken' && m.name !== undefined ? { by: m.name } : {};
 		this.deps.tell({ type: 'chest-word', chest, word: m.word, ...by });
 		return true;

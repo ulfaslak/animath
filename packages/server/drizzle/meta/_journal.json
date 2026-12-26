@@ -78,6 +78,13 @@
 			"when": 1790001000000,
 			"tag": "0010_world_changes",
 			"breakpoints": true
+		},
+		{
+			"idx": 11,
+			"version": "7",
+			"when": 1790001100000,
+			"tag": "0011_chest_openers",
+			"breakpoints": true
 		}
 	]
 }

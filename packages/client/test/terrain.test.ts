@@ -4,7 +4,6 @@ import {
 	chunkOf,
 	chunksOf,
 	landSeed,
-	opensOutFrom,
 	newGame,
 	parseClientMessage,
 	spawnPoint,
@@ -17,7 +16,7 @@ import {
 } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
 import { LocalAuthority } from '../src/authority/local';
-import { ANSWER_MS, STALE_MS, TerrainSync } from '../src/presence/terrain';
+import { ANSWER_MS, STALE_MS, TELL_GAP_MS, TerrainSync } from '../src/presence/terrain';
 import { testStarter } from './minted';
 
 // The shared landscape on the page: what the authority does with what others
@@ -58,13 +57,12 @@ function from(over: Partial<SavedGame>) {
 		authority,
 		events,
 		at: () => authority.snapshot().pos,
-		share: (cleared: string[], area?: { cx: number; cy: number; w: number; h: number }) =>
-			authority.dispatch({ type: 'share-clearings', ...PLACE, cleared, ...(area ? { area } : {}) })
+		share: (cleared: string[], live = true) =>
+			authority.dispatch({ type: 'share-clearings', ...PLACE, cleared, live })
 	};
 }
 
 const spot = besideTree();
-const around = (p: GridPos) => ({ ...chunkOf(p), w: 1, h: 1 });
 
 describe('what others cleared, in the authority', () => {
 	it('a friend’s chop opens the way at once, for a kid with no axe, and is never the kid’s own', () => {
@@ -91,36 +89,17 @@ describe('what others cleared, in the authority', () => {
 		expect(s.events.length).toBe(before);
 	});
 
-	it('the server’s word on an area never brings back what the kid cleared', () => {
+	it('an answer that knows nothing never brings back what the kid cleared', () => {
 		const s = from({ pos: spot.stand, facing: spot.facing, items: ['axe'] });
 		s.authority.dispatch({ type: 'interact' });
 		expect(
 			s.events.at(-1)?.type === 'tile-cleared' || s.events.some((e) => e.type === 'tile-cleared')
 		).toBe(true);
-		s.share([], around(spot.tree));
+		s.share([], false);
 		s.authority.dispatch({ type: 'move', dir: spot.facing });
 		expect(s.at()).toEqual(spot.tree);
 		expect(s.authority.snapshot().tally.cleared).toBe(1);
 		expect(s.authority.ownClearings).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
-	});
-
-	it('puts back what an operator undid, but never under the kid’s feet', () => {
-		const s = from({ pos: spot.stand });
-		s.share(one(spot.tree));
-		s.share([], around(spot.tree));
-		expect(s.events.at(-1)).toMatchObject({ type: 'others-cleared', cleared: [], live: false });
-		const { cx, cy } = chunkOf(spot.tree);
-		const other = WorldEdits.decode([
-			`${cx},${cy}:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`
-		])
-			.tiles()
-			.find((p) => canEverClear(seed, p) && (p.x !== spot.tree.x || p.y !== spot.tree.y))!;
-		s.share(one(spot.tree, other));
-		s.authority.dispatch({ type: 'move', dir: spot.facing });
-		expect(s.at()).toEqual(spot.tree);
-		s.share([], around(spot.tree));
-		expect(s.authority.snapshot().shared).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
-		expect(from(s.authority.snapshot()).at()).toEqual(spot.tree);
 	});
 
 	it('another world’s changes are nothing here, and a trip there and back keeps the copy', () => {
@@ -129,7 +108,8 @@ describe('what others cleared, in the authority', () => {
 			type: 'share-clearings',
 			land: 'nordland',
 			world: 8,
-			cleared: one(spot.tree)
+			cleared: one(spot.tree),
+			live: true
 		});
 		expect(s.events.at(-1)?.type).not.toBe('others-cleared');
 		s.share(one(spot.tree));
@@ -152,7 +132,8 @@ describe('what others cleared, in the authority', () => {
 			type: 'share-clearings',
 			land: 'nordland',
 			world: 1,
-			cleared: chunksOf({ cx: 0, cy: 0, w: 6, h: 6 }).map((c) => `${c.cx},${c.cy}${full}`)
+			cleared: chunksOf({ cx: 0, cy: 0, w: 6, h: 6 }).map((c) => `${c.cx},${c.cy}${full}`),
+			live: false
 		});
 		s.authority.dispatch({ type: 'travel', world: WORLD });
 		expect(s.at()).toEqual(spot.tree);
@@ -161,32 +142,42 @@ describe('what others cleared, in the authority', () => {
 		expect(WorldEdits.decode(here.edits).has(spot.tree.x, spot.tree.y)).toBe(true);
 	});
 
-	it('trees an operator puts back never shut the kid in: they wait until the kid has gone on', () => {
-		// Deep in the woods, a room of 3 by 3 and a way out that someone else cut.
-		const woods = [...Array(4000).keys()]
-			.map((i) => ({ x: spawn.x + (i % 80) - 40, y: spawn.y + Math.floor(i / 80) - 25 }))
-			.filter((p) => canEverClear(seed, p))
-			.find((p) => !opensOutFrom(seed, p, WorldEdits.none.with(p), { boat: false }));
-		expect(woods).toBeDefined();
-		let path = WorldEdits.none.with(woods!);
-		for (let x = woods!.x - 80; x <= woods!.x + 80; x++)
-			if (canEverClear(seed, { x, y: woods!.y })) path = path.with({ x, y: woods!.y });
-		for (let y = woods!.y - 80; y <= woods!.y + 80; y++)
-			if (canEverClear(seed, { x: woods!.x, y })) path = path.with({ x: woods!.x, y });
-		expect(opensOutFrom(seed, woods!, path, { boat: false })).toBe(true);
-		const s = from({ pos: woods!, shared: [{ ...PLACE, edits: [...path.encode()] }] });
-		expect(s.at()).toEqual(woods);
-		const { cx, cy } = chunkOf(woods!);
-		const area = { cx: cx - 7, cy: cy - 7, w: 15, h: 15 };
-		s.share([], area);
-		expect(s.authority.snapshot().shared[0]!.edits).toEqual([...path.encode()]);
-		// Out in the open the same answer puts them back.
-		const out = from({ pos: spawn, shared: [{ ...PLACE, edits: [...path.encode()] }] });
-		out.share([], area);
-		expect(out.authority.snapshot().shared).toEqual([]);
+	it('back in a world whose copy was cut from the save, the kid stands where they stood', () => {
+		const full = `:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`;
+		const start = from({ pos: spot.stand });
+		start.share([...one(spot.tree), `90,90${full}`]);
+		start.authority.dispatch({ type: 'move', dir: spot.facing });
+		start.authority.dispatch({ type: 'travel', world: 1 });
+		start.authority.dispatch({
+			type: 'share-clearings',
+			land: 'nordland',
+			world: 1,
+			cleared: chunksOf({ cx: 0, cy: 0, w: 6, h: 6 }).map((c) => `${c.cx},${c.cy}${full}`),
+			live: false
+		});
+		const saved = start.authority.snapshot();
+		expect(saved.shared.at(-1)).toEqual({ ...PLACE, edits: one(spot.tree) });
+		// After a reload, and by way of a third world.
+		const again = from(saved);
+		again.authority.dispatch({ type: 'travel', world: WORLD });
+		expect(again.at()).toEqual(spot.tree);
+		start.authority.dispatch({ type: 'travel', world: 2 });
+		start.authority.dispatch({ type: 'travel', world: WORLD });
+		expect(start.at()).toEqual(spot.tree);
 	});
 
-	it('a glide taken off with a reach lands within it, whatever is cleared or put back on the way', () => {
+	it('the copy in a save follows every change, though it is cut anew only then', () => {
+		const s = from({ pos: spot.stand });
+		s.share(one(spot.tree));
+		const first = s.authority.snapshot().shared;
+		expect(first).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
+		(first[0]!.edits as string[]).length = 0;
+		expect(s.authority.snapshot().shared).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
+		s.share(one({ x: 500, y: 500 }));
+		expect(s.authority.snapshot().shared[0]!.edits).toHaveLength(2);
+	});
+
+	it('a glide taken off with a reach lands within it, whatever is cleared on the way', () => {
 		for (const dir of ['up', 'down', 'left', 'right'] as const) {
 			const s = from({ pos: spawn, facing: dir, items: ['glider', 'axe'] });
 			s.authority.dispatch({ type: 'take-off' });
@@ -200,7 +191,6 @@ describe('what others cleared, in the authority', () => {
 			s.authority.dispatch({ type: 'glide' });
 			s.share(one(...ahead.filter((p) => canEverClear(seed, p))));
 			s.authority.dispatch({ type: 'glide' });
-			for (const p of ahead) s.share([], around(p));
 			for (let i = 0; i < 40; i++) s.authority.dispatch({ type: 'glide' });
 			const landed = s.events.find((e) => e.type === 'landed');
 			expect(landed?.type === 'landed' && landed.flown).toBeLessThanOrEqual(off.reach);
@@ -213,7 +203,7 @@ function sync(own: string[] = []) {
 	let now = 1_000_000;
 	let open = true;
 	const sent: ClientMessage[] = [];
-	const applied: { cleared: readonly string[]; area?: unknown }[] = [];
+	const applied: { cleared: readonly string[]; live: boolean }[] = [];
 	const terrain = new TerrainSync({
 		send: (m) => {
 			if (!open) return false;
@@ -223,7 +213,7 @@ function sync(own: string[] = []) {
 			sent.push(m);
 			return true;
 		},
-		apply: (_, { cleared = [] }, area) => applied.push({ cleared, area }),
+		apply: (_, { cleared = [] }, live) => applied.push({ cleared, live }),
 		now: () => now
 	});
 	terrain.begin(PLACE, own.length ? [{ ...PLACE, edits: own }] : []);
@@ -241,8 +231,7 @@ function sync(own: string[] = []) {
 			const look = of('look').at(-1)!;
 			terrain.receive({ t: 'marks', ...PLACE, area: look.area, marks: {} });
 		},
-		keep: (wait?: number) =>
-			terrain.receive({ t: 'kept', n: of('clear').at(-1)!.n, ...(wait ? { wait } : {}) }),
+		keep: () => terrain.receive({ t: 'kept', n: of('clear').at(-1)!.n }),
 		setOpen: (v: boolean) => (open = v)
 	};
 }
@@ -254,8 +243,7 @@ describe('what the page tells the server', () => {
 		const s = sync([...e.encode()]);
 		let got = WorldEdits.none;
 		for (let i = 0; i < 100; i++) {
-			s.tick(16);
-			s.tick(16);
+			s.tick(TELL_GAP_MS);
 			expect(s.of('clear').length).toBeLessThanOrEqual(i + 1);
 			if (s.of('clear').length <= i) break;
 			got = got.union(WorldEdits.decode(s.of('clear').at(-1)!.cells));
@@ -264,18 +252,7 @@ describe('what the page tells the server', () => {
 		expect([...got.encode()]).toEqual([...e.encode()]);
 	});
 
-	it('a clearing just made goes first, marked fresh, before an old save’s', () => {
-		const s = sync(one({ x: 500, y: 500 }));
-		s.terrain.cleared({ x: 1, y: 1 }, []);
-		s.tick();
-		expect(s.of('clear')[0]).toMatchObject({ cells: one({ x: 1, y: 1 }), fresh: true });
-		s.keep();
-		s.tick();
-		expect(s.of('clear')[1]).toMatchObject({ cells: one({ x: 500, y: 500 }) });
-		expect(s.of('clear')[1]).not.toHaveProperty('fresh');
-	});
-
-	it('what was not confirmed is told again: after a drop, a silence, or when the server says', () => {
+	it('what was not confirmed is told again: after a drop, or a silence', () => {
 		const s = sync(one({ x: 5, y: 5 }));
 		s.setOpen(false);
 		s.tick();
@@ -283,35 +260,15 @@ describe('what the page tells the server', () => {
 		s.tick();
 		expect(s.of('clear')).toHaveLength(1);
 		s.terrain.connected();
-		s.tick();
+		s.tick(TELL_GAP_MS - 1);
+		expect(s.of('clear')).toHaveLength(1);
+		s.tick(1);
 		expect(s.of('clear')).toHaveLength(2);
 		s.tick(ANSWER_MS + 1);
 		expect(s.of('clear')).toHaveLength(3);
-		s.keep(5_000);
-		s.tick(4_000);
+		s.keep();
+		s.tick(60_000);
 		expect(s.of('clear')).toHaveLength(3);
-		s.tick(1_001);
-		expect(s.of('clear')).toHaveLength(4);
-		s.keep();
-		s.tick(60_000);
-		expect(s.of('clear')).toHaveLength(4);
-	});
-
-	it('a chop is told at once while a big old save waits its turn, and as fresh however late', () => {
-		const s = sync(one({ x: 500, y: 500 }));
-		s.tick();
-		s.keep(3_600_000);
-		s.setOpen(false);
-		s.terrain.cleared({ x: 1, y: 1 }, []);
-		s.tick(60_000);
-		s.setOpen(true);
-		s.tick();
-		expect(s.of('clear').at(-1)).toMatchObject({ cells: one({ x: 1, y: 1 }), fresh: true });
-		s.keep();
-		s.tick(60_000);
-		expect(s.of('clear')).toHaveLength(2);
-		s.tick(3_600_000);
-		expect(s.of('clear').at(-1)).toMatchObject({ cells: one({ x: 500, y: 500 }) });
 	});
 
 	it('a tile past what the wire carries is never sent: it would close the socket as junk', () => {

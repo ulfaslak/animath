@@ -421,7 +421,7 @@ export type { ChestFate, ChestMark, ChestPuzzle, ChestRef } from './chests/marks
 export { CHEST_FLOOR, chestDifficulty, chestKinds, chestPuzzle } from './chests/puzzle.js';
 export { CHEST_TOKENS, applyChestIntent, chestAhead, startChestVisit } from './chests/visit.js';
 export type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
-export type { ChunkArea, MarkKind, Marks, PlaceEdits } from './world/shared.js';
+export type { ChunkArea, MarkKind, Marks, PlaceEdits, Stand } from './world/shared.js';
 export {
 	CHARTS_BUDGET,
 	CHART_CELL,
@@ -475,13 +475,7 @@ export type {
 } from './world/flight.js';
 export { TENT_SEARCH_STEPS, canTalkToDoctor, nearestTent } from './world/tents.js';
 export type { TentSpot } from './world/tents.js';
-export {
-	ARRIVAL_RADIUS,
-	ESCAPE_REACH,
-	arrivalRings,
-	arrivalSpot,
-	opensOutFrom
-} from './world/arrival.js';
+export { ARRIVAL_RADIUS, ESCAPE_REACH, arrivalRings, arrivalSpot } from './world/arrival.js';
 export type { Arrival } from './world/arrival.js';
 export type { EncounterEntry, EncounterSite, WildAnimal } from './world/encounters.js';
 export {
@@ -653,6 +647,7 @@ export {
 	restoreGame,
 	sameProgress,
 	saveDocument,
+	withLeastShared,
 	saveExtras,
 	saveLineage,
 	saveSeq,
