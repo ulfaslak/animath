@@ -412,10 +412,10 @@ To meet smaller animals more often, put a smaller animal in front. A lost battle
 
 ## The druid's quests
 
-- **Taking one**: talk to any druid. "A quest for you!" is the top row on Heal; Enter, then "Yes, I'll do it!". The same quest waits all day; one new one a day.
+- **Taking one**: talk to any druid. "A quest for you!" is the top row on Heal; Enter, then "Yes, I'll do it!". The same skin waits all day, and the kind follows what you have played; one new quest a day.
 - **Doing it**: the card says which animal, attack and level to pick, and the attack wears the same sign as the banner. Every right answer of the kind counts: in battles, at the druid's (healing, Ask, the shop's sums) and in friendly matches.
 - **Quick look**: `?party=fox,deer&day=2026-03-02`, walk to the tent, Enter, Enter. `?quest=add:14:crown` is one right answer from a crown.
-- **Exploit: a new quest a day by the clock.** The day is the device's, so setting the clock forward brings the next quest at once. It still has to be solved. Another player's name brings another offer too, before one is taken.
+- **Exploit: a new quest a day by the clock.** The day is the device's, so setting the clock forward brings the next quest at once. It still has to be solved.
 - **Exploit: easy ones count.** Any right answer of the kind counts, on easy too, so a kid can do a whole quest on the smallest sums.
 
 ## Skins

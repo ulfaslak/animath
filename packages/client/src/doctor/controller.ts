@@ -29,6 +29,7 @@ import { isShortcut, keyName } from '../input/keyboard';
 import { isMashKey, PickGuard } from '../input/pick-guard';
 import { tappedOption, tappedRow, tappedTab } from '../input/press';
 import { game } from '../state/game.svelte';
+import { known } from '../state/quest.svelte';
 import {
 	doctor,
 	doctorTabs,
@@ -365,7 +366,7 @@ export class DoctorController {
 	private showQuest(state: DoctorState): void {
 		const had = this.hasQuest();
 		doctor.questOffer = state.offer;
-		doctor.quest = questActive(state.quest) ? state.quest : null;
+		doctor.quest = known(state.quest) && questActive(state.quest) ? state.quest : null;
 		const has = this.hasQuest();
 		if (doctor.tab === 'heal' && had !== has) {
 			doctor.cursor = Math.max(0, doctor.cursor + (has ? 1 : -1));

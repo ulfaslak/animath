@@ -358,17 +358,17 @@ The human's words: "let the player go to the druid, then select some "reveal ani
 
 The druid shows the kid one skin and what wins it: so many right answers of one kind of puzzle ("Solve 10 sharing puzzles, and you win this: Wizard hat"). It nudges a kid towards the kinds of puzzle they have been leaving out. He never says so: it is an offer, never a remark on what the kid does not do.
 
-- **One quest at a time, at most one new one a day** by the kid's own calendar. The kid says yes at the druid's; "Not now" changes nothing, and the same quest waits all day, at every tent. Once taken it never runs out, and a wrong answer takes nothing away.
+- **One quest at a time, at most one new one a day** by the kid's own calendar. The kid says yes at the druid's; "Not now" changes nothing: the day's skin waits at every tent, and the kind is picked afresh at each visit from what the kid has played by then. Once taken it never runs out, and a wrong answer takes nothing away.
 - **The kind** (`questTopic`), a topic as My puzzles counts them (§4 "Puzzles"), is the one the kid has **tried least**, right or wrong, among those that pass all of these:
   - an animal on the team, in the land they are in, asks it in a battle on land;
-  - on its easiest level it is at most one step harder than what the kid manages: the hardest step, of any kind, answered at least 5 times with 60 % right; step 2 for a kid with none;
-  - the best attack for it asks it at least 3 times in 10;
+  - the best attack for it, on its easiest level, is at most one step harder than what the kid manages: the hardest step, of any kind, answered at least 5 times with 60 % right; step 2 for a kid with none;
+  - that attack asks it at least 3 times in 10 (the easiest that does is the best one);
   - it is not one the kid finds hard: 10 tries or more with under 40 % right is hard, not left out, and is left alone;
   - it is not the last quest's kind.
 
-  Kinds tried as little are drawn by the day's dice. When a rule leaves nothing it gives way, last the difficulty: then it is the easiest kind the team asks. A new kid gets one of their starter's own first kinds.
-- **The skin** is drawn first, by the ordinary odds (§4 "Skins"), from the game and the day, so no visit rerolls it and two kids are offered different ones. **A rarer skin takes more right answers**: common 6, rare 8, epic 10, legendary 15.
-- **Every right answer of the kind counts**, wherever it is given: in a wild battle, at the druid's, in a friendly match, as the puzzle record counts them.
+  Kinds tried as little are drawn by the day's dice. When a rule leaves nothing it gives way, the difficulty last: a kid who finds every kind in reach hard still gets the one tried least of them, and with none in reach it is the easiest kind the team asks. A new kid gets one of their starter's own first kinds.
+- **The skin** is drawn first, by the ordinary odds (§4 "Skins"), from the game's home world and the day, so no visit rerolls it and two games get their own. **A rarer skin takes more right answers**: common 6, rare 8, epic 10, legendary 15.
+- **Every right answer of the kind counts**, wherever it is given: in a wild battle, at the druid's, in a friendly match, as the puzzle record counts them. Ones given on an old page from before quests count too, once the game is played on a new one.
 - **Where to find them** is on the druid's card, offered or under way: an animal of the team, its attack and the level ("Fox has them: pick Nip on easy!"). When the animal has left the team, one to catch, or the land one lives in.
 - **Won**, the skin is the kid's and on at once (§4 "Skins"). **When the kid wins that very skin somewhere else first**, the quest is for another one as rare (any, when none is left), and the answers given stay. With every skin won there are no quests.
 - **How long it takes**, at 25 s a turn, from simulated kids: about 3 to 11 minutes of battles for a common skin, 6 to 18 for an epic, 8 to 27 for a legendary.

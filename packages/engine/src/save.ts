@@ -441,8 +441,8 @@ export interface SaveV8 {
 	/**
 	 * The druid's quest, under way or the last one done. Written only once one
 	 * is taken. No version for it: an older build has no quests, so carrying
-	 * on with it unread loses nothing (it keeps it as an extra, and what it
-	 * played meanwhile is not counted). A topic or a skin this build lacks is
+	 * on with it unread loses nothing (it keeps it as an extra, and the right
+	 * answers given there count here later, `Quest.counted`). A topic or a skin this build lacks is
 	 * kept as it is.
 	 */
 	quest?: Quest;

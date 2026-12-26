@@ -34,6 +34,7 @@ import {
 	countQuest,
 	countSolved,
 	keepPrize,
+	beginQuest,
 	questActive,
 	questOffer,
 	questWay,
@@ -428,8 +429,6 @@ export class LocalAuthority implements Authority {
 	private outfit: Readonly<Record<string, string>> = {};
 	/** The druid's quest (`doctor/quest.ts`), under way or the last one done. Saved with the game. */
 	private quest: Quest | null = null;
-	/** The puzzle record as the quest last counted it (`keepQuest`). */
-	private counted: PuzzleRecord = {};
 	/**
 	 * The firsts that happened during the intent being applied
 	 * (`badges/moments.ts`), handed to `earnBadges` at its end (`award`).
@@ -506,7 +505,6 @@ export class LocalAuthority implements Authority {
 		this.doors = [...game.doors];
 		this.skins = [...game.skins];
 		this.outfit = { ...game.outfit };
-		this.counted = this.puzzles;
 		// Its skin may have been won on an older build, which knows no quests.
 		this.quest = keepPrize(game.quest, this.skins, this.luck());
 		this.moments = [];
@@ -1602,8 +1600,8 @@ export class LocalAuthority implements Authority {
 		}
 		for (const e of events) {
 			if (e.type !== 'quest-taken') continue;
-			this.quest = e.quest;
-			this.emit({ type: 'quest-changed', quest: e.quest, answered: false });
+			this.quest = beginQuest(e.quest, this.puzzles);
+			this.emit({ type: 'quest-changed', quest: this.quest, answered: false });
 		}
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;
@@ -1846,19 +1844,22 @@ export class LocalAuthority implements Authority {
 		this.unlock();
 	}
 
-	/** The quests' own dice (`questOffer`): this game's, the same for good, whatever its name. */
+	/** The quests' own dice (`questOffer`): this game's, the same for good. */
 	private luck(): number {
-		return hashInts(this.home, QUEST_SALT, ...[...(this.name ?? '')].map((c) => c.codePointAt(0)!));
+		return hashInts(this.home, QUEST_SALT);
 	}
 
-	/** The quest the druid offers as the game stands (`questOffer`). */
+	/**
+	 * The quest the druid offers as the game stands (`questOffer`). A visit keeps the day it opened
+	 * on, the day a quest taken in it gets, so a card left open past midnight offers no second one.
+	 */
 	private offer(): QuestOffer | null {
 		return questOffer({
 			party: this.party,
 			record: this.puzzles,
 			skins: this.skins,
 			quest: this.quest,
-			today: this.today,
+			today: this.doctor ? this.doctor.state.today : this.today,
 			luck: this.luck()
 		});
 	}
@@ -1871,8 +1872,7 @@ export class LocalAuthority implements Authority {
 	 */
 	private keepQuest(): void {
 		const kept = keepPrize(this.quest, this.skins, this.luck());
-		const quest = countQuest(kept, this.counted, this.puzzles);
-		this.counted = this.puzzles;
+		const quest = countQuest(kept, this.puzzles);
 		if (quest !== this.quest) {
 			this.quest = quest;
 			this.emit({ type: 'quest-changed', quest, answered: quest !== kept });
@@ -1882,8 +1882,7 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
-	 * A visit under way reads the quest as it is now, and
-	 * offers a new quest when the one offered cannot stand: its skin won, its
+	 * A visit under way reads the quest as it is now, and offers a new one when the one offered cannot stand: its skin won, its
 	 * kind asked by nobody left in the team, or the quest before it just done.
 	 * Otherwise what the druid offers stays the same for the visit.
 	 */

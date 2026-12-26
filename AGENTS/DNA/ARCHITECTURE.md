@@ -692,7 +692,7 @@ Errors are JSON `{ error: string }`, except the health check's. All routes are u
 	doors?: string[],              // the Christmas calendar doors opened, each as its date "YYYY-12-DD" (any "YYYY-MM-DD" reads, so a newer build's is no error), each once, kept across years; written once there is one; no version bump: an older build keeps it as an extra
 	skins?: string[],              // the skins won, by id (any content id, so a later build's is kept, never drawn), each once; written once there is one; version 8 (an older build would open a skin door without giving its skin)
 	outfit?: { [slot: string]: string }, // what is worn, slot → skin id (content ids; a slot or skin this build lacks is kept, never drawn: readOutfit); written while one is worn; version 8
-	quest?: { day, topic, skin, need, got }, // the druid's quest, under way or the last one done; written once one is taken; a topic or a skin a later build added is kept
+	quest?: { day, topic, skin, need, got, counted }, // the druid's quest, under way or the last one done; written once one is taken; a topic or a skin a later build added is kept
 	battle?: unknown,              // the battle in progress (a BattleState) in `world`, checked on load by readBattle
 	// What above is the land's (pos, facing, edits, worlds, party, tokens, items, battle) is `land`'s.
 	lands?: { land: string, party: AnimalInstance[], tokens?: number, items?: string[], worlds?: …[] }[], // the lands left behind, most recently left first, each once and never `land`; written once there is one

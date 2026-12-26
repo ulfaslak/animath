@@ -47,8 +47,14 @@ class QuestBanner {
 				} else if (event.answered) {
 					this.waiting = event.quest;
 					this.waited = 0;
-				} else if (this.waiting) this.waiting = event.quest;
-				else {
+				} else if (
+					this.waiting?.topic === event.quest.topic &&
+					this.waiting.day === event.quest.day
+				) {
+					// Its skin was won somewhere else: another one, the answers as they were.
+					this.waiting = event.quest;
+				} else {
+					this.waiting = null;
 					this.shown = event.quest;
 					this.lit = false;
 				}
@@ -83,7 +89,7 @@ class QuestBanner {
 }
 
 /** A quest this build has the words and the picture for: a later build's waits for that build. */
-function known(quest: Quest | null): quest is Quest {
+export function known(quest: Quest | null): quest is Quest {
 	return (
 		quest !== null && ALL_PUZZLE_TOPICS.includes(quest.topic as PuzzleTopic) && isSkinId(quest.skin)
 	);

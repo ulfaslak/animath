@@ -35,6 +35,12 @@ export interface Quest {
 	/** How many right answers win it, and how many the kid has given. */
 	need: number;
 	got: number;
+	/**
+	 * How many right answers of the kind the puzzle record held when the quest last counted it
+	 * (`countQuest`), so ones given on a page of a build without quests count here later. The host
+	 * sets it as the quest is taken (`beginQuest`).
+	 */
+	counted: number;
 }
 
 /** What the druid offers: a quest not taken yet. */
@@ -96,15 +102,19 @@ function waysOf(speciesId: string, topic: PuzzleTopic): QuestWay[] {
 
 /**
  * The way to meet `topic` to tell a kid about: of the ways at most one
- * difficulty over the easiest, the one that asks it most often, then the
- * easier, then the first in the team. Null when none of `species` asks it.
+ * difficulty over the easiest, the easiest that asks it often enough
+ * (`OFTEN`), else the one that asks it most often; then the first in the
+ * team. Null when none of `species` asks it.
  */
 function bestWay(species: readonly string[], topic: PuzzleTopic): QuestWay | null {
 	const ways = [...new Set(species)].flatMap((id) => waysOf(id, topic));
 	const easiest = Math.min(...ways.map((w) => w.difficulty));
 	const near = ways.filter((w) => w.difficulty <= easiest + 1);
-	near.sort((a, b) => b.share - a.share || a.difficulty - b.difficulty);
-	return near[0] ?? null;
+	const often = near.filter((w) => w.share >= OFTEN);
+	if (often.length > 0) {
+		return often.sort((a, b) => a.difficulty - b.difficulty || b.share - a.share)[0]!;
+	}
+	return near.sort((a, b) => b.share - a.share || a.difficulty - b.difficulty)[0] ?? null;
 }
 
 /**
@@ -155,8 +165,9 @@ export function managedLevel(record: PuzzleRecord): number {
  * (`managedLevel`), the one they have tried least, right or wrong. A kind
  * tried a lot and mostly missed is hard, not avoided, and is left alone, and
  * the last quest's kind waits a turn. One its best attack asks only now and
- * then (`OFTEN`) is passed over while another fits. Kinds tried as little are drawn from
- * `rng`. When nothing is that easy, the easiest the team asks. Null when the
+ * then (`OFTEN`) is passed over while another fits. Kinds tried as little are
+ * drawn from `rng`. When every kind that easy is a hard one, they are all in
+ * again; when nothing is that easy, the easiest the team asks. Null when the
  * team asks nothing on land.
  */
 export function questTopic(
@@ -175,7 +186,9 @@ export function questTopic(
 	});
 	if (met.length === 0) return null;
 	const level = managedLevel(record);
-	const near = met.filter((m) => !m.hard && m.difficulty <= level + 1);
+	const reach = met.filter((m) => m.difficulty <= level + 1);
+	const soft = reach.filter((m) => !m.hard);
+	const near = soft.length > 0 ? soft : reach;
 	const often = near.filter((m) => m.share >= OFTEN);
 	const fits = often.length > 0 ? often : near;
 	if (fits.length === 0) {
@@ -218,7 +231,7 @@ export interface QuestAsk {
 	quest: Quest | null;
 	/** The day on the kid's calendar, or null when the host has not told it. */
 	today: string | null;
-	/** A number of the game's own that never changes, so two kids are not offered the same. */
+	/** A number of the game's own that never changes, so two games are not offered the same. */
 	luck: number;
 }
 
@@ -237,23 +250,30 @@ export function questOffer(ask: QuestAsk): QuestOffer | null {
 	return { topic, skin, need: QUEST_ANSWERS[getSkin(skin)!.rarity] };
 }
 
+/** How many right answers of `topic` the record holds. */
+function rightOf(record: PuzzleRecord, topic: string): number {
+	return record[topic as PuzzleTopic]?.right ?? 0;
+}
+
+/** `quest` as it is taken: only what `record` gains from here on counts. */
+export function beginQuest(quest: Quest, record: PuzzleRecord): Quest {
+	return { ...quest, counted: rightOf(record, quest.topic) };
+}
+
 /**
- * `quest` after the puzzle record went from `before` to `after`: every right
- * answer of its kind the record gained counts, and a wrong one nothing. The
- * very same quest when none was.
+ * `quest` with the puzzle record as it is now: every right answer of its kind
+ * the record gained since the quest last counted it counts, and a wrong one
+ * nothing. The very same quest when none was.
  */
-export function countQuest(
-	quest: Quest | null,
-	before: PuzzleRecord,
-	after: PuzzleRecord
-): Quest | null {
+export function countQuest(quest: Quest | null, record: PuzzleRecord): Quest | null {
 	if (quest === null || !questActive(quest)) return quest;
 	const topic = quest.topic as PuzzleTopic;
 	// One a later build made waits for that build: this one could not give its skin.
 	if (!ALL_PUZZLE_TOPICS.includes(topic) || !isSkinId(quest.skin)) return quest;
-	const more = (after[topic]?.right ?? 0) - (before[topic]?.right ?? 0);
+	const counted = rightOf(record, topic);
+	const more = counted - quest.counted;
 	if (more <= 0) return quest;
-	return { ...quest, got: Math.min(quest.need, quest.got + more) };
+	return { ...quest, got: Math.min(quest.need, quest.got + more), counted };
 }
 
 /**
@@ -275,7 +295,7 @@ export function keepPrize(
 /** Whether `value` is a quest a save can hold; `isId` says how a topic and a skin are named. */
 export function isQuest(value: unknown, isId: (v: unknown) => boolean): value is Quest {
 	if (typeof value !== 'object' || value === null) return false;
-	const { day, topic, skin, need, got } = value as Record<string, unknown>;
+	const { day, topic, skin, need, got, counted } = value as Record<string, unknown>;
 	return (
 		isTallyDay(day) &&
 		isId(topic) &&
@@ -284,6 +304,8 @@ export function isQuest(value: unknown, isId: (v: unknown) => boolean): value is
 		(need as number) > 0 &&
 		Number.isSafeInteger(got) &&
 		(got as number) >= 0 &&
-		(got as number) <= (need as number)
+		(got as number) <= (need as number) &&
+		Number.isSafeInteger(counted) &&
+		(counted as number) >= 0
 	);
 }

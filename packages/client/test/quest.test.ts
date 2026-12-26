@@ -42,6 +42,7 @@ const quest = (over: Partial<Quest> = {}): Quest => ({
 	skin: 'crown',
 	need: 15,
 	got: 0,
+	counted: 0,
 	...over
 });
 
@@ -130,7 +131,7 @@ describe("a quest at the druid's", () => {
 		s.press('Enter');
 		s.run(1);
 		s.press(optionKey(1));
-		expect(s.saved().quest).toEqual({ ...offer, day: '2026-03-02', got: 0 });
+		expect(s.saved().quest).toEqual({ ...offer, day: '2026-03-02', got: 0, counted: 0 });
 		s.run(3);
 		expect(doctor.line).toEqual({ say: 'questTaken' });
 		expect([doctor.questOffer, doctor.quest?.skin]).toEqual([null, offer.skin]);
@@ -156,6 +157,12 @@ describe("a quest at the druid's", () => {
 		on.press('Enter');
 		expect(doctor.line).toEqual({ say: 'questOn', left: 15 });
 		expect(doctor.screen).toBe('list');
+	});
+
+	it('is not on the card when a later build made it', () => {
+		const s = session({ quest: quest({ skin: 'later-hat' }), today: '2026-03-02' });
+		s.talk();
+		expect([doctor.questOffer, doctor.quest]).toEqual([null, null]);
 	});
 
 	it('is offered on no other tab, and not without a day on the calendar', () => {
@@ -185,6 +192,19 @@ describe('counting for a quest', () => {
 		expect(saved.quest).toMatchObject({ got: 4, need: 4 });
 		// The next is offered at once in the same visit: this one was taken another day.
 		expect(s.of('doctor-visit-updated').at(-1)!.state.offer).not.toBeNull();
+	});
+
+	it('gives one quest a day in a visit left open past midnight', () => {
+		const s = session({ quest: quest({ need: 1 }), today: '2026-03-02' });
+		s.talk();
+		s.authority.dispatch({ type: 'day', day: '2026-03-03' });
+		heal(s, true, () => s.of('skin-won').length > 0);
+		s.authority.dispatch({ type: 'doctor', intent: { type: 'take-quest' } });
+		const taken = s.saved().quest!;
+		expect(taken).toMatchObject({ day: '2026-03-02', got: 0 });
+		for (let i = 0; i < 4; i++) heal(s, true, () => s.of('skin-won').length > 1);
+		expect(s.saved().quest).toMatchObject({ day: '2026-03-02', got: taken.need });
+		expect(s.of('doctor-visit-updated').at(-1)!.state.offer).toBeNull();
 	});
 
 	it('takes nothing for a wrong answer', () => {
@@ -268,7 +288,8 @@ describe('the quest in the save', () => {
 			'div',
 			{ ...quest(), got: 16 },
 			{ ...quest(), day: 'today' },
-			{ ...quest(), need: 0 }
+			{ ...quest(), need: 0 },
+			{ ...quest(), counted: undefined }
 		])
 			expect(readSave(doc(bad)).ok, JSON.stringify(bad)).toBe(false);
 		// A kind and a skin a later build added are kept.
@@ -313,6 +334,16 @@ describe('the banner', () => {
 			true,
 			dance + 1
 		]);
+	});
+
+	it('shows a new quest unlit when the last one was won out of sight', () => {
+		welcome(quest({ got: 14 }));
+		answered(quest({ got: 15 }));
+		questBanner.update(0.1, { correct: true, hidden: true });
+		const next = quest({ day: '2026-03-02', topic: 'sub' });
+		questBanner.apply({ type: 'quest-changed', quest: next, answered: false });
+		questBanner.update(0.1, null);
+		expect([questBanner.shown, questBanner.lit]).toEqual([next, false]);
 	});
 
 	it('goes once a won quest has had its dance, and never shows a won or an unknown one', () => {

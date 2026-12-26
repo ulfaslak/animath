@@ -221,7 +221,7 @@ export function parseQuest(text: string | null): Quest | null {
 	if (!ALL_PUZZLE_TOPICS.some((k) => k === topic) || !prize || !Number.isInteger(got)) return null;
 	const need = QUEST_ANSWERS[prize.rarity];
 	if (got < 0 || got >= need) return null;
-	return { day: '2026-01-01', topic: topic!, skin, need, got };
+	return { day: '2026-01-01', topic: topic!, skin, need, got, counted: 0 };
 }
 
 /** `?prize`: a skin of each rarity, the commonest first; `?prize=crown,tuxedo`: those, ids the library lacks left out. */

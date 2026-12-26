@@ -226,6 +226,7 @@ export {
 export type { MeetingPlaces } from './doctor/reveal.js';
 export {
 	QUEST_ANSWERS,
+	beginQuest,
 	countQuest,
 	keepPrize,
 	managedLevel,

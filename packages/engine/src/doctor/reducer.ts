@@ -422,11 +422,12 @@ function openDoor(state: DoctorState, seed: number, door: number): DoctorStep {
 /**
  * The quest the druid offers becomes the kid's. Only with the day known, as
  * an offer always is (`questOffer`): the quest keeps the day it was taken.
+ * What the puzzle record holds of its kind already is the host's to note (`beginQuest`).
  */
 function takeQuest(state: DoctorState): DoctorStep {
 	const { offer, today } = state;
 	if (offer === null || today === null) return reject(state, 'no-quest');
-	const quest: Quest = { day: today, ...offer, got: 0 };
+	const quest: Quest = { day: today, ...offer, got: 0, counted: 0 };
 	return accept(state, { kind: 'choose-patient' }, [{ type: 'quest-taken', quest }], {
 		quest,
 		offer: null
