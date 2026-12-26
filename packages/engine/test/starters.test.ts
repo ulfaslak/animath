@@ -136,7 +136,8 @@ describe('newGame with a starter', () => {
 			skins: [],
 			outfit: {},
 			charts: [],
-			chests: []
+			chests: [],
+			shared: []
 		});
 		// A game that starts this way saves like any other.
 		expect(validateSaveWrite(saveDocument(game, { lineage: 'L', seq: 1 })).ok).toBe(true);

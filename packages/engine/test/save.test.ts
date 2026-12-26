@@ -2508,6 +2508,21 @@ describe('which save wins', () => {
 		}
 	});
 
+	it('used chances and lost chests survive a build from before chests: a field at the top level, in no new version, that it hands back', () => {
+		const chests = ['nordland:1:29,95:1.mul.6.77', 'nordland:1:126,-131:gone'];
+		const game = { ...newGame(1, testStarter()), chests };
+		const doc = saveDocument(game, { lineage: 'L', seq: 5 });
+		// A page or server of that build reads version 8, and gives the kid their game, not a refusal.
+		expect(doc).toMatchObject({ version: 8, chests });
+		// To it `chests` is a field it does not know; to this build, `treasure` is.
+		const { chests: marks, ...known } = doc;
+		const read = readSave({ ...known, treasure: marks });
+		if (!read.ok) throw new Error('unreadable');
+		const played = { ...restoreGame(read.save, mint), steps: 40 };
+		const again = saveDocument(played, { lineage: 'L', seq: 6 }, saveExtras(read.save));
+		expect(again).toMatchObject({ version: 8, steps: 40, treasure: chests });
+	});
+
 	it('saveExtras returns only the fields SaveV8 does not name, and saveDocument writes them back', () => {
 		const withExtras = {
 			...written,
