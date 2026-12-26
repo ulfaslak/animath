@@ -110,10 +110,17 @@ describe('what others cleared, in the authority', () => {
 		s.share(one(spot.tree));
 		s.share([], around(spot.tree));
 		expect(s.events.at(-1)).toMatchObject({ type: 'others-cleared', cleared: [], live: false });
-		s.share(one(spot.tree));
+		const { cx, cy } = chunkOf(spot.tree);
+		const other = WorldEdits.decode([
+			`${cx},${cy}:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`
+		])
+			.tiles()
+			.find((p) => canEverClear(seed, p) && (p.x !== spot.tree.x || p.y !== spot.tree.y))!;
+		s.share(one(spot.tree, other));
 		s.authority.dispatch({ type: 'move', dir: spot.facing });
 		expect(s.at()).toEqual(spot.tree);
 		s.share([], around(spot.tree));
+		expect(s.authority.snapshot().shared).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
 		expect(from(s.authority.snapshot()).at()).toEqual(spot.tree);
 	});
 
@@ -136,11 +143,12 @@ describe('what others cleared, in the authority', () => {
 	});
 
 	it('back from a world that fills the copy’s budget, the kid still stands on ground', () => {
+		const full = `:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`;
 		const s = from({ pos: spot.stand });
-		s.share(one(spot.tree));
+		// More than what is left of the budget once the other world has all the chunks it holds.
+		s.share([...one(spot.tree), `90,90${full}`]);
 		s.authority.dispatch({ type: 'move', dir: spot.facing });
 		s.authority.dispatch({ type: 'travel', world: 1 });
-		const full = `:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`;
 		s.authority.dispatch({
 			type: 'share-clearings',
 			land: 'nordland',
