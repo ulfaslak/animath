@@ -1129,10 +1129,10 @@ function barKey(fight: Fight, side: MatchSide): string {
 	return `${fight.pid}:${side}`;
 }
 
-/** How tall a figure stands at its own size (`animals.ts` measures it as it is built). */
 /** What the pool keeps a figure under: its species, and the hat it wears. */
 const kindOf = (species: string, hat?: string): string => (hat ? `${species}:${hat}` : species);
 
+/** How tall a figure stands at its own size (`animals.ts` measures it as it is built). */
 function heightOf(figure: THREE.Group): number {
 	return (figure.userData.restShape as { height: number } | undefined)?.height ?? 0.4;
 }

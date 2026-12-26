@@ -92,10 +92,17 @@ describe('a hat on every animal', () => {
 });
 
 describe('the words for a hat', () => {
-	it('every hat has its battle line in every language, and nothing else does', () => {
-		for (const lang of LANGUAGES) {
-			const keys = [...flatten(COPY[lang]).keys()].filter((k) => k.startsWith('battle.hat.'));
-			expect(keys.map((k) => k.slice('battle.hat.'.length)).sort(), lang).toEqual([...HATS].sort());
+	it.each(['hat', 'hatLabel'])(
+		'every hat has its battle.%s in every language, and nothing else does',
+		(block) => {
+			for (const lang of LANGUAGES) {
+				const keys = [...flatten(COPY[lang]).keys()].filter((k) =>
+					k.startsWith(`battle.${block}.`)
+				);
+				expect(keys.map((k) => k.slice(`battle.${block}.`.length)).sort(), lang).toEqual(
+					[...HATS].sort()
+				);
+			}
 		}
-	});
+	);
 });

@@ -35,7 +35,8 @@ import * as THREE from 'three';
  * The merged figure measures as the parts did: `Box3.setFromObject` reads a
  * box per mesh, and each mesh's is set to what the parts' own boxes made it
  * (not the tighter box of its vertices), so what a scene sizes from a figure
- * as it is built (a battle's scale, a portrait's frame) is unchanged. A
+ * as it is built (a portrait's frame) is unchanged; a battle's scale goes by
+ * `figureHeights`, measured from the parts, without a wild animal's hat. A
  * skinned figure's box is the one it had as built whatever its joints do,
  * and its bounding sphere, which culls it, is twice the reach of that box, to
  * hold a bird's spread wings. Nothing measures a figure mid-pose: what

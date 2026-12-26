@@ -168,6 +168,8 @@ export class ExploreController {
 	 * closes.
 	 */
 	private airBattle = false;
+	/** The hat of the bird that followed the kid down (`BattleState.hat`), which it swoops in wearing. */
+	private birdHat: string | undefined;
 
 	constructor(
 		private authority: Authority,
@@ -273,10 +275,12 @@ export class ExploreController {
 				break;
 			case 'battle-started':
 				if (event.state.realm === 'air') this.airBattle = true;
+				this.birdHat = event.state.hat;
 				break;
 			case 'battle-ended':
 				// Its battle over, the bird that followed the glider down is gone.
 				this.airBattle = false;
+				this.birdHat = undefined;
 				this.renderer.chaser.hide();
 				break;
 			case 'take-off-refused':
@@ -596,7 +600,7 @@ export class ExploreController {
 		sfx.play('land');
 		this.follower?.place(this.seed, this.pos, this.facing, this.edits);
 		if (this.renderer.chaser.species !== null)
-			this.renderer.chaser.comeDown(this.hoverSpot(), this.facing);
+			this.renderer.chaser.comeDown(this.hoverSpot(), this.facing, this.birdHat);
 	}
 
 	/**

@@ -276,6 +276,7 @@ export class BattleController {
 		battle.party = state.party.map((a) => ({ ...a }));
 		battle.front = state.active;
 		battle.opponent = { ...state.opponent };
+		battle.hat = isHat(state.hat) ? state.hat : null;
 		battle.leashQuality = state.leashQuality;
 		battle.realm = state.realm;
 		battle.bonus = state.bonus;
@@ -302,10 +303,10 @@ export class BattleController {
 		const mine = this.front();
 		const appears = state.realm === 'air' ? 'battle.appearsAir' : 'battle.appears';
 		this.beats.push({ run: () => line(appears, { animal: wild }), hold: 1.4 });
-		// What it wears, and how to win it: long enough for a new reader.
+		// What it wears; the label beside it says how to win it (`battle.hat`).
 		if (isHat(state.hat)) {
 			const hat = state.hat;
-			this.beats.push({ run: () => line(`battle.hat.${hat}`), hold: 2.4 });
+			this.beats.push({ run: () => line(`battle.hat.${hat}`), hold: 1.8 });
 		}
 		// A battle picked up where the animal in front is already tired (a
 		// restored one, waiting for the player to pick) shows it lying down.
@@ -686,6 +687,7 @@ export class BattleController {
 					{
 						run: () => {
 							scene.leashResult(e.success);
+							if (e.success) battle.hat = null; // won: nothing left to catch it for
 							sfx.play(e.success ? 'caught' : 'boing');
 							return line(e.success ? 'battle.leash.caught' : 'battle.leash.brokeFree');
 						},

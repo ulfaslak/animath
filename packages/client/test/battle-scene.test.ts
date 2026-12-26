@@ -385,6 +385,26 @@ async function everyThrow(s: number, check: (seen: Throw) => string | null): Pro
 	return [...new Set(bad)];
 }
 
+/** The hats that stand tallest on a head, each species in each: a hop may leave the picture, standing may not. */
+it('a wild animal in the tallest hats stands inside the picture, as big as it is bare', () => {
+	const bad: string[] = [];
+	scene.resize(1024, 768);
+	for (const { id, realms } of ANIMALS) {
+		const atSea = !realms.includes('land');
+		for (const hat of ['space-helmet', 'knight-helmet', 'wizard-hat', 'reindeer-antlers', 'halo']) {
+			scene.begin(atSea ? 'sea' : 'meadow', atSea ? 'otter' : 'squirrel', id, hat);
+			scene.update(0);
+			const figure = scene.scene.children.find((o) => o.name === id)!;
+			figure.updateMatrixWorld(true);
+			const top = new THREE.Box3().setFromObject(figure, true).max.y;
+			const at = onCanvas(new THREE.Vector3(figure.position.x, top, figure.position.z), SIZES[0]);
+			if (at.y < 0) bad.push(`${id} in ${hat}: ${(-at.y).toFixed(0)} px over the top`);
+		}
+	}
+	scene.end();
+	expect(bad).toEqual([]);
+}, 60_000);
+
 describe('the leash', () => {
 	it('knows where the wild animal’s status box is: its copy of the box covers the CSS’s', () => {
 		expect(WILD_STATUS_BOX.right).toBe(STATUS_BOX!.right);
