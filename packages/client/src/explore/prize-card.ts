@@ -18,6 +18,11 @@ export class PrizeCard {
 	private due: string[] = [];
 	private readonly guard = new PickGuard();
 
+	/** A skin won waits for its card: no badge's note starts before it. */
+	get waiting(): boolean {
+		return this.due.length > 0;
+	}
+
 	handle(event: GameEvent): void {
 		switch (event.type) {
 			case 'skin-won':

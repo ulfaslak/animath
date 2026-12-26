@@ -2,12 +2,13 @@ import {
 	WorldEdits,
 	chestsInBox,
 	landSeed,
+	nameKey,
 	type ChestMessage,
 	type LandId,
 	type ServerMessage
 } from '@mathgame/engine';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { createAccount, deleteUser } from '../src/accounts.js';
+import { createAccount, deleteUser, findUser } from '../src/accounts.js';
 import { pool } from '../src/db/index.js';
 import { Chests, type ChestOptions } from '../src/presence/chests.js';
 import { PresenceHub, type Peer } from '../src/presence/hub.js';
@@ -39,7 +40,8 @@ function server(options: ChestOptions = {}) {
 		hub.where(peer, { t: 'where', world, land: PLACE.land, ...at });
 		return {
 			peer,
-			got,
+			/** What it heard of chests, and nothing of who else is there. */
+			heard: () => got.filter((m) => m.t === 'chest' || m.t === 'marked'),
 			words: () => got.filter((m): m is ChestMessage => m.t === 'chest'),
 			open: (pos = AT, address = 'home') =>
 				chests.open(peer, address, { t: 'open', ...PLACE, ...pos })
@@ -58,12 +60,12 @@ describe('the race for a chest', () => {
 			s.join('guest:c', 'Cy', 43)
 		];
 		await ada.open();
-		expect(ada.got).toEqual([{ t: 'chest', ...PLACE, ...AT, word: 'yours' }]);
-		expect(bo.got).toEqual([
+		expect(ada.heard()).toEqual([{ t: 'chest', ...PLACE, ...AT, word: 'yours' }]);
+		expect(bo.heard()).toEqual([
 			{ t: 'chest', ...PLACE, ...AT, word: 'taken', name: 'Ada' },
 			{ t: 'marked', ...PLACE, marks: { opened: [...WorldEdits.none.with(AT).encode()] } }
 		]);
-		expect(far.got).toEqual([]);
+		expect(far.heard()).toEqual([]);
 	});
 
 	it('eight right answers at once, on four copies of the server: one winner, seven told it is taken', async () => {
@@ -87,13 +89,22 @@ describe('the race for a chest', () => {
 	});
 
 	it('one who comes late hears an account’s name, and a guest’s as unknown', async () => {
-		const made = await createAccount('Ada', 'secret-word-1');
-		if (!made.ok) throw new Error('no account');
-		await server().join(`user:${made.user.id}`, 'Ada').open();
+		const old = await findUser(nameKey('Chest Ada'));
+		if (old) await deleteUser(old.id);
+		await createAccount({
+			name: 'Chest Ada',
+			nameKey: nameKey('Chest Ada'),
+			passwordHash: 'x',
+			save: null
+		});
+		const user = (await findUser(nameKey('Chest Ada')))!;
+		await server().join(`account:${user.id}`, 'Ada').open();
 		const late = server().join('guest:b');
 		await late.open();
-		expect(late.words()).toEqual([{ t: 'chest', ...PLACE, ...AT, word: 'taken', name: 'Ada' }]);
-		await deleteUser(made.user.id);
+		expect(late.words()).toEqual([
+			{ t: 'chest', ...PLACE, ...AT, word: 'taken', name: 'Chest Ada' }
+		]);
+		await deleteUser(user.id);
 		const later = server().join('guest:c');
 		await later.open();
 		expect(later.words()).toEqual([{ t: 'chest', ...PLACE, ...AT, word: 'taken' }]);
@@ -101,12 +112,12 @@ describe('the race for a chest', () => {
 });
 
 describe('what a page may ask', () => {
-	it('nothing where no chest stands, nor before it has said where it is', async () => {
+	it('nothing where no chest stands', async () => {
 		const s = server();
 		const ada = s.join('guest:a');
 		await ada.open({ x: AT.x + 1, y: AT.y });
 		await ada.open({ x: 0, y: 0 });
-		expect(ada.got).toEqual([]);
+		expect(ada.heard()).toEqual([]);
 		expect(await rows()).toEqual([]);
 		expect((await changesIn(PLACE, { cx: -8, cy: -8, w: 16, h: 16 })).opened).toBeUndefined();
 	});

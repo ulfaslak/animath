@@ -138,13 +138,17 @@ export function fitChests(entries: readonly string[]): string[] {
 	return out;
 }
 
-/** The chests of `world` in `land` that are no longer there for this kid: opened, or gone. */
+/**
+ * The chests of `world` in `land` that are no longer there for this kid:
+ * opened, or gone. One solved stands until the word on who was first.
+ */
 export function chestsSpent(entries: readonly string[], land: LandId, world: number): ChestRef[] {
 	const out: ChestRef[] = [];
 	for (const entry of entries) {
 		const mark = readChestMark(entry);
 		if (!mark || mark.ref.land !== land || mark.ref.world !== world) continue;
-		if (mark.fate.state !== 'trying') out.push(mark.ref);
+		const { state } = mark.fate;
+		if (state !== 'trying' && state !== 'solved') out.push(mark.ref);
 	}
 	return out;
 }

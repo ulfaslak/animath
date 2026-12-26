@@ -571,6 +571,19 @@ The human's words (2026-12-21): "let's buff it a bit with skins. … different h
 - **For fun only.** A skin changes nothing in the game: no strength, no tokens, no animal.
 - **Kept for good.** The skins won and what is worn are kept in the save. A skin a later version of the game adds is kept by an older one, never shown.
 
+### Treasure chests
+
+Treasure chests stand out in the world, because the human asked for them: a rare find, a hard puzzle, and a skin inside.
+
+- **Where.** About **20 times as rare as the druids' tents**, in every land and world: one chest in every square of 233 by 233 tiles in Nordland and of 93 by 93 in The Arctic, where tents are closer together (one tent per about 2,725 tiles, and per 437). A chest stands on plain ground (grass or snow, never tall grass) with ground a kid can stand on all round it, at least 12 tiles from the world's spawn and clear of tents, and always with room to walk and a druid's tent within a walk of it. Some, in The Arctic mostly, take a boat, a tool or a slide to reach.
+- **On the map**, corner and whole, a chest shows wherever it stands inside what the map shows, over ground the kid has not explored too: it is what sends them there.
+- **One hard puzzle.** Facing it, Enter shows the puzzle, the kid's own: another kid at the same chest gets another. It is of a kind the kid has met at least five times (with none, one the land's starters ask), at the difficulty where the puzzle record says this kid would be right **a third of the time at the first try**, and never under **3** (`chests/puzzle.ts`). Simulated, about half the kids who find a chest open it.
+- **Three chances**, for good: walking off, a reload or another day gives no new chance and no new puzzle. After the third wrong answer the chest disappears for that kid, forever; for the others it still stands.
+- **The first right answer in that world and land opens it**, and it is gone for everyone, for good. Anyone else still at its puzzle is taken out of it and told who opened it.
+- **What is in it**: a random skin the kid does not own (§4 "Skins"), put on at once. A kid who owns every skin finds **10** of the land's money. The puzzle never says what is inside.
+- **With no server**, or one that does not answer within 4 seconds, the kid opens the chest anyway, and the server is told when it can be reached. A skin won is never taken back, even when somebody else turns out to have been first.
+- A right answer counts among the puzzles solved, and every answer goes in the puzzle record, as anywhere.
+
 ### Starting out
 
 - The game opens on a **title screen**: Continue (when there is a saved game), New game, I have an account (§4 "Saving"), and the Language and Sound settings. A throwaway game (below) skips it.
@@ -648,6 +661,7 @@ What is built and observable today, one line a feature: the rules are in §4, th
 - The Arctic (§4 "Lands", "The Arctic's map", "The Arctic's shop"), reached by plane from the druid once every Nordland animal has been caught: two poles either side of a band of open sea, snow and deep snow, slippery ice that slides the trainer along, fishing holes, ice blocks, snow-capped rocks and spruces; the trainer, and every other player, in a warm knitted hat with a bobble.
 - Other players in your world (§4 "Playing together"; [[UI_SPEC]] § Explore mode, "Playing together"): trainers with their names over their heads and their lead following, a sign while they are busy, fading in and out or a poof, a note at the top when someone comes or goes, and arrows at the edge of the screen for the nearest ways out of sight.
 - Their battles, seen from outside (§4 "Playing together"; [[UI_SPEC]] § Explore mode, "Battles seen from outside"): a friend's wild battle or friendly match drawn beside them, with a thought bubble of the puzzle over whoever is thinking, the names and HP bars, every hit, miss, leash, switch and tired animal, and the end.
+- Treasure chests (§4 "Treasure chests"; [[UI_SPEC]] § Explore mode): a wooden chest with gold bands, on both maps wherever it stands; Enter shows one hard puzzle with three chances, and the first player to get theirs right wins a skin.
 - Grid movement, one tile a step ([[CHEATSHEET]] § Controls); blocked tiles (water without the boat, rock, trees, the druid's tents) stop you; a tap always moves one tile.
 - Chopping and breaking (§4 "World"; [[UI_SPEC]] § Explore mode, "Chopping and breaking"): with the axe, Enter fells a tree facing it ("Press Enter to chop the tree"; Talk reads "Chop" and glows), which tips over away from the trainer with chips of wood flying, leaving a stump; with the pickaxe a rock cracks into pebbles, leaving gravel. Without the tool, the first bump (once a game) and Enter each time say the druid sells one.
 - The player is a small trainer figure — a kid in a cap — that faces the way it walks, swings its arms and legs with every step, stands on top of hills and breathes while idle.

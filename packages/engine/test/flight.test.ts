@@ -61,6 +61,7 @@ function landableByTable(kind: TileKind, items: readonly string[]): boolean {
 		case 'rock':
 			return items.includes('pickaxe');
 		case 'tent':
+		case 'chest':
 		case 'iceblock':
 		case 'hole':
 			return false;

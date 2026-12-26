@@ -386,7 +386,7 @@ export function drawMap(
 	ctx.setTransform(1, 0, 0, 1, 0, 0);
 	for (const tent of tents) {
 		const { px, py } = onCanvas(tent.x + 0.5, tent.y + 0.5);
-		drawTent(ctx, px, py, view.mark * 1.15);
+		drawTent(ctx, px, py, view.mark * 1.6);
 	}
 	// A treasure chest shows wherever it stands in what the map shows, over fog too: that is
 	// what sends a kid there. Only the ones found so far: `pictures` looks for the rest, and the map is drawn again.
@@ -400,7 +400,7 @@ export function drawMap(
 	pictures.seek(view.seed, shown);
 	for (const chest of view.edits.chestsIn(view.seed, shown, true)) {
 		const { px, py } = onCanvas(chest.x + 0.5, chest.y + 0.5);
-		drawChest(ctx, px, py, view.mark * 1.15);
+		drawChest(ctx, px, py, view.mark * 1.6);
 	}
 	const me = onCanvas(view.player.x + 0.5, view.player.y + 0.5);
 	drawPlayer(ctx, me.px, me.py, view.mark, view.facing);

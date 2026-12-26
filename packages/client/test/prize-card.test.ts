@@ -4,6 +4,7 @@ import { sfx } from '../src/audio/sfx.svelte';
 import { PrizeCard } from '../src/explore/prize-card';
 import { PICK_QUIET_SECONDS } from '../src/input/pick-guard';
 import { optionKey } from '../src/input/press';
+import { BADGE_NOTE_SECONDS, badges } from '../src/state/badges.svelte';
 import { prize } from '../src/state/prize.svelte';
 
 const won = (skin: string, from: 'calendar' | 'chest' = 'chest') =>
@@ -26,6 +27,27 @@ describe('the prize card over the world', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		prize.shown = null;
+	});
+
+	it('comes after the badge note on screen, before the ones still waiting', () => {
+		const { card } = setup();
+		badges.apply({
+			type: 'badges-changed',
+			badges: ['firsts.imprinting', 'solved.cell'],
+			counts: {} as never,
+			fresh: ['firsts.imprinting', 'solved.cell']
+		});
+		/** A frame, as `main.ts` runs one. */
+		const frame = (dt: number) => {
+			card.update(dt, badges.note === null);
+			badges.tick(dt, prize.shown === null, card.waiting);
+		};
+		frame(0.1);
+		card.handle(won('crown'));
+		frame(BADGE_NOTE_SECONDS + 0.1);
+		frame(0.1);
+		expect([prize.shown, badges.note]).toEqual(['crown', null]);
+		badges.apply({ type: 'game-left' });
 	});
 
 	it('waits for a calm world, then shows the skins won one after the other, a fanfare each', () => {

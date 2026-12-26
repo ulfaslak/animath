@@ -191,6 +191,13 @@ Everything below is a click with a mouse or a tap with a finger, and each is the
 - **Only trees and rocks.** Tall grass, reeds, sand, water and tents never go, whatever you own.
 - **Clearing changes where you walk, never who comes out of the grass**: the animals in the woods are the woods' whether you chopped them bare or not.
 
+## Treasure chests
+
+- **Finding one**: a little brown chest on the corner map or the whole map (M), over the fog too. In World 1 of Nordland the nearest stands at (29, 95) on the engine's grid.
+- **Opening it**: walk up to it, face it, Enter (**Open** on touch). One puzzle, three chances; **?** brings its hint where it has one, Escape puts it away for later with the chances left.
+- **It is a race**: the first right answer of anyone in that land and world wins it, for good.
+- **Exploit: a page off the network** opens a chest without asking who was first, so two kids can both win from one chest.
+
 ## The boat
 
 - **Buy it at the druid** (the Shop tab: `?tokens=40` in a throwaway game is enough). Leaving the card, it is on your back: a brown shell with a coral rim, bottom out.

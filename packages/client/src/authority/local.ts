@@ -1627,7 +1627,11 @@ export class LocalAuthority implements Authority {
 	 */
 	private visitChest(chest: ChestRef): void {
 		const fate = chestFate(this.chests, chest);
-		const seed = hashInts(this.seed, CHEST_SALT, chest.x, chest.y, this.steps);
+		// Solved just before a reload: the word on who was first is a moment away.
+		if (fate?.state === 'solved') return;
+		// The name too, so two kids who walked as far to the same chest get puzzles of their own.
+		const kid = hashString(this.name ?? '');
+		const seed = hashInts(this.seed, CHEST_SALT, chest.x, chest.y, this.steps, kid);
 		const state = startChestVisit(chest, fate, seed, this.puzzles);
 		this.chestVisits += 1;
 		this.chest = { visit: this.chestVisits, state };

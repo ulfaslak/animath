@@ -242,3 +242,11 @@ A browser whose storage has no room for a second copy of the game cannot follow 
 **Why deferred**: the certificate has not yet renewed by itself (issued 2026-09-27, the first renewal due around 2026-11-26). If renewal fails while HSTS is long, a browser shows no "continue anyway" for as long as HSTS lasts.
 
 **Trigger**: the certificate's start date is later than 2026-09-27 (`echo | openssl s_client -connect animath.xyz:443 -servername animath.xyz 2>/dev/null | openssl x509 -noout -startdate`). Then `max-age=31536000` (the ramp in the template's comment; `includeSubDomains` only once no subdomain but `www` could ever serve plain HTTP; never `preload`).
+
+### The server takes a page's word that its kid solved a treasure chest's puzzle
+
+**What**: `open` says a chest was solved, and the server checks only that a chest stands on that tile (`presence/chests.ts`) and that the player and their address have not opened too many (20 at once, one a minute after that). A made-up page could open every chest in a world for everyone.
+
+**Why deferred**: the puzzle is drawn from the puzzle record, which lives in the browser, as do every other puzzle and prize; an operator can undo one player's opened chests (`pnpm admin`).
+
+**Trigger**: chests vanish from a world in numbers no kid could open, or the rules move to the server's authority: then the server draws the puzzle and judges the answer.

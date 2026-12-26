@@ -102,6 +102,18 @@ A skin comes into the game only from a skin door's `door-opened` (§ "A calendar
 
 Every id of the library has a builder in `render/skins.ts` and a name in every copy file, every slot and rarity their words, and no copy file names a skin the library lacks. A skin changes the trainer it is put on, and the name over a trainer wearing it stands above its top (`tagHeight`). Enforced by the client's `skins.test.ts`. Design-time.
 
+### A treasure chest is won by one player at most while the server answers, and what a kid won there is never taken back
+
+An opened chest is a mark, `opened`, on its tile among the world's changes, and the store makes a mark once however many ask at the same moment on however many copies of the server (`makeChanges`): the one who made it hears `yours`, and hears it again when they ask again (`madeBy`), so an answer lost on the way or a reload costs nothing. The page gives nothing before that word. Without one in `WORD_SECONDS` the chest is opened and `owed`, told later, and whatever the server says then only settles the mark. `packages/server/test/chests.test.ts` runs eight players on four servers at once; `packages/client/test/chests.test.ts` the kid's side.
+
+### A treasure chest gives one puzzle and three chances, whatever the kid does
+
+The puzzle and the chances left are in the save from the moment the puzzle shows (`chests` in the save, `chests/marks.ts`), and a chest tried before is asked from there. A mark of a chest still to be tried or told is never dropped to make room.
+
+### A treasure chest stays where it is, and the seeded world does not know it
+
+An opened chest is remembered by its tile, so moving one would bring opened ones back: `chests.test.ts` pins them. The chests lie in the overlay (`WorldEdits.withChests`), never in `tileAtWorld`, so no ground, tent or encounter changed when they came.
+
 ## Battle
 
 ### Within a species, damage strictly increases with attack index and with level

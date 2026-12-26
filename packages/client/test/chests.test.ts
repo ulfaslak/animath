@@ -87,6 +87,7 @@ describe('a treasure chest in the game', () => {
 		s.right();
 		expect(s.of('chest-claim')).toEqual([{ type: 'chest-claim', chest: REF }]);
 		expect(s.saved().skins).toEqual([]);
+		expect(s.of('chests-changed')).toEqual([]);
 		s.word('yours');
 		expect(s.of('skin-won')).toHaveLength(1);
 		expect(s.saved().skins).toHaveLength(1);
@@ -117,6 +118,15 @@ describe('a treasure chest in the game', () => {
 		expect(s.of('chest-claim')).toEqual([]);
 		s.enter();
 		expect(s.of('chest-visit-started')).toHaveLength(1);
+	});
+
+	it('two kids at one chest, as far walked, get different puzzles', () => {
+		const prompts = ['Ada', 'Bo', 'Cy', 'Di'].map((name) => {
+			const s = play(beside({ name }));
+			s.enter();
+			return s.of('chest-visit-started')[0]!.state.drawn.seed;
+		});
+		expect(new Set(prompts).size).toBe(4);
 	});
 
 	it('three wrong answers: gone for this kid, with nothing told to the server', () => {
@@ -152,6 +162,9 @@ describe('a treasure chest in the game', () => {
 		s.right();
 		const back = play(s.saved());
 		expect(back.of('chest-claim')).toHaveLength(1);
+		// Until the word it stands, and asks nothing more.
+		back.enter();
+		expect(back.of('chest-visit-started')).toEqual([]);
 		back.word('yours');
 		expect(back.saved().skins).toHaveLength(1);
 		expect(play(back.saved()).of('chest-claim')).toEqual([]);
