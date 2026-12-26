@@ -681,14 +681,14 @@
 
 	/*
 	 * How to win the hat the wild animal wears, up as long as it can be won:
-	 * under the animal, 12 px left of the player's box and level with its foot,
-	 * on ground no animal reaches. The top right corner is the quest banner's
+	 * under the animal, 12 px left of the player's box, on ground no animal
+	 * reaches, 12 px over a line of two rows (long names). The top right corner is the quest banner's
 	 * (`QuestBanner`), and under the animal's own status box the leash flies
 	 * (`WILD_STATUS_BOX`), with no room to spare.
 	 */
 	.hat-label {
 		position: absolute;
-		bottom: calc(var(--battle-panel) + 72px);
+		bottom: calc(var(--battle-panel) + 92px);
 		right: calc(308px + var(--safe-right));
 		width: max-content;
 		max-width: 220px;
@@ -706,7 +706,7 @@
 	/*
 	 * A low window: that ground is where the wild animal stands, so the label is
 	 * at the top, between the animal's status box and the quest's banner (up to
-	 * 396 px wide, its glow 26 px more).
+	 * 424 px wide, its glow 26 px more).
 	 */
 	@media (max-height: 680px) and (min-width: 1000px) {
 		.hat-label {

@@ -399,8 +399,8 @@ it.each([
 		touch.on = size.touch;
 		scene.resize(size.width, size.height);
 		// `.hat-label`: 220 px wide and two lines (60 px) tall; in a low window at the top, right
-		// of the wild animal's status box, else left of the player's, 72 px over the panel.
-		const foot = size.height - battlePanelHeight(size.height) - 72;
+		// of the wild animal's status box, else left of the player's, 92 px over the panel.
+		const foot = size.height - battlePanelHeight(size.height) - 92;
 		const label =
 			size.height <= 680
 				? { left: 308, top: 16 }
