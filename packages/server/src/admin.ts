@@ -263,6 +263,9 @@ export async function listIdeas(days?: string): Promise<string[]> {
 	return lines;
 }
 
+/** How the changes of accounts deleted since are named, all together: no name has a colon. */
+const DELETED = 'account:deleted';
+
 /** A land and a world as typed, checked: either may be left out. */
 function placeOf(land?: string, world?: string): { land?: string; world?: number } {
 	if (land !== undefined && !isLandId(land)) {
@@ -283,15 +286,16 @@ export async function listChanges(land?: string, world?: string): Promise<string
 	if (makers.length === 0) return ['Nobody has changed anything there.'];
 	return makers.map(
 		(m) =>
-			`${m.land} ${m.world} · ${m.name ?? (m.guest ? `guest:${m.guest}` : '(deleted account)')} · ` +
+			`${m.land} ${m.world} · ${m.name ?? (m.guest ? `guest:${m.guest}` : DELETED)} · ` +
 			`${plural(m.made, 'tile')}${m.undone > 0 ? `, ${m.undone} undone` : ''} · ` +
 			`${minute(m.first)} to ${minute(m.last)} UTC`
 	);
 }
 
 /**
- * Put back what one player changed (an account's name, or `guest:<hash>` as
- * `listChanges` prints it), everywhere or in one land or world, all of it or
+ * Put back what one player changed (an account's name, or `guest:<hash>` or
+ * `account:deleted` as `listChanges` prints it; what an account's kid cleared
+ * as a guest, before it, is that guest's), everywhere or in one land or world, all of it or
  * since a time. Without `confirmed` it only says how much. Pages there see it
  * within a few minutes, when they next ask; the player's own page keeps what
  * its save holds.
@@ -305,7 +309,7 @@ export async function undoChanges(
 	if (since === null) throw new AdminError('--since takes 90m, 24h, 7d, a date or a time.');
 	const guest = /^guest:([\w-]{16})$/.exec(who)?.[1] ?? null;
 	const by: ChangesBy = {
-		accountId: guest === null ? (await accountCalled(who)).id : null,
+		accountId: guest === null && who !== DELETED ? (await accountCalled(who)).id : null,
 		guest,
 		since,
 		...placeOf(options.land, options.world)

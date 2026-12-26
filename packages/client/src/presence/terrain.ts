@@ -39,14 +39,20 @@ export const NEAR = 3;
 export const STALE_MS = 120_000;
 /** An answer that takes longer is not coming (a database that is away): asked or told again. */
 export const ANSWER_MS = 10_000;
-/** A clearing told within this long of being made is `fresh`. */
-const FRESH_MS = 10_000;
 /** The most characters of tiles in one `clear`: with the rest of it, under `MAX_MESSAGE_BYTES`. */
 const MAX_CELLS_LENGTH = 3_500;
 
 interface Place {
 	land: LandId;
 	world: number;
+}
+
+/** What the kid cleared in one place and the server has not confirmed. */
+interface Untold {
+	/** Cleared since the page started: told as `fresh`, however long it takes to get through. */
+	made: WorldEdits;
+	/** Out of the save the game started from. */
+	saved: WorldEdits;
 }
 
 export interface TerrainDeps {
@@ -68,11 +74,16 @@ export class TerrainSync {
 	private known = new Map<string, number>();
 	private asked: { area: ChunkArea; left: Set<string>; at: number } | null = null;
 	/** What the kid cleared that the server has not confirmed, by place. */
-	private untold = new Map<string, { place: Place; edits: WorldEdits }>();
-	/** Clearings made a moment ago, in this place. */
-	private fresh: { pos: GridPos; at: number }[] = [];
-	private telling: { n: number; key: string; edits: WorldEdits; at: number } | null = null;
-	private tellAgainAt = 0;
+	private untold = new Map<string, { place: Place } & Untold>();
+	private telling: {
+		n: number;
+		key: string;
+		which: keyof Untold;
+		edits: WorldEdits;
+		at: number;
+	} | null = null;
+	/** When each may be told again, after the server said to wait. */
+	private tellAgainAt = { made: 0, saved: 0 };
 	private n = 0;
 
 	constructor(private readonly deps: TerrainDeps) {}
@@ -81,14 +92,13 @@ export class TerrainSync {
 	begin(place: Place, own: readonly PlaceEdits[]): void {
 		this.untold.clear();
 		this.telling = null;
-		for (const p of own) this.owe(p, WorldEdits.decode(p.edits));
+		for (const p of own) this.owe(p, 'saved', WorldEdits.decode(p.edits));
 		this.moveTo(place);
 	}
 
 	/** Another land or world: nothing of it is known. */
 	moveTo(place: Place): void {
 		this.place = place;
-		this.fresh = [];
 		this.forget();
 	}
 
@@ -96,14 +106,13 @@ export class TerrainSync {
 	connected(): void {
 		this.forget();
 		this.telling = null;
-		this.tellAgainAt = 0;
+		this.tellAgainAt = { made: 0, saved: 0 };
 	}
 
 	/** The kid cleared `pos`; the chunks `regrown` were let go of, so they are asked for again. */
 	cleared(pos: GridPos, regrown: readonly ChunkRef[]): void {
 		if (!this.place) return;
-		this.owe(this.place, WorldEdits.none.with(pos));
-		this.fresh.push({ pos, at: this.deps.now() });
+		this.owe(this.place, 'made', WorldEdits.none.with(pos));
 		for (const c of regrown) this.known.delete(chunkKey(c));
 	}
 
@@ -119,13 +128,13 @@ export class TerrainSync {
 				if (told?.n !== m.n) return;
 				this.telling = null;
 				if (m.wait !== undefined) {
-					this.tellAgainAt = this.deps.now() + m.wait;
+					this.tellAgainAt[told.which] = this.deps.now() + m.wait;
 					return;
 				}
 				const owed = this.untold.get(told.key);
 				if (!owed) return;
-				owed.edits = owed.edits.minus(told.edits);
-				if (owed.edits.size === 0) this.untold.delete(told.key);
+				owed[told.which] = owed[told.which].minus(told.edits);
+				if (owed.made.size + owed.saved.size === 0) this.untold.delete(told.key);
 				return;
 			}
 			case 'marks': {
@@ -171,40 +180,41 @@ export class TerrainSync {
 	}
 
 	/** To be told to the server, what the wire can carry of it. */
-	private owe(place: Place, edits: WorldEdits): void {
+	private owe(place: Place, which: keyof Untold, edits: WorldEdits): void {
 		const told = edits.filter((cx, cy) => onWire({ cx, cy }));
 		if (told.size === 0) return;
 		const key = placeKey(place);
-		const owed = this.untold.get(key)?.edits ?? WorldEdits.none;
-		this.untold.set(key, {
+		const owed = this.untold.get(key) ?? {
 			place: { land: place.land, world: place.world },
-			edits: owed.union(told)
-		});
+			made: WorldEdits.none,
+			saved: WorldEdits.none
+		};
+		owed[which] = owed[which].union(told);
+		this.untold.set(key, owed);
 	}
 
 	private tell(now: number): void {
 		if (this.telling && now - this.telling.at > ANSWER_MS) this.telling = null;
-		if (this.telling || this.untold.size === 0 || now < this.tellAgainAt || !this.place) return;
+		if (this.telling || this.untold.size === 0 || !this.place) return;
+		// What the kid just did goes first, whatever a big old save waits for: a friend beside
+		// them is watching. And the place they are in before the others.
 		const here = this.untold.get(placeKey(this.place));
-		this.fresh = this.fresh.filter((f) => now - f.at < FRESH_MS);
-		// What just happened goes first: the friend beside the kid is watching.
-		let edits = WorldEdits.none;
-		if (here) {
-			for (const f of this.fresh) if (here.edits.has(f.pos.x, f.pos.y)) edits = edits.with(f.pos);
+		const places = here ? [here, ...this.untold.values()] : [...this.untold.values()];
+		for (const which of ['made', 'saved'] as const) {
+			const from = places.find((p) => p[which].size > 0);
+			if (!from || now < this.tellAgainAt[which]) continue;
+			const edits = firstOf(from[which]);
+			const n = ++this.n;
+			const sent = this.deps.send({
+				t: 'clear',
+				n,
+				...from.place,
+				cells: [...edits.encode()],
+				...(which === 'made' ? { fresh: true as const } : {})
+			});
+			if (sent) this.telling = { n, key: placeKey(from.place), which, edits, at: now };
+			return;
 		}
-		const isFresh = edits.size > 0;
-		const from = isFresh ? here! : (here ?? [...this.untold.values()][0]!);
-		if (!isFresh) edits = from.edits;
-		const batch = firstOf(edits);
-		const n = ++this.n;
-		const sent = this.deps.send({
-			t: 'clear',
-			n,
-			...from.place,
-			cells: [...batch.encode()],
-			...(isFresh ? { fresh: true as const } : {})
-		});
-		if (sent) this.telling = { n, key: placeKey(from.place), edits: batch, at: now };
 	}
 
 	/** The smallest area holding every chunk round `at` that is not known, or not known lately. */

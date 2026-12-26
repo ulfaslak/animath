@@ -60,29 +60,39 @@ export async function changesIn(place: Place, area: ChunkArea): Promise<Marks> {
 		    and undone_at is null`,
 		[place.land, place.world, area.cx, area.cx + area.w - 1, area.cy, area.cy + area.h - 1]
 	);
+	// One list per kind, added to in place: a busy area has thousands of rows, and this runs on
+	// the thread that serves everyone.
 	const byKind = new Map<MarkKind, string[]>();
-	for (const row of rows) byKind.set(row.kind, [...(byKind.get(row.kind) ?? []), entry(row)]);
+	for (const row of rows) {
+		const cells = byKind.get(row.kind);
+		if (cells) cells.push(entry(row));
+		else byKind.set(row.kind, [entry(row)]);
+	}
 	return Object.fromEntries(
 		[...byKind].map(([kind, cells]) => [kind, [...WorldEdits.decode(cells).encode()]])
 	);
 }
 
 /**
- * Those of `tiles` the store has a row for already. With `standing`, an
- * undone one does not count: whoever changes it now changes it anew.
+ * Those of `tiles` that `makeChanges`, called alike, would leave as they are:
+ * the ones standing changed, and `maker`'s own undone ones unless `anew`.
  */
 export async function alreadyMade(
 	place: Place,
 	kind: MarkKind,
 	tiles: WorldEdits,
-	standing: boolean
+	maker: Maker,
+	anew: boolean
 ): Promise<WorldEdits> {
+	const { accountId, guest } = makerColumns(maker);
 	const { rows } = await pool.query<Row>(
 		`select c.cx, c.cy, c.tile from world_changes c
 		   join unnest($4::int[], $5::int[], $6::smallint[]) as t(cx, cy, tile)
 		     on c.cx = t.cx and c.cy = t.cy and c.tile = t.tile
-		  where c.land = $1 and c.world = $2 and c.kind = $3 and (not $7 or c.undone_at is null)`,
-		[place.land, place.world, kind, ...columns(tiles), standing]
+		  where c.land = $1 and c.world = $2 and c.kind = $3
+		    and (c.undone_at is null or (not $7 and c.account_id is not distinct from $8::uuid
+		         and c.guest is not distinct from $9::text))`,
+		[place.land, place.world, kind, ...columns(tiles), anew, accountId, guest]
 	);
 	return WorldEdits.decode(rows.map(entry));
 }
@@ -90,8 +100,9 @@ export async function alreadyMade(
 /**
  * Make the changes, and answer the ones this call made: a tile two players
  * change at the same moment is in one answer only, on whichever copies of the
- * server. An undone tile stays undone, unless `anew`: somebody did it again,
- * rather than telling an old save.
+ * server. An undone tile stays undone when the one it was undone for tells an
+ * old save again. `anew` (they did it again), or anyone else, who changed it
+ * too and was only not the first to say so, changes it back.
  */
 export async function makeChanges(
 	place: Place,
@@ -110,14 +121,18 @@ export async function makeChanges(
 		 on conflict on constraint world_changes_pkey do update
 		   set undone_at = null, created_at = now(),
 		       account_id = excluded.account_id, guest = excluded.guest
-		   where c.undone_at is not null and $9
+		   where c.undone_at is not null and ($9 or c.account_id is distinct from excluded.account_id
+		         or c.guest is distinct from excluded.guest)
 		 returning cx, cy, tile`,
 		[place.land, place.world, kind, accountId, guest, ...columns(tiles), anew]
 	);
 	return WorldEdits.decode(rows.map(entry));
 }
 
-/** Which changes an operator means: one maker's (as `makerColumns` keeps them), in one place or all, since a time. */
+/**
+ * Which changes an operator means: one maker's (as `makerColumns` keeps them;
+ * neither: the accounts deleted since), in one place or all, since a time.
+ */
 export interface ChangesBy {
 	accountId: string | null;
 	guest: string | null;
@@ -126,7 +141,9 @@ export interface ChangesBy {
 	since?: Date;
 }
 
-const BY = `(account_id = $1::uuid or guest = $2) and undone_at is null
+const BY = `(account_id = $1::uuid or guest = $2
+	  or (num_nonnulls($1::uuid, $2::text) = 0 and num_nonnulls(account_id, guest) = 0))
+	and undone_at is null
 	and ($3::text is null or land = $3) and ($4::int is null or world = $4)
 	and ($5::timestamptz is null or created_at >= $5)`;
 
