@@ -604,11 +604,12 @@ describe('the wire protocol', () => {
 		// its sea and fishing-hole animals: 12; the plane's `busy`, #191 step 7, which added
 		// neither: 13; doubling and halving, Nordland's `double`: 14; the Arctic's units: 15;
 		// Nordland's number line: 16; the Arctic's ice blocks: 17; skins, which added
-		// neither, so every page open on an older build reloads into the calendar's skin doors: 18.
+		// neither, so every page open on an older build reloads into the calendar's skin doors: 18;
+		// the shared landscape's messages, which added neither: 19; a wild animal's hat, neither too: 20.
 		expect(
 			{ version: PROTOCOL_VERSION, species: ANIMALS.length, kinds: ALL_PUZZLE_KINDS.length },
 			'a new species or puzzle kind bumps PROTOCOL_VERSION'
-		).toEqual({ version: 19, species: 100, kinds: 18 });
+		).toEqual({ version: 20, species: 100, kinds: 18 });
 	});
 
 	it('bounds worlds, coordinates, names and rosters', () => {

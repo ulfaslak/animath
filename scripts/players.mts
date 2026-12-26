@@ -37,6 +37,8 @@
  *   hat=crown       the hat the `wild` animal wears, for whoever catches it
  *   freed=50      how many of Nordland's species they have set free (its first ones, in the
  *                 registry's order; 0 by default)
+ *   cleared=300   how many trees, rocks and ice blocks they have cleared, the nearest to where
+ *                 they stand (0 by default): a save from before the landscape was shared
  *   touch         a touch tablet (the touch controls on)
  *   safe=0:59:21:59  a safe area, as `scripts/screenshot.mjs --safe-area` gives one (top,
  *                 right, bottom, left: an iPhone held sideways here), tinted red in the frames
@@ -112,6 +114,9 @@
 import {
 	ANIMALS,
 	EMPTY_BOOK,
+	WorldEdits,
+	canEverClear,
+	type GridPos,
 	canFightIn,
 	isHat,
 	LAND_IDS,
@@ -182,6 +187,7 @@ interface Player {
 	solved: number;
 	caught: number | string[];
 	freed: number;
+	cleared: number;
 	touch: boolean;
 	calm: boolean;
 	lang: string | null;
@@ -244,6 +250,7 @@ function parsePlayer(spec: string): Player {
 		solved: 0,
 		caught: 0,
 		freed: 0,
+		cleared: 0,
 		touch: false,
 		calm: false,
 		lang: null,
@@ -323,6 +330,12 @@ function parsePlayer(spec: string): Player {
 				p[key] = n;
 				break;
 			}
+			case 'cleared': {
+				const n = Number(value);
+				if (!Number.isInteger(n) || n < 0 || n > 5000) fail(`${label}: cleared is 0 to 5000`);
+				p.cleared = n;
+				break;
+			}
 			case 'tokens':
 			case 'solved': {
 				const n = Number(value);
@@ -382,6 +395,20 @@ function parsePlayer(spec: string): Player {
 }
 
 /** The save the player's browser starts with, as the game writes one: in their world, their home. */
+/** The `count` clearable tiles nearest `at`, ring by ring, as a save keeps them. */
+function clearedNear(seed: number, at: GridPos, count: number): string[] {
+	let edits = WorldEdits.none;
+	for (let r = 1; edits.size < count && r < 1000; r++) {
+		for (let y = at.y - r; y <= at.y + r; y++) {
+			const edge = Math.abs(y - at.y) === r;
+			for (let x = at.x - r; x <= at.x + r; x += edge ? 1 : 2 * r) {
+				if (edits.size < count && canEverClear(seed, { x, y })) edits = edits.with({ x, y });
+			}
+		}
+	}
+	return [...edits.encode()];
+}
+
 function saveOf(p: Player): string {
 	const base = newGame(p.world, { ...defaultStarter(p.land), id: randomUUID() }, p.name);
 	// In a land past the first, the game is there, Nordland left with its starter.
@@ -416,6 +443,7 @@ function saveOf(p: Player): string {
 		{
 			...game,
 			pos: p.at ?? game.pos,
+			edits: clearedNear(landSeed(p.land, p.world), p.at ?? game.pos, p.cleared),
 			steps: p.steps,
 			facing: p.facing,
 			party,

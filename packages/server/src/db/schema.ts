@@ -5,6 +5,9 @@ import {
 	index,
 	jsonb,
 	pgTable,
+	primaryKey,
+	smallint,
+	integer,
 	text,
 	timestamp,
 	uuid
@@ -177,5 +180,29 @@ export const ideas = pgTable(
 	(t) => [
 		index('ideas_created_at_idx').on(t.createdAt),
 		index('ideas_account_id_idx').on(t.accountId)
+	]
+);
+
+/**
+ * What the players of a land of a world changed in it (`world-changes.ts`):
+ * one row a tile and kind (`MARK_KINDS`), at `tile` (`y * 16 + x`) of chunk
+ * (`cx`, `cy`). The key says each is made once, whoever is first, on any copy
+ * of the server. Nothing says who changed it or when.
+ */
+export const worldChanges = pgTable(
+	'world_changes',
+	{
+		land: text('land').notNull(),
+		world: integer('world').notNull(),
+		cx: integer('cx').notNull(),
+		cy: integer('cy').notNull(),
+		kind: text('kind').notNull(),
+		tile: smallint('tile').notNull()
+	},
+	(t) => [
+		primaryKey({
+			name: 'world_changes_pkey',
+			columns: [t.land, t.world, t.cx, t.cy, t.kind, t.tile]
+		})
 	]
 );
