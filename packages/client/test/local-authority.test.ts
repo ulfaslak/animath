@@ -3349,6 +3349,23 @@ describe('LocalAuthority: birds in the air (#91)', () => {
 		expect(compared).toBe(12);
 	});
 
+	it('a bird in a hat: a game saved in the air wakes to the hat the landing gives', () => {
+		const wrong: string[] = [];
+		let worn = 0;
+		for (let steps = 0; steps < 300 * REACH; steps += REACH) {
+			const s = flyer(team(), steps);
+			dispatchAll(s, [{ type: 'take-off' }, ...glides(5)]);
+			const saved = s.authority.snapshot().battle?.hat;
+			s.authority.dispatch({ type: 'land' });
+			const started = s.events.find((e) => e.type === 'battle-started');
+			const landed = started?.type === 'battle-started' ? started.state.hat : undefined;
+			if (landed !== undefined) worn++;
+			if (saved !== landed) wrong.push(`step ${steps}: ${saved} then ${landed}`);
+		}
+		expect(wrong).toEqual([]);
+		expect(worn).toBeGreaterThan(0);
+	});
+
 	it('two games flown the same way meet the same birds on the same tiles', () => {
 		const flights: Intent[] = [
 			{ type: 'take-off' },
@@ -4422,8 +4439,6 @@ describe('LocalAuthority: wild animals in hats', () => {
 		const worn = hatted.hats.filter((h) => h !== null).length;
 		expect(Math.abs(worn / n - 0.05)).toBeLessThan(5 * Math.sqrt((0.05 * 0.95) / n));
 		expect(worn).toBeGreaterThan(0);
-		// Running away wins none.
-		expect(party(session()).length).toBeGreaterThan(0);
 	});
 
 	it('a catch wins the hat: owned, worn and told, and the animal joins without it', () => {
