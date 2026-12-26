@@ -34,6 +34,7 @@
  *   wild=brown-rat:1  the game opens in a battle against this wild animal, at this HP (full
  *                 when left out), its lead the party's first; on the water for an animal that
  *                 only swims (wild=walrus with party=narwhal and boat)
+ *   hat=crown       the hat the `wild` animal wears, for whoever catches it
  *   freed=50      how many of Nordland's species they have set free (its first ones, in the
  *                 registry's order; 0 by default)
  *   touch         a touch tablet (the touch controls on)
@@ -112,6 +113,7 @@ import {
 	ANIMALS,
 	EMPTY_BOOK,
 	canFightIn,
+	isHat,
 	LAND_IDS,
 	defaultStarter,
 	getLand,
@@ -189,6 +191,8 @@ interface Player {
 	title: boolean;
 	steps: number;
 	wild: { speciesId: string; hp?: number } | null;
+	/** The hat the `wild` animal wears, a skin id. */
+	hat: string | null;
 	context?: BrowserContext;
 	page?: Page;
 	errors: string[];
@@ -249,6 +253,7 @@ function parsePlayer(spec: string): Player {
 		title: false,
 		steps: 0,
 		wild: null,
+		hat: null,
 		errors: [],
 		socketFailures: 0,
 		net: { offline: false, delayed: false, sockets: [] }
@@ -346,6 +351,10 @@ function parsePlayer(spec: string): Player {
 				p.size = { width: width!, height: height! };
 				break;
 			}
+			case 'hat':
+				if (!isHat(value)) fail(`${label}: no hat ${value}`);
+				p.hat = value;
+				break;
 			case 'wild': {
 				const [speciesId = '', hp] = value.split(':');
 				if (!ANIMALS.some((a) => a.id === speciesId)) fail(`${label}: no animal ${speciesId}`);
@@ -432,7 +441,7 @@ function saveOf(p: Player): string {
 								speciesId: p.wild.speciesId,
 								hp: p.wild.hp ?? getAnimal(p.wild.speciesId).maxHp
 							},
-							{ realm: canFightIn(p.wild.speciesId, 'land') ? 'land' : 'water' }
+							{ realm: canFightIn(p.wild.speciesId, 'land') ? 'land' : 'water', hat: p.hat }
 						)
 					}
 				: {})
