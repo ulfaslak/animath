@@ -354,6 +354,25 @@ The human's words: "let the player go to the druid, then select some "reveal ani
 - **The book keeps it**: an animal told about stays told, for good (§4 "The animal book"). Told is not met: the book's count of kinds seen is as it was. **The one told last, until it is caught, comes out far more often**: it counts 12 times among the animals of its size (§4 "Wild encounters").
 - It costs no tokens. Its puzzle counts in the puzzles solved and the puzzle record as any druid's puzzle does (§4 "Puzzles").
 
+### The druid's quests
+
+The druid shows the kid one skin and what wins it: so many right answers of one kind of puzzle ("Solve 10 sharing puzzles, and you win this: Wizard hat"). It nudges a kid towards the kinds of puzzle they have been leaving out. He never says so: it is an offer, never a remark on what the kid does not do.
+
+- **One quest at a time, at most one new one a day** by the kid's own calendar. The kid says yes at the druid's; "Not now" changes nothing, and the same quest waits all day, at every tent. Once taken it never runs out, and a wrong answer takes nothing away.
+- **The kind** (`questTopic`), a topic as My puzzles counts them (§4 "Puzzles"), is the one the kid has **tried least**, right or wrong, among those that pass all of these:
+  - an animal on the team, in the land they are in, asks it in a battle on land;
+  - on its easiest level it is at most one step harder than what the kid manages: the hardest step, of any kind, answered at least 5 times with 60 % right; step 2 for a kid with none;
+  - the best attack for it asks it at least 3 times in 10;
+  - it is not one the kid finds hard: 10 tries or more with under 40 % right is hard, not left out, and is left alone;
+  - it is not the last quest's kind.
+
+  Kinds tried as little are drawn by the day's dice. When a rule leaves nothing it gives way, last the difficulty: then it is the easiest kind the team asks. A new kid gets one of their starter's own first kinds.
+- **The skin** is drawn first, by the ordinary odds (§4 "Skins"), from the game and the day, so no visit rerolls it and two kids are offered different ones. **A rarer skin takes more right answers**: common 6, rare 8, epic 10, legendary 15.
+- **Every right answer of the kind counts**, wherever it is given: in a wild battle, at the druid's, in a friendly match, as the puzzle record counts them.
+- **Where to find them** is on the druid's card, offered or under way: an animal of the team, its attack and the level ("Fox has them: pick Nip on easy!"). When the animal has left the team, one to catch, or the land one lives in.
+- **Won**, the skin is the kid's and on at once (§4 "Skins"). **When the kid wins that very skin somewhere else first**, the quest is for another one as rare (any, when none is left), and the answers given stay. With every skin won there are no quests.
+- **How long it takes**, at 25 s a turn, from simulated kids: about 3 to 11 minutes of battles for a common skin, 6 to 18 for an epic, 8 to 27 for a legendary.
+
 ### The Christmas calendar
 
 The human's words: "lets make a christmas fesrhre where eaxh day players can visit the druid to solve  puzzle and reveal a cool fact about one animal. if they dont have the ankmal the fact is about it counts as an observation. puzzles can be done retroactively"
@@ -655,6 +674,7 @@ What is built and observable today, one line a feature: the rules are in §4, th
 - Party HUD: the active animal alone, with the rest of the party folded behind it; Tab, a tap on it or "See all your animals" unfolds one card per kind in battle order ([[UI_SPEC]] § Explore mode, "Party HUD"). A card of one animal shows its name and HP; a card of several is a stack ("Rabbit ×4") with how many are ready, tired soon and tired, which opens to list its animals, any of which can go first; a tired card is greyed, the lead's tagged "active", and a card is dragged to put the kinds in another order.
 - A new badge (§4 "Badges"; [[UI_SPEC]] § Explore mode, "A new badge"): its gold medal and name over the world ("New badge! Atom") with a little sparkle of sound, for a few seconds, once the kid is back in the world; several wait their turn.
 - My badges (the pause menu, [[UI_SPEC]] § Pause menu; §4 "Badges"): every badge, family by family, earned ones in gold with their picture, name and line, the rest grey with a question mark and no name; each with what it asks and how far the kid has come ("37 / 50").
+- The quest banner (§4 "The druid's quests"; [[UI_SPEC]] § Explore mode, "The quest banner"): the skin to win, its kind of puzzle and "3 / 10" at the top of the screen, in the world and in battle. A right answer that counts lights it up and makes it dance.
 - Skins (the pause menu, [[UI_SPEC]] § Pause menu; §4 "Skins"): the skins won, slot by slot, each on a disc in its rarity's colour; put one on or take it off. The trainer wears them in the world, on the title's world and to the other players.
 - My puzzles (the pause menu, [[UI_SPEC]] § Pause menu; §4 "Puzzles"): a bar for every topic, most solved first, with how many were solved ("212 solved"), never how many were tried. It says nothing about the topic bonus.
 - The top right corner ([[UI_SPEC]] § Explore mode): the tokens ("23 tokens"), the puzzles solved ("312 puzzles"; §4 "Puzzles"), the badges earned ("9 badges", a tap opens My badges; §4 "Badges"), the tools the kid owns, and the world the kid is in ("World 42"), the number to tell a friend.
