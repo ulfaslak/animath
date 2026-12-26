@@ -66,8 +66,11 @@ const FITS: Readonly<Record<string, Fit>> = {
 const MADE_FOR = 0.25;
 /** Where the trainer's head ends and its hat begins. */
 const TRAINER_TOP = 0.71;
-/** How far a hat is pulled down over a round head, in head widths: a flat one holds it on top. */
-const PULLED_DOWN = 0.12;
+/**
+ * How far a hat is pulled down over the head, in head widths: a round head
+ * goes up into it, a flat one holds it on top, a hair down so no light shows under it.
+ */
+const PULLED_DOWN = { round: 0.12, flat: 0.02 };
 /**
  * The hats that close round the trainer's whole head sit on top of an
  * animal's instead, or they would hide its face: how much higher, on the
@@ -103,7 +106,7 @@ export function hatFor(rig: THREE.Object3D, speciesId: string, hat: string): THR
 	group.rotation.x = -(fit.tilt ?? 0);
 	group.position.set(
 		(box.min.x + box.max.x) / 2,
-		box.max.y + width * ((fit.up ?? 0) - (round ? PULLED_DOWN : 0)),
+		box.max.y + width * ((fit.up ?? 0) - PULLED_DOWN[round ? 'round' : 'flat']),
 		(box.min.z + box.max.z) / 2 + width * (fit.forward ?? 0)
 	);
 	return group;

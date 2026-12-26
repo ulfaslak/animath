@@ -92,8 +92,8 @@ const LATER = {
 	kind: 'later-kind'
 };
 
-/** The five fields every v8 save has (and every v2 to v7 save had, version aside). */
-const v8 = {
+/** The five fields every v9 save has (and every v2 to v7 save had, version aside). */
+const v9 = {
 	version: 9,
 	home: WORLD,
 	world: WORLD,
@@ -102,7 +102,7 @@ const v8 = {
 };
 
 /** A document ready to write. */
-const written = { ...v8, facing: 'left', steps: 12, visits: 2, lineage: 'game-a', seq: 3 };
+const written = { ...v9, facing: 'left', steps: 12, visits: 2, lineage: 'game-a', seq: 3 };
 
 /** A save from before numbered worlds: the four fields every v1 save has had. */
 const v1 = {
@@ -141,8 +141,8 @@ function depthOf(v: unknown): number {
 }
 
 describe('validateSave', () => {
-	it('accepts a v8 save with only the fields it needs, and one the client writes', () => {
-		expect(validateSave(v8)).toEqual({ ok: true, value: v8 });
+	it('accepts a v9 save with only the fields it needs, and one the client writes', () => {
+		expect(validateSave(v9)).toEqual({ ok: true, value: v9 });
 		expect(validateSave(written)).toEqual({ ok: true, value: written });
 	});
 
@@ -157,59 +157,59 @@ describe('validateSave', () => {
 		expect(error('a string')).toMatch(/object/);
 		expect(error(null)).toMatch(/object/);
 		// A v1 document is read through the upgrade (`readSave`), never as it is.
-		expect(error({ ...v8, version: 1 })).toMatch(/version/);
-		expect(error({ ...v8, version: 2 })).toMatch(/version/);
-		expect(error({ ...v8, version: 3 })).toMatch(/version/);
-		expect(error({ ...v8, version: 4 })).toMatch(/version/);
-		expect(error({ ...v8, version: 5 })).toMatch(/version/);
-		expect(error({ ...v8, version: 6 })).toMatch(/version/);
-		expect(error({ ...v8, version: 7 })).toMatch(/version/);
-		expect(error({ ...v8, version: 9 })).toMatch(/version/);
-		expect(error({ ...v8, version: '3' })).toMatch(/version/);
+		expect(error({ ...v9, version: 1 })).toMatch(/version/);
+		expect(error({ ...v9, version: 2 })).toMatch(/version/);
+		expect(error({ ...v9, version: 3 })).toMatch(/version/);
+		expect(error({ ...v9, version: 4 })).toMatch(/version/);
+		expect(error({ ...v9, version: 5 })).toMatch(/version/);
+		expect(error({ ...v9, version: 6 })).toMatch(/version/);
+		expect(error({ ...v9, version: 7 })).toMatch(/version/);
+		expect(error({ ...v9, version: 10 })).toMatch(/version/);
+		expect(error({ ...v9, version: '3' })).toMatch(/version/);
 	});
 
 	it('refuses a missing or wrong world or home, and a bad position', () => {
 		for (const key of ['home', 'world'] as const) {
-			const { [key]: _gone, ...without } = v8;
+			const { [key]: _gone, ...without } = v9;
 			expect(error(without), key).toMatch(new RegExp(key));
 			for (const bad of [0, 10_000, -1, 1.5, '7', null]) {
-				expect(error({ ...v8, [key]: bad }), `${key} ${String(bad)}`).toMatch(new RegExp(key));
+				expect(error({ ...v9, [key]: bad }), `${key} ${String(bad)}`).toMatch(new RegExp(key));
 			}
 		}
-		expect(error({ ...v8, world: 1, home: 9999 })).toBe('');
-		expect(error({ ...v8, pos: { x: '1', y: 2 } })).toMatch(/pos/);
-		expect(error({ ...v8, pos: [1, 2] })).toMatch(/pos/);
-		expect(error({ ...v8, pos: { x: 1 } })).toMatch(/pos/);
+		expect(error({ ...v9, world: 1, home: 9999 })).toBe('');
+		expect(error({ ...v9, pos: { x: '1', y: 2 } })).toMatch(/pos/);
+		expect(error({ ...v9, pos: [1, 2] })).toMatch(/pos/);
+		expect(error({ ...v9, pos: { x: 1 } })).toMatch(/pos/);
 	});
 
 	it('takes a name as text of a sane length, and never needs one', () => {
-		expect(error({ ...v8, name: 'Nini' })).toBe('');
+		expect(error({ ...v9, name: 'Nini' })).toBe('');
 		// Whether it is a name is `checkName`'s to say, on load: a save is never unreadable over one.
-		expect(error({ ...v8, name: 'x'.repeat(MAX_SAVED_NAME_LENGTH) })).toBe('');
+		expect(error({ ...v9, name: 'x'.repeat(MAX_SAVED_NAME_LENGTH) })).toBe('');
 		for (const name of ['', 'x'.repeat(MAX_SAVED_NAME_LENGTH + 1), 7, null, ['Nini']]) {
-			expect(error({ ...v8, name }), JSON.stringify(name)).toMatch(/name/);
+			expect(error({ ...v9, name }), JSON.stringify(name)).toMatch(/name/);
 		}
 	});
 
 	it('takes a party of any size, with no cap, and refuses one that is not a list', () => {
 		const many = Array.from({ length: 1000 }, (_, i) => animal(i));
-		expect(error({ ...v8, party: many })).toBe('');
-		expect(error({ ...v8, party: [] })).toBe('');
-		expect(error({ ...v8, party: { a: 1 } })).toMatch(/party/);
+		expect(error({ ...v9, party: many })).toBe('');
+		expect(error({ ...v9, party: [] })).toBe('');
+		expect(error({ ...v9, party: { a: 1 } })).toMatch(/party/);
 	});
 
 	it('refuses an animal with an unknown species, bad hp, a bad id or nickname, or a repeated id', () => {
-		expect(error({ ...v8, party: [animal(1, { speciesId: 'dragon' })] })).toMatch(/species/);
-		expect(error({ ...v8, party: [animal(1, { hp: -1 })] })).toMatch(/hp/);
-		expect(error({ ...v8, party: [animal(1, { hp: 2.5 })] })).toMatch(/hp/);
-		expect(error({ ...v8, party: [animal(1, { hp: '10' })] })).toMatch(/hp/);
-		expect(error({ ...v8, party: [animal(1, { id: '' })] })).toMatch(/id/);
-		expect(error({ ...v8, party: [animal(1, { id: 'x'.repeat(65) })] })).toMatch(/id/);
-		expect(error({ ...v8, party: [animal(1, { nickname: 7 })] })).toMatch(/nickname/);
-		expect(error({ ...v8, party: [animal(1, { nickname: null })] })).toMatch(/nickname/);
+		expect(error({ ...v9, party: [animal(1, { speciesId: 'dragon' })] })).toMatch(/species/);
+		expect(error({ ...v9, party: [animal(1, { hp: -1 })] })).toMatch(/hp/);
+		expect(error({ ...v9, party: [animal(1, { hp: 2.5 })] })).toMatch(/hp/);
+		expect(error({ ...v9, party: [animal(1, { hp: '10' })] })).toMatch(/hp/);
+		expect(error({ ...v9, party: [animal(1, { id: '' })] })).toMatch(/id/);
+		expect(error({ ...v9, party: [animal(1, { id: 'x'.repeat(65) })] })).toMatch(/id/);
+		expect(error({ ...v9, party: [animal(1, { nickname: 7 })] })).toMatch(/nickname/);
+		expect(error({ ...v9, party: [animal(1, { nickname: null })] })).toMatch(/nickname/);
 		const long = 'n'.repeat(MAX_SAVED_NICKNAME_LENGTH + 1);
-		expect(error({ ...v8, party: [animal(1, { nickname: long })] })).toMatch(/nickname/);
-		expect(error({ ...v8, party: [animal(1), animal(1)] })).toMatch(/id/);
+		expect(error({ ...v9, party: [animal(1, { nickname: long })] })).toMatch(/nickname/);
+		expect(error({ ...v9, party: [animal(1), animal(1)] })).toMatch(/id/);
 	});
 
 	it('checks the later fields when they are present', () => {
@@ -280,15 +280,15 @@ describe('validateSave', () => {
 	});
 
 	it('refuses what the server could not store as sent: NUL, lone surrogates, infinities', () => {
-		expect(error({ ...v8, party: [animal(1, { nickname: 'a\u0000b' })] })).toMatch(/nickname/);
-		expect(error({ ...v8, party: [animal(1, { id: 'a\ud800' })] })).toMatch(/id/);
-		expect(error({ ...v8, note: '\udc00' })).toMatch(/note/);
-		expect(error({ ...v8, ['a\u0000b']: 1 })).toMatch(/key/);
-		expect(error({ ...v8, big: Infinity })).toMatch(/big/);
-		expect(error({ ...v8, party: [animal(1, { x: -Infinity })] })).toMatch(/x/);
-		expect(error({ ...v8, name: 'Ni\u0000ni' })).toMatch(/name/);
+		expect(error({ ...v9, party: [animal(1, { nickname: 'a\u0000b' })] })).toMatch(/nickname/);
+		expect(error({ ...v9, party: [animal(1, { id: 'a\ud800' })] })).toMatch(/id/);
+		expect(error({ ...v9, note: '\udc00' })).toMatch(/note/);
+		expect(error({ ...v9, ['a\u0000b']: 1 })).toMatch(/key/);
+		expect(error({ ...v9, big: Infinity })).toMatch(/big/);
+		expect(error({ ...v9, party: [animal(1, { x: -Infinity })] })).toMatch(/x/);
+		expect(error({ ...v9, name: 'Ni\u0000ni' })).toMatch(/name/);
 		// A surrogate pair (an emoji) is fine.
-		expect(error({ ...v8, party: [animal(1, { nickname: 'Nut 🐿️' })] })).toBe('');
+		expect(error({ ...v9, party: [animal(1, { nickname: 'Nut 🐿️' })] })).toBe('');
 	});
 });
 
@@ -397,7 +397,7 @@ describe('validateSaveWrite', () => {
 		}
 		const zero = validateSaveWrite({ ...written, seq: 0 });
 		expect(zero.ok ? '' : zero.error).toMatch(/seq/);
-		expect(validateSaveWrite(v8).ok).toBe(false);
+		expect(validateSaveWrite(v9).ok).toBe(false);
 	});
 
 	it("takes an older build's backup, upgraded: a page still open from before an update keeps backing up", () => {
@@ -802,7 +802,7 @@ function randomV1(rng: Rng, seed: unknown): Record<string, unknown> {
 }
 
 /**
- * The v7 document a v8 one was upgraded from: the v7 → v8 upgrade's inverse,
+ * The v7 document a v9 one was upgraded from: the v7 → v8 upgrade's inverse,
  * a check that it drops nothing. What v8 has no place for comes back from
  * `v7` (an upgraded v7 save has no `skins` or `outfit` of its own).
  */
@@ -816,7 +816,7 @@ function downgradeToV7(v8doc: Record<string, unknown>): Record<string, unknown> 
 }
 
 /**
- * The v6 document a v8 one was upgraded from: the v6 → v7 upgrade's inverse
+ * The v6 document a v9 one was upgraded from: the v6 → v7 upgrade's inverse
  * after v8's, a check that it drops nothing. What v7 has no place for comes
  * back from `v6` (an upgraded v6 save has no `badges` or `tally` of its own).
  */
@@ -829,13 +829,13 @@ function downgradeToV6(v8doc: Record<string, unknown>): Record<string, unknown> 
 	return out;
 }
 
-/** The v5 document a v8 one was upgraded from: the v5 → v6 upgrade's inverse, only the number, after v8's. */
+/** The v5 document a v9 one was upgraded from: the v5 → v6 upgrade's inverse, only the number, after v8's. */
 function downgradeToV5(v7doc: Record<string, unknown>): Record<string, unknown> {
 	return { ...downgradeToV6(v7doc), version: 5 };
 }
 
 /**
- * The v4 document a v8 one was upgraded from: the v4 → v5 upgrade's inverse
+ * The v4 document a v9 one was upgraded from: the v4 → v5 upgrade's inverse
  * after v6's and v8's, a check that it drops nothing. What v5 has no place for comes
  * back from `v4` (an upgraded v4 save has no `puzzles` of its own).
  */
@@ -1144,7 +1144,7 @@ describe('newGame and restoreGame', () => {
 
 	it('a save with only the fields it needs gets facing down, no steps, tokens, items, puzzles solved, name, nothing cleared, no world left', () => {
 		const pos = findTile(SEED7, true);
-		const game = restoreGame({ ...v8, pos } as SaveV9, mint);
+		const game = restoreGame({ ...v9, pos } as SaveV9, mint);
 		expect(game).toMatchObject({
 			name: null,
 			home: WORLD,
@@ -1163,7 +1163,7 @@ describe('newGame and restoreGame', () => {
 			edits: [],
 			worlds: []
 		});
-		expect(game.party).toEqual(v8.party);
+		expect(game.party).toEqual(v9.party);
 	});
 
 	it('a save of a game restores exactly that game, its name, tokens, items, puzzles solved and worlds included', () => {
@@ -1223,7 +1223,7 @@ describe('newGame and restoreGame', () => {
 
 	it('an item listed twice is owned once, and the list is never shared with the save', () => {
 		const pos = findTile(SEED7, true);
-		const save = { ...v8, pos, tokens: 5, items: ['axe', 'boat', 'axe'] } as SaveV9;
+		const save = { ...v9, pos, tokens: 5, items: ['axe', 'boat', 'axe'] } as SaveV9;
 		const game = restoreGame(save, mint);
 		expect(game.items).toEqual(['axe', 'boat']);
 		game.items.push('pickaxe');
@@ -1232,12 +1232,12 @@ describe('newGame and restoreGame', () => {
 
 	it('never strands the player: a blocked tile becomes the spawn tile', () => {
 		const blocked = findTile(SEED7, false);
-		const game = restoreGame({ ...v8, pos: blocked } as SaveV9, mint);
+		const game = restoreGame({ ...v9, pos: blocked } as SaveV9, mint);
 		expect(game.pos).toEqual(spawnPoint(SEED7));
 	});
 
 	it('out on the water with the boat, the player is still in it; without the boat, back on the spawn tile', () => {
-		const worldOne = { ...v8, world: FIRST_WORLD };
+		const worldOne = { ...v9, world: FIRST_WORLD };
 		const shallow = waterNearSpawn('water');
 		const deep = waterNearSpawn('deepwater');
 		for (const pos of [shallow, deep]) {
@@ -1261,17 +1261,17 @@ describe('newGame and restoreGame', () => {
 
 	it('cuts an HP above the maximum, gives an empty party the starter, and keeps a tired party tired', () => {
 		const pos = findTile(SEED7, true);
-		const over = restoreGame({ ...v8, pos, party: [animal(1, { hp: 999 })] } as SaveV9, mint);
+		const over = restoreGame({ ...v9, pos, party: [animal(1, { hp: 999 })] } as SaveV9, mint);
 		expect(over.party[0]!.hp).toBe(getAnimal('squirrel').maxHp);
 
-		const empty = restoreGame({ ...v8, pos, party: [] } as SaveV9, mint);
+		const empty = restoreGame({ ...v9, pos, party: [] } as SaveV9, mint);
 		expect(empty.party).toEqual(newGame(WORLD, testStarter()).party);
 
 		// A doctor's tent is a walk away from beside the spawn: a reload is no heal.
 		expect(nearestTent(SEED7, pos)).not.toBeNull();
 		const tired = restoreGame(
 			{
-				...v8,
+				...v9,
 				pos,
 				party: [animal(1, { hp: 0 }), animal(2, { speciesId: 'bear', hp: 0 })]
 			} as SaveV9,
@@ -1303,7 +1303,7 @@ describe('newGame and restoreGame', () => {
 					if (round.every((k) => !isWalkable(k) && k !== 'tent')) walled = at;
 				}
 		expect(walled).not.toBeNull();
-		const walledIn = restoreGame({ ...v8, pos: walled!, party: tired } as SaveV9, mint);
+		const walledIn = restoreGame({ ...v9, pos: walled!, party: tired } as SaveV9, mint);
 		expect(walledIn.party.map((a) => a.hp)).toEqual([0, 0]);
 		expect(walledIn.pos).toEqual(walled);
 
@@ -1311,7 +1311,7 @@ describe('newGame and restoreGame', () => {
 		const deep = findKind(SEED7, 'deepwater');
 		const swimmers = [animal(1, { speciesId: 'otter', hp: 0 })];
 		const atSea = restoreGame(
-			{ ...v8, pos: deep, items: ['boat'], party: swimmers } as SaveV9,
+			{ ...v9, pos: deep, items: ['boat'], party: swimmers } as SaveV9,
 			mint
 		);
 		expect(atSea.pos).toEqual(deep);
@@ -1319,13 +1319,13 @@ describe('newGame and restoreGame', () => {
 		// A walker standing in the boat can battle on land: nobody needs the doctor, so nobody comes.
 		const walker = [...swimmers, animal(2, { speciesId: 'squirrel', hp: 3 })];
 		const inBoat = restoreGame(
-			{ ...v8, pos: deep, items: ['boat'], party: walker } as SaveV9,
+			{ ...v9, pos: deep, items: ['boat'], party: walker } as SaveV9,
 			mint
 		);
 		expect(inBoat.party.map((a) => a.hp)).toEqual([0, 3]);
 		// On land with only a sea animal standing: the grass is quiet, the tent a walk away.
 		const crab = [animal(1, { hp: 0 }), animal(2, { speciesId: 'crab', hp: 5 })];
-		const ashore = restoreGame({ ...v8, pos: spawn, party: crab } as SaveV9, mint);
+		const ashore = restoreGame({ ...v9, pos: spawn, party: crab } as SaveV9, mint);
 		expect(ashore.party.map((a) => a.hp)).toEqual([0, 5]);
 	});
 
@@ -1333,7 +1333,7 @@ describe('newGame and restoreGame', () => {
 		const pos = findTile(SEED7, true);
 		const sea = [animal(1, { speciesId: 'crab', hp: 0 }), animal(2, { speciesId: 'whale' })];
 		for (const items of [[], ['boat']]) {
-			const game = restoreGame({ ...v8, pos, items, party: sea } as SaveV9, mint);
+			const game = restoreGame({ ...v9, pos, items, party: sea } as SaveV9, mint);
 			expect(game.party.map((a) => a.speciesId)).toEqual(['crab', 'whale', STARTER_SPECIES]);
 			expect(game.party[leadIndex(game.party, 'land')]!.speciesId).toBe(STARTER_SPECIES);
 			// Somebody stood already: nobody is rested, the tired crab included.
@@ -1342,7 +1342,7 @@ describe('newGame and restoreGame', () => {
 		// Its id is new to the party, whatever the save called its animals.
 		const taken = [animal(1, { id: 'starter', speciesId: 'turtle' })];
 		const ids = restoreGame(
-			{ ...v8, pos, party: taken } as SaveV9,
+			{ ...v9, pos, party: taken } as SaveV9,
 			mints('starter', 'fresh')
 		).party.map((a) => a.id);
 		expect(ids).toEqual(['starter', 'fresh']);
@@ -1350,14 +1350,14 @@ describe('newGame and restoreGame', () => {
 		const deep = findKind(SEED7, 'deepwater');
 		const whale = [animal(1, { speciesId: 'whale', hp: 50 })];
 		const battle = startBattle(whale, makeWild('crab'), { realm: 'water' });
-		const atSea = { ...v8, pos: deep, items: ['boat'], party: whale, battle } as SaveV9;
+		const atSea = { ...v9, pos: deep, items: ['boat'], party: whale, battle } as SaveV9;
 		const back = restoreGame(JSON.parse(JSON.stringify(atSea)), mint);
 		expect(back.battle).toBeNull();
 		expect(back.pos).toEqual(deep);
 		expect(back.party.map((a) => a.speciesId)).toEqual(['whale', STARTER_SPECIES]);
 		// An animal that walks, even tired, is enough: the doctor is a walk away.
 		const walker = [animal(1, { speciesId: 'crab' }), animal(2, { speciesId: 'frog', hp: 0 })];
-		expect(restoreGame({ ...v8, pos, party: walker } as SaveV9, mint).party).toHaveLength(2);
+		expect(restoreGame({ ...v9, pos, party: walker } as SaveV9, mint).party).toHaveLength(2);
 	});
 
 	it('over random saves of every shape, the restored game is always playable', () => {
@@ -1379,7 +1379,7 @@ describe('newGame and restoreGame', () => {
 				return { id: `m${i}`, speciesId: spec.id, hp: rng.int(0, spec.maxHp + 5) };
 			});
 			const save = {
-				...v8,
+				...v9,
 				world,
 				home: rng.pick(worlds),
 				pos: { x: rng.int(-300, 300), y: rng.int(-300, 300) },
@@ -1535,7 +1535,7 @@ describe('the engine mints no ids', () => {
 	it('the starter restoreGame adds, to an empty party or one of only sea animals, has the minted id', () => {
 		for (const party of [[], sea]) {
 			const mintId = mints('minted-1');
-			const game = restoreGame({ ...v8, pos, party } as SaveV9, mintId);
+			const game = restoreGame({ ...v9, pos, party } as SaveV9, mintId);
 			expect(mintId.calls).toBe(1);
 			const joined = game.party.filter((a) => !party.some((b) => b.id === a.id));
 			expect(joined).toEqual([{ ...defaultStarter(), id: 'minted-1' }]);
@@ -1570,17 +1570,17 @@ describe('the engine mints no ids', () => {
 			animal(2, { id: 'y', speciesId: 'whale' })
 		];
 		const mintId = mints('y', 'x', 'z');
-		const game = restoreGame({ ...v8, pos, party: taken } as SaveV9, mintId);
+		const game = restoreGame({ ...v9, pos, party: taken } as SaveV9, mintId);
 		expect(game.party.map((a) => a.id)).toEqual(['x', 'y', 'z']);
 		expect(mintId.calls).toBe(3);
-		expect(() => restoreGame({ ...v8, pos, party: taken } as SaveV9, () => 'x')).toThrow(
+		expect(() => restoreGame({ ...v9, pos, party: taken } as SaveV9, () => 'x')).toThrow(
 			/already in the party/
 		);
 	});
 
 	it('the same save and the same minted id give the same game', () => {
-		for (const party of [[], sea, v8.party]) {
-			const save = { ...v8, pos, party } as SaveV9;
+		for (const party of [[], sea, v9.party]) {
+			const save = { ...v9, pos, party } as SaveV9;
 			expect(restoreGame(save, mints('m'))).toEqual(restoreGame(save, mints('m')));
 		}
 	});
@@ -1602,7 +1602,7 @@ describe('the engine mints no ids', () => {
 				minted.push(id);
 				return id;
 			};
-			const game = restoreGame({ ...v8, pos, party } as SaveV9, mintId);
+			const game = restoreGame({ ...v9, pos, party } as SaveV9, mintId);
 			const out = game.party.map((a) => a.id);
 			expect(new Set(out).size, `save ${s}`).toBe(out.length);
 			const added = out.filter((id) => !ids.includes(id));
@@ -1914,8 +1914,8 @@ describe('the animal book in a save', () => {
 describe("the player's name in a save", () => {
 	it('comes back as saved, and is written only once there is one', () => {
 		const pos = findTile(SEED7, true);
-		expect(restoreGame({ ...v8, pos, name: 'Nini' } as SaveV9, mint).name).toBe('Nini');
-		expect(restoreGame({ ...v8, pos, name: 'Ørn-Åse 2' } as SaveV9, mint).name).toBe('Ørn-Åse 2');
+		expect(restoreGame({ ...v9, pos, name: 'Nini' } as SaveV9, mint).name).toBe('Nini');
+		expect(restoreGame({ ...v9, pos, name: 'Ørn-Åse 2' } as SaveV9, mint).name).toBe('Ørn-Åse 2');
 		expect('name' in saveDocument(newGame(1, testStarter()), { lineage: 'L', seq: 1 })).toBe(false);
 		expect(saveDocument(newGame(1, testStarter(), 'Bo'), { lineage: 'L', seq: 1 }).name).toBe('Bo');
 	});
@@ -1923,10 +1923,10 @@ describe("the player's name in a save", () => {
 	it('a stored name that is not one (hand-edited, or a rule grown since) loads as no name: the kid is asked again', () => {
 		const pos = findTile(SEED7, true);
 		for (const name of ['x', 'Fuck', 'a'.repeat(MAX_NAME_LENGTH + 1), 'Pip!', '  ']) {
-			expect(restoreGame({ ...v8, pos, name } as SaveV9, mint).name, name).toBeNull();
+			expect(restoreGame({ ...v9, pos, name } as SaveV9, mint).name, name).toBeNull();
 		}
 		// One that only needed tidying comes back tidy.
-		expect(restoreGame({ ...v8, pos, name: '  Ida   Marie ' } as SaveV9, mint).name).toBe(
+		expect(restoreGame({ ...v9, pos, name: '  Ida   Marie ' } as SaveV9, mint).name).toBe(
 			'Ida Marie'
 		);
 	});
@@ -2062,7 +2062,7 @@ describe('the tiles a kid cleared', () => {
 		expect('edits' in saveDocument(newGame(1, testStarter()), { lineage: 'L', seq: 1 })).toBe(
 			false
 		);
-		expect(restoreGame(v8 as SaveV9, mint).edits).toEqual([]);
+		expect(restoreGame(v9 as SaveV9, mint).edits).toEqual([]);
 	});
 
 	it('are written canonically, whatever order a save held them in', () => {
@@ -2639,7 +2639,7 @@ describe('the v4 → v5 upgrade', () => {
 });
 
 describe('the v5 → v6 upgrade', () => {
-	it('changes nothing but the number: every v5 save reads as the same document at v6, and so at v8', () => {
+	it('changes nothing but the number: every v5 save reads as the same document at v6, and so at v9', () => {
 		const doc = { ...written, version: 5, land: 'arctic', solved: 312, inventory: { leashes: 3 } };
 		const read = readSave(JSON.parse(JSON.stringify(doc)));
 		expect(read.ok).toBe(true);
@@ -2797,7 +2797,7 @@ describe('the v7 → v8 upgrade', () => {
 		if (!read.ok) throw new Error(read.error);
 		const game = { ...restoreGame(read.save, mint), skins: ['crown'], outfit: { hat: 'crown' } };
 		const doc = saveDocument(game, { lineage: 'L', seq: 4 });
-		expect(doc.version).toBe(8);
+		expect(doc.version).toBe(SAVE_VERSION);
 		expect(upgradeSave(doc, SAVE_UPGRADES, 7)).toMatchObject({ ok: false, reason: 'newer' });
 	});
 });
@@ -3409,7 +3409,7 @@ describe('lands in a save', () => {
 
 describe('the calendar doors in a save', () => {
 	const pos = findTile(SEED7, true);
-	const base = { ...v8, pos } as SaveV9;
+	const base = { ...v9, pos } as SaveV9;
 
 	it('a save without doors has opened none, and writes none back', () => {
 		const game = restoreGame(base, mint);

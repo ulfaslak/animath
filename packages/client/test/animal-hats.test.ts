@@ -40,7 +40,8 @@ describe('a hat on every animal', () => {
 			const hat = new THREE.Box3().setFromObject(figure.getObjectByName('hat')!, true);
 			const on = new THREE.Box3().setFromObject(head!, true);
 			const middle = hat.getCenter(new THREE.Vector3());
-			if (!hat.intersectsBox(on)) bad.push(`${id}: off the head`);
+			const gap = hat.min.y - on.max.y;
+			if (gap > 0) bad.push(`${id}: ${gap.toFixed(3)} over the head`);
 			if (hat.max.y <= on.max.y) bad.push(`${id}: sunk in the head`);
 			if (Math.abs(middle.x) > 0.01) bad.push(`${id}: aside`);
 			if (middle.z < on.min.z || middle.z > on.max.z) bad.push(`${id}: in front or behind`);
