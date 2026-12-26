@@ -4297,12 +4297,12 @@ skins:
       party: Party
       garden: Garden
       rock: Rock star
-      cat: Carnival cat
+      cat: Cat
       jester: Jester
       chick: Chick
-      eggs: Egg hunter
+      egg-hunter: Egg hunter
       pumpkin: Pumpkin
-      night: Bat
+      night: Bat night
   # Every skin's name.
   names:
     santa-hat: Santa hat
@@ -4341,13 +4341,13 @@ skins:
     hero-mask: Hero mask
     santa-beard: Santa beard
     monocle: Monocle
-    wizard-beard: Wizard's beard
     cat-whiskers: Cat whiskers
     carnival-mask: Carnival mask
     chick-beak: "Chick's beak"
     bunny-nose: Bunny nose
     pumpkin-nose: Pumpkin nose
     bat-glasses: Bat glasses
+    wizard-beard: Wizard's beard
     christmas-jumper: Christmas jumper
     sailor-shirt: Sailor shirt
     football-shirt: Football shirt
@@ -4362,17 +4362,17 @@ skins:
     penguin-suit: Penguin suit
     tiger-stripes: Tiger stripes
     overalls: Overalls
-    fox-jumper: Fox jumper
-    cloud-jumper: Cloud jumper
-    wizard-robe: Wizard's robe
-    flower-shirt: Flower shirt
-    rock-jacket: Rock jacket
     cat-suit: Cat suit
     harlequin-suit: Jester suit
     chick-suit: Chick suit
     painted-egg-shirt: Painted egg shirt
     pumpkin-suit: Pumpkin suit
     skeleton-shirt: Skeleton shirt
+    fox-jumper: Fox jumper
+    cloud-jumper: Cloud jumper
+    wizard-robe: Wizard's robe
+    flower-shirt: Flower shirt
+    rock-jacket: Rock jacket
     red-cape: Red cape
     royal-cape: Royal cape
     butterfly-wings: Butterfly wings
@@ -4385,14 +4385,14 @@ skins:
     scarf: Scarf
     guitar: Guitar
     balloon: Balloon
-    knight-shield: Knight's shield
-    parrot: Parrot
     cat-tail: "Cat's tail"
     carnival-twigs: Carnival twigs
     chick-wings: "Chick's wings"
     egg-basket: Basket of eggs
     bat-wings: Bat wings
     ghost-buddy: Little ghost
+    knight-shield: Knight's shield
+    parrot: Parrot
 
 # The "?" button at the bottom right of the explore screen, and the card it
 # opens at the bottom of the screen: one tip at a time about how to play.

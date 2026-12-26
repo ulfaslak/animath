@@ -122,37 +122,40 @@ const wing = () =>
 		[0, 0.25]
 	]).rotateX(-Math.PI / 2);
 
-/** A paw print, lying flat: a pad and four toes. */
+/** A cat's paw print, flat on the ground, its toes towards -z. */
 const paw = () => {
-	const dot = (x: number, y: number, r: number) => {
-		const shape = new THREE.Shape();
-		for (let k = 0; k < 7; k++) {
-			const a = (k / 7) * TAU;
-			if (k === 0) shape.moveTo(x + r, y);
-			else shape.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-		}
-		return shape;
-	};
-	return new THREE.ShapeGeometry([
-		dot(0, -0.35, 0.5),
-		dot(-0.75, 0.25, 0.22),
-		dot(-0.28, 0.65, 0.24),
-		dot(0.28, 0.65, 0.24),
-		dot(0.75, 0.25, 0.22)
-	]).rotateX(-Math.PI / 2);
+	const blob = (x: number, y: number, rx: number, ry: number) =>
+		new THREE.Shape().absellipse(x, y, rx, ry, 0, TAU, false, 0) as THREE.Shape;
+	return new THREE.ShapeGeometry(
+		[
+			blob(0, -0.35, 0.62, 0.5),
+			blob(-0.75, 0.25, 0.23, 0.32),
+			blob(-0.28, 0.65, 0.24, 0.34),
+			blob(0.28, 0.65, 0.24, 0.34),
+			blob(0.75, 0.25, 0.23, 0.32)
+		],
+		3
+	).rotateX(-Math.PI / 2);
 };
 
-/** One wing of a bat, its root at the origin, lying flat and reaching along +x. */
-const batWing = () =>
+/**
+ * Half a bat, lying flat: its body and ear at the origin, and a wing reaching along +x, three
+ * points behind.
+ */
+const halfBat = () =>
 	flat([
-		[0, -0.3],
-		[0.35, -0.05],
-		[0.6, -0.4],
-		[0.85, -0.1],
-		[1.2, -0.3],
-		[0.95, 0.5],
-		[0.3, 0.3],
-		[0, 0.4]
+		[0, -0.5],
+		[0.1, -0.55],
+		[0.2, -0.8],
+		[0.26, -0.35],
+		[0.7, -0.55],
+		[1.35, -0.25],
+		[1.2, 0.4],
+		[0.9, 0.1],
+		[0.7, 0.5],
+		[0.45, 0.15],
+		[0.2, 0.55],
+		[0, 0.5]
 	]).rotateX(-Math.PI / 2);
 
 /** Each set's effect, by the set's id (`SKIN_SETS`). */
@@ -453,135 +456,169 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 			faceCamera(out, Math.sin(t * 3.2 + i) * 0.3);
 		}
 	},
-	// Paw prints padding round a cat, or after one on its way.
+	// Paw prints on the ground: an unseen cat going round them, or padding after them.
 	cat: {
 		shape: paw,
 		count: 8,
-		colours: [0x5b3a5e, 0x5b3a5e, 0x8a5a86, 0x8a5a86],
+		colours: [0xff9ec4, 0xfff0f6],
 		glow: true,
 		place(i, t, { go, bx, bz }, out) {
 			const p = frac(t * 0.45 + i / 8);
-			// Each print stays where it was set down, one after the other round the feet.
-			const a = (i / 8) * TAU;
 			const side = i % 2 === 0 ? 0.07 : -0.07;
-			const r = (0.42 + side) * (1 - go);
-			const far = 0.2 + p * 0.7;
+			// Laid one by one, a step apart: where the cat was when it made this one.
+			const a = -(t * 0.45 - p + i / 8) * TAU * 0.6 + i * 0.35;
+			const r = 0.42 + side;
+			const late = 0.22 + p * 0.95;
 			put(
 				out,
-				Math.cos(a) * r + bx * far - bz * side,
+				Math.cos(a) * r * (1 - go) + bx * late - bz * side * 1.4,
 				0.03,
-				Math.sin(a) * r + bz * far + bx * side,
-				0.1 * Math.min(1, swell(p) * 2.5)
+				Math.sin(a) * r * (1 - go) + bz * late + bx * side * 1.4,
+				0.105 * Math.min(1, swell(p) * 2.5)
 			);
+			// Toes first: along the ring, or towards the trainer.
 			turn(out, 0, go > 0.5 ? Math.atan2(bx, bz) : -a, 0);
 		}
 	},
-	// The jester juggles, the balls going over from hand to hand.
+	// Balls juggled from hand to hand, up over the hat.
 	jester: {
 		shape: () => new THREE.IcosahedronGeometry(1, 1),
 		count: 5,
-		colours: [0xe0453f, 0xffd75e, 0x3cb8b0, 0x9b6bd6, 0xf07fb0],
+		colours: [0xe0453f, 0xffd75e, 0x3cb8b0, 0x9b6bd6, 0xff8fc0],
 		turns: true,
 		place(i, t, _air, out) {
-			const p = frac(t * 0.6 + i / 5);
-			// Four fifths of the way over the head, then back low from hand to hand.
-			const over = p < 0.8;
-			const q = over ? p / 0.8 : (p - 0.8) / 0.2;
-			const x = over ? -0.34 + 0.68 * q : 0.34 - 0.68 * q;
-			const y = over ? 0.45 + 3.2 * q * (1 - q) : 0.45 - 0.12 * swell(q);
-			put(out, x, y, 0.24, 0.065);
-			turn(out, t * 3 + i, i, 0);
+			const throws = t * 0.95 + i * 0.4;
+			const p = frac(throws);
+			const way = Math.floor(throws) % 2 === 0 ? 1 : -1;
+			put(out, way * (p - 0.5) * 0.62, 0.34 + 3.1 * p * (1 - p), 0.24, 0.068);
+			turn(out, t * 3, i, 0);
 		}
 	},
-	// Down from a chick, floating to the ground.
+	// Down shaken out of the wings, rocking to the ground.
 	chick: {
 		shape: () =>
 			flat([
-				[0, -1],
+				[0, -1.1],
 				[0.3, -0.45],
-				[0.38, 0.2],
+				[0.4, 0.2],
+				[0.22, 0.8],
 				[0, 1],
-				[-0.38, 0.2],
+				[-0.22, 0.8],
+				[-0.4, 0.2],
 				[-0.3, -0.45]
 			]),
 		count: 10,
-		colours: [0xffd84d, 0xffe88a, 0xfff4c2],
+		colours: [0xffe27a, 0xffffff, 0xffd043, 0xfff6cf],
 		glow: true,
 		place(i, t, { bx, bz }, out) {
-			const p = frac(t * 0.3 + i / 10);
-			const a = i * 2.4;
-			const r = 0.24 + dice(i) * 0.24;
-			const sway = Math.sin(t * 2.2 + i * 1.7);
+			const life = t * 0.34 + i / 10;
+			const p = frac(life);
+			const a = dice(i + Math.floor(life) * 3) * TAU;
+			const rock = Math.sin(t * 2.6 + i * 1.9);
+			const r = 0.26 + p * 0.22;
 			put(
 				out,
-				Math.cos(a) * r + sway * 0.08 + bx * p * 0.5,
-				0.95 * (1 - p) + 0.04,
-				Math.sin(a) * r + bz * p * 0.5,
-				0.1 * Math.min(1, swell(p) * 2.2)
+				Math.cos(a) * r + rock * 0.07 + bx * p * 0.55,
+				0.85 * (1 - p) + 0.05 + Math.abs(rock) * 0.04,
+				Math.sin(a) * r + bz * p * 0.55,
+				0.105 * Math.min(1, swell(p) * 2.5)
 			);
-			turn(out, FACE_X, FACE_Y, 1.2 + sway * 0.7);
+			faceCamera(out, 1.2 + rock * 0.7 + i);
 		}
 	},
-	// Painted eggs hopping round the one who found them.
-	eggs: {
-		shape: () => new THREE.IcosahedronGeometry(1, 1),
-		count: 6,
-		colours: [0xf49ac1, 0x8fd3f4, 0xffd75e, 0x9be36b, 0xc9a6f0, 0xff9f6b],
-		place(i, t, { bx, bz }, out) {
-			const a = (i / 6) * TAU + t * 0.5;
-			const hop = Math.abs(Math.sin(t * 3.4 + i * 1.3));
-			put(
-				out,
-				Math.cos(a) * 0.44 + bx * 0.25,
-				0.1 + hop * 0.16,
-				Math.sin(a) * 0.44 + bz * 0.25,
-				0.075
-			);
-			out.sy *= 1.3 + hop * 0.1;
-			turn(out, 0, a, Math.sin(t * 3.4 + i * 1.3) * 0.25);
+	// Painted eggs hopping about, and in a row after them: an egg, then its painted band.
+	'egg-hunter': {
+		shape: () => new THREE.SphereGeometry(1, 8, 6),
+		count: 10,
+		colours: [
+			...[0x6cc3f0, 0xffffff, 0xff8fc0, 0xffe27a, 0xffd75e, 0xe0453f],
+			...[0x9be36b, 0xffffff, 0xb48cf2, 0xffe27a]
+		],
+		place(i, t, { go, bx, bz }, out) {
+			const who = Math.floor(i / 2);
+			const hop = Math.abs(Math.sin(t * 5.2 - who * 0.9));
+			const a = (who / 5) * TAU + t * 0.35;
+			const late = 0.34 + who * 0.2;
+			const side = (who % 2 === 0 ? 1 : -1) * 0.06 * go;
+			// Squashed as it lands.
+			const tall = 0.8 + 0.2 * Math.min(1, hop * 3);
+			const x = Math.cos(a) * 0.44 * (1 - go) + bx * late - bz * side;
+			const z = Math.sin(a) * 0.44 * (1 - go) + bz * late + bx * side;
+			put(out, x, 0.14 * tall + hop * 0.17, z, 0.082);
+			if (i % 2 === 0) out.sy = 0.145 * tall;
+			else {
+				out.sx = out.sz = 0.087;
+				out.sy = 0.036;
+			}
+			turn(out, 0, who, 0);
 		}
 	},
-	// Warm little lights floating up, as from a candle in a pumpkin.
+	// Little pumpkins bobbing about them, three slices and a stalk each, and small
+	// friendly wisps of ghost floating up.
 	pumpkin: {
-		shape: () => new THREE.OctahedronGeometry(1, 0),
-		count: 12,
-		colours: [0xff9f43, 0xffe27a, 0xffb84d],
-		glow: true,
+		shape: () => new THREE.SphereGeometry(1, 6, 5),
+		count: 17,
+		colours: [
+			...Array.from({ length: 3 }, () => [0xf08a2c, 0xffa53d, 0xf08a2c, 0x4f8a3c]).flat(),
+			...Array.from({ length: 5 }, () => 0xf4f0ff)
+		],
 		place(i, t, { bx, bz }, out) {
-			const p = frac(t * 0.3 + i / 12);
-			const a = i * 2.4 + Math.sin(t * 0.8 + i) * 0.35;
-			const r = 0.42 - p * 0.12;
+			if (i < 12) {
+				const who = Math.floor(i / 4);
+				const part = i % 4;
+				const a = (who / 3) * TAU + t * 0.7;
+				const y = 0.24 + who * 0.1 + Math.sin(t * 2 + who * 2.1) * 0.06;
+				const x = Math.cos(a) * 0.46 + bx * 0.12;
+				const z = Math.sin(a) * 0.46 + bz * 0.12;
+				if (part === 3) {
+					put(out, x, y + 0.085, z, 0.02);
+					out.sy = 0.045;
+				} else {
+					// The slices side by side as the camera sees them.
+					const off = (part - 1) * 0.05;
+					put(out, x + Math.cos(FACE_Y) * off, y, z - Math.sin(FACE_Y) * off, 0.066);
+					out.sy = part === 1 ? 0.082 : 0.074;
+				}
+				turn(out, 0, FACE_Y, 0);
+				return;
+			}
+			const p = frac(t * 0.36 + i / 5);
+			const a = i * 2.5;
+			const r = 0.3 + Math.sin(t * 2.2 + i) * 0.05;
 			put(
 				out,
-				Math.cos(a) * r + bx * p * 0.45,
-				0.06 + p * 1.05,
-				Math.sin(a) * r + bz * p * 0.45,
-				(0.05 + dice(i) * 0.025) * Math.min(1, swell(p) * 2) * (1 + 0.15 * Math.sin(t * 9 + i * 2))
+				Math.cos(a) * r + bx * p * 0.5,
+				0.15 + p * 0.85,
+				Math.sin(a) * r + bz * p * 0.5,
+				0.06 * Math.min(1, swell(p) * 1.8)
 			);
-			out.sy *= 1.5;
-			turn(out, 0, t + i, 0);
+			out.sy *= 1.6;
+			turn(out, 0, 0, Math.sin(t * 3 + i) * 0.35);
 		}
 	},
-	// Small bats, out for a flight round a friend.
+	// Bats fluttering round the hat: two wings each, as the butterflies'.
 	night: {
-		shape: batWing,
-		count: 8,
-		colours: [0x5a3f8f, 0x5a3f8f, 0x7a55b8, 0x7a55b8],
+		shape: halfBat,
+		count: 10,
+		colours: [0x5b3a8c, 0x5b3a8c, 0x35304a, 0x35304a, 0x7a4fb5, 0x7a4fb5],
 		glow: true,
 		place(i, t, { bx, bz }, out) {
 			const who = Math.floor(i / 2);
 			const way = who % 2 === 0 ? 1 : -1;
-			const a = way * t * (1.1 + who * 0.12) + who * 1.7;
-			const r = 0.46 + Math.sin(t * 1.3 + who * 2) * 0.07;
-			const flap = 0.15 + 0.6 * Math.sin(t * 13 + who);
+			const a = way * t * (1.5 + who * 0.17) + who * 1.3;
+			const r = 0.42 + Math.sin(t * 1.7 + who * 2.3) * 0.1;
+			const flap = -0.15 + 0.75 * Math.sin(t * 13 + who * 1.7);
 			put(
 				out,
-				Math.cos(a) * r + bx * 0.2,
-				0.4 + who * 0.2 + Math.sin(t * 2.1 + who * 1.9) * 0.07,
-				Math.sin(a) * r + bz * 0.2,
-				0.14
+				Math.cos(a) * r + bx * 0.25,
+				0.42 + who * 0.13 + Math.sin(t * 3.1 + who * 1.9) * 0.07,
+				Math.sin(a) * r + bz * 0.25,
+				0.15
 			);
-			turn(out, 0, -a + (way > 0 ? 0 : Math.PI) + (i % 2) * Math.PI, flap);
+			// The other wing is the same one mirrored, so both have their points behind.
+			const mirror = i % 2 === 0 ? 1 : -1;
+			out.sx *= mirror;
+			turn(out, 0, -a + (way > 0 ? 0 : Math.PI), flap * mirror);
 		}
 	}
 };

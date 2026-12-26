@@ -301,7 +301,7 @@ describe('the pools of drawSkin', () => {
 	});
 
 	it('draws for a calendar door the same skins whatever pools there are', () => {
-		// Pinned with the 64 skins the sets brought. A holiday's skin never changes these; a new skin of no holiday may.
+		// Pinned with the 64 year-round skins. A holiday's skin never changes these; a new skin of no holiday may.
 		const won: string[] = [];
 		for (let i = 0; i < 12; i++) won.push(drawSkin(new Rng(hashInts(2026, i)), won)!);
 		expect(won).toEqual([

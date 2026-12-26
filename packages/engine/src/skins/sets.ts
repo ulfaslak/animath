@@ -31,11 +31,11 @@ export const SKIN_SETS: readonly SkinSet[] = [
 	set('party', 'party-hat', 'party-glasses', 'balloon'),
 	set('garden', 'flower-crown', 'flower-shirt', 'butterfly-wings'),
 	set('rock', 'sunglasses', 'rock-jacket', 'guitar'),
-	// The holidays', two each: Fastelavn's, Easter's, Halloween's.
+	// The holidays', two each: Fastelavn's, Easter's and Halloween's.
 	set('cat', 'cat-king-crown', 'cat-whiskers', 'cat-suit', 'cat-tail'),
 	set('jester', 'jester-hat', 'carnival-mask', 'harlequin-suit', 'carnival-twigs'),
 	set('chick', 'eggshell-hat', 'chick-beak', 'chick-suit', 'chick-wings'),
-	set('eggs', 'easter-bonnet', 'bunny-nose', 'painted-egg-shirt', 'egg-basket'),
+	set('egg-hunter', 'easter-bonnet', 'bunny-nose', 'painted-egg-shirt', 'egg-basket'),
 	set('pumpkin', 'pumpkin-hat', 'pumpkin-nose', 'pumpkin-suit', 'ghost-buddy'),
 	set('night', 'witch-hat', 'bat-glasses', 'skeleton-shirt', 'bat-wings')
 ];
