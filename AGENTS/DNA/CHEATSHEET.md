@@ -415,13 +415,13 @@ To meet smaller animals more often, put a smaller animal in front. A lost battle
 - **Taking one**: talk to any druid. "A quest for you!" is the top row on Heal; Enter, then "Yes, I'll do it!". The same quest waits all day; one new one a day.
 - **Doing it**: the card says which animal, attack and level to pick, and the attack wears the same sign as the banner. Every right answer of the kind counts: in battles, at the druid's (healing, Ask, the shop's sums) and in friendly matches.
 - **Quick look**: `?party=fox,deer&day=2026-03-02`, walk to the tent, Enter, Enter. `?quest=add:14:crown` is one right answer from a crown.
-- **Exploit: a new quest a day by the clock.** The day is the device's, so setting the clock forward brings the next quest at once. It still has to be solved.
+- **Exploit: a new quest a day by the clock.** The day is the device's, so setting the clock forward brings the next quest at once. It still has to be solved. Another player's name brings another offer too, before one is taken.
 - **Exploit: easy ones count.** Any right answer of the kind counts, on easy too, so a kid can do a whole quest on the smallest sums.
 
 ## Skins
 
 - **Looking at them**: Escape (or Menu), then Up, then Left, or a tap on "Skins" at the top of the menu, between My badges and Settings. While its tile is lit the right side says how many you have ("3 of 56 skins"). The page shows the skins you have won, hats first, then the face, shirts and what goes on your back, each on a disc in its rarity's colour (common green, rare blue, epic purple, legendary gold), a tick on the ones you wear. With none yet it says how to win one.
-- **Winning one**: today only behind the Christmas calendar's doors 22, 23 and 24 (§ The druid). A skin won is put on at once.
+- **Winning one**: behind the Christmas calendar's doors 22, 23 and 24 (§ The druid), or with a druid's quest (§ The druid's quests). A skin won is put on at once.
 - **Wearing**: one per slot. A hat replaces the blue cap, and in the Arctic the warm hat too. Nothing changes in the game: a skin is for looks only. Other players see it, and on the title the trainer wears it too.
 - **Exploit: the save is the page's word.** What is won and worn is kept in the browser's save like everything else, so a kid who edits it can wear any skin, and the others see it. Nothing is won by it.
 

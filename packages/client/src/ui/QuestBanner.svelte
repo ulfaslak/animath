@@ -146,22 +146,26 @@
 	.dance {
 		animation: dance 0.9s ease-in-out;
 	}
+	/* In the corner it swings from near its right end, so it stays on the screen. */
+	.battle .dance {
+		transform-origin: 75% 50%;
+	}
 	@keyframes dance {
 		0%,
 		100% {
 			transform: none;
 		}
 		15% {
-			transform: translateY(6px) rotate(-5deg) scale(1.08);
+			transform: translateY(5px) rotate(-3deg) scale(1.05);
 		}
 		35% {
-			transform: rotate(5deg) scale(1.12);
+			transform: rotate(3deg) scale(1.07);
 		}
 		55% {
-			transform: translateY(6px) rotate(-4deg) scale(1.1);
+			transform: translateY(5px) rotate(-3deg) scale(1.06);
 		}
 		75% {
-			transform: rotate(3deg) scale(1.05);
+			transform: rotate(2deg) scale(1.03);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
@@ -192,6 +196,9 @@
 			top: calc(76px + var(--safe-top));
 			right: auto;
 			left: calc(16px + var(--safe-left));
+		}
+		.battle .dance {
+			transform-origin: 25% 50%;
 		}
 		.body {
 			gap: 6px;

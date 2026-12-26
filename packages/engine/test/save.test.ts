@@ -1207,6 +1207,7 @@ describe('newGame and restoreGame', () => {
 			// 'later-skin' is a skin this build doesn't have: kept, doing nothing.
 			skins: ['crown', 'later-skin', 'sunglasses'],
 			outfit: { hat: 'crown', face: 'sunglasses' },
+			quest: { day: '2026-12-02', topic: 'div', skin: 'crown', need: 15, got: 4 },
 			// The map's charts: this world's, another world's, and one of a land this build
 			// doesn't have, kept as it is.
 			charts: [

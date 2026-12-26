@@ -32,6 +32,7 @@
 	import { animalWords, nameOf, speciesName } from '../names';
 	import { book } from '../state/book.svelte';
 	import { game } from '../state/game.svelte';
+	import { skinPictures } from '../state/wardrobe.svelte';
 	import {
 		calendarButton,
 		doctor,
@@ -431,17 +432,19 @@
 			questWay(doctor.party, doctor.land, quest.topic as PuzzleTopic),
 			doctor.land
 		)}
-		<div class="ware told prize {rarity}">
+		<div class="ware quest-prize {rarity}">
 			<span class="prize-picture">
 				{#if picture}<img src={picture} alt="" draggable="false" />{/if}
 			</span>
 			<div class="where">
 				<div class="detail strong">{badgeGoalOf(quest.topic, quest.need)}</div>
 				<div class="detail">{t('doctor.quest.win')}</div>
-				<div class="ware-name">{t(`skins.names.${quest.skin}`)}</div>
-				<div><span class="rarity">{t(`skins.rarity.${rarity}`)}</span></div>
+				<div class="prize-line">
+					<span class="ware-name">{t(`skins.names.${quest.skin}`)}</span>
+					<span class="rarity">{t(`skins.rarity.${rarity}`)}</span>
+				</div>
 				{#if how}<div class="detail">{how}</div>{/if}
-				<div class="detail about">{t('doctor.quest.counts')}</div>
+				<div class="detail counts">{t('doctor.quest.counts')}</div>
 			</div>
 		</div>
 	{/if}
@@ -1791,6 +1794,7 @@
 	 * they hint at stays; of an animal told about, what it is like goes too, and who to put first stays.
 	 */
 	.puzzle:global([data-fit~='bare']) .about,
+	.puzzle:global([data-fit~='bare']) .counts,
 	.puzzle:global([data-fit~='bare']) .keys,
 	.puzzle:global([data-fit~='bare']) :global(.keys),
 	.puzzle:global([data-fit~='bare']) :global(.hint-button kbd) {
@@ -1848,6 +1852,52 @@
 	}
 	.detail.strong {
 		font-weight: 800;
+	}
+	/* The skin a quest wins, on its rarity's disc (the colours of the Skins page and `SkinPrize`). */
+	.quest-prize {
+		--rarity: #56c271;
+	}
+	.quest-prize.rare {
+		--rarity: #3d7be8;
+	}
+	.quest-prize.epic {
+		--rarity: #9b6bd6;
+	}
+	.quest-prize.legendary {
+		--rarity: #f5b83d;
+	}
+	.prize-picture {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		background: #eef3f8;
+		box-shadow: inset 0 0 0 4px var(--rarity);
+		overflow: hidden;
+	}
+	.prize-picture img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.prize-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 10px;
+	}
+	.rarity {
+		padding: 1px 10px;
+		border-radius: 999px;
+		background: var(--rarity);
+		color: white;
+		font-weight: 800;
+		font-size: 16px;
+	}
+	.legendary .rarity {
+		color: #5a3d00;
 	}
 	/* The running total of a hand-over: what the animals picked bring, before the sum. */
 	.tally {
