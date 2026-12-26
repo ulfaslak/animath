@@ -288,7 +288,16 @@ export const DOCTOR_COLORS = {
 	flameGold: 0xf5b83d,
 	// His Christmas hat, 1 to 27 December: a Santa red, its fur brim and bobble a warm white.
 	santa: 0xd63a3a,
-	fur: 0xfff4e6
+	fur: 0xfff4e6,
+	// His hats at the holidays: a jester's, an eggshell with a chick in it, a pumpkin.
+	jesterRed: 0xe0553f,
+	jesterTeal: 0x3cb8b0,
+	eggshell: 0xfff4e6,
+	chick: 0xffd84d,
+	beak: 0xff9f43,
+	pumpkin: 0xff9f43,
+	pumpkinDark: 0xf07f1e,
+	stalk: 0x2c7a43
 } as const;
 
 /** Trees grow only in the forest: three dark greens, mixed at random, so it reads as deep woods. */

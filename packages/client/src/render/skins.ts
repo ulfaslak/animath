@@ -62,7 +62,11 @@ const C = {
 	bark: 0x6b3f22,
 	hair: 0x6b4226,
 	shell: 0x3f7f4c,
-	moss: 0x8cc47e
+	moss: 0x8cc47e,
+	pumpkin: 0xf07f1e,
+	straw: 0xf2d98b,
+	chick: 0xffd84d,
+	night: 0x3b3456
 } as const;
 
 const materials = new Map<number, THREE.MeshLambertMaterial>();
@@ -357,6 +361,131 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 		]
 	}),
 
+	// Fastelavn's: the crown of whoever knocks the last of the barrel down, and the jester's cap.
+	'cat-king-crown': () => ({
+		body: [
+			...hair(),
+			cyl(0.14, 0.128, 0.09, C.gold, [0, 0.76, 0], 10),
+			...Array.from({ length: 6 }, (_, i) => {
+				const a = (i / 6) * Math.PI * 2;
+				return horn(
+					0.036,
+					C.gold,
+					[Math.sin(a) * 0.122, 0.8, Math.cos(a) * 0.122],
+					[0, 1, 0],
+					0.08,
+					4
+				);
+			}),
+			// The cat on its front: a black face, two ears, two eyes.
+			ball(0.044, C.black, [0, 0.765, 0.132], [1, 0.85, 0.5]),
+			...both((s) => [
+				horn(0.02, C.black, [s * 0.028, 0.79, 0.135], [s * 0.3, 1, 0], 0.04, 4),
+				ball(0.009, C.leaf, [s * 0.016, 0.77, 0.154])
+			]),
+			gem(0.02, C.red, [0.118, 0.76, 0.06]),
+			gem(0.02, C.red, [-0.118, 0.76, 0.06])
+		]
+	}),
+	'jester-hat': () => ({
+		body: [
+			cyl(0.15, 0.15, 0.05, C.gold, [0, 0.72, 0], 10),
+			dome(0.145, C.purple, [0, 0.73, 0], [1, 0.8, 1]),
+			...both((s) => {
+				const hex = s < 0 ? C.teal : C.coral;
+				return [
+					horn(0.08, hex, [s * 0.05, 0.79, 0], [s * 1, 0.75, 0], 0.17, 7),
+					ball(0.032, hex, [s * 0.18, 0.885, 0]),
+					horn(0.032, hex, [s * 0.18, 0.885, 0], [s * 0.8, -1, 0], 0.09, 6),
+					ball(0.026, C.gold, [s * 0.235, 0.81, 0])
+				];
+			}),
+			horn(0.06, C.gold, [0, 0.82, -0.02], [0, 1, -0.3], 0.14, 7),
+			ball(0.026, C.red, [0, 0.955, -0.065])
+		]
+	}),
+	// Easter's: half an eggshell, cracked round its rim, and a straw hat full of spring.
+	'eggshell-hat': () => ({
+		body: [
+			at(
+				new THREE.SphereGeometry(0.16, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2),
+				C.fur,
+				[0, 0.72, 0],
+				[0, 0, 0.08],
+				[1, 1.15, 1]
+			),
+			...Array.from({ length: 9 }, (_, i) => {
+				const a = (i / 9) * Math.PI * 2;
+				return horn(
+					0.055,
+					C.fur,
+					[Math.sin(a) * 0.145, 0.73, Math.cos(a) * 0.145],
+					[0, -1, 0],
+					0.07,
+					4
+				);
+			}),
+			ball(0.022, C.sky, [0.05, 0.82, 0.115], [1, 1, 0.4]),
+			ball(0.018, C.pink, [-0.07, 0.8, 0.11], [1, 1, 0.4]),
+			ball(0.018, C.leaf, [-0.01, 0.875, 0.075], [1, 1, 0.4])
+		]
+	}),
+	'easter-bonnet': () => ({
+		body: [
+			...hair(),
+			cyl(0.215, 0.215, 0.02, C.straw, [0, 0.725, 0], 14),
+			dome(0.13, C.straw, [0, 0.73, 0], [1, 0.95, 1]),
+			cyl(0.134, 0.136, 0.035, C.pink, [0, 0.752, 0], 12),
+			...[C.gold, C.fur, C.lilac].flatMap((hex, i) => {
+				const x = (i - 1) * 0.07;
+				const z = 0.135 - Math.abs(x) * 0.3;
+				return [ball(0.032, hex, [x, 0.765, z]), ball(0.013, C.orange, [x, 0.765, z + 0.03])];
+			}),
+			box(0.09, 0.018, 0.02, C.pink, [0.03, 0.735, -0.21], [0.3, 0.3, 0]),
+			box(0.03, 0.1, 0.012, C.pink, [-0.02, 0.68, -0.195], [0.15, 0, 0.15]),
+			box(0.03, 0.1, 0.012, C.pink, [0.03, 0.68, -0.195], [0.15, 0, -0.15])
+		]
+	}),
+	// Halloween's: a pumpkin with a smile, and a witch's hat with a gold buckle.
+	'pumpkin-hat': () => ({
+		body: [
+			...hair(),
+			...[0, 1, 2, 3, 4, 5].map((i) => {
+				const a = (i / 6) * Math.PI * 2;
+				return ball(
+					0.1,
+					i % 2 ? C.pumpkin : C.orange,
+					[Math.sin(a) * 0.075, 0.82, Math.cos(a) * 0.075],
+					[0.95, 1.05, 0.95]
+				);
+			}),
+			cyl(0.018, 0.028, 0.08, C.pine, [0.01, 0.955, 0], 6, [0, 0, -0.25]),
+			box(0.06, 0.012, 0.03, C.leaf, [0.05, 0.93, 0.02], [0, 0.4, -0.3]),
+			...both((s) => [
+				at(
+					new THREE.ConeGeometry(0.022, 0.034, 3),
+					C.dark,
+					[s * 0.042, 0.845, 0.168],
+					[0, 0, 0],
+					[1, 1, 0.4]
+				),
+				ball(0.014, C.dark, [s * 0.036, 0.79, 0.168], [1.3, 0.7, 0.5], [0, 0, s * 0.5])
+			]),
+			ball(0.018, C.dark, [0, 0.782, 0.172], [1.6, 0.6, 0.5])
+		]
+	}),
+	'witch-hat': () => ({
+		body: [
+			cyl(0.215, 0.215, 0.02, C.plum, [0, 0.72, 0], 12),
+			cyl(0.128, 0.13, 0.045, C.leaf, [0, 0.75, 0], 10),
+			box(0.05, 0.05, 0.012, C.gold, [0, 0.75, 0.13]),
+			box(0.026, 0.026, 0.014, C.plum, [0, 0.75, 0.132]),
+			cyl(0.055, 0.125, 0.14, C.plum, [0, 0.84, 0], 8),
+			ball(0.054, C.plum, [0, 0.91, 0]),
+			horn(0.052, C.plum, [0, 0.915, 0], [0.75, 0.6, -0.2], 0.16, 7)
+		]
+	}),
+
 	// --- the face ------------------------------------------------------------
 	'round-glasses': () => ({
 		body: [
@@ -421,6 +550,85 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 		body: [
 			ring(0.04, 0.008, C.gold, [0.055, 0.612, 0.126]),
 			beam(0.005, C.gold, [0.09, 0.59, 0.122], [0.15, -1, 0.1], 0.13)
+		]
+	}),
+
+	// Fastelavn's.
+	'cat-whiskers': () => ({
+		body: [
+			ball(0.02, C.pink, [0, 0.578, 0.123], [1.2, 0.8, 0.8]),
+			...both((s) => [
+				beam(0.005, C.dark, [s * 0.045, 0.572, 0.122], [s * 1, 0.28, -0.1], 0.1),
+				beam(0.005, C.dark, [s * 0.045, 0.56, 0.122], [s * 1, 0, -0.1], 0.1),
+				beam(0.005, C.dark, [s * 0.045, 0.548, 0.122], [s * 1, -0.28, -0.1], 0.1)
+			])
+		]
+	}),
+	'carnival-mask': () => ({
+		body: [
+			// Round the eyes, not over them: two rings in gold, joined over the nose.
+			...both((s) => [
+				ring(0.047, 0.018, C.purple, [s * 0.055, 0.612, 0.121]),
+				horn(0.026, C.purple, [s * 0.095, 0.63, 0.12], [s * 1, 0.8, 0], 0.07, 4),
+				gem(0.013, C.gold, [s * 0.055, 0.665, 0.134]),
+				box(0.01, 0.014, 0.12, C.purple, [s * 0.123, 0.62, 0.062])
+			]),
+			box(0.035, 0.03, 0.014, C.gold, [0, 0.615, 0.124]),
+			horn(0.022, C.teal, [0.085, 0.65, 0.115], [0.35, 1, 0], 0.13, 5),
+			horn(0.022, C.pink, [0.105, 0.645, 0.113], [0.75, 1, 0], 0.12, 5),
+			horn(0.022, C.gold, [0.115, 0.635, 0.112], [1.2, 0.9, 0], 0.1, 5)
+		]
+	}),
+	// Easter's.
+	'chick-beak': () => ({
+		body: [
+			at(
+				new THREE.ConeGeometry(0.04, 0.075, 4),
+				C.orange,
+				[0, 0.578, 0.145],
+				[Math.PI / 2, Math.PI / 4, 0],
+				[1.15, 1, 0.75]
+			),
+			box(0.045, 0.012, 0.03, C.pumpkin, [0, 0.552, 0.127])
+		]
+	}),
+	'bunny-nose': () => ({
+		body: [
+			...both((s) => [
+				ball(0.03, C.fur, [s * 0.025, 0.56, 0.12], [1.1, 0.85, 0.7]),
+				beam(0.004, C.iron, [s * 0.05, 0.562, 0.125], [s * 1, 0.2, -0.1], 0.085),
+				beam(0.004, C.iron, [s * 0.05, 0.55, 0.125], [s * 1, -0.15, -0.1], 0.085),
+				box(0.019, 0.034, 0.01, C.white, [s * 0.0105, 0.525, 0.124])
+			]),
+			ball(0.018, C.pink, [0, 0.584, 0.135], [1.25, 0.8, 0.8])
+		]
+	}),
+	// Halloween's.
+	'pumpkin-nose': () => ({
+		body: [
+			...[-0.018, 0, 0.018].map((x) =>
+				ball(
+					0.032,
+					x === 0 ? C.orange : C.pumpkin,
+					[x, 0.574, 0.128 - Math.abs(x) * 0.2],
+					[0.75, 1, 0.9]
+				)
+			),
+			cyl(0.006, 0.009, 0.022, C.pine, [0, 0.612, 0.13], 5)
+		]
+	}),
+	'bat-glasses': () => ({
+		body: [
+			...both((s) => [
+				cyl(0.045, 0.045, 0.012, C.plum, [s * 0.056, 0.612, 0.123], 8, [Math.PI / 2, 0, 0]),
+				cyl(0.033, 0.033, 0.014, C.orange, [s * 0.056, 0.612, 0.126], 8, [Math.PI / 2, 0, 0]),
+				horn(0.026, C.plum, [s * 0.09, 0.635, 0.123], [s * 1, 0.9, 0], 0.075, 3),
+				horn(0.018, C.plum, [s * 0.095, 0.605, 0.123], [s * 1, 0.15, 0], 0.055, 3),
+				box(0.01, 0.012, 0.12, C.plum, [s * 0.123, 0.625, 0.062]),
+				// The bat's ears, over the nose.
+				horn(0.011, C.plum, [s * 0.012, 0.632, 0.126], [s * 0.2, 1, 0], 0.035, 4)
+			]),
+			ball(0.019, C.plum, [0, 0.622, 0.127])
 		]
 	}),
 
@@ -581,6 +789,129 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 		]
 	}),
 
+	// Fastelavn's: a black cat with a bell, and the jester's diamonds.
+	'cat-suit': () => ({
+		shirt: { body: C.black, sleeves: C.black },
+		body: [
+			ball(0.085, 0x4a4a55, [0, 0.31, 0.072], [1, 1.25, 0.25]),
+			box(0.2, 0.028, 0.19, C.red, [0, 0.475, 0]),
+			ball(0.026, C.gold, [0, 0.452, 0.105]),
+			box(0.022, 0.006, 0.006, C.dark, [0, 0.446, 0.13])
+		],
+		arm: (s) => [cuff(s, 0.035, C.white, 0.25)]
+	}),
+	'harlequin-suit': () => {
+		const colours = [C.coral, C.teal, C.gold, C.purple];
+		return {
+			shirt: { body: C.fur, sleeves: C.teal },
+			body: [
+				...[TORSO.front, TORSO.back].flatMap((z) =>
+					[0.25, 0.33, 0.41].flatMap((y, row) =>
+						[-0.09, 0, 0.09].map((x, k) =>
+							box(0.056, 0.056, 0.006, colours[(row + k) % 4]!, [x, y, z], [0, 0, Math.PI / 4])
+						)
+					)
+				),
+				// The ruff round the neck, its points in turn.
+				...Array.from({ length: 8 }, (_, i) => {
+					const a = (i / 8) * Math.PI * 2;
+					return ball(
+						0.036,
+						i % 2 ? C.gold : C.white,
+						[Math.sin(a) * 0.115, 0.475, Math.cos(a) * 0.085],
+						[1, 0.6, 1]
+					);
+				})
+			],
+			arm: (s) => [cuff(s, 0.03, C.gold, 0.25), cuff(s, 0.03, C.coral, 0.37)]
+		};
+	},
+	// Easter's: a fluffy yellow chick, and an egg's painted bands.
+	'chick-suit': () => ({
+		shirt: { body: C.chick, sleeves: C.chick },
+		body: [
+			ball(0.105, 0xffeaa0, [0, 0.32, 0.066], [1.1, 1.2, 0.32]),
+			...both((s) => [
+				ball(0.045, C.chick, [s * 0.1, 0.46, 0.05]),
+				ball(0.045, C.chick, [s * 0.1, 0.46, -0.05])
+			]),
+			ball(0.05, C.chick, [0, 0.47, 0.075], [1.2, 0.7, 0.7]),
+			ball(0.045, C.chick, [0, 0.235, -0.1])
+		],
+		arm: (s) => [cuff(s, 0.03, 0xffeaa0, 0.25)]
+	}),
+	'painted-egg-shirt': () => ({
+		shirt: { body: C.sky, sleeves: C.sky },
+		body: [
+			band(0.05, C.pink, 0.225),
+			band(0.05, C.gold, 0.445),
+			// A zigzag round the middle, front and back, and dots between.
+			...[TORSO.front, TORSO.back].flatMap((z) => [
+				...[-0.105, -0.063, -0.021, 0.021, 0.063, 0.105].map((x, i) =>
+					patch(0.018, 0.062, C.white, x, 0.335, z, i % 2 ? 0.75 : -0.75)
+				),
+				...[-0.084, 0, 0.084].flatMap((x) => [
+					ball(0.013, C.coral, [x, 0.4, z], [1, 1, 0.4]),
+					ball(0.013, C.purple, [x, 0.272, z], [1, 1, 0.4])
+				])
+			])
+		],
+		arm: (s) => [
+			cuff(s, 0.035, C.pink, 0.26),
+			cuff(s, 0.025, C.white, 0.33),
+			cuff(s, 0.035, C.gold, 0.4)
+		]
+	}),
+	// Halloween's: a round pumpkin, and bones that smile more than they scare.
+	'pumpkin-suit': () => ({
+		shirt: { body: C.orange, sleeves: C.pine },
+		body: [
+			...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+				const a = (i / 8) * Math.PI * 2;
+				return ball(
+					0.085,
+					i % 2 ? C.pumpkin : C.orange,
+					[Math.sin(a) * 0.085, 0.32, Math.cos(a) * 0.055],
+					[1, 1.45, 0.9]
+				);
+			}),
+			...[0, 1, 2, 3, 4].map((i) => {
+				const a = (i / 5) * Math.PI * 2;
+				return horn(
+					0.03,
+					C.leaf,
+					[Math.sin(a) * 0.08, 0.475, Math.cos(a) * 0.07],
+					[Math.sin(a), -0.35, Math.cos(a)],
+					0.09,
+					4
+				);
+			})
+		],
+		arm: (s) => [cuff(s, 0.03, C.leaf, 0.25)]
+	}),
+	'skeleton-shirt': () => ({
+		shirt: { body: C.night, sleeves: C.night },
+		body: [
+			patch(0.02, 0.2, C.fur, 0, 0.35, TORSO.front),
+			...[0.42, 0.37, 0.32].flatMap((y, i) =>
+				both((s) => [
+					patch(0.075 - i * 0.012, 0.02, C.fur, s * 0.05, y, TORSO.front + 0.001, s * -0.18)
+				])
+			),
+			// A little heart where a heart is.
+			ball(0.016, C.pink, [0.036, 0.4, TORSO.front + 0.006], [1, 1, 0.4]),
+			ball(0.016, C.pink, [0.058, 0.4, TORSO.front + 0.006], [1, 1, 0.4]),
+			horn(0.024, C.pink, [0.047, 0.396, TORSO.front + 0.006], [0, -1, 0], 0.036, 4),
+			patch(0.09, 0.03, C.fur, 0, 0.24, TORSO.front),
+			patch(0.02, 0.22, C.fur, 0, 0.34, TORSO.back)
+		],
+		arm: (s) => [
+			box(0.02, 0.09, 0.006, C.fur, [s * 0.185, 0.41, 0.044]),
+			box(0.02, 0.08, 0.006, C.fur, [s * 0.185, 0.3, 0.044]),
+			ball(0.016, C.fur, [s * 0.185, 0.355, 0.044], [1.2, 0.8, 0.4])
+		]
+	}),
+
 	// --- on the back ---------------------------------------------------------
 	'red-cape': () => ({
 		body: [
@@ -698,7 +1029,109 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 			horn(0.02, C.coral, [0.18, 0.95, -0.07], [0, 1, 0], 0.03, 5),
 			ball(0.11, C.coral, [0.18, 1.08, -0.07], [1, 1.2, 1])
 		]
-	})
+	}),
+	// Fastelavn's: a cat's tail held high, and a birch bunch hung with sweets.
+	'cat-tail': () => ({
+		body: [
+			beam(0.026, C.black, [0, 0.23, -0.08], [0, 0.25, -1], 0.12),
+			ball(0.028, C.black, [0, 0.26, -0.2]),
+			beam(0.026, C.black, [0, 0.26, -0.2], [0.15, 1, -0.25], 0.16),
+			ball(0.028, C.black, [0.023, 0.415, -0.238]),
+			beam(0.026, C.black, [0.023, 0.415, -0.238], [0.7, 1, 0.1], 0.1),
+			ball(0.034, C.white, [0.083, 0.5, -0.23])
+		]
+	}),
+	'carnival-twigs': () => ({
+		body: [
+			...[-0.5, -0.32, -0.15, 0, 0.15, 0.32, 0.5].map((x, i) =>
+				beam(
+					0.009,
+					i % 2 ? C.bark : C.brown,
+					[0.02, 0.2, -0.13],
+					[x, 1, i % 2 ? -0.12 : 0],
+					0.5 - Math.abs(x) * 0.15
+				)
+			),
+			cyl(0.032, 0.03, 0.07, C.red, [0.02, 0.28, -0.13], 8),
+			box(0.09, 0.035, 0.02, C.gold, [0.02, 0.29, -0.165]),
+			// Paper flowers, sweets and a little cat's mask of cloth.
+			ball(0.034, C.pink, [-0.15, 0.52, -0.14]),
+			ball(0.034, C.gold, [0.19, 0.52, -0.14]),
+			ball(0.034, C.teal, [-0.05, 0.62, -0.15]),
+			ball(0.034, C.coral, [0.1, 0.64, -0.15]),
+			ball(0.03, C.lilac, [0.02, 0.5, -0.165]),
+			box(0.012, 0.09, 0.008, C.sky, [-0.1, 0.44, -0.16], [0, 0, 0.3]),
+			box(0.012, 0.09, 0.008, C.gold, [0.13, 0.44, -0.16], [0, 0, -0.3])
+		]
+	}),
+	// Easter's: two stubby wings, and a basket of painted eggs with a gold one.
+	'chick-wings': () => ({
+		body: [
+			...both((s) => [
+				ball(0.085, C.chick, [s * 0.125, 0.39, -0.13], [1.25, 0.95, 0.35], [0, s * 0.3, s * 0.35]),
+				ball(0.05, 0xffeaa0, [s * 0.19, 0.4, -0.155], [1.2, 0.7, 0.35], [0, s * 0.3, s * 0.55]),
+				ball(0.045, 0xffeaa0, [s * 0.175, 0.345, -0.15], [1.2, 0.7, 0.35], [0, s * 0.3, s * 0.1])
+			])
+		]
+	}),
+	'egg-basket': () => ({
+		body: [
+			cyl(0.125, 0.095, 0.17, C.tan, [0, 0.3, -0.19], 9),
+			cyl(0.13, 0.13, 0.028, C.wood, [0, 0.385, -0.19], 9),
+			cyl(0.115, 0.113, 0.022, C.wood, [0, 0.3, -0.19], 9),
+			ring(0.115, 0.012, C.wood, [0, 0.4, -0.19]),
+			ball(0.048, C.gold, [0, 0.43, -0.2], [1, 1.35, 1]),
+			ball(0.042, C.pink, [-0.07, 0.41, -0.17], [1, 1.3, 1], [0, 0, 0.3]),
+			ball(0.042, C.sky, [0.07, 0.41, -0.17], [1, 1.3, 1], [0, 0, -0.3]),
+			ball(0.042, C.leaf, [0.05, 0.405, -0.25], [1, 1.3, 1], [0.3, 0, -0.2]),
+			ball(0.042, C.lilac, [-0.05, 0.405, -0.25], [1, 1.3, 1], [0.3, 0, 0.2]),
+			...both((s) => [patch(0.03, 0.26, C.wood, s * 0.07, 0.35, TORSO.front)])
+		]
+	}),
+	// Halloween's: a bat's wings, and a small friend who floats along.
+	'bat-wings': () => ({
+		body: [
+			...both((s) => [
+				beam(0.013, C.night, [s * 0.05, 0.42, -0.1], [s * 1, 0.55, -0.35], 0.26),
+				ball(0.105, C.plum, [s * 0.15, 0.41, -0.14], [1.35, 0.8, 0.1], [0, s * 0.33, s * 0.4]),
+				...[0, 1, 2].map((i) =>
+					horn(
+						0.035,
+						C.plum,
+						[s * (0.09 + i * 0.075), 0.355 + i * 0.03, -0.13 - i * 0.025],
+						[s * 0.15, -1, 0],
+						0.08,
+						3
+					)
+				),
+				ball(0.018, C.gold, [s * 0.275, 0.55, -0.185])
+			])
+		]
+	}),
+	'ghost-buddy': () => {
+		const [x, z] = [0.25, -0.06];
+		return {
+			body: [
+				ball(0.085, C.white, [x, 0.83, z]),
+				cyl(0.085, 0.095, 0.09, C.white, [x, 0.79, z], 10),
+				...[0, 1, 2, 3, 4].map((i) => {
+					const a = (i / 5) * Math.PI * 2;
+					return ball(0.034, C.white, [x + Math.sin(a) * 0.062, 0.745, z + Math.cos(a) * 0.062]);
+				}),
+				...both((s) => [
+					ball(0.026, C.white, [x + s * 0.1, 0.8, z], [1.2, 0.8, 0.8], [0, 0, s * 0.6])
+				]),
+				// It smiles the way the kid walks and at whoever walks behind, so its face always shows.
+				...both((way) => [
+					...both((s) => [
+						ball(0.014, C.dark, [x + s * 0.03, 0.835, z + way * 0.081], [1, 1.3, 0.5]),
+						ball(0.013, C.pink, [x + s * 0.052, 0.808, z + way * 0.078], [1.2, 0.8, 0.5])
+					]),
+					ball(0.015, C.dark, [x, 0.803, z + way * 0.086], [1.3, 0.7, 0.5])
+				])
+			]
+		};
+	}
 };
 
 /** Whether `id` is a skin this build draws. */

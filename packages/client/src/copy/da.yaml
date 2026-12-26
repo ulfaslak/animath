@@ -1662,6 +1662,73 @@ doctor:
     caught: Du har allerede fanget {animal.a}!
     observed: Nyt i din dyrebog!
     meetIn: Du kan møde {animal.a} i {land}!
+  holidays:
+    fastelavn:
+      button: 'Fastelavnstønde'
+      key: 'C'
+      intro: 'Glædelig fastelavn! Løs en opgave og slå på min tønde!'
+      doneToday: 'Du har slået alle slagene indtil nu! Kom igen i morgen og slå et til.'
+      doneAll: 'Du har slået hele tønden ned! Glædelig fastelavn!'
+      notYet: 'Det slag er på {day}. Kom tilbage til den tid!'
+      count: 'Løs den her, og slå til tønden!'
+      story: 'Slag {door}! Der skal én opgave til.'
+      opened: 'Bang! Et bræt flyver af! Vidste du det her om {animal.the}?'
+      again: 'Slag {door} slap {animal.a} ud. Kan du huske det?'
+      title: 'Slag {door}'
+      how: 'Løs én opgave for at slå et bræt af. Bag det er der et dyr og noget helt vildt om det!'
+      skin: 'Og der falder noget ud af tønden! Et fastelavnsskin, du kan tage på!'
+      howSkin: 'Løs én opgave for at slå et bræt af. Bag det er der et dyr og et fastelavnsskin, du kan tage på!'
+      later: 'Du kan slå det her slag på {day}.'
+      behind: 'Du slog brættet af! Bag det var der {animal.a}.'
+      tally:
+        one: '{count} slag slået'
+        other: '{count} slag slået'
+      keys: '↑ ↓ flyt · Enter slå · Esc tilbage'
+      touch: 'Tryk på et slag for at slå det'
+    easter:
+      button: 'Påskeæg'
+      key: 'C'
+      intro: 'God påske! Løs en opgave og åbn et af mine malede æg!'
+      doneToday: 'Du har åbnet alle æggene indtil nu! I morgen åbner der et nyt.'
+      doneAll: 'Du har åbnet alle syv æg! God påske!'
+      notYet: 'Det æg åbner på {day}. Kom tilbage til den tid!'
+      count: 'Løs den her, så åbner æg {door}!'
+      story: 'Æg {door}! Én opgave åbner det.'
+      opened: 'Knæk! Æg {door} er åbent! Vidste du det her om {animal.the}?'
+      again: 'I æg {door} var der {animal.a}. Kan du huske det?'
+      title: 'Æg {door}'
+      how: 'Løs én opgave for at åbne det. I det er der et dyr og noget helt vildt om det!'
+      skin: 'Og der er mere i ægget! Et påskeskin, du kan tage på!'
+      howSkin: 'Løs én opgave for at åbne det. I det er der et dyr og et påskeskin, du kan tage på!'
+      later: 'Det æg åbner på {day}.'
+      behind: 'Du har åbnet det! I det var der {animal.a}.'
+      tally:
+        one: '{count} æg åbnet'
+        other: '{count} æg åbnet'
+      keys: '↑ ↓ flyt · Enter åbn · Esc tilbage'
+      touch: 'Tryk på et æg for at åbne det'
+    halloween:
+      button: 'Halloweengræskar'
+      key: 'C'
+      intro: 'Glædelig halloween! Løs en opgave og tænd et af mine græskar!'
+      doneToday: 'Du har tændt alle græskarrene indtil nu! I morgen er der et nyt.'
+      doneAll: 'Alle syv græskar er tændt! Glædelig halloween!'
+      notYet: 'Det græskar kan du tænde på {day}. Kom tilbage til den tid!'
+      count: 'Løs den her, så lyser græskar {door} op!'
+      story: 'Græskar {door}! Én opgave tænder det.'
+      opened: 'Græskar {door} lyser op! Vidste du det her om {animal.the}?'
+      again: 'Ved græskar {door} sad {animal.a}. Kan du huske det?'
+      title: 'Græskar {door}'
+      how: 'Løs én opgave for at tænde det. Ved det sidder der et dyr, og der er noget helt vildt om det!'
+      skin: 'Og se, hvad der er i græskarret! Et halloweenskin, du kan tage på!'
+      howSkin: 'Løs én opgave for at tænde det. Ved det sidder der et dyr, og i det er der et halloweenskin, du kan tage på!'
+      later: 'Det græskar kan du tænde på {day}.'
+      behind: 'Du har tændt det! Ved det sad {animal.a}.'
+      tally:
+        one: '{count} græskar tændt'
+        other: '{count} græskar tændt'
+      keys: '↑ ↓ flyt · Enter tænd · Esc tilbage'
+      touch: 'Tryk på et græskar for at tænde det'
   bye: Farvel
   byeKey: Esc
   back: Tilbage
@@ -2411,6 +2478,27 @@ facts:
   polar-bear: 'Isbjørnens pels er faktisk ikke hvid! Hvert hår er gennemsigtigt og hult og ser bare hvidt ud i lyset.'
   bear: 'Hele vinteren i hulen spiser bjørnen ikke, drikker ikke og går ikke engang på toilettet. Ikke én eneste gang!'
   reindeer: 'Rensdyrets øjne skifter farve! Om sommeren er de gyldne. Om vinteren bliver de dybblå, så det kan se bedre i de lange, mørke nætter.'
+  waxwing: 'Silkehalen har små røde spidser på nogle af vingefjerene. De ligner dråber af blank, rød lak!'
+  wood-mouse: 'Skovmusen laver sine egne vejskilte! Den lægger blade og kviste, så den kan finde de gode steder igen.'
+  chinstrap: 'Omkring en million rempingviner bor på én lille ø langt mod syd. Og øen er en vulkan!'
+  lumpsucker: 'Når stenbiderens far passer på æggene, klæder han sig ud: Hele hans mave bliver rød!'
+  raccoon: 'Vaskebjørnen er så god til at bruge poterne, at den kan åbne døre og låg!'
+  hooded-seal: 'Klapmydsens unge drikker kun mælk i fire dage. På den tid bliver den dobbelt så tung!'
+  lynx: 'Lossen ser så godt, at den kan få øje på en mus 75 meter væk!'
+  frog: 'En frømor kan lægge 2.000 æg. De flyder i vandhullet som en stor klump gelé!'
+  adelie-penguin: 'Adeliepingvinen er en lille tyv! Den sniger sig hen og tager sten fra naboens rede.'
+  rock-ptarmigan: 'På kolde nætter graver fjeldrypen et hul i sneen og sover derinde. Der er varmere end udenfor!'
+  turtle: 'Havskildpadden lægger sine æg i sandet. Varmt sand giver piger, og køligere sand giver drenge!'
+  barnacle-goose: 'For længe siden havde ingen her set bramgåsens rede. Så folk troede, at den voksede ud af muslinger ved havet!'
+  mute-swan: 'Knopsvanen er en af de tungeste fugle, der kan flyve. Den må løbe hen over vandet for at lette!'
+  rabbit: 'Når kaninen er glad, hopper den op og vrider sig rundt i luften!'
+  moon-jellyfish: 'Der svømmede vandmænd i havet, længe før der var dinosaurer!'
+  common-toad: 'Når der kommer en slange, puster skrubtudsen sig op og stiller sig på tæer, så den ser stor ud!'
+  mole: 'Muldvarpen kan grave 20 meter ny gang på én dag. Det er lige så langt som to busser!'
+  raven: 'Ravnen kan godt lide at lege! Den kan rutsje ned ad en bakke med sne på ryggen, bare for sjov.'
+  badger: 'Grævlingen kan godt lide en ren seng! Den smider det gamle græs ud af hulen og bærer nyt græs ind.'
+  great-grey-owl: 'Lapuglen ser kæmpestor ud, men den er næsten kun fjer. Den vejer cirka det samme som en karton mælk!'
+  eagle-owl: 'Den store hornugle kan ikke bevæge øjnene. Så den drejer hovedet i stedet, næsten hele vejen rundt!'
 puzzles:
   title: Mine opgaver
   solved:
@@ -3595,6 +3683,10 @@ skins:
   empty: Ingen skins endnu!
   emptyHow: Skins er præmier. Vind et og tag det på her.
   emptyCalendar: Åbn låge 22, 23 eller 24 i druidens julekalender for at vinde et!
+  emptyHoliday:
+    fastelavn: 'Slå slag 3, 5 eller 7 på druidens tønde for at vinde et!'
+    easter: 'Åbn æg 3, 5 eller 7 hos druiden for at vinde et!'
+    halloween: 'Tænd græskar 3, 5 eller 7 hos druiden for at vinde et!'
   slots:
     hat: Hatte
     face: Ansigt
@@ -3632,6 +3724,12 @@ skins:
     fox-hood: Rævehætte
     flower-crown: Blomsterkrans
     propeller-cap: Propelhue
+    cat-king-crown: Kattekrone
+    jester-hat: Narrehat
+    eggshell-hat: Æggeskalshat
+    easter-bonnet: Påskehat
+    pumpkin-hat: Græskarhat
+    witch-hat: Heksehat
     round-glasses: Runde briller
     sunglasses: Solbriller
     party-glasses: Festbriller
@@ -3642,6 +3740,12 @@ skins:
     hero-mask: Heltemaske
     santa-beard: Julemandsskæg
     monocle: Monokel
+    cat-whiskers: Katteknurhår
+    carnival-mask: Fastelavnsmaske
+    chick-beak: Kyllingenæb
+    bunny-nose: Kaninsnude
+    pumpkin-nose: Græskarnæse
+    bat-glasses: Flagermusbriller
     christmas-jumper: Julesweater
     sailor-shirt: Sømandsbluse
     football-shirt: Fodboldtrøje
@@ -3656,6 +3760,12 @@ skins:
     penguin-suit: Pingvindragt
     tiger-stripes: Tigerstriber
     overalls: Smækbukser
+    cat-suit: Kattedragt
+    harlequin-suit: Narredragt
+    chick-suit: Kyllingedragt
+    painted-egg-shirt: Påskeægstrøje
+    pumpkin-suit: Græskardragt
+    skeleton-shirt: Skelettrøje
     red-cape: Rød kappe
     royal-cape: Kongekappe
     butterfly-wings: Sommerfuglevinger
@@ -3668,6 +3778,12 @@ skins:
     scarf: Halstørklæde
     guitar: Guitar
     balloon: Ballon
+    cat-tail: Kattehale
+    carnival-twigs: Fastelavnsris
+    chick-wings: Kyllingevinger
+    egg-basket: Kurv med påskeæg
+    bat-wings: Flagermusvinger
+    ghost-buddy: Lille spøgelse
 
 tips:
   button: Tips
@@ -3679,6 +3795,9 @@ tips:
     deepSnow: I Arktis gemmer de vilde dyr sig i den dybe sne. Gå ind i sneen for at møde dem!
     druid: 'Druiden i teltet gør dine trætte dyr raske igen.'
     christmas: Druiden har en julekalender! Snak med ham og åbn en låge hver dag.
+    fastelavn: 'Det er fastelavn! Snak med druiden og slå på hans tønde hver dag.'
+    easter: 'God påske! Druiden har malet æg. Snak med ham og åbn et hver dag.'
+    halloween: 'Glædelig halloween! Snak med druiden og tænd et af hans græskar hver dag.'
     catch: Et vildt dyr er lettere at fange, når det er svagt. Kast snoren, når der står God chance!
     hint:
       keys: 'Sidder du fast i en opgave? Til de fleste kan du få hjælp: tryk på H!'

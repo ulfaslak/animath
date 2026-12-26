@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { calendarUp, getSkin, SKIN_SLOTS } from '@mathgame/engine';
+	import { festivalUp, getSkin, SKIN_SLOTS } from '@mathgame/engine';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { localDay } from '../badges/day';
 	import { t } from '../copy';
@@ -32,8 +32,8 @@
 	const order = $derived(wardrobeOrder(game.skins));
 	const lit = $derived(order[Math.min(pause.option, order.length - 1)] ?? null);
 	const worn = $derived(lit !== null && game.outfit[lit.slot] === lit.id);
-	/** While the druid's calendar is up, its last three doors are where a skin is won. */
-	const calendar = $derived(calendarUp(flags.day ?? localDay()));
+	/** The druid's festival up today, whose skin doors are where a skin is won. */
+	const festival = $derived(festivalUp(flags.day ?? localDay())?.id ?? null);
 
 	function rarityOf(id: string): string {
 		return getSkin(id)?.rarity ?? 'common';
@@ -53,12 +53,13 @@
 </script>
 
 {#if lit === null}
-	<!-- No skin won yet: what skins are, and, while the calendar is up, where to win one. -->
+	<!-- No skin won yet: what skins are, and, while a festival is up, where to win one. -->
 	<div class="empty">
 		<GiftIcon size={short.current ? 48 : 72} />
 		<div class="name">{t('skins.empty')}</div>
 		<div class="line">{t('skins.emptyHow')}</div>
-		{#if calendar}<div class="goal">{t('skins.emptyCalendar')}</div>{/if}
+		{#if festival === 'christmas'}<div class="goal">{t('skins.emptyCalendar')}</div>
+		{:else if festival}<div class="goal">{t(`skins.emptyHoliday.${festival}`)}</div>{/if}
 	</div>
 {:else}
 	{@const bigPicture = skinPictures.pictures[lit.id]}

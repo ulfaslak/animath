@@ -1,5 +1,6 @@
-import type { AnimalInstance, ItemId, LandId } from '@mathgame/engine';
+import type { AnimalInstance, FestivalId, ItemId, LandId } from '@mathgame/engine';
 import { language, t, type ParamValue } from '../copy';
+import { doorDay, festivalWords } from './festival';
 import { itemWords } from '../items';
 import { moneyWords } from '../money';
 import { animalWords, nameOf } from '../names';
@@ -53,19 +54,19 @@ export type DoctorLine =
 	/** The druid told about `speciesId`, which lives in `land`. */
 	| { say: 'told'; speciesId: string; land: LandId }
 	/** The calendar's card, with a door whose day has come still shut. */
-	| { say: 'calendarIntro' }
+	| { say: 'calendarIntro'; festival: FestivalId }
 	/** Every door so far is open: `all`, from Christmas Eve on, all 24. */
-	| { say: 'calendarDone'; all: boolean }
+	| { say: 'calendarDone'; festival: FestivalId; all: boolean }
 	/** A door whose day has not come picked: it opens on its own day. */
-	| { say: 'doorNotYet'; door: number }
+	| { say: 'doorNotYet'; festival: FestivalId; door: number; today: string | null }
 	/** A door's puzzle is up. */
-	| { say: 'doorCount'; door: number }
+	| { say: 'doorCount'; festival: FestivalId; door: number }
 	/** Door `door` opened: `speciesId` was behind it. */
-	| { say: 'doorOpened'; door: number; speciesId: string }
+	| { say: 'doorOpened'; festival: FestivalId; door: number; speciesId: string }
 	/** A door opened before, picked again: `speciesId` is behind it. */
-	| { say: 'doorAgain'; door: number; speciesId: string }
+	| { say: 'doorAgain'; festival: FestivalId; door: number; speciesId: string }
 	/** The skin a door won is on the card. */
-	| { say: 'doorSkin' }
+	| { say: 'doorSkin'; festival: FestivalId }
 	| { say: 'goodbye' };
 
 export function doctorWords(line: DoctorLine): string {
@@ -152,25 +153,28 @@ export function doctorWords(line: DoctorLine): string {
 				animal: animalWords({ speciesId: line.speciesId })
 			});
 		case 'calendarDone':
-			return t(line.all ? 'doctor.calendar.doneAll' : 'doctor.calendar.doneToday');
+			return festivalWords(line.festival, line.all ? 'doneAll' : 'doneToday');
 		case 'calendarIntro':
-			return t('doctor.calendar.intro');
+			return festivalWords(line.festival, 'intro');
 		case 'doorNotYet':
-			return t('doctor.calendar.notYet', { door: line.door });
+			return festivalWords(line.festival, 'notYet', {
+				door: line.door,
+				day: line.today === null ? '' : doorDay(line.today, line.door)
+			});
 		case 'doorCount':
-			return t('doctor.calendar.count', { door: line.door });
+			return festivalWords(line.festival, 'count', { door: line.door });
 		case 'doorOpened':
-			return t('doctor.calendar.opened', {
+			return festivalWords(line.festival, 'opened', {
 				door: line.door,
 				animal: animalWords({ speciesId: line.speciesId })
 			});
 		case 'doorAgain':
-			return t('doctor.calendar.again', {
+			return festivalWords(line.festival, 'again', {
 				door: line.door,
 				animal: animalWords({ speciesId: line.speciesId })
 			});
 		case 'doorSkin':
-			return t('doctor.calendar.skin');
+			return festivalWords(line.festival, 'skin');
 		case 'goodbye':
 			return t('doctor.goodbye');
 	}
