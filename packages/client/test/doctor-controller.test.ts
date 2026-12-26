@@ -1708,11 +1708,16 @@ describe('the Christmas calendar at the druid', () => {
 		expect(doctor.prize).toBe(false);
 		expect(t.authority.snapshot().skins).toEqual([skin]);
 		expect(t.authority.snapshot().outfit).toEqual({ [slot]: skin });
-		expect(t.events.filter((e) => e.type === 'wardrobe-changed').at(-1)).toEqual({
-			type: 'wardrobe-changed',
-			skins: [skin],
-			outfit: { [slot]: skin }
-		});
+		expect(t.events.filter((e) => e.type === 'skin-won')).toEqual([
+			{
+				type: 'skin-won',
+				skin,
+				from: 'calendar',
+				skins: [skin],
+				outfit: { [slot]: skin }
+			}
+		]);
+		expect(t.events.filter((e) => e.type === 'wardrobe-changed')).toEqual([]);
 		// Thank you! (a mash right after the animal came up waits for the quiet moment).
 		t.run(PICK_QUIET_SECONDS);
 		t.cues.length = 0;

@@ -616,6 +616,15 @@ To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology, or under P
 
 To become `[learned]`: a line under Phase 2's "Regardless of what the change is" that when two times of one event come from two systems (a commit's time and GitHub's, the Mac's clock and the database's), the comparison is made on one source or by order, never across both; and in [[DEVELOPMENT]] § Checks and tests, that root scripts (`scripts/*.mts`) are not type-checked by `pnpm check`, with the command that checks one without emitting.
 
+### 2026-12-26 — one way to win a skin, and a prize card over the world (feat/skin-prizes, PR #285) — a copy handed out before a new way to change the original, and a screen added without asking what its siblings switch off `[not codified]`
+
+- **A copy that a new writer of the original did not reach** (cold review). A druid's visit copies the skins owned as it starts; the new `winSkin`, callable at any moment, changed the game's and not the visit's, so a skin won during a visit could be drawn again by a calendar door, which celebrated it, gave nothing and was spent. Fixed: `winSkin` tells the visit too; `local-authority.test.ts` pins it. Until then only the visit itself could win a skin, so the copy was safe.
+- **A screen that takes the keys but left the touch pad up** (cold review). Every other screen that takes the keys unmounts the pad, which lets go of a held arrow; under the new card the arrow stayed lit while the trainer stood still. Fixed: the pad is away under it.
+- **"Calm" copied from a card that no one walks into** (cold review). The gate asked what is on screen, not whether the trainer moves, so a skier coasted on behind the card. Fixed: it waits for `ExploreController.resting`.
+- **Waiting for a queue that refills as it empties** (cold review). The card waited for no badge's note, but the note's queue starts the next in the same call that ends one, so it waited for them all, against its own comment. Fixed: the notes wait for the card.
+
+To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
+
 ### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — limits tried only one at a time, and state read back after it was cut `[not codified]`
 
 All found by the cold review; the author's tests and an hour of play with real pages had passed.

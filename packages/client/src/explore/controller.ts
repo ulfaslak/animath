@@ -246,8 +246,9 @@ export class ExploreController {
 				this.ringKey = '';
 				break;
 			}
+			case 'skin-won':
 			case 'wardrobe-changed':
-				// A skin won at the druid's, or put on or taken off in the wardrobe.
+				// A skin won, or put on or taken off in the wardrobe.
 				this.renderer.setOutfit(event.outfit);
 				break;
 			case 'belongings-changed':
@@ -370,6 +371,15 @@ export class ExploreController {
 	/** Whether the trainer is up in the air (or coming down): the menu and the party column wait. */
 	get flying(): boolean {
 		return this.flight !== null;
+	}
+
+	/**
+	 * The trainer stands still on a tile: no step, slide, run on skis, flight
+	 * or cast is under way, nor a coast to come. A card that takes the keys
+	 * waits for it, so nothing moves on behind it.
+	 */
+	get resting(): boolean {
+		return this.progress >= 1 && this.ahead.length === 0 && !this.coastable && !this.landing;
 	}
 
 	/**
