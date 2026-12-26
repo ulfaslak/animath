@@ -1,6 +1,7 @@
+import { isHat } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
-import { hatFor, isAnimalHat, onHead } from './animal-hats';
+import { hatFor, onHead } from './animal-hats';
 import { markJoint, instantiate, release, takeShape } from './merge';
 import { outfitKey, outfitParts } from './skins';
 import {
@@ -2696,7 +2697,7 @@ function wrap(parts: THREE.Object3D[]): THREE.Group {
  * hat of this build's draws none.
  */
 export function buildAnimalMesh(speciesId: string, hat?: string): THREE.Group {
-	const worn = isAnimalHat(hat) ? hat : undefined;
+	const worn = isHat(hat) ? hat : undefined;
 	return merged(`animal:${speciesId}${worn ? `:${worn}` : ''}`, () =>
 		buildAnimalParts(speciesId, worn)
 	);
@@ -2716,7 +2717,7 @@ export function buildAnimalParts(speciesId: string, hat?: string): THREE.Group {
 	// Measured bare: a hat changes nothing about how the animal stands, swims or lies down.
 	const rig = group.children[0]!;
 	const shape = restShape(rig);
-	if (isAnimalHat(hat)) {
+	if (isHat(hat)) {
 		rig.add(hatFor(rig, speciesId, hat));
 		shape.top = Math.max(shape.height, new THREE.Box3().setFromObject(rig, true).max.y);
 	}

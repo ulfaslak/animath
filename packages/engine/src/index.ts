@@ -223,6 +223,7 @@ export {
 	type SkinSource,
 	type Wardrobe
 } from './skins/catalog.js';
+export { WILD_HAT_CHANCE, isHat, rollWildHat } from './skins/wild-hat.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';
@@ -589,7 +590,7 @@ export type {
 	SaveProblem,
 	SaveRead,
 	SaveV1,
-	SaveV8,
+	SaveV9,
 	SavedLandStay,
 	SaveWrite,
 	SaveWriteCheck,

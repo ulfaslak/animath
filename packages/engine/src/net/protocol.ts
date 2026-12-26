@@ -91,8 +91,11 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * with nothing on screen: an older page would open the calendar's skin doors
  * without their skins. One that does anyway (at the druid, or never online)
  * is mended by the save's v7 → v8 upgrade, which closes those doors again.
+ * Version 19: wild animals in hats: a `battle` and a `fight` carry the hat
+ * the wild animal wears (`hat`), which a version 18 server, reading a fight
+ * field by field, drops on its way to the others.
  */
-export const PROTOCOL_VERSION = 18;
+export const PROTOCOL_VERSION = 19;
 
 /**
  * The most a message may take on the wire, in bytes (the server closes a

@@ -8,6 +8,7 @@ import {
 } from '../animals/types.js';
 import type { BattleEvent, BattleOutcome, BattleState } from '../battle/types.js';
 import { MATCH_SIDES, type MatchEvent, type MatchSide, type MatchState } from '../match/types.js';
+import { isHat } from '../skins/wild-hat.js';
 import { puzzleFace, readPuzzleFace, type PuzzleFace } from '../puzzles/face.js';
 
 /**
@@ -37,6 +38,8 @@ import { puzzleFace, readPuzzleFace, type PuzzleFace } from '../puzzles/face.js'
 export interface FightAnimal {
 	species: string;
 	hp: number;
+	/** The hat a wild animal wears (`BattleState.hat`), a skin id; only ever on side `b` of a wild battle. */
+	hat?: string;
 }
 
 /** How a fight stands. */
@@ -102,7 +105,7 @@ export function wildFight(state: BattleState): FightView {
 	return {
 		realm: state.realm,
 		a: fightAnimal(state.party[state.active]!),
-		b: fightAnimal(state.opponent),
+		b: { ...fightAnimal(state.opponent), ...(isHat(state.hat) ? { hat: state.hat } : {}) },
 		turn: phase.kind === 'ended' ? null : 'a',
 		puzzle: phase.kind === 'solving' || phase.kind === 'escaping' ? puzzleFace(phase.puzzle) : null
 	};
@@ -266,13 +269,15 @@ export function readFightView(value: unknown): FightView | null {
 	if (!isRecord(value)) return null;
 	const a = readFightAnimal(value.a);
 	const b = readFightAnimal(value.b);
+	// A hat this build does not have (a newer page's) is not drawn; the fight is seen all the same.
+	const hat = isRecord(value.b) && isHat(value.b.hat) ? { hat: value.b.hat } : {};
 	if (!a || !b || !REALMS.includes(value.realm as Realm)) return null;
 	const realm = value.realm as Realm;
 	if (!canFightIn(a.species, realm) || !canFightIn(b.species, realm)) return null;
 	const turn = value.turn === null ? null : isSide(value.turn) ? value.turn : undefined;
 	const puzzle = value.puzzle === null ? null : readPuzzleFace(value.puzzle);
 	if (turn === undefined || (value.puzzle !== null && puzzle === null)) return null;
-	return { realm, a, b, turn, puzzle };
+	return { realm, a, b: { ...b, ...hat }, turn, puzzle };
 }
 
 function readFightEvent(value: unknown): FightEvent | null {

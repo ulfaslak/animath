@@ -35,6 +35,7 @@ import {
 	step as stepFrom,
 	readSave,
 	restoreGame,
+	SKINS,
 	STARTERS,
 	saveDocument,
 	spawnPoint,
@@ -4322,5 +4323,102 @@ describe('LocalAuthority: the map', () => {
 			false
 		);
 		expect(s.authority.snapshot().charts).toMatchObject([{ land: 'nordland', world: 1 }]);
+	});
+});
+
+describe('LocalAuthority: wild animals in hats', () => {
+	const EVERY_HAT = SKINS.filter((s) => s.slot === 'hat').map((s) => s.id);
+
+	/** A save round trip, as a reload does it. */
+	function reloaded(s: Session, options?: LocalAuthorityOptions): Session {
+		const doc = saveDocument(s.authority.snapshot(), { lineage: 't', seq: 1 });
+		const read = readSave(JSON.parse(JSON.stringify(doc)));
+		if (!read.ok) throw new Error(read.error);
+		const authority = new LocalAuthority(options);
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start({ game: restoreGame(read.save, mint) });
+		return { authority, events };
+	}
+
+	const won = (s: Session) => s.events.filter((e) => e.type === 'skin-won');
+
+	/** Every battle of a walk on the reed: its step, its animal and its hat. */
+	function hatsMet(s: Session, steps: number) {
+		const met = reedWalk(s, steps);
+		const hats = s.events.flatMap((e) =>
+			e.type === 'battle-started' ? [e.state.hat ?? null] : []
+		);
+		return { met, hats };
+	}
+
+	it('come about once in twenty battles, and leave which animal comes when as it was', () => {
+		const bare = hatsMet(session({ skins: EVERY_HAT }), 6000);
+		const hatted = hatsMet(session(), 6000);
+		// The same animals at the same steps, whatever they wear.
+		expect(hatted.met).toEqual(bare.met);
+		expect(bare.hats.every((h) => h === null)).toBe(true);
+		const n = hatted.hats.length;
+		const worn = hatted.hats.filter((h) => h !== null).length;
+		expect(Math.abs(worn / n - 0.05)).toBeLessThan(5 * Math.sqrt((0.05 * 0.95) / n));
+		expect(worn).toBeGreaterThan(0);
+		// Running away wins none.
+		expect(party(session()).length).toBeGreaterThan(0);
+	});
+
+	it('a catch wins the hat: owned, worn and told, and the animal joins without it', () => {
+		let s = session({ wildHat: 'wizard-hat', party: parseParty('bear*3')! });
+		for (let battles = 0; battles < 40 && won(s).length === 0; battles++) {
+			const state = walkIntoBattle(s);
+			expect(state.hat).toBe('wizard-hat');
+			tryToCatch(s);
+			const { phase } = latestBattle(s);
+			if (phase.kind !== 'ended' || phase.outcome !== 'caught') {
+				expect(won(s)).toEqual([]);
+				s = session({ wildHat: 'wizard-hat', party: parseParty('bear*3')! });
+			}
+		}
+		expect(won(s)).toMatchObject([
+			{ skin: 'wizard-hat', from: 'animal', skins: ['wizard-hat'], outfit: { hat: 'wizard-hat' } }
+		]);
+		expect(lastIndexOf(s, 'skin-won')).toBeGreaterThan(lastIndexOf(s, 'battle-ended'));
+		expect(Object.keys(party(s).at(-1)!).sort()).toEqual(['hp', 'id', 'speciesId']);
+		// Owned now: the next animal wears none.
+		expect(walkIntoBattle(s).hat).toBeUndefined();
+		expect(s.authority.snapshot().skins).toEqual(['wizard-hat']);
+	});
+
+	it('beating it, losing to it and running from it win nothing', () => {
+		for (const end of [win, lose, (s: Session) => runAway(s.authority)]) {
+			const s = session({ wildHat: 'crown', party: parseParty('bear')! });
+			expect(walkIntoBattle(s).hat).toBe('crown');
+			end(s);
+			expect(latestBattle(s).phase.kind).toBe('ended');
+			expect(won(s)).toEqual([]);
+			expect(s.authority.snapshot().skins).toEqual([]);
+		}
+	});
+
+	it('a reload keeps the hat of a battle, and walking there again from an older save meets the same', () => {
+		// The first battle of the walk whose animal wears a hat.
+		const s = session();
+		let before = s;
+		let state = null as BattleState | null;
+		for (let i = 0; i < 3000 && !state?.hat; i++) {
+			before = reloaded(s);
+			const from = s.events.length;
+			s.authority.dispatch({ type: 'move', dir: i % 2 === 0 ? 'left' : 'right' });
+			const started = s.events.slice(from).find((e) => e.type === 'battle-started');
+			state = started?.type === 'battle-started' ? started.state : null;
+			if (state && !state.hat) runAway(s.authority);
+		}
+		expect(state?.hat).toBeDefined();
+		// In the battle: the same animal in the same hat.
+		const inBattle = reloaded(s);
+		expect(latestBattle(inBattle).hat).toBe(state!.hat);
+		// A step before it: the same again.
+		const dir = position(before).x === position(s).x ? 'left' : position(s).x < position(before).x ? 'left' : 'right';
+		before.authority.dispatch({ type: 'move', dir });
+		expect(latestBattle(before).hat).toBe(state!.hat);
 	});
 });

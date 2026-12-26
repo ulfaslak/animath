@@ -12,6 +12,8 @@ import { getLand, unlockLands } from './lands/lands.js';
 import { checkName } from './names.js';
 import { bundled, joinParty } from './party/bundles.js';
 import { normalizeNickname } from './party/names.js';
+import { SKIN_IDS } from './skins/catalog.js';
+import { isHat } from './skins/wild-hat.js';
 import type { Starter } from './party/starters.js';
 import {
 	byDifficultyOwner,
@@ -47,7 +49,7 @@ import {
  */
 
 /** The newest save format this build reads and writes. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** The longest animal id, or lineage id, a save may hold. */
 export const MAX_SAVE_ID_LENGTH = 64;
@@ -264,8 +266,10 @@ export interface SavedLandStay {
 }
 
 /**
- * Version 8 of the save document, since skins (`skins`, and `outfit`, what
- * the trainer wears): the version this build writes. Version 7, since the
+ * Version 9 of the save document, since a battle can hold the hat its wild
+ * animal wears (`BattleState.hat`): the version this build writes. Version 8,
+ * since skins (`skins`, and `outfit`, what the trainer wears), was the same
+ * document without it, read through `SAVE_UPGRADES[8]`. Version 7, since the
  * badges (`badges`, and `tally`, what only they count), was the same document
  * without them, read through `SAVE_UPGRADES[7]`. Version 6, since a
  * battle can be saved in the middle of its escape puzzle (`escaping`), was the
@@ -289,8 +293,8 @@ export interface SavedLandStay {
  * when an old document becomes unreadable, and add the upgrade that reads it
  * (`SAVE_UPGRADES`).
  */
-export interface SaveV8 {
-	version: 8;
+export interface SaveV9 {
+	version: 9;
 	/** The world the game began in. */
 	home: number;
 	/** The world the player is in; `pos`, `facing` and `edits` are that world's. */
@@ -458,10 +462,10 @@ export interface SavedTally {
 }
 
 /** A document ready to be written: every field a write must carry is present. */
-export type SaveWrite = SaveV8 &
-	Required<Pick<SaveV8, 'facing' | 'steps' | 'visits' | 'lineage' | 'seq'>>;
+export type SaveWrite = SaveV9 &
+	Required<Pick<SaveV9, 'facing' | 'steps' | 'visits' | 'lineage' | 'seq'>>;
 
-/** The fields `SaveV8` names. Everything else in a document is an extra and is kept as sent. */
+/** The fields `SaveV9` names. Everything else in a document is an extra and is kept as sent. */
 const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'version',
 	'name',
@@ -527,6 +531,7 @@ const BOOK_KEYS = ['seen', 'caught', 'freed', 'told'] as const;
 
 const DIRECTIONS: ReadonlySet<string> = new Set(['up', 'down', 'left', 'right']);
 const SPECIES_IDS: ReadonlySet<string> = new Set(ANIMALS.map((a) => a.id));
+const SKINS_KNOWN: ReadonlySet<string> = new Set(SKIN_IDS);
 const REALMS_KNOWN: ReadonlySet<string> = new Set(REALMS);
 const PUZZLE_KINDS: ReadonlySet<string> = new Set(ALL_PUZZLE_KINDS);
 const LANDS_KNOWN: ReadonlySet<string> = new Set(LAND_IDS);
@@ -548,7 +553,7 @@ export type SaveProblem = 'newer' | 'invalid';
  * [[INVARIANTS]] § Saves.
  */
 export type SaveRead =
-	{ ok: true; save: SaveV8 } | { ok: false; reason: SaveProblem; error: string };
+	{ ok: true; save: SaveV9 } | { ok: false; reason: SaveProblem; error: string };
 
 /** A document someone wants to write, checked (`validateSaveWrite`). */
 export type SaveWriteCheck =
@@ -685,6 +690,12 @@ const NAMED_SINCE_V8 = ['skins', 'outfit'] as const;
  * first: so the skin doors a v7 save opened, which gave no skin, are closed
  * again, to open once more and give one. The doors as the v7 save had them
  * go under `V7_KEPT` too, so the upgrade can still be turned back exactly.
+ *
+ * v8 → v9: a battle can be saved with the hat its wild animal wears
+ * (`BattleState.hat`). The document is the same, so the upgrade changes
+ * nothing but the number. A bump all the same: a v8 build would read the
+ * battle without the hat, and a kid who caught the animal there would not
+ * win it ([[DECISIONS]] § Saves).
  */
 export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 	1: (doc) => {
@@ -770,7 +781,8 @@ export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 		}
 		if (Object.keys(kept).length > 0) out[V7_KEPT] = kept;
 		return out;
-	}
+	},
+	8: (doc) => ({ ...doc, version: 9 })
 };
 
 /**
@@ -928,7 +940,7 @@ function validateLandStay(v: unknown, label: string): string | null {
  * this build does not have (`findUnknownContent`) is refused too. On success
  * the value is the input object itself.
  */
-export function validateSave(input: unknown): SaveCheck<SaveV8> {
+export function validateSave(input: unknown): SaveCheck<SaveV9> {
 	const checked = checkSave(input);
 	return checked.ok ? { ok: true, value: checked.save } : { ok: false, error: checked.error };
 }
@@ -945,7 +957,7 @@ function checkSave(input: unknown): SaveRead {
 	if (error) return { ok: false, reason: 'invalid', error };
 	const unknown = findUnknownContent(input);
 	if (unknown) return { ok: false, reason: 'newer', error: unknown };
-	return { ok: true, save: input as unknown as SaveV8 };
+	return { ok: true, save: input as unknown as SaveV9 };
 }
 
 /**
@@ -1003,6 +1015,9 @@ function findUnknownContent(doc: Doc): string | null {
 		const unknown = unknownId(animal.speciesId, SPECIES_IDS, `${label}.speciesId`);
 		if (unknown) return unknown;
 	}
+	// A hat to win that this build would not give: the build that has it gives it.
+	const hat = unknownId(battle.hat, SKINS_KNOWN, 'battle.hat');
+	if (hat) return hat;
 	const phase = battle.phase;
 	if (isRecord(phase) && isRecord(phase.puzzle)) {
 		return unknownId(phase.puzzle.kind, PUZZLE_KINDS, 'battle.phase.puzzle.kind');
@@ -1420,7 +1435,7 @@ function cleanAnimal(animal: AnimalInstance): AnimalInstance {
  * The animal book comes back as saved, made whole with what the save proves
  * itself (`savedBook`): a save from before the book gets one back.
  */
-export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
+export function restoreGame(save: SaveV9, mintId: () => string): SavedGame {
 	// Known to this build: a land it lacks makes the save a newer build's (`readSave`).
 	const land = (save.land ?? FIRST_LAND) as LandId;
 	const seed = landSeed(land, save.world);
@@ -1527,7 +1542,7 @@ function landStayOf(home: number): (saved: SavedLandStay) => LandStay {
  * not which. `party` is the party the game goes on with (`restoreGame`'s,
  * which a starter may have joined); by default the save's own.
  */
-function savedBook(save: SaveV8, party: readonly AnimalInstance[] = save.party): AnimalBook {
+function savedBook(save: SaveV9, party: readonly AnimalInstance[] = save.party): AnimalBook {
 	let book = recordParty(
 		bookOf(save.seen ?? [], save.caught ?? [], save.freed ?? [], save.told ?? []),
 		party
@@ -1639,6 +1654,8 @@ export function readBattle(
 		party: party.map((a) => ({ ...a })),
 		active: active as number,
 		opponent: { ...wild },
+		// The hat it wears; anything that is no hat is none, rather than lose the battle.
+		...(isHat(value.hat) ? { hat: value.hat } : {}),
 		leashQuality,
 		realm,
 		...(bonus && Object.keys(bonus).length > 0 ? { bonus } : {}),
@@ -1657,11 +1674,11 @@ function isSavedPuzzle(puzzle: unknown): boolean {
 }
 
 /**
- * The top-level fields of a document that `SaveV8` does not name, and a
+ * The top-level fields of a document that `SaveV9` does not name, and a
  * newer build's counts by difficulty (`byDifficultyOwner`): fields this
  * build writes back as they were.
  */
-export function saveExtras(doc: SaveV8): Doc {
+export function saveExtras(doc: SaveV9): Doc {
 	const extras: Doc = {};
 	for (const [key, value] of Object.entries(doc)) {
 		const newer = key === 'byDifficulty' && byDifficultyOwner(value) === 'newer';
@@ -1816,7 +1833,7 @@ export function replacesAnotherGame(
  * that only walked around can take the save back without losing anything a
  * kid would miss.
  */
-export function sameProgress(a: SaveV8, b: SaveV8): boolean {
+export function sameProgress(a: SaveV9, b: SaveV9): boolean {
 	const left = withProgressDefaults(a);
 	const right = withProgressDefaults(b);
 	const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
@@ -1835,7 +1852,7 @@ export function sameProgress(a: SaveV8, b: SaveV8): boolean {
  * that writes it out. The book's lists compare as sets: the order a species
  * was first met in is no progress.
  */
-function withProgressDefaults(doc: SaveV8): Doc {
+function withProgressDefaults(doc: SaveV9): Doc {
 	const out: Doc = { ...(doc as unknown as Doc) };
 	if (out.tokens === undefined) out.tokens = 0;
 	if (out.items === undefined) out.items = [];

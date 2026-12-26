@@ -3,6 +3,7 @@ import {
 	bundles,
 	canSwitchTo,
 	getAnimal,
+	isHat,
 	tileAtWorld,
 	type AnimalInstance,
 	type AttackLevel,
@@ -295,12 +296,17 @@ export class BattleController {
 			tileAtWorld(this.seed, this.pos.x, this.pos.y).biome
 		);
 		this.scene ??= new BattleScene();
-		this.scene.begin(backdrop, this.front().speciesId, state.opponent.speciesId);
+		this.scene.begin(backdrop, this.front().speciesId, state.opponent.speciesId, state.hat);
 
 		const wild = state.opponent;
 		const mine = this.front();
 		const appears = state.realm === 'air' ? 'battle.appearsAir' : 'battle.appears';
 		this.beats.push({ run: () => line(appears, { animal: wild }), hold: 1.4 });
+		// What it wears, and how to win it: long enough for a new reader.
+		if (isHat(state.hat)) {
+			const hat = state.hat;
+			this.beats.push({ run: () => line(`battle.hat.${hat}`), hold: 2.4 });
+		}
 		// A battle picked up where the animal in front is already tired (a
 		// restored one, waiting for the player to pick) shows it lying down.
 		if (mine.hp > 0) {

@@ -46,6 +46,12 @@ export interface BattleState {
 	/** Index into `party` of the animal currently in front. */
 	active: number;
 	opponent: AnimalInstance;
+	/**
+	 * The hat the wild animal wears, a skin id (`rollWildHat`), fixed as the
+	 * battle starts: who catches it wins the hat. Missing when it wears none.
+	 * The battle's, not the animal's: a caught animal joins the team without it.
+	 */
+	hat?: string;
 	/** Multiplier for leash throws; 1 is the starter leash. Set at `startBattle`. */
 	leashQuality: number;
 	/**

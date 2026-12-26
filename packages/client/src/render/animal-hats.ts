@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { getSkin } from '@mathgame/engine';
 import { HAIR, skinParts } from './skins';
 
 /**
@@ -79,11 +78,6 @@ const RAISED: Readonly<Record<string, number>> = {
 	'space-helmet': 0.2,
 	'fox-hood': 0.06
 };
-
-/** Whether `id` is a hat this build can put on an animal. */
-export function isAnimalHat(id: string | undefined): id is string {
-	return id !== undefined && getSkin(id)?.slot === 'hat';
-}
 
 /** Hat `hat` placed on the head of `rig`, a figure of `speciesId` part by part, in the rig's frame. */
 export function hatFor(rig: THREE.Object3D, speciesId: string, hat: string): THREE.Group {

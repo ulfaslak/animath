@@ -1592,6 +1592,29 @@ battle:
   appears: '{animal.aWild} appears!'
   # The same, up in the air: the bird that followed the glider down.
   appearsAir: '{animal.aWild} swoops down!'
+  # The wild animal wears a hat, a skin the kid wins by catching it: said right
+  # after it appears. One line a hat, since a hat's name takes its own "a".
+  hat:
+    santa-hat: "It's wearing a Santa hat! Catch it to win the hat!"
+    elf-hat: "It's wearing an elf hat! Catch it to win the hat!"
+    reindeer-antlers: "It's wearing reindeer antlers! Catch it to win them!"
+    bobble-hat: "It's wearing a bobble hat! Catch it to win the hat!"
+    backwards-cap: "It's wearing a backwards cap! Catch it to win the cap!"
+    top-hat: "It's wearing a top hat! Catch it to win the hat!"
+    cowboy-hat: "It's wearing a cowboy hat! Catch it to win the hat!"
+    pirate-hat: "It's wearing a pirate hat! Catch it to win the hat!"
+    viking-helmet: "It's wearing a Viking helmet! Catch it to win the helmet!"
+    wizard-hat: "It's wearing a wizard hat! Catch it to win the hat!"
+    crown: "It's wearing a crown! Catch it to win the crown!"
+    party-hat: "It's wearing a party hat! Catch it to win the hat!"
+    chef-hat: "It's wearing a chef's hat! Catch it to win the hat!"
+    bunny-ears: "It's wearing bunny ears! Catch it to win them!"
+    knight-helmet: "It's wearing a knight's helmet! Catch it to win the helmet!"
+    halo: "It's wearing a halo! Catch it to win the halo!"
+    space-helmet: "It's wearing a space helmet! Catch it to win the helmet!"
+    fox-hood: "It's wearing a fox hood! Catch it to win the hood!"
+    flower-crown: "It's wearing a flower crown! Catch it to win the crown!"
+    propeller-cap: "It's wearing a propeller cap! Catch it to win the cap!"
   go: 'Go, {animal.name}!'
   whatNow: 'What will {animal.name} do?'
   tries: '{animal.name} tries {attack}!'
