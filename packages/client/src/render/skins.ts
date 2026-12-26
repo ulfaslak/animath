@@ -146,12 +146,18 @@ const cuff = (side: -1 | 1, h: number, hex: number, y: number) =>
 const patch = (w: number, h: number, hex: number, x: number, y: number, z: number, turn = 0) =>
 	box(w, h, 0.006, hex, [x, y, z], [0, 0, turn]);
 
+/** The name of a hat's hair parts. */
+export const HAIR = 'hair';
+
 /** Hair, where a hat leaves the head bare: the cap was all that covered it. */
 function hair(): THREE.Mesh[] {
-	return [
+	const parts = [
 		box(0.25, 0.04, 0.23, C.hair, [0, 0.71, 0]),
 		box(0.25, 0.1, 0.03, C.hair, [0, 0.65, -0.105])
 	];
+	// An animal in the hat has a coat of its own (`animal-hats.ts` leaves these out).
+	for (const part of parts) part.name = HAIR;
+	return parts;
 }
 
 const both = (f: (side: -1 | 1) => THREE.Mesh[]): THREE.Mesh[] => [...f(-1), ...f(1)];

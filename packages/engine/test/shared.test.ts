@@ -14,7 +14,7 @@ import {
 	restoreGame,
 	sameProgress,
 	saveDocument,
-	type SaveV8
+	type SaveV9
 } from '../src/save.js';
 import { WorldEdits, editedTileAt } from '../src/world/edits.js';
 import { tileAtWorld } from '../src/world/generate.js';
@@ -114,8 +114,8 @@ describe('what may be shared', () => {
 describe('the copy a save keeps', () => {
 	const tree = nearest('tree');
 	const others = [...WorldEdits.none.with(tree).encode()];
-	const doc = (over: Partial<SaveV8>): SaveV8 => ({
-		...(saveDocument(newGame(7, testStarter()), { lineage: 'a', seq: 1 }) as SaveV8),
+	const doc = (over: Partial<SaveV9>): SaveV9 => ({
+		...(saveDocument(newGame(7, testStarter()), { lineage: 'a', seq: 1 }) as SaveV9),
 		...over
 	});
 

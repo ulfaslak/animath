@@ -12,6 +12,7 @@ import {
 	SKINS,
 	SKIN_IDS,
 	getSkin,
+	isHat,
 	isItemId,
 	isLandId,
 	isSkinId,
@@ -31,9 +32,10 @@ interface Flags {
 	/**
 	 * `?zoo`: one of every species stands by the spawn tile, to check the
 	 * figures; `?zoo=tired` lays every one of them down to rest, as a tired
-	 * animal lies in a battle. A throwaway game. `null` without the switch.
+	 * animal lies in a battle; `?zoo=hats` puts the library's hats on them in
+	 * turn, `?zoo=crown` that hat on every one. A throwaway game. `null` without the switch.
 	 */
-	zoo: 'standing' | 'tired' | null;
+	zoo: 'standing' | 'tired' | 'hats' | (string & {}) | null;
 	/** `?debug`: the player's grid position and facing in the top-right corner. */
 	debug: boolean;
 	/**
@@ -103,6 +105,12 @@ interface Flags {
 	 */
 	skins: SkinsFlag | null;
 	/**
+	 * `?hat=wizard-hat`: every wild animal wears that hat until it is won, in
+	 * a throwaway game, to look at one without waiting for the one in twenty.
+	 * `null` without the switch, or with anything but a hat of the library.
+	 */
+	hat: string | null;
+	/**
 	 * `?quest=div:9:crown`: the druid's quest under way from the start, in a
 	 * throwaway game: its kind of puzzle, then how many right answers are given
 	 * (0 when left out) and the skin it wins (the wizard hat when left out).
@@ -116,7 +124,8 @@ interface Flags {
 	 */
 	prizes: string[] | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins`, `?quest=` or `?prize`: a throwaway game,
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins`,
+	 * `?hat=`, `?quest=` or `?prize`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -125,7 +134,7 @@ interface Flags {
 
 export function readFlags(search: string): Flags {
 	const params = new URLSearchParams(search);
-	const zoo = params.has('zoo') ? (params.get('zoo') === 'tired' ? 'tired' : 'standing') : null;
+	const zoo = params.has('zoo') ? parseZoo(params.get('zoo')) : null;
 	const party = parseParty(params.get('party'));
 	const fresh = params.has('new');
 	const tokens = parseTokens(params.get('tokens'));
@@ -135,6 +144,7 @@ export function readFlags(search: string): Flags {
 	const lands = params.has('lands') || land !== null;
 	const day = parseDay(params.get('day'));
 	const skins = params.has('skins') ? parseSkins(params.get('skins')) : null;
+	const hat = isHat(params.get('hat')) ? params.get('hat') : null;
 	const quest = parseQuest(params.get('quest'));
 	const prizes = params.has('prize') ? parsePrizes(params.get('prize')) : null;
 	return {
@@ -151,6 +161,7 @@ export function readFlags(search: string): Flags {
 		land,
 		day,
 		skins,
+		hat,
 		quest,
 		prizes,
 		throwaway:
@@ -163,6 +174,7 @@ export function readFlags(search: string): Flags {
 			lands ||
 			day !== null ||
 			skins !== null ||
+			hat !== null ||
 			quest !== null ||
 			prizes !== null
 	};
@@ -184,10 +196,16 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		land: flags.land ?? undefined,
 		skins: flags.skins?.owned,
 		outfit: flags.skins?.outfit,
+		wildHat: flags.hat ?? undefined,
 		quest: flags.quest ?? undefined,
 		prizes: flags.prizes ?? undefined,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
+}
+
+/** `?zoo=`: `tired`, `hats` or a hat's id; anything else is the line-up standing. */
+function parseZoo(text: string | null): string {
+	return text === 'tired' || text === 'hats' || isHat(text) ? text : 'standing';
 }
 
 /** What `?skins` asks for: the skins owned, and what is worn. */

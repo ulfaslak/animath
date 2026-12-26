@@ -1,5 +1,7 @@
+import { isHat } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
+import { hatFor, onHead } from './animal-hats';
 import { markJoint, instantiate, release, takeShape } from './merge';
 import { outfitKey, outfitParts } from './skins';
 import {
@@ -393,7 +395,7 @@ function eagle(look: EagleLook): THREE.Object3D[] {
 		rot(ball(0.19 * s, body, 0, 0.36 * s, -0.02 * s, 1, 1.2, 1.1), 0.35, 0, 0),
 		tailPart,
 		ball(0.12 * s, head, 0, 0.58 * s, 0.09 * s, 1, 1.1, 1),
-		ball(0.115 * s, head, 0, 0.68 * s, 0.15 * s),
+		onHead(ball(0.115 * s, head, 0, 0.68 * s, 0.15 * s)),
 		rot(
 			cone(0.035 * s * bill, 0.1 * s * bill, beak, 0, 0.665 * s, (0.25 + 0.05 * bill) * s),
 			Math.PI / 2,
@@ -485,7 +487,10 @@ function jellyBell(r: number, squash: number, hex: number, y: number): THREE.Mes
 		0
 	);
 	dome.scale.y = squash;
-	return [dome, part(new THREE.CylinderGeometry(r, r * 0.92, 0.03, 12), hex, 0, y - 0.015, 0)];
+	return [
+		onHead(dome),
+		part(new THREE.CylinderGeometry(r, r * 0.92, 0.03, 12), hex, 0, y - 0.015, 0)
+	];
 }
 
 /**
@@ -576,7 +581,7 @@ const BUILDERS: Record<string, Builder> = {
 	squirrel: ({ fur, accent }) => [
 		ball(0.13, fur, 0, 0.17, 0, 1, 0.9, 1.3),
 		ball(0.07, accent, 0, 0.14, 0.1, 1, 0.7, 1),
-		ball(0.1, fur, 0, 0.3, 0.17),
+		onHead(ball(0.1, fur, 0, 0.3, 0.17)),
 		cone(0.03, 0.08, fur, -0.05, 0.4, 0.16),
 		cone(0.03, 0.08, fur, 0.05, 0.4, 0.16),
 		curledTail(0.16, 0.08, fur, 0, 0.33, -0.2),
@@ -586,7 +591,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Round body, big back feet, a bob of a tail — and ears twice the head's height.
 	rabbit: ({ fur, accent }) => [
 		ball(0.16, fur, 0, 0.18, 0, 1, 0.85, 1.2),
-		ball(0.12, fur, 0, 0.34, 0.16),
+		onHead(ball(0.12, fur, 0, 0.34, 0.16)),
 		rot(ball(0.045, fur, -0.06, 0.6, 0.13, 1, 4, 0.6), 0, 0, 0.14),
 		rot(ball(0.045, fur, 0.06, 0.6, 0.13, 1, 4, 0.6), 0, 0, -0.14),
 		rot(ball(0.03, accent, -0.065, 0.6, 0.155, 0.7, 3.5, 0.4), 0, 0, 0.14),
@@ -599,7 +604,7 @@ const BUILDERS: Record<string, Builder> = {
 	// back legs folded along its sides.
 	frog: ({ fur, accent }) => [
 		ball(0.185, fur, 0, 0.142, -0.044, 1.3, 0.72, 1.15),
-		ball(0.142, fur, 0, 0.196, 0.109, 1.3, 0.75, 1),
+		onHead(ball(0.142, fur, 0, 0.196, 0.109, 1.3, 0.75, 1)),
 		ball(0.109, accent, 0, 0.142, 0.164, 1.3, 0.6, 0.8),
 		box(0.26, 0.018, 0.022, COLORS.dark, 0, 0.18, 0.245),
 		...([-1, 1] as const).flatMap((side) => [
@@ -616,7 +621,7 @@ const BUILDERS: Record<string, Builder> = {
 	fox: ({ fur, accent }) => [
 		box(0.2, 0.18, 0.42, fur, 0, 0.3, 0),
 		box(0.16, 0.12, 0.1, accent, 0, 0.26, 0.19),
-		box(0.18, 0.16, 0.18, fur, 0, 0.42, 0.28),
+		onHead(box(0.18, 0.16, 0.18, fur, 0, 0.42, 0.28)),
 		rot(cone(0.06, 0.16, accent, 0, 0.38, 0.43), Math.PI / 2, 0, 0),
 		ball(0.03, COLORS.dark, 0, 0.38, 0.51),
 		cone(0.05, 0.14, fur, -0.07, 0.56, 0.26),
@@ -629,7 +634,7 @@ const BUILDERS: Record<string, Builder> = {
 	otter: ({ fur, accent }) => [
 		ball(0.15, fur, 0, 0.15, 0, 1, 0.9, 2.5),
 		ball(0.1, accent, 0, 0.13, 0.26, 1, 0.7, 1.2),
-		ball(0.11, fur, 0, 0.25, 0.4),
+		onHead(ball(0.11, fur, 0, 0.25, 0.4)),
 		ball(0.065, accent, 0, 0.21, 0.49, 1, 0.8, 1),
 		ball(0.028, COLORS.dark, 0, 0.23, 0.54),
 		ball(0.04, fur, -0.1, 0.34, 0.38),
@@ -645,7 +650,7 @@ const BUILDERS: Record<string, Builder> = {
 		box(0.26, 0.28, 0.58, fur, 0, 0.62, 0),
 		...legs(0.07, 0.5, fur, 0.09, 0.2),
 		rot(box(0.13, 0.13, 0.36, fur, 0, 0.86, 0.32), -0.9, 0, 0),
-		box(0.14, 0.14, 0.26, fur, 0, 1.06, 0.5),
+		onHead(box(0.14, 0.14, 0.26, fur, 0, 1.06, 0.5)),
 		ball(0.03, COLORS.dark, 0, 1.04, 0.64),
 		ball(0.035, fur, -0.1, 1.14, 0.44, 1, 1.6, 0.6),
 		ball(0.035, fur, 0.1, 1.14, 0.44, 1, 1.6, 0.6),
@@ -659,7 +664,7 @@ const BUILDERS: Record<string, Builder> = {
 		box(0.3, 0.28, 0.62, fur, 0, 0.44, 0),
 		box(0.26, 0.12, 0.14, accent, 0, 0.38, 0.28),
 		...legs(0.09, 0.3, fur, 0.1, 0.22),
-		box(0.24, 0.22, 0.26, fur, 0, 0.62, 0.38),
+		onHead(box(0.24, 0.22, 0.26, fur, 0, 0.62, 0.38)),
 		box(0.12, 0.1, 0.16, accent, 0, 0.57, 0.54),
 		ball(0.035, COLORS.dark, 0, 0.6, 0.63),
 		cone(0.06, 0.15, fur, -0.09, 0.79, 0.34),
@@ -682,7 +687,7 @@ const BUILDERS: Record<string, Builder> = {
 		tube(0.1, 0.32, fur, 0.2, 0.16, -0.26),
 		tube(0.1, 0.32, fur, -0.2, 0.16, 0.26),
 		tube(0.1, 0.32, fur, 0.2, 0.16, 0.26),
-		ball(0.24, fur, 0, 0.8, 0.44),
+		onHead(ball(0.24, fur, 0, 0.8, 0.44)),
 		ball(0.12, accent, 0, 0.73, 0.62, 1, 0.8, 1),
 		ball(0.05, COLORS.dark, 0, 0.78, 0.72),
 		ball(0.07, fur, -0.17, 0.98, 0.4),
@@ -697,7 +702,7 @@ const BUILDERS: Record<string, Builder> = {
 	shrew: ({ fur, accent }) => [
 		ball(0.1, fur, 0, 0.115, -0.02, 1, 0.85, 1.7),
 		ball(0.072, accent, 0, 0.09, 0, 1, 0.55, 1.45),
-		ball(0.07, fur, 0, 0.135, 0.14),
+		onHead(ball(0.07, fur, 0, 0.135, 0.14)),
 		rot(cone(0.034, 0.19, fur, 0, 0.125, 0.28), Math.PI / 2 - 0.1, 0, 0),
 		ball(0.017, COLORS.dark, 0, 0.135, 0.375),
 		...([-1, 1] as const).flatMap((side) => [
@@ -712,7 +717,7 @@ const BUILDERS: Record<string, Builder> = {
 	'wood-mouse': ({ fur, accent }) => [
 		ball(0.095, fur, 0, 0.13, -0.02, 1, 1.25, 1.1),
 		ball(0.07, accent, 0, 0.12, 0.05, 0.9, 1.1, 0.7),
-		ball(0.075, fur, 0, 0.28, 0.06),
+		onHead(ball(0.075, fur, 0, 0.28, 0.06)),
 		ball(0.035, fur, 0, 0.26, 0.13, 1, 0.8, 1.3),
 		ball(0.012, COLORS.dark, 0, 0.26, 0.175),
 		...([-1, 1] as const).flatMap((side) => [
@@ -741,7 +746,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Chunkier than the mouse, on pink feet, with pink ears and a long bare pink tail.
 	'brown-rat': ({ fur, accent }) => [
 		ball(0.12, fur, 0, 0.13, -0.02, 1, 0.85, 1.6),
-		ball(0.08, fur, 0, 0.15, 0.2, 1, 0.9, 1.2),
+		onHead(ball(0.08, fur, 0, 0.15, 0.2, 1, 0.9, 1.2)),
 		rot(cone(0.045, 0.1, fur, 0, 0.14, 0.3), Math.PI / 2, 0, 0),
 		ball(0.016, accent, 0, 0.14, 0.355),
 		...([-1, 1] as const).flatMap((side) => [
@@ -769,7 +774,15 @@ const BUILDERS: Record<string, Builder> = {
 	],
 	// A dome of spines bristling over a pointed pale face with a black nose.
 	hedgehog: ({ fur, accent }) => [
-		part(new THREE.SphereGeometry(0.17, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), fur, 0, 0.04, -0.02),
+		onHead(
+			part(
+				new THREE.SphereGeometry(0.17, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2),
+				fur,
+				0,
+				0.04,
+				-0.02
+			)
+		),
 		...spines(fur, 0.17, 0.04, -0.02),
 		rot(cone(0.07, 0.16, accent, 0, 0.1, 0.18), Math.PI / 2, 0, 0),
 		ball(0.022, COLORS.dark, 0, 0.1, 0.265),
@@ -783,7 +796,7 @@ const BUILDERS: Record<string, Builder> = {
 	// outward, and a pink nose.
 	mole: ({ fur, accent }) => [
 		ball(0.13, fur, 0, 0.16, -0.02, 1, 0.9, 1.35),
-		ball(0.085, fur, 0, 0.16, 0.15),
+		onHead(ball(0.085, fur, 0, 0.16, 0.15)),
 		rot(cone(0.035, 0.08, fur, 0, 0.15, 0.24), Math.PI / 2, 0, 0),
 		ball(0.026, accent, 0, 0.15, 0.285),
 		...([-1, 1] as const).flatMap((side) => [
@@ -813,7 +826,7 @@ const BUILDERS: Record<string, Builder> = {
 		return [
 			rot(ball(0.075, fur, 0, 0.105, 0.02, 1, 0.7, 2.1), -0.2, 0, 0),
 			rot(ball(0.06, accent, 0, 0.09, 0.03, 1, 0.5, 1.9), -0.2, 0, 0),
-			ball(0.06, fur, 0, 0.155, 0.2, 1, 0.8, 1.3),
+			onHead(ball(0.06, fur, 0, 0.155, 0.2, 1, 0.8, 1.3)),
 			...([-1, 1] as const).flatMap((side) => [
 				ball(0.012, COLORS.dark, side * 0.038, 0.175, 0.23),
 				box(0.03, 0.1, 0.03, fur, side * 0.07, 0.05, 0.12),
@@ -828,7 +841,7 @@ const BUILDERS: Record<string, Builder> = {
 	// back, and copper-orange eyes.
 	'common-toad': ({ fur, accent }) => [
 		ball(0.19, fur, 0, 0.14, -0.04, 1.3, 0.7, 1.15),
-		ball(0.14, fur, 0, 0.19, 0.11, 1.3, 0.72, 1),
+		onHead(ball(0.14, fur, 0, 0.19, 0.11, 1.3, 0.72, 1)),
 		box(0.25, 0.016, 0.02, COLORS.dark, 0, 0.17, 0.24),
 		...[
 			[0, 0.25, -0.02],
@@ -856,7 +869,7 @@ const BUILDERS: Record<string, Builder> = {
 	robin: ({ fur, accent }) => [
 		ball(0.1, fur, 0, 0.19, -0.02, 1, 1, 1.15),
 		ball(0.085, accent, 0, 0.19, 0.05, 1, 1, 0.8),
-		ball(0.07, fur, 0, 0.3, 0.04),
+		onHead(ball(0.07, fur, 0, 0.3, 0.04)),
 		ball(0.052, accent, 0, 0.29, 0.08, 1, 1, 0.6),
 		rot(cone(0.018, 0.05, COLORS.dark, 0, 0.3, 0.13), Math.PI / 2, 0, 0),
 		rot(box(0.08, 0.02, 0.13, fur, 0, 0.2, -0.16), -0.45, 0, 0),
@@ -870,7 +883,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A shiny dark oval on six short legs, and two giant antler jaws.
 	'stag-beetle': ({ fur, accent }) => [
 		ball(0.1, fur, 0, 0.08, -0.04, 1, 0.55, 1.5),
-		ball(0.065, fur, 0, 0.085, 0.12, 1.2, 0.6, 0.9),
+		onHead(ball(0.065, fur, 0, 0.085, 0.12, 1.2, 0.6, 0.9)),
 		ball(0.03, COLORS.white, 0.03, 0.12, -0.08, 1, 0.4, 1.4),
 		...([-1, 1] as const).flatMap((side) =>
 			[0.09, -0.02, -0.12].flatMap((z) => [
@@ -887,7 +900,7 @@ const BUILDERS: Record<string, Builder> = {
 		box(0.2, 0.2, 0.44, fur, 0, 0.45, 0),
 		...legs(0.05, 0.36, fur, 0.065, 0.15),
 		rot(box(0.1, 0.1, 0.26, fur, 0, 0.62, 0.24), -0.9, 0, 0),
-		box(0.1, 0.1, 0.19, fur, 0, 0.76, 0.36),
+		onHead(box(0.1, 0.1, 0.19, fur, 0, 0.76, 0.36)),
 		ball(0.022, COLORS.dark, 0, 0.75, 0.46),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.013, COLORS.dark, side * 0.05, 0.79, 0.4),
@@ -904,7 +917,7 @@ const BUILDERS: Record<string, Builder> = {
 	badger: ({ fur, accent }) => [
 		ball(0.2, fur, 0, 0.21, -0.03, 1.1, 0.75, 1.5),
 		...legs(0.07, 0.11, COLORS.dark, 0.13, 0.17),
-		ball(0.11, accent, 0, 0.2, 0.3, 1, 0.9, 1.3),
+		onHead(ball(0.11, accent, 0, 0.2, 0.3, 1, 0.9, 1.3)),
 		ball(0.028, COLORS.dark, 0, 0.19, 0.44),
 		...([-1, 1] as const).flatMap((side) => [
 			rot(box(0.035, 0.02, 0.22, COLORS.dark, side * 0.045, 0.285, 0.29), -0.2, 0, 0),
@@ -917,7 +930,7 @@ const BUILDERS: Record<string, Builder> = {
 	'pine-marten': ({ fur, accent }) => [
 		ball(0.1, fur, 0, 0.21, -0.02, 1, 0.85, 2.3),
 		...legs(0.05, 0.17, fur, 0.06, 0.15),
-		ball(0.08, fur, 0, 0.31, 0.25),
+		onHead(ball(0.08, fur, 0, 0.31, 0.25)),
 		rot(cone(0.04, 0.09, fur, 0, 0.3, 0.34), Math.PI / 2, 0, 0),
 		ball(0.015, COLORS.dark, 0, 0.3, 0.39),
 		ball(0.07, accent, 0, 0.24, 0.26, 1, 1.1, 0.6),
@@ -933,7 +946,7 @@ const BUILDERS: Record<string, Builder> = {
 	stoat: ({ fur, accent }) => [
 		rot(ball(0.075, fur, 0, 0.2, -0.02, 1, 2.3, 1), -0.25, 0, 0),
 		rot(ball(0.055, accent, 0, 0.19, 0.03, 0.9, 2, 0.7), -0.25, 0, 0),
-		ball(0.065, fur, 0, 0.39, 0.03),
+		onHead(ball(0.065, fur, 0, 0.39, 0.03)),
 		ball(0.036, fur, 0, 0.375, 0.09, 1, 0.8, 1.2),
 		ball(0.034, accent, 0, 0.35, 0.07),
 		ball(0.013, COLORS.dark, 0, 0.375, 0.13),
@@ -984,7 +997,7 @@ const BUILDERS: Record<string, Builder> = {
 			0,
 			0.08
 		),
-		ball(0.052, fur, 0, 0.275, 0.27, 1, 0.7, 1.35),
+		onHead(ball(0.052, fur, 0, 0.275, 0.27, 1, 0.7, 1.35)),
 		rot(box(0.02, 0.012, 0.09, accent, 0, 0.312, 0.255), 0, 0.3, 0),
 		...([-1, 1] as const).map((side) => ball(0.012, COLORS.dark, side * 0.035, 0.29, 0.31))
 	],
@@ -1012,7 +1025,7 @@ const BUILDERS: Record<string, Builder> = {
 			0,
 			0.1
 		),
-		ball(0.045, fur, 0, 0.81, 0.17),
+		onHead(ball(0.045, fur, 0, 0.81, 0.17)),
 		rot(cone(0.018, 0.17, accent, 0, 0.8, 0.29), Math.PI / 2, 0, 0),
 		box(0.022, 0.016, 0.1, COLORS.dark, 0, 0.845, 0.15),
 		rot(box(0.012, 0.012, 0.1, COLORS.dark, 0, 0.835, 0.08), 0.35, 0, 0),
@@ -1025,7 +1038,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Round and upright, with no ear tufts: a round pale face disc and big black eyes.
 	'tawny-owl': ({ fur, accent }) => [
 		ball(0.16, fur, 0, 0.24, 0, 1, 1.25, 1),
-		ball(0.14, fur, 0, 0.5, 0.01),
+		onHead(ball(0.14, fur, 0, 0.5, 0.01)),
 		ball(0.115, accent, 0, 0.5, 0.1, 1, 1, 0.35),
 		rot(cone(0.016, 0.045, COLORS.dark, 0, 0.47, 0.145), Math.PI * 0.6, 0, 0),
 		rot(box(0.1, 0.02, 0.1, fur, 0, 0.1, -0.15), -0.3, 0, 0),
@@ -1039,7 +1052,7 @@ const BUILDERS: Record<string, Builder> = {
 	raccoon: ({ fur, accent }) => [
 		ball(0.16, fur, 0, 0.28, -0.02, 1, 0.9, 1.35),
 		...legs(0.06, 0.17, COLORS.dark, 0.09, 0.14),
-		ball(0.11, fur, 0, 0.37, 0.25),
+		onHead(ball(0.11, fur, 0, 0.37, 0.25)),
 		ball(0.05, COLORS.white, 0, 0.33, 0.35, 1, 0.8, 1.1),
 		ball(0.018, COLORS.dark, 0, 0.34, 0.405),
 		box(0.2, 0.055, 0.03, accent, 0, 0.385, 0.34),
@@ -1058,7 +1071,7 @@ const BUILDERS: Record<string, Builder> = {
 		const tail = ball(0.12, COLORS.dark, 0, 0.024, -0.42, 0.95, 0.2, 1.45);
 		return [
 			ball(0.2, fur, 0, 0.26, -0.03, 1, 0.9, 1.3),
-			ball(0.12, fur, 0, 0.32, 0.23),
+			onHead(ball(0.12, fur, 0, 0.32, 0.23)),
 			ball(0.06, fur, 0, 0.28, 0.32, 1, 0.8, 1),
 			ball(0.02, COLORS.dark, 0, 0.31, 0.375),
 			...([-1, 1] as const).flatMap((side) => [
@@ -1093,7 +1106,7 @@ const BUILDERS: Record<string, Builder> = {
 			ball(0.25, fur, 0, 0.4, -0.08, 0.85, 0.85, 1.45),
 			ball(0.22, fur, 0, 0.44, 0.14, 0.95, 1, 1),
 			...legs(0.075, 0.24, fur, 0.1, 0.22),
-			rot(head, Math.PI / 2 + 0.25, 0, 0),
+			onHead(rot(head, Math.PI / 2 + 0.25, 0, 0)),
 			rot(snout, Math.PI / 2 + 0.25, 0, 0),
 			...[
 				[-0.3, 0.57],
@@ -1155,7 +1168,7 @@ const BUILDERS: Record<string, Builder> = {
 			0.36,
 			0.2
 		),
-		ball(0.075, fur, 0, 0.91, 0.27, 0.9, 0.9, 1.3),
+		onHead(ball(0.075, fur, 0, 0.91, 0.27, 0.9, 0.9, 1.3)),
 		rot(cone(0.038, 0.14, accent, 0, 0.88, 0.41), Math.PI / 2 + 0.3, 0, 0),
 		ball(0.03, COLORS.dark, 0, 0.918, 0.355),
 		...wings(0.17, 0.4, (side) => [
@@ -1166,7 +1179,7 @@ const BUILDERS: Record<string, Builder> = {
 	// orange eyes.
 	'eagle-owl': ({ fur, accent }) => [
 		ball(0.21, fur, 0, 0.31, 0, 1, 1.25, 0.95),
-		ball(0.18, fur, 0, 0.66, 0.01),
+		onHead(ball(0.18, fur, 0, 0.66, 0.01)),
 		rot(cone(0.022, 0.07, COLORS.dark, 0, 0.62, 0.18), Math.PI * 0.6, 0, 0),
 		rot(box(0.14, 0.025, 0.14, fur, 0, 0.12, -0.2), -0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1182,7 +1195,7 @@ const BUILDERS: Record<string, Builder> = {
 	lynx: ({ fur, accent }) => [
 		ball(0.19, fur, 0, 0.52, -0.04, 0.85, 0.8, 1.7),
 		...legs(0.075, 0.42, fur, 0.09, 0.2),
-		ball(0.15, fur, 0, 0.74, 0.3),
+		onHead(ball(0.15, fur, 0, 0.74, 0.3)),
 		ball(0.075, COLORS.white, 0, 0.69, 0.42, 1.1, 0.8, 0.8),
 		ball(0.022, COLORS.dark, 0, 0.72, 0.48),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1201,7 +1214,7 @@ const BUILDERS: Record<string, Builder> = {
 	wolverine: ({ fur, accent }) => [
 		ball(0.24, fur, 0, 0.36, -0.03, 1, 0.8, 1.45),
 		...legs(0.09, 0.2, COLORS.dark, 0.14, 0.22),
-		ball(0.14, fur, 0, 0.44, 0.34, 1, 0.9, 1.1),
+		onHead(ball(0.14, fur, 0, 0.44, 0.34, 1, 0.9, 1.1)),
 		ball(0.07, COLORS.dark, 0, 0.4, 0.46, 1, 0.85, 1),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.016, COLORS.white, side * 0.06, 0.49, 0.45),
@@ -1247,7 +1260,7 @@ const BUILDERS: Record<string, Builder> = {
 		]),
 		rot(ball(0.16, fur, 0, 0.3, 0, 1, 1.2, 1.05), 0.2, 0, 0),
 		rot(ball(0.13, accent, 0, 0.3, 0.1, 1.02, 0.42, 0.72), 0.2, 0, 0),
-		ball(0.1, fur, 0, 0.52, 0.05, 1, 1.05, 1),
+		onHead(ball(0.1, fur, 0, 0.52, 0.05, 1, 1.05, 1)),
 		rot(cone(0.026, 0.07, COLORS.dark, 0, 0.51, 0.17), Math.PI / 2 + 0.25, 0, 0),
 		rot(box(0.15, 0.025, 0.2, fur, 0, 0.17, -0.25), -0.55, 0, 0),
 		...wings(0.14, 0.43, (side) => [
@@ -1263,7 +1276,7 @@ const BUILDERS: Record<string, Builder> = {
 		ball(0.3, fur, 0, 0.88, -0.06, 0.95, 0.78, 1.5),
 		ball(0.24, fur, 0, 1.08, 0.24, 0.9, 1.05, 1),
 		rot(box(0.18, 0.22, 0.3, fur, 0, 1.02, 0.47), -0.45, 0, 0),
-		rot(box(0.2, 0.22, 0.4, fur, 0, 1.07, 0.68), 0.3, 0, 0),
+		onHead(rot(box(0.2, 0.22, 0.4, fur, 0, 1.07, 0.68), 0.3, 0, 0)),
 		ball(0.12, fur, 0, 0.95, 0.88, 1, 0.95, 1.2),
 		rot(cone(0.055, 0.2, fur, 0, 0.82, 0.66), Math.PI, 0, 0),
 		ball(0.06, fur, 0, 0.93, -0.5),
@@ -1289,7 +1302,7 @@ const BUILDERS: Record<string, Builder> = {
 			[0.2, 1.02, 0.22],
 			[-0.2, 1.02, 0.22]
 		].map(([x, y, z]) => rot(cone(0.06, 0.13, fur, x!, y!, z!), -0.5, 0, -x! * 2)),
-		ball(0.17, fur, 0, 0.6, 0.52, 1, 1.05, 1.05),
+		onHead(ball(0.17, fur, 0, 0.6, 0.52, 1, 1.05, 1.05)),
 		ball(0.1, fur, 0, 0.53, 0.66),
 		ball(0.03, COLORS.dark, 0, 0.53, 0.76),
 		rot(cone(0.1, 0.24, accent, 0, 0.36, 0.55), Math.PI, 0, 0),
@@ -1305,7 +1318,7 @@ const BUILDERS: Record<string, Builder> = {
 	// tell is in its top half. Wide and flat on six thin legs, two big claws
 	// held up in front, and eyes on stalks.
 	crab: ({ fur, accent }) => [
-		ball(0.15, fur, 0, 0.12, 0, 1.35, 0.55, 1),
+		onHead(ball(0.15, fur, 0, 0.12, 0, 1.35, 0.55, 1)),
 		ball(0.1, accent, 0, 0.09, 0.03, 1.3, 0.4, 1),
 		...([-1, 1] as const).flatMap((side) => [
 			tube(0.012, 0.09, fur, side * 0.06, 0.22, 0.09),
@@ -1327,7 +1340,7 @@ const BUILDERS: Record<string, Builder> = {
 		...[-90, -18, 54, 126, 198].map((deg) =>
 			starArm(0.1, STAR_ARM, fur, (deg * Math.PI) / 180, STAR_MIDDLE)
 		),
-		ball(0.12, fur, 0, STAR_MIDDLE, 0, 1, 1, 0.5),
+		onHead(ball(0.12, fur, 0, STAR_MIDDLE, 0, 1, 1, 0.5)),
 		ball(0.07, accent, 0, STAR_MIDDLE - 0.02, 0.045, 1, 0.8, 0.45),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.036, COLORS.white, side * 0.05, STAR_MIDDLE + 0.04, 0.055),
@@ -1339,7 +1352,7 @@ const BUILDERS: Record<string, Builder> = {
 	turtle: ({ fur, accent }) => [
 		ball(0.26, accent, 0, 0.2, 0, 1, 0.55, 1.2),
 		ball(0.2, fur, 0, 0.12, 0.02, 1.05, 0.3, 1.15),
-		ball(0.085, fur, 0, 0.2, 0.37, 1, 0.9, 1.2),
+		onHead(ball(0.085, fur, 0, 0.2, 0.37, 1, 0.9, 1.2)),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.018, COLORS.dark, side * 0.05, 0.235, 0.44),
 			rot(box(0.24, 0.03, 0.09, fur, side * 0.27, 0.015, 0.15), 0, side * 0.45, 0),
@@ -1352,7 +1365,7 @@ const BUILDERS: Record<string, Builder> = {
 	dolphin: ({ fur, accent }) => [
 		ball(0.16, fur, 0, 0.26, 0, 1, 1, 2.4),
 		ball(0.13, accent, 0, 0.21, 0.08, 0.9, 0.8, 2),
-		ball(0.13, fur, 0, 0.3, 0.38, 1, 0.95, 1.1),
+		onHead(ball(0.13, fur, 0, 0.3, 0.38, 1, 0.95, 1.1)),
 		rot(tube(0.045, 0.16, accent, 0, 0.25, 0.56), Math.PI / 2, 0, 0),
 		rot(cone(0.07, 0.18, fur, 0, 0.47, -0.04), -0.45, 0, 0),
 		ball(0.08, fur, 0, 0.13, -0.5, 1, 1, 2),
@@ -1366,7 +1379,7 @@ const BUILDERS: Record<string, Builder> = {
 	// and curl up round it, so at sea, where only its top shows, the arms do too.
 	// Resting, they flop down (the `arms` joint, see `liePose`).
 	octopus: ({ fur }) => [
-		ball(0.2, fur, 0, 0.42, -0.04, 1, 1.25, 1),
+		onHead(ball(0.2, fur, 0, 0.42, -0.04, 1, 1.25, 1)),
 		ball(0.17, fur, 0, 0.14, 0, 1, 0.45, 1),
 		limb(
 			'arms',
@@ -1386,7 +1399,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Huge and long, a pale throat, a tail fluke flat on the water, and a
 	// spout of water drops fountaining out of the blowhole on top.
 	whale: ({ fur, accent }) => [
-		ball(0.3, fur, 0, 0.36, 0, 1, 0.95, 2),
+		onHead(ball(0.3, fur, 0, 0.36, 0, 1, 0.95, 2)),
 		ball(0.25, accent, 0, 0.26, 0.2, 0.95, 0.65, 1.55),
 		ball(0.14, fur, 0, 0.22, -0.72, 1, 0.8, 1.5),
 		box(0.3, 0.035, 0.2, fur, -0.15, 0.0175, -0.98),
@@ -1424,7 +1437,7 @@ const BUILDERS: Record<string, Builder> = {
 	// the front: both eyes on that side, up by its head, and bright orange
 	// spots all over it.
 	plaice: ({ fur, accent }) => [
-		ball(0.19, fur, 0, 0.31, 0, 0.95, 1.25, 0.26),
+		onHead(ball(0.19, fur, 0, 0.31, 0, 0.95, 1.25, 0.26)),
 		ball(0.21, fur, 0, 0.3, -0.006, 1.02, 1.28, 0.1),
 		(() => {
 			const tail = cone(0.11, 0.12, fur, 0, 0.06, 0);
@@ -1487,7 +1500,7 @@ const BUILDERS: Record<string, Builder> = {
 	// pairs of thin legs: two big claws held up in front, the crusher bigger
 	// than the other, and long feelers sweeping up and back.
 	lobster: ({ fur, accent }) => [
-		ball(0.11, fur, 0, 0.14, 0.04, 1, 0.8, 1.4),
+		onHead(ball(0.11, fur, 0, 0.14, 0.04, 1, 0.8, 1.4)),
 		ball(0.095, fur, 0, 0.12, -0.14, 1, 0.65, 0.7),
 		ball(0.08, fur, 0, 0.11, -0.23, 1, 0.6, 0.65),
 		ball(0.066, fur, 0, 0.095, -0.31, 1, 0.55, 0.65),
@@ -1555,7 +1568,7 @@ const BUILDERS: Record<string, Builder> = {
 	'harbour-seal': ({ fur, accent }) => [
 		ball(0.2, fur, 0, 0.18, -0.14, 1, 0.85, 1.9),
 		ball(0.165, fur, 0, 0.25, 0.14, 1, 1, 1.05),
-		ball(0.145, fur, 0, 0.4, 0.3, 1, 0.95, 1.05),
+		onHead(ball(0.145, fur, 0, 0.4, 0.3, 1, 0.95, 1.05)),
 		ball(0.07, fur, 0, 0.36, 0.44, 1.15, 0.78, 0.8),
 		ball(0.026, COLORS.dark, 0, 0.38, 0.495),
 		...whiskers(0.05, 0.35, 0.47),
@@ -1574,7 +1587,7 @@ const BUILDERS: Record<string, Builder> = {
 	'harbour-porpoise': ({ fur, accent }) => [
 		ball(0.16, fur, 0, 0.24, 0, 1, 1, 2),
 		ball(0.13, accent, 0, 0.19, 0.06, 0.92, 0.75, 1.75),
-		ball(0.14, fur, 0, 0.27, 0.27, 1, 0.95, 1.05),
+		onHead(ball(0.14, fur, 0, 0.27, 0.27, 1, 0.95, 1.05)),
 		backFin(0.16, 0.13, fur, 0.37, -0.04, 0.35),
 		ball(0.07, fur, 0, 0.13, -0.42, 1, 1, 1.8),
 		box(0.3, 0.025, 0.12, fur, 0, 0.0125, -0.58),
@@ -1590,7 +1603,7 @@ const BUILDERS: Record<string, Builder> = {
 	'grey-seal': ({ fur, accent }) => [
 		ball(0.26, fur, 0, 0.24, -0.18, 1, 0.88, 1.9),
 		ball(0.21, fur, 0, 0.32, 0.18, 1, 1, 1.05),
-		ball(0.16, fur, 0, 0.54, 0.34, 0.95, 0.9, 1.05),
+		onHead(ball(0.16, fur, 0, 0.54, 0.34, 0.95, 0.9, 1.05)),
 		// The long straight nose, sloping down from the brow to the tip.
 		rot(
 			part(new THREE.CylinderGeometry(0.07, 0.1, 0.3, 7), fur, 0, 0.48, 0.52),
@@ -1614,7 +1627,7 @@ const BUILDERS: Record<string, Builder> = {
 	orca: ({ fur, accent }) => [
 		ball(0.25, fur, 0, 0.3, 0, 1, 1, 2.1),
 		ball(0.2, accent, 0, 0.22, 0.14, 0.95, 0.72, 1.65),
-		ball(0.19, fur, 0, 0.33, 0.38, 1, 0.95, 1.15),
+		onHead(ball(0.19, fur, 0, 0.33, 0.38, 1, 0.95, 1.15)),
 		backFin(0.26, 0.42, fur, 0.51, -0.06, 0.12),
 		ball(0.11, fur, 0, 0.17, -0.58, 1, 1, 1.6),
 		box(0.3, 0.035, 0.18, fur, -0.15, 0.0175, -0.8),
@@ -1642,7 +1655,7 @@ const BUILDERS: Record<string, Builder> = {
 			rot(cone(0.038, 0.07, fur, side * 0.062, 0.45, 0.2), 0, 0, -side * 0.2),
 			rot(cone(0.022, 0.04, accent, side * 0.062, 0.445, 0.215), 0, 0, -side * 0.2)
 		]),
-		ball(0.09, fur, 0, 0.35, 0.22, 1.05, 0.95, 1),
+		onHead(ball(0.09, fur, 0, 0.35, 0.22, 1.05, 0.95, 1)),
 		rot(cone(0.05, 0.12, fur, 0, 0.33, 0.33), Math.PI / 2, 0, 0),
 		ball(0.02, COLORS.dark, 0, 0.33, 0.395),
 		rot(ball(0.1, fur, 0, 0.28, -0.32, 1, 1, 1.9), -0.45, 0, 0),
@@ -1651,7 +1664,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Snow white, sitting up on its haunches, big back feet, and ears tipped with black.
 	'arctic-hare': ({ fur, accent }) => [
 		ball(0.17, fur, 0, 0.21, -0.03, 1, 1.1, 1.15),
-		ball(0.12, fur, 0, 0.41, 0.09),
+		onHead(ball(0.12, fur, 0, 0.41, 0.09)),
 		ball(0.05, fur, 0, 0.37, 0.18, 1.2, 0.8, 0.8),
 		ball(0.017, accent, 0, 0.39, 0.215),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1667,7 +1680,7 @@ const BUILDERS: Record<string, Builder> = {
 	puffin: ({ fur, accent }) => [
 		ball(0.1, fur, 0, 0.2, -0.01, 1, 1.25, 1),
 		ball(0.085, COLORS.white, 0, 0.19, 0.04, 0.95, 1.15, 0.85),
-		ball(0.075, fur, 0, 0.35, 0.02),
+		onHead(ball(0.075, fur, 0, 0.35, 0.02)),
 		ball(0.065, COLORS.white, 0, 0.345, 0.05, 1.05, 0.85, 0.8),
 		ball(0.014, COLORS.dark, -0.04, 0.36, 0.1),
 		ball(0.014, COLORS.dark, 0.04, 0.36, 0.1),
@@ -1684,7 +1697,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A round ball of a rodent, no ears to see, a rusty collar and a dark stripe down its back.
 	'arctic-lemming': ({ fur, accent }) => [
 		ball(0.105, fur, 0, 0.12, -0.01, 1.1, 0.9, 1.25),
-		ball(0.08, fur, 0, 0.125, 0.1, 1.05, 0.9, 1),
+		onHead(ball(0.08, fur, 0, 0.125, 0.1, 1.05, 0.9, 1)),
 		ball(0.072, accent, 0, 0.115, 0.06, 1.2, 0.9, 0.5),
 		box(0.025, 0.012, 0.2, COLORS.dark, 0, 0.212, -0.01),
 		ball(0.015, COLORS.dark, 0, 0.125, 0.18),
@@ -1697,7 +1710,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A tiny white songbird with black-and-white wings and a black tail.
 	'snow-bunting': ({ fur, accent }) => [
 		ball(0.085, fur, 0, 0.17, -0.02, 1, 0.95, 1.2),
-		ball(0.06, fur, 0, 0.26, 0.05),
+		onHead(ball(0.06, fur, 0, 0.26, 0.05)),
 		rot(cone(0.016, 0.04, ANIMAL_DETAILS['snow-bunting'].beak, 0, 0.255, 0.115), Math.PI / 2, 0, 0),
 		rot(box(0.06, 0.016, 0.12, accent, 0, 0.17, -0.14), -0.4, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1714,7 +1727,7 @@ const BUILDERS: Record<string, Builder> = {
 	// feathered like snowshoes.
 	'rock-ptarmigan': ({ fur, accent }) => [
 		ball(0.14, fur, 0, 0.17, -0.02, 1, 0.9, 1.2),
-		ball(0.075, fur, 0, 0.3, 0.1),
+		onHead(ball(0.075, fur, 0, 0.3, 0.1)),
 		rot(cone(0.018, 0.04, COLORS.dark, 0, 0.29, 0.18), Math.PI / 2, 0, 0),
 		rot(box(0.12, 0.02, 0.09, COLORS.dark, 0, 0.16, -0.18), -0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1729,7 +1742,7 @@ const BUILDERS: Record<string, Builder> = {
 	// and drops of red wax on its wings.
 	waxwing: ({ fur, accent }) => [
 		ball(0.09, fur, 0, 0.18, -0.02, 1, 1, 1.25),
-		ball(0.065, fur, 0, 0.28, 0.05),
+		onHead(ball(0.065, fur, 0, 0.28, 0.05)),
 		rot(cone(0.035, 0.12, fur, 0, 0.35, -0.01), -0.9, 0, 0),
 		box(0.11, 0.022, 0.03, COLORS.dark, 0, 0.29, 0.09),
 		box(0.035, 0.03, 0.02, COLORS.dark, 0, 0.24, 0.1),
@@ -1749,7 +1762,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Upright in black and white, an all-black head, a white ring round each eye, a stubby beak.
 	'adelie-penguin': ({ fur, accent }) => [
 		...penguin(0.9, fur, accent),
-		ball(0.09, fur, 0, 0.5, 0.02),
+		onHead(ball(0.09, fur, 0, 0.5, 0.02)),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.024, COLORS.white, side * 0.045, 0.52, 0.085),
 			ball(0.012, COLORS.dark, side * 0.047, 0.522, 0.1)
@@ -1759,7 +1772,7 @@ const BUILDERS: Record<string, Builder> = {
 	// All white, a pigeon of the south with long white wings, a black eye and a black bill.
 	'snow-petrel': ({ fur, accent }) => [
 		ball(0.1, fur, 0, 0.17, -0.02, 1, 0.9, 1.4),
-		ball(0.068, fur, 0, 0.27, 0.1),
+		onHead(ball(0.068, fur, 0, 0.27, 0.1)),
 		rot(cone(0.016, 0.06, accent, 0, 0.265, 0.18), Math.PI / 2, 0, 0),
 		rot(box(0.08, 0.016, 0.1, fur, 0, 0.17, -0.18), -0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1775,7 +1788,7 @@ const BUILDERS: Record<string, Builder> = {
 		ball(0.09, fur, 0, 0.17, -0.03, 1, 0.85, 1.6),
 		ball(0.075, COLORS.white, 0, 0.15, 0.04, 0.85, 0.7, 1.2),
 		ball(0.06, COLORS.white, 0, 0.26, 0.11),
-		ball(0.062, COLORS.dark, 0, 0.275, 0.1, 1, 0.7, 1.05),
+		onHead(ball(0.062, COLORS.dark, 0, 0.275, 0.1, 1, 0.7, 1.05)),
 		rot(cone(0.016, 0.11, accent, 0, 0.255, 0.21), Math.PI / 2, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.012, COLORS.dark, side * 0.04, 0.265, 0.15),
@@ -1793,7 +1806,7 @@ const BUILDERS: Record<string, Builder> = {
 	'king-eider': ({ fur, accent }) => [
 		ball(0.17, fur, 0, 0.2, -0.04, 1, 0.82, 1.45),
 		ball(0.13, ANIMAL_DETAILS['king-eider'].breast, 0, 0.21, 0.12, 0.95, 0.85, 0.75),
-		ball(0.1, ANIMAL_DETAILS['king-eider'].head, 0, 0.36, 0.17),
+		onHead(ball(0.1, ANIMAL_DETAILS['king-eider'].head, 0, 0.36, 0.17)),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.04, ANIMAL_DETAILS['king-eider'].cheek, side * 0.055, 0.34, 0.19, 0.5, 0.9, 1.2),
 			ball(0.014, COLORS.dark, side * 0.06, 0.375, 0.23),
@@ -1820,7 +1833,7 @@ const BUILDERS: Record<string, Builder> = {
 		return [
 			ball(0.15, fur, 0, 0.3, -0.03, 1, 0.95, 1.4),
 			ball(0.08, accent, 0, 0.36, 0.1, 0.9, 0.9, 0.8),
-			ball(0.095, fur, 0, 0.47, 0.13),
+			onHead(ball(0.095, fur, 0, 0.47, 0.13)),
 			rot(cone(0.035, 0.15, fur, 0, 0.45, 0.27), Math.PI / 2 + 0.1, 0, 0),
 			tail,
 			...([-1, 1] as const).flatMap((side) => [
@@ -1853,7 +1866,7 @@ const BUILDERS: Record<string, Builder> = {
 			0.33,
 			0.16
 		),
-		ball(0.065, accent, 0, 0.64, 0.2, 0.95, 0.95, 1.2),
+		onHead(ball(0.065, accent, 0, 0.64, 0.2, 0.95, 0.95, 1.2)),
 		ball(0.055, COLORS.white, 0, 0.635, 0.24, 1.08, 0.85, 0.9),
 		rot(cone(0.022, 0.06, COLORS.dark, 0, 0.62, 0.3), Math.PI / 2 + 0.2, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1871,7 +1884,7 @@ const BUILDERS: Record<string, Builder> = {
 	// band over its head from eye to eye.
 	'gentoo-penguin': ({ fur, accent }) => [
 		...penguin(1.1, fur, accent),
-		ball(0.1, fur, 0, 0.61, 0.02),
+		onHead(ball(0.1, fur, 0, 0.61, 0.02)),
 		ball(0.04, COLORS.white, 0, 0.69, 0.02, 2.5, 0.45, 0.9),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.03, COLORS.white, side * 0.07, 0.65, 0.05, 0.6, 0.8, 1),
@@ -1887,7 +1900,7 @@ const BUILDERS: Record<string, Builder> = {
 		return [
 			...penguin(1.05, fur, accent),
 			ball(0.095, COLORS.white, 0, 0.6, 0.03),
-			ball(0.096, fur, 0, 0.645, 0.0, 1, 0.65, 0.95),
+			onHead(ball(0.096, fur, 0, 0.645, 0.0, 1, 0.65, 0.95)),
 			strap,
 			...([-1, 1] as const).map((side) => ball(0.013, COLORS.dark, side * 0.045, 0.62, 0.11)),
 			rot(cone(0.02, 0.06, COLORS.dark, 0, 0.6, 0.135), Math.PI / 2 + 0.1, 0, 0)
@@ -1904,7 +1917,7 @@ const BUILDERS: Record<string, Builder> = {
 		...legs(0.075, 0.44, fur, 0.1, 0.21),
 		...legs(0.1, 0.04, COLORS.dark, 0.1, 0.21),
 		rot(box(0.17, 0.17, 0.34, NECK_WHITE, 0, 0.8, 0.3), -0.8, 0, 0),
-		box(0.14, 0.14, 0.26, fur, 0, 0.98, 0.48),
+		onHead(box(0.14, 0.14, 0.26, fur, 0, 0.98, 0.48)),
 		ball(0.075, NECK_WHITE, 0, 0.94, 0.58, 1, 0.85, 1),
 		ball(0.03, COLORS.dark, 0, 0.96, 0.64),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1925,7 +1938,7 @@ const BUILDERS: Record<string, Builder> = {
 	'snowy-owl': ({ fur, accent }) => [
 		ball(0.2, fur, 0, 0.3, 0, 1, 1.2, 1),
 		...spots(20, 0.017, COLORS.dark, [0.2, 0.24, 0.2], 0.3, 0, 0.05),
-		ball(0.16, fur, 0, 0.6, 0.02),
+		onHead(ball(0.16, fur, 0, 0.6, 0.02)),
 		rot(cone(0.018, 0.05, COLORS.dark, 0, 0.57, 0.18), Math.PI * 0.6, 0, 0),
 		rot(box(0.13, 0.024, 0.13, fur, 0, 0.12, -0.19), -0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
@@ -1942,7 +1955,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Grey, a huge face of rings round small yellow eyes, and a white "bow tie" under its chin.
 	'great-grey-owl': ({ fur, accent }) => [
 		ball(0.19, fur, 0, 0.3, 0, 1, 1.3, 0.95),
-		ball(0.17, fur, 0, 0.64, 0.01),
+		onHead(ball(0.17, fur, 0, 0.64, 0.01)),
 		ball(0.16, accent, 0, 0.64, 0.09, 1, 1, 0.38),
 		ball(0.115, ANIMAL_DETAILS['great-grey-owl'].ring, 0, 0.64, 0.115, 1, 1, 0.34),
 		ball(0.08, accent, 0, 0.645, 0.135, 1, 1, 0.32),
@@ -1967,7 +1980,7 @@ const BUILDERS: Record<string, Builder> = {
 	'glaucous-gull': ({ fur, accent }) => [
 		ball(0.15, fur, 0, 0.27, -0.03, 1, 0.85, 1.55),
 		ball(0.12, accent, 0, 0.33, -0.08, 0.95, 0.45, 1.3),
-		ball(0.095, fur, 0, 0.43, 0.15),
+		onHead(ball(0.095, fur, 0, 0.43, 0.15)),
 		rot(
 			cone(0.026, 0.13, ANIMAL_DETAILS['glaucous-gull'].bill, 0, 0.42, 0.29),
 			Math.PI / 2 + 0.08,
@@ -1989,7 +2002,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Hunched and dusky brown with a paler face, and a huge pale bill with a tube on top.
 	'giant-petrel': ({ fur, accent }) => [
 		ball(0.17, fur, 0, 0.27, -0.02, 1, 0.85, 1.45),
-		ball(0.105, ANIMAL_DETAILS['giant-petrel'].head, 0, 0.42, 0.16),
+		onHead(ball(0.105, ANIMAL_DETAILS['giant-petrel'].head, 0, 0.42, 0.16)),
 		rot(cone(0.04, 0.16, accent, 0, 0.4, 0.31), Math.PI / 2 + 0.1, 0, 0),
 		rot(tube(0.018, 0.08, accent, 0, 0.445, 0.25), Math.PI / 2 + 0.1, 0, 0),
 		ball(0.022, ANIMAL_DETAILS['giant-petrel'].billTip, 0, 0.38, 0.385),
@@ -2005,7 +2018,7 @@ const BUILDERS: Record<string, Builder> = {
 	// bright orange "comma" that runs down into an orange breast.
 	'king-penguin': ({ fur, accent }) => [
 		...penguin(1.35, fur, ANIMAL_DETAILS['king-penguin'].feet),
-		ball(0.11, fur, 0, 0.75, 0.02),
+		onHead(ball(0.11, fur, 0, 0.75, 0.02)),
 		ball(0.095, accent, 0, 0.62, 0.11, 1.05, 0.9, 0.55),
 		ball(0.08, ANIMAL_DETAILS['king-penguin'].breast, 0, 0.55, 0.15, 1.1, 0.8, 0.5),
 		...([-1, 1] as const).flatMap((side) => [
@@ -2020,7 +2033,7 @@ const BUILDERS: Record<string, Builder> = {
 		box(0.3, 0.28, 0.6, fur, 0, 0.44, 0),
 		box(0.26, 0.12, 0.14, accent, 0, 0.38, 0.28),
 		...legs(0.09, 0.3, fur, 0.1, 0.22),
-		box(0.25, 0.22, 0.25, fur, 0, 0.62, 0.37),
+		onHead(box(0.25, 0.22, 0.25, fur, 0, 0.62, 0.37)),
 		box(0.12, 0.09, 0.12, accent, 0, 0.57, 0.53),
 		ball(0.033, COLORS.dark, 0, 0.6, 0.6),
 		ball(0.018, ANIMAL_DETAILS['arctic-wolf'].eye, -0.06, 0.67, 0.5),
@@ -2056,7 +2069,7 @@ const BUILDERS: Record<string, Builder> = {
 	// orange, and a shorter bill with a pink stripe.
 	'emperor-penguin': ({ fur, accent }) => [
 		...penguin(1.7, fur, ANIMAL_DETAILS['emperor-penguin'].feet),
-		ball(0.14, fur, 0, 0.94, 0.03),
+		onHead(ball(0.14, fur, 0, 0.94, 0.03)),
 		ball(0.11, accent, 0, 0.79, 0.13, 1.05, 0.9, 0.5),
 		...([-1, 1] as const).flatMap((side) => [
 			rot(ball(0.04, accent, side * 0.105, 0.9, 0.05, 0.55, 1.4, 0.9), 0, 0, side * 0.2),
@@ -2077,7 +2090,7 @@ const BUILDERS: Record<string, Builder> = {
 		const s = 1.2;
 		return [
 			ball(0.18 * s, fur, 0, 0.3 * s, -0.04 * s, 1, 0.85, 1.5),
-			ball(0.105 * s, fur, 0, 0.48 * s, 0.17 * s),
+			onHead(ball(0.105 * s, fur, 0, 0.48 * s, 0.17 * s)),
 			rot(cone(0.032 * s, 0.17 * s, accent, 0, 0.465 * s, 0.34 * s), Math.PI / 2 + 0.1, 0, 0),
 			ball(0.016 * s, accent, 0, 0.445 * s, 0.425 * s),
 			rot(cone(0.06 * s, 0.12 * s, fur, 0, 0.27 * s, -0.33 * s), -Math.PI / 2 + 0.3, 0, 0),
@@ -2119,7 +2132,7 @@ const BUILDERS: Record<string, Builder> = {
 			ball(0.05, fur, side * 0.11, 0.9, 0.56)
 		]),
 		ball(0.22, fur, 0, 0.7, 0.4, 0.9, 0.9, 1.1),
-		ball(0.17, fur, 0, 0.76, 0.6, 0.95, 0.9, 1.15),
+		onHead(ball(0.17, fur, 0, 0.76, 0.6, 0.95, 0.9, 1.15)),
 		ball(0.1, fur, 0, 0.72, 0.76, 0.9, 0.8, 1.1),
 		ball(0.04, accent, 0, 0.75, 0.86)
 	],
@@ -2139,7 +2152,7 @@ const BUILDERS: Record<string, Builder> = {
 				0
 			);
 		}),
-		ball(0.16, fur, 0, 0.6, 0.5, 0.9, 1, 1.1),
+		onHead(ball(0.16, fur, 0, 0.6, 0.5, 0.9, 1, 1.1)),
 		ball(0.08, ANIMAL_DETAILS['musk-ox'].muzzle, 0, 0.52, 0.64),
 		ball(0.025, COLORS.dark, 0, 0.53, 0.71),
 		box(0.26, 0.06, 0.1, accent, 0, 0.74, 0.47),
@@ -2160,7 +2173,7 @@ const BUILDERS: Record<string, Builder> = {
 	'sea-angel': ({ fur, accent }) => [
 		ball(0.06, fur, 0, 0.13, 0, 1, 1.9, 1),
 		rot(cone(0.035, 0.06, fur, 0, 0.03, 0), Math.PI, 0, 0),
-		ball(0.046, fur, 0, 0.27, 0),
+		onHead(ball(0.046, fur, 0, 0.27, 0)),
 		ball(0.03, accent, 0, 0.15, 0.035, 1, 1.5, 1),
 		ball(0.022, accent, 0, 0.3, 0.012),
 		...([-1, 1] as const).flatMap((side) => [
@@ -2171,7 +2184,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A tiny pink shrimp: big black eyes on its head, two long feelers, a bent back of
 	// segments ending in a tail fan, and a row of little legs under it.
 	'antarctic-krill': ({ fur, accent }) => [
-		ball(0.06, fur, 0, 0.12, 0.08, 0.95, 0.9, 1.6),
+		onHead(ball(0.06, fur, 0, 0.12, 0.08, 0.95, 0.9, 1.6)),
 		...(
 			[
 				[0.0, 0.125, 0.052],
@@ -2213,7 +2226,7 @@ const BUILDERS: Record<string, Builder> = {
 	// Round and lumpy, rows of knobbly bumps along its sides and back, a crest on top and a
 	// sucker on its belly it holds on to the rocks with.
 	lumpsucker: ({ fur, accent }) => [
-		ball(0.17, fur, 0, 0.21, 0, 1, 0.95, 1.2),
+		onHead(ball(0.17, fur, 0, 0.21, 0, 1, 0.95, 1.2)),
 		ball(0.13, accent, 0, 0.15, 0.04, 0.95, 0.6, 1.05),
 		part(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 9), accent, 0, 0.015, 0.03),
 		rot(box(0.03, 0.1, 0.22, fur, 0, 0.37, -0.02), 0, 0, 0),
@@ -2273,7 +2286,7 @@ const BUILDERS: Record<string, Builder> = {
 	// front teeth sticking out of its jaws; its fin runs the whole length of its back.
 	wolffish: ({ fur, accent }) => [
 		...fish(1.0, 0.26, 0.22, 0.17, fur, fur, fur),
-		ball(0.15, fur, 0, 0.21, 0.42, 1, 0.95, 1),
+		onHead(ball(0.15, fur, 0, 0.21, 0.42, 1, 0.95, 1)),
 		box(0.03, 0.07, 0.6, fur, 0, 0.31, 0.02),
 		...[0.18, 0.04, -0.1, -0.24].map((z) => ball(0.5, accent, 0, 0.17, z, 0.23, 0.27, 0.05)),
 		...([-1, 1] as const).flatMap((side) => [
@@ -2287,7 +2300,7 @@ const BUILDERS: Record<string, Builder> = {
 	// An orange crab with a round shell, eyes on stalks, small claws and very long thin legs
 	// with their knees up high.
 	'snow-crab': ({ fur, accent }) => [
-		ball(0.18, fur, 0, 0.22, 0, 1.15, 0.5, 1),
+		onHead(ball(0.18, fur, 0, 0.22, 0, 1.15, 0.5, 1)),
 		ball(0.15, accent, 0, 0.19, 0.01, 1.1, 0.4, 0.95),
 		...([-1, 1] as const).flatMap((side) => [
 			tube(0.012, 0.1, fur, side * 0.05, 0.3, 0.13),
@@ -2326,7 +2339,7 @@ const BUILDERS: Record<string, Builder> = {
 	// smile, and no fin on its back.
 	beluga: ({ fur }) => [
 		ball(0.27, fur, 0, 0.28, -0.12, 1, 0.92, 2.2),
-		ball(0.2, fur, 0, 0.42, 0.42, 1, 0.95, 1),
+		onHead(ball(0.2, fur, 0, 0.42, 0.42, 1, 0.95, 1)),
 		ball(0.09, fur, 0, 0.3, 0.6, 1.1, 0.7, 1),
 		box(0.1, 0.012, 0.012, COLORS.dark, 0, 0.27, 0.66),
 		ball(0.1, fur, 0, 0.18, -0.78, 1, 1, 1.6),
@@ -2352,7 +2365,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A small sleek whale, dark grey with a white belly, a pointed head, a small curved fin
 	// far back, and a white band across each flipper.
 	'minke-whale': ({ fur, accent }) => [
-		ball(0.24, fur, 0, 0.28, -0.05, 1, 0.9, 2.6),
+		onHead(ball(0.24, fur, 0, 0.28, -0.05, 1, 0.9, 2.6)),
 		ball(0.2, accent, 0, 0.2, 0.05, 0.95, 0.6, 2.3),
 		(() => {
 			const head = rot(cone(0.17, 0.42, fur, 0, 0.28, 0.72), Math.PI / 2, 0, 0);
@@ -2372,7 +2385,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A big dark fish with a big head, a pale throat and an open mouth of sharp white teeth.
 	toothfish: ({ fur, accent }) => [
 		...fish(1.05, 0.32, 0.26, 0.2, fur, accent, fur),
-		ball(0.19, fur, 0, 0.24, 0.42, 1, 0.95, 1),
+		onHead(ball(0.19, fur, 0, 0.24, 0.42, 1, 0.95, 1)),
 		ball(0.12, accent, 0, 0.13, 0.5, 1.1, 0.5, 1),
 		box(0.14, 0.02, 0.1, ANIMAL_DETAILS.toothfish.mouth, 0, 0.19, 0.6),
 		backFin(0.2, 0.12, fur, 0.35, 0.12, 0.5),
@@ -2400,7 +2413,7 @@ const BUILDERS: Record<string, Builder> = {
 		const s = 1.5;
 		return [
 			...sealBody(s, fur, 1.15),
-			ball(0.15 * s, fur, 0, 0.42 * s, 0.32 * s, 1.15, 0.95, 1),
+			onHead(ball(0.15 * s, fur, 0, 0.42 * s, 0.32 * s, 1.15, 0.95, 1)),
 			ball(0.1 * s, fur, 0, 0.36 * s, 0.45 * s, 1.45, 0.85, 0.85),
 			...whiskers(0.13 * s, 0.36 * s, 0.53 * s),
 			...([-1, 1] as const).flatMap((side) => [
@@ -2417,7 +2430,7 @@ const BUILDERS: Record<string, Builder> = {
 	// A huge black whale with no fin on its back, a big bowed head and a white chin.
 	'bowhead-whale': ({ fur, accent }) => [
 		ball(0.34, fur, 0, 0.36, -0.2, 1, 0.95, 2.1),
-		ball(0.32, fur, 0, 0.42, 0.45, 1, 1.05, 1.1),
+		onHead(ball(0.32, fur, 0, 0.42, 0.45, 1, 1.05, 1.1)),
 		ball(0.24, accent, 0, 0.22, 0.66, 0.95, 0.55, 0.9),
 		ball(0.06, fur, 0, 0.75, 0.42, 1.4, 0.6, 1),
 		ball(0.13, fur, 0, 0.22, -0.95, 1, 1, 1.6),
@@ -2435,7 +2448,7 @@ const BUILDERS: Record<string, Builder> = {
 		...raised(0.08, [
 			ball(0.26, fur, 0, 0.3, -0.1, 1, 0.92, 3),
 			ball(0.22, accent, 0, 0.22, 0.05, 0.95, 0.55, 2.5),
-			ball(0.2, fur, 0, 0.29, 0.6, 1, 0.8, 1.15),
+			onHead(ball(0.2, fur, 0, 0.29, 0.6, 1, 0.8, 1.15)),
 			backFin(0.22, 0.12, fur, 0.5, -0.3, 0.45),
 			backFin(0.18, 0.1, fur, 0.44, -0.6, 0.45),
 			(() => {
@@ -2471,7 +2484,7 @@ const BUILDERS: Record<string, Builder> = {
 			...raised(0.06, [
 				ball(0.25, fur, 0, 0.27, -0.12, 1, 0.92, 2.4),
 				ball(0.21, COLORS.white, 0, 0.2, -0.02, 0.95, 0.6, 2.1),
-				ball(0.2, fur, 0, 0.32, 0.5, 1, 0.95, 1.05),
+				onHead(ball(0.2, fur, 0, 0.32, 0.5, 1, 0.95, 1.05)),
 				...spots(18, 0.035, accent, [0.25, 0.23, 0.6], 0.27, -0.12),
 				...spots(5, 0.03, accent, [0.2, 0.19, 0.21], 0.32, 0.5, 0.3),
 				rot(cone(0.028, 0.9, COLORS.white, tx, ty, tz), Math.PI / 2 - up, 0, 0),
@@ -2513,7 +2526,7 @@ const BUILDERS: Record<string, Builder> = {
 	'blue-whale': ({ fur, accent }) => [
 		ball(0.3, fur, 0, 0.3, -0.25, 1, 0.9, 3.2),
 		ball(0.26, accent, 0, 0.21, -0.1, 0.95, 0.55, 2.9),
-		ball(0.27, fur, 0, 0.3, 0.72, 1.05, 0.65, 1.45),
+		onHead(ball(0.27, fur, 0, 0.3, 0.72, 1.05, 0.65, 1.45)),
 		...spots(16, 0.05, accent, [0.3, 0.27, 0.96], 0.3, -0.25),
 		backFin(0.1, 0.08, fur, 0.4, -0.95, 0.7),
 		ball(0.11, fur, 0, 0.18, -1.3, 1, 1, 2),
@@ -2531,7 +2544,7 @@ const BUILDERS: Record<string, Builder> = {
 		const s = 1.5;
 		return [
 			...sealBody(s, fur, 0.82, 1.25),
-			ball(0.17 * s, fur, 0, 0.42 * s, 0.33 * s, 1.05, 0.75, 1.35),
+			onHead(ball(0.17 * s, fur, 0, 0.42 * s, 0.33 * s, 1.05, 0.75, 1.35)),
 			ball(0.11 * s, fur, 0, 0.44 * s, 0.53 * s, 1, 0.55, 1.4),
 			rot(ball(0.1 * s, fur, 0, 0.31 * s, 0.52 * s, 0.95, 0.35, 1.4), 0.25, 0, 0),
 			ball(0.08 * s, ANIMAL_DETAILS['leopard-seal'].mouth, 0, 0.37 * s, 0.54 * s, 0.9, 0.45, 1.2),
@@ -2608,7 +2621,7 @@ function sealHead(s: number, size: number, hex: number, snout = 1): THREE.Mesh[]
 	const r = 0.145 * s * size;
 	const front = 0.3 * s + r * 0.95;
 	return [
-		ball(r, hex, 0, 0.4 * s, 0.3 * s, 1, 0.95, 1.05),
+		onHead(ball(r, hex, 0, 0.4 * s, 0.3 * s, 1, 0.95, 1.05)),
 		ball(0.07 * s * size, hex, 0, 0.36 * s, front, 1.15, 0.78, 0.8 * snout),
 		ball(0.026 * s * size, COLORS.dark, 0, 0.38 * s, front + 0.055 * s * size * snout),
 		...whiskers(0.05 * s * size, 0.35 * s, front + 0.03 * s * size * snout),
@@ -2636,7 +2649,7 @@ function fish(
 	const tail = rot(cone(deep * 0.55, len * 0.32, fin, 0, lift, -len * 0.62), Math.PI / 2, 0, 0);
 	tail.scale.x = 0.2;
 	return [
-		ball(0.5, fur, 0, lift, 0, wide, deep, len),
+		onHead(ball(0.5, fur, 0, lift, 0, wide, deep, len)),
 		ball(0.5, belly, 0, lift - deep * 0.14, len * 0.04, wide * 0.92, deep * 0.78, len * 0.88),
 		tail,
 		...([-1, 1] as const).map((side) =>
@@ -2679,10 +2692,15 @@ function wrap(parts: THREE.Object3D[]): THREE.Group {
 /**
  * The figure for a species in the engine catalog, drawn as one mesh, its
  * shape shared with every other figure of the species until the last of them
- * goes (`disposeFigure`). Throws for an unknown id.
+ * goes (`disposeFigure`). Throws for an unknown id. In `hat`, a wild animal's
+ * (`animal-hats.ts`), a shape of its own, still one mesh; an id that is no
+ * hat of this build's draws none.
  */
-export function buildAnimalMesh(speciesId: string): THREE.Group {
-	return merged(`animal:${speciesId}`, () => buildAnimalParts(speciesId));
+export function buildAnimalMesh(speciesId: string, hat?: string): THREE.Group {
+	const worn = isHat(hat) ? hat : undefined;
+	return merged(`animal:${speciesId}${worn ? `:${worn}` : ''}`, () =>
+		buildAnimalParts(speciesId, worn)
+	);
 }
 
 /**
@@ -2690,13 +2708,20 @@ export function buildAnimalMesh(speciesId: string): THREE.Group {
  * the part's colour, the moving ones on joint groups. What `buildAnimalMesh`
  * merges, and what the tests measure the builders by.
  */
-export function buildAnimalParts(speciesId: string): THREE.Group {
+export function buildAnimalParts(speciesId: string, hat?: string): THREE.Group {
 	const build = BUILDERS[speciesId];
 	const colors = ANIMAL_COLORS[speciesId];
 	if (!build || !colors) throw new Error(`No mesh for species: ${speciesId}`);
 	const group = wrap(build(colors));
 	group.name = speciesId;
-	group.userData.restShape = restShape(group.children[0]!);
+	// Measured bare: a hat changes nothing about how the animal stands, swims or lies down.
+	const rig = group.children[0]!;
+	const shape = restShape(rig);
+	if (isHat(hat)) {
+		rig.add(hatFor(rig, speciesId, hat));
+		shape.top = Math.max(shape.height, new THREE.Box3().setFromObject(rig, true).max.y);
+	}
+	group.userData.restShape = shape;
 	// How its wings lie, measured from their parts while there are parts to measure.
 	for (const [name, side] of [
 		['wingL', -1],
@@ -2730,7 +2755,7 @@ function merged(key: string, parts: () => THREE.Group): THREE.Group {
 
 /**
  * What lying down needs to know about a figure, measured once as it is
- * built: `belly`, the height of its lowest part that does not stand on the
+ * built and before any hat: `belly`, the height of its lowest part that does not stand on the
  * ground (the body over the legs), so lowering the figure by it puts the body
  * on the ground and sinks the legs out of sight; `height`, its full height;
  * `front`, how far forward it reaches (its nose), where the z's rise.
@@ -2739,10 +2764,18 @@ interface RestShape {
 	belly: number;
 	height: number;
 	front: number;
+	/** How high it reaches with its hat on: `height` without one. */
+	top: number;
 }
 
 /** A part whose bottom is this close to the ground stands on it: a leg, a foot. */
 const ON_GROUND = 0.005;
+
+/** How tall figure `figure` stands without its hat, and how high it reaches with it, as built. */
+export function figureHeights(figure: THREE.Object3D): { height: number; top: number } {
+	const { height, top } = figure.userData.restShape as RestShape;
+	return { height, top };
+}
 
 function restShape(rig: THREE.Object3D): RestShape {
 	rig.updateMatrixWorld(true);
@@ -2756,7 +2789,7 @@ function restShape(rig: THREE.Object3D): RestShape {
 		front = Math.max(front, box.max.z);
 		if (box.min.y > ON_GROUND) belly = Math.min(belly, box.min.y);
 	}
-	return { belly: Number.isFinite(belly) ? belly : 0, height, front };
+	return { belly: Number.isFinite(belly) ? belly : 0, height, front, top: height };
 }
 
 /** Where the trainer's legs and arms turn when it walks. */
@@ -2944,7 +2977,7 @@ function snooze(
 	const elapsed = now - (figure.userData.restSince as number);
 	// Over the head: the top of the figure, a little in from its nose, as it lies.
 	rig.updateMatrix();
-	const head = new THREE.Vector3(0, shape.height, shape.front * 0.6).applyMatrix4(rig.matrix);
+	const head = new THREE.Vector3(0, shape.top, shape.front * 0.6).applyMatrix4(rig.matrix);
 	const size = shape.height;
 	// The camera's up and right, in the figure's own frame: the z's rise up the
 	// screen and drift to its right whichever way the animal faces, clear of it.

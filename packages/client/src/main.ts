@@ -1,5 +1,12 @@
 import './styles.css';
-import { festivalUp, getSkin, isSkinId, type GameEvent, type SavedGame } from '@mathgame/engine';
+import {
+	festivalUp,
+	getSkin,
+	isHat,
+	isSkinId,
+	type GameEvent,
+	type SavedGame
+} from '@mathgame/engine';
 import { flushSync, mount } from 'svelte';
 import {
 	SessionCheck,
@@ -123,8 +130,14 @@ const prizeCard = new PrizeCard();
 // A trip to another world plays its transition, and sends `travel` under its cover.
 const travelController = new TravelController(authority, renderer);
 // `?zoo` lines up one of every species by the spawn tile (a check for the meshes),
-// once for the page; `?zoo=tired` lays them down to rest.
-const zoo = flags.zoo ? new Zoo(renderer, flags.zoo === 'tired') : null;
+// once for the page; `?zoo=tired` lays them down to rest, `?zoo=hats` puts hats on them.
+const zoo = flags.zoo
+	? new Zoo(
+			renderer,
+			flags.zoo === 'tired',
+			flags.zoo === 'hats' || (isHat(flags.zoo) && flags.zoo)
+		)
+	: null;
 
 const store = browserStore();
 // The account this page plays: the one this browser is logged in to, else none (a guest).

@@ -18,7 +18,7 @@ import {
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
-import { animateFlight, buildAnimalMesh, disposeFigure } from './animals';
+import { animateFlight, buildAnimalMesh, disposeFigure, figureHeights } from './animals';
 import { appearScale, recallScale, smoothstep } from './ease';
 import { SWIM_DEPTH, type FigureHost } from './follower';
 import type { OtherPlayers, OtherSpot } from './others';
@@ -421,11 +421,13 @@ export class WatchedFights {
 			for (const side of SIDES) {
 				const slot = fight.slots[side];
 				if (!slot.figure || slot.leaving) continue;
-				const height = heightOf(slot.figure) * slot.figure.scale.y;
+				const height = figureHeights(slot.figure).top * slot.figure.scale.y;
 				bars.push({
 					key: barKey(fight, side),
 					at: slot.figure.position.clone().setY(slot.figure.position.y + height + BAR_LIFT),
-					rest: slot.spot.clone().setY(slot.spot.y + tallness(slot) + BAR_LIFT),
+					rest: slot.spot
+						.clone()
+						.setY(slot.spot.y + figureHeights(slot.figure).top * slot.size + BAR_LIFT),
 					animal: { ...slot.animal },
 					maxHp: getAnimal(slot.animal.species).maxHp,
 					// A tired one's tag fades as it lies down: its z's say it, and the tag would hide them.
@@ -752,7 +754,8 @@ export class WatchedFights {
 		for (const side of SIDES) {
 			const slot = fight.slots[side];
 			const want = target[side];
-			if (slot.animal.species !== want.species && fight.layout && !slot.leaving) {
+			const other = slot.animal.species !== want.species || slot.animal.hat !== want.hat;
+			if (other && fight.layout && !slot.leaving) {
 				// Someone else is in front (a step this page never saw): they swap in a puff.
 				this.puff(slot.spot, 0.6);
 				this.sendOut(fight, side, want);
@@ -797,7 +800,7 @@ export class WatchedFights {
 			slot.figure = null;
 			return;
 		}
-		const figure = this.pool.take(animal.species);
+		const figure = this.pool.take(animal.species, animal.hat);
 		figure.position.copy(slot.spot);
 		figure.rotation.y = FACING_ANGLE[slot.facing];
 		figure.scale.setScalar(0.001);
@@ -1126,6 +1129,9 @@ function barKey(fight: Fight, side: MatchSide): string {
 	return `${fight.pid}:${side}`;
 }
 
+/** What the pool keeps a figure under: its species, and the hat it wears. */
+const kindOf = (species: string, hat?: string): string => (hat ? `${species}:${hat}` : species);
+
 /** How tall a figure stands at its own size (`animals.ts` measures it as it is built). */
 function heightOf(figure: THREE.Group): number {
 	return (figure.userData.restShape as { height: number } | undefined)?.height ?? 0.4;
@@ -1155,9 +1161,11 @@ export class FigurePool {
 		return { lent: this.lent, kept: this.kept };
 	}
 
-	take(species: string): THREE.Group {
-		const figure = this.free.get(species)?.pop() ?? buildAnimalMesh(species);
-		if (this.free.get(species)?.length === 0) this.free.delete(species);
+	take(species: string, hat?: string): THREE.Group {
+		const kind = kindOf(species, hat);
+		const figure = this.free.get(kind)?.pop() ?? buildAnimalMesh(species, hat);
+		figure.userData.kind = kind;
+		if (this.free.get(kind)?.length === 0) this.free.delete(kind);
 		if (figure.parent === null) {
 			// From the pool (or new): fresh as built, a bird's wings folded again.
 			figure.scale.setScalar(1);
@@ -1178,15 +1186,15 @@ export class FigurePool {
 		if (figure.userData.pooled) return;
 		this.host.removeFigure(figure);
 		this.lent = Math.max(0, this.lent - 1);
-		const species = figure.name;
-		const list = this.free.get(species) ?? [];
+		const kind = figure.userData.kind as string;
+		const list = this.free.get(kind) ?? [];
 		if (list.length >= FigurePool.PER_SPECIES || this.kept >= FigurePool.KEPT) {
 			disposeFigure(figure);
 			return;
 		}
 		figure.userData.pooled = true;
 		list.push(figure);
-		this.free.set(species, list);
+		this.free.set(kind, list);
 		this.kept++;
 	}
 

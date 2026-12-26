@@ -5,7 +5,7 @@ import type { PuzzleKind } from '../puzzles/types.js';
 /**
  * What a kid's game remembers of the treasure chests they touched
  * ([[PRODUCT]] §4 "Treasure chests"), one mark a chest, as short text in the
- * save (`SaveV8.chests`):
+ * save (`SaveV9.chests`):
  *
  *     nordland:42:120,-7:2.mul.6.3735928559   tried: 2 chances left, the puzzle's kind, difficulty and seed
  *     nordland:42:120,-7:solved.3735928559    solved, the server's word not heard yet

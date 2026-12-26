@@ -605,11 +605,11 @@ describe('the wire protocol', () => {
 		// neither: 13; doubling and halving, Nordland's `double`: 14; the Arctic's units: 15;
 		// Nordland's number line: 16; the Arctic's ice blocks: 17; skins, which added
 		// neither, so every page open on an older build reloads into the calendar's skin doors: 18;
-		// the shared landscape's messages, which added neither: 19.
+		// the shared landscape's messages, which added neither: 19; treasure chests, neither too: 20; a wild animal's hat: 21.
 		expect(
 			{ version: PROTOCOL_VERSION, species: ANIMALS.length, kinds: ALL_PUZZLE_KINDS.length },
 			'a new species or puzzle kind bumps PROTOCOL_VERSION'
-		).toEqual({ version: 20, species: 100, kinds: 18 });
+		).toEqual({ version: 21, species: 100, kinds: 18 });
 	});
 
 	it('bounds worlds, coordinates, names and rosters', () => {

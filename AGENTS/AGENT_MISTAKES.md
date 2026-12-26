@@ -682,3 +682,13 @@ The first two found by the cold review, the third by a second one, the last by C
 - **A test that lists every field, found by CI**: a new save field broke `starters.test.ts`, which the author had not run. Fixed: the field is in the list.
 
 To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a list the server builds is tested at the most its bounds allow.
+
+### 2026-12-26 — wild animals in hats (feat/animals-in-hats, PR #287) — a test that could not fail, and a figure swapped on one screen only `[not codified]`
+
+- **A test that measured through a camera nobody had updated** (negative control). "The tallest hats stay in the picture" passed with its fix taken out: three.js refreshes a camera's matrices when it draws, a test draws nothing, and every height came out 160 px too low. With the camera refreshed, the test showed the fix itself was 2 px short. Fixed: the test refreshes the camera, and the bear's hats are smaller.
+- **`console.log` in a passing client test prints nothing**, which read as "no such case" for two rounds. Put what a test measures in its failure message.
+- **A size check that left out what was added on top** (cold review). An animal in a hat is scaled by its bare height, so the bear's space helmet left the top of the picture. Fixed, and pinned for every species.
+- **The same animal drawn by two screens, dressed on one** (cold review). The bird that follows the glider swooped in bareheaded and wore its hat in the battle. Fixed: it is dressed as it swoops.
+- **An agent's trial edit seen by the reviewer**: constants changed for a measurement were in the worktree while the cold review read it. Try things out after the review, or in a copy.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a client test projecting through a scene's camera calls `camera.updateMatrixWorld()` first, and that a new layout test is run once with its cause put back before it is believed.

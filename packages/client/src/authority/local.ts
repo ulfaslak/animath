@@ -111,6 +111,7 @@ import {
 	recordWentHome,
 	rideMoment,
 	rollEncounterFor,
+	rollWildHat,
 	rollSkyEncounter,
 	spawnPoint,
 	startBattle,
@@ -173,7 +174,7 @@ export const WORLD_SEED = WORLD_ONE_SEED;
 
 /**
  * Salts keep the per-step encounter roll, the bird's roll over each tile
- * flown, a cast's roll at a fishing hole, the battle seed and the doctor's
+ * flown, a cast's roll at a fishing hole, the wild animal's hat, the battle seed and the doctor's
  * seed apart from each other and from
  * world generation, which also hashes the world seed. The sky has a salt of
  * its own, so a flight's tiles never draw from a walk's stream.
@@ -185,6 +186,7 @@ const DOCTOR_SALT = hashString('doctor');
 const CHEST_SALT = hashString('chest-puzzle');
 const QUEST_SALT = hashString('quest');
 const FISHING_SALT = hashString('fishing');
+const HAT_SALT = hashString('wild-hat');
 
 /** The closing line of a battle won, and of one run from, by where it was fought. */
 const CLOSING_WON = {
@@ -250,6 +252,11 @@ export interface LocalAuthorityOptions {
 	outfit?: Readonly<Record<string, string>>;
 	/** Start with this quest under way (`?quest=`). Only in a game that is saved nowhere. */
 	quest?: Quest | null;
+	/**
+	 * Every wild animal wears this hat, until the kid owns it: the `?hat=` URL
+	 * switch, to look at one without walking for it. Only in a game that is saved nowhere.
+	 */
+	wildHat?: string;
 	/**
 	 * Win these skins, one after the other, as a new game starts: the `?prize`
 	 * URL switch, for looking at the prize card over the world. Only in a game
@@ -637,7 +644,14 @@ export class LocalAuthority implements Authority {
 		// A bird following the flight down: its battle starts as the kid lands.
 		const bird = down?.bird ?? null;
 		const air = bird
-			? startBattle(this.party, bird, { realm: 'air', bonus: topicBonus(this.puzzles) })
+			? startBattle(this.party, bird, {
+					realm: 'air',
+					bonus: topicBonus(this.puzzles),
+					// The hat it will wear once the kid lands: the roll of the step they land on.
+					hat: this.wildHat(
+						landing && flight ? this.steps + landing.flown - flight.flown : this.steps
+					)
+				})
 			: null;
 		const battle = this.battle ? this.battle.state : air;
 		const party = battle ? battle.party : this.party;
@@ -1419,12 +1433,30 @@ export class LocalAuthority implements Authority {
 	private beginBattle(wild: AnimalInstance, realm: Realm, fished = false): void {
 		this.ski = null;
 		// The hits land by the record as the battle starts, and stay so to its end.
-		const state = startBattle(this.party, wild, { realm, bonus: topicBonus(this.puzzles) });
+		const state = startBattle(this.party, wild, {
+			realm,
+			bonus: topicBonus(this.puzzles),
+			hat: this.wildHat(this.steps)
+		});
 		this.battle = { state, seed: this.battleSeed(), fished };
 		this.moments.push(...this.battleMoments(state));
 		this.emit({ type: 'battle-started', state });
 		// Met, from the moment the battle starts, however it ends.
 		this.note(recordBattle(this.book, state));
+	}
+
+	/**
+	 * The hat the wild animal of a battle that starts on step `steps` wears, or
+	 * null (`rollWildHat`): on a stream of its own, so no other roll moves, and
+	 * keyed by the step, so walking there again after a reload meets the same.
+	 */
+	private wildHat(steps: number): string | null {
+		// Never the hat a quest under way promises: its last answer can come in this very
+		// battle, and the catch would then win nothing.
+		const taken = questActive(this.quest) ? [...this.skins, this.quest!.skin] : this.skins;
+		const always = this.options.wildHat;
+		if (always !== undefined) return taken.includes(always) ? null : always;
+		return rollWildHat(new Rng(hashInts(this.seed, HAT_SALT, steps)), taken);
 	}
 
 	/** The seed of a battle that starts on the current step. */
@@ -1498,6 +1530,10 @@ export class LocalAuthority implements Authority {
 		}
 		this.emit({ type: 'battle-ended', state });
 		this.emit({ type: 'party-changed', party: this.partyCopy() });
+		// The hat the caught animal wore is the kid's now; the animal joined without it.
+		if (state.phase.outcome === 'caught' && state.hat !== undefined) {
+			this.winSkin(state.hat, 'animal');
+		}
 		this.emit({ type: 'message', line });
 	}
 
@@ -1840,7 +1876,7 @@ export class LocalAuthority implements Authority {
 			book: this.book,
 			// The calendar's doors are the kid's own day's: the visit keeps the day it opened on.
 			// Only this build's doors go in: a save may hold days a newer build's calendar kept
-			// (`SaveV8.doors`), which the visit would refuse, and they stay in the save as they are.
+			// (`SaveV9.doors`), which the visit would refuse, and they stay in the save as they are.
 			today: this.today,
 			doors: this.doors.filter(isDoorDate),
 			skins: this.skins,

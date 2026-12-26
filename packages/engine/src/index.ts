@@ -225,6 +225,7 @@ export {
 	type SkinPool,
 	type SkinSlot
 } from './skins/catalog.js';
+export { WILD_HAT_CHANCE, isHat, rollWildHat } from './skins/wild-hat.js';
 export {
 	SKIN_SETS,
 	getSkinSet,
@@ -665,7 +666,7 @@ export type {
 	SaveProblem,
 	SaveRead,
 	SaveV1,
-	SaveV8,
+	SaveV9,
 	SavedLandStay,
 	SaveWrite,
 	SaveWriteCheck,

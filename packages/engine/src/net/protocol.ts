@@ -99,8 +99,11 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * Version 20: treasure chests (`open`, `chest`, the mark `opened`, and `chest`
  * among the `BUSY_STATES`): a version
  * 19 page would leave a chest standing that somebody opened.
+ * Version 21: wild animals in hats: a `battle` and a `fight` carry the hat
+ * the wild animal wears (`hat`), which a version 20 server, reading a fight
+ * field by field, drops on its way to the others.
  */
-export const PROTOCOL_VERSION = 20;
+export const PROTOCOL_VERSION = 21;
 
 /**
  * The most a message may take on the wire, in bytes (the server closes a

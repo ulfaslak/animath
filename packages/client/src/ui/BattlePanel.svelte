@@ -426,6 +426,10 @@
 	</div>
 {/if}
 
+{#if battle.hat && battle.screen !== 'result'}
+	<div class="hat-label">{t(`battle.hatLabel.${battle.hat}`)}</div>
+{/if}
+
 {#if battle.line}
 	<!-- Each sentence holds together, so a beat too long for one line breaks between them.
 	     `hushed`: a match's note is up, which a short screen shows in the line's place. -->
@@ -673,6 +677,44 @@
 	.status.player {
 		right: calc(16px + var(--safe-right));
 		bottom: calc(var(--battle-panel) + 72px);
+	}
+
+	/*
+	 * How to win the hat the wild animal wears, up as long as it can be won:
+	 * under the animal, 12 px left of the player's box, on ground no animal
+	 * reaches, 12 px over a line of two rows (long names). The top right corner is the quest banner's
+	 * (`QuestBanner`), and under the animal's own status box the leash flies
+	 * (`WILD_STATUS_BOX`), with no room to spare.
+	 */
+	.hat-label {
+		position: absolute;
+		bottom: calc(var(--battle-panel) + 92px);
+		right: calc(308px + var(--safe-right));
+		width: max-content;
+		max-width: 220px;
+		box-sizing: border-box;
+		background: var(--panel-bg);
+		border-radius: var(--radius);
+		box-shadow: var(--hud-shadow);
+		padding: 10px 16px;
+		font-weight: 800;
+		font-size: 16px;
+		line-height: 1.25;
+		text-align: center;
+		text-wrap: balance;
+	}
+	/*
+	 * A low window: that ground is where the wild animal stands, so the label is
+	 * at the top, between the animal's status box and the quest's banner (up to
+	 * 424 px wide, its glow 26 px more).
+	 */
+	@media (max-height: 680px) and (min-width: 1000px) {
+		.hat-label {
+			top: calc(16px + var(--safe-top));
+			bottom: auto;
+			left: calc(308px + var(--safe-left));
+			right: auto;
+		}
 	}
 
 	.battle-line {
@@ -1193,6 +1235,20 @@
 			max-width: calc(100vw - 270px - var(--safe-left) - var(--safe-right));
 			padding: 6px 14px;
 			font-size: 16px;
+		}
+		/*
+		 * The line has the corner here, so the label stands on the panel, left
+		 * of the player's box (16 + 224 + 8 px): on the ground between the
+		 * animals, in two lines: a third would reach the wild one on a small phone.
+		 */
+		.hat-label {
+			top: auto;
+			left: auto;
+			bottom: calc(var(--battle-panel) + 8px);
+			right: calc(248px + var(--safe-right));
+			max-width: 194px;
+			padding: 4px 10px;
+			line-height: 1.2;
 		}
 		.battle-line.hushed {
 			visibility: hidden;

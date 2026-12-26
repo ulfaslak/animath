@@ -4,6 +4,7 @@ import { leadIndex } from '../party/reducer.js';
 import { bonusOf, puzzleTopic, type TopicBonus } from '../puzzles/record.js';
 import { checkAnswer } from '../puzzles/registry.js';
 import { Rng, hashInts } from '../rng.js';
+import { isHat } from '../skins/wild-hat.js';
 import { attackPuzzle, attackRefusal, escapePuzzle, landHit } from './attack.js';
 import { catchProbability } from './catch.js';
 import type {
@@ -26,7 +27,8 @@ import type {
  * returns a fresh state and the list of events that explain it, in order.
  * Randomness for the n-th accepted intent comes from `hashInts(seed, n)`, so a
  * battle replays exactly from `(seed, party, wild, options, intents)`: the
- * leash's quality, the realm and the topic bonus.
+ * leash's quality, the realm, the topic bonus and the wild animal's hat, which
+ * changes nothing in the battle.
  *
  * The seed is the authority's secret and travels with each call, never inside
  * the state: the state goes to the client, and a client that knew the seed
@@ -74,6 +76,8 @@ export interface StartBattleOptions {
 	realm?: Realm;
 	/** How hard the player's hit lands per topic (`topicBonus` of the kid's record); none lands every hit as it is. */
 	bonus?: TopicBonus;
+	/** The hat the wild animal wears (`rollWildHat`); none or null wears none. */
+	hat?: string | null;
 }
 
 export function startBattle(
@@ -104,6 +108,9 @@ export function startBattle(
 		);
 	}
 
+	const hat = options.hat ?? null;
+	if (hat !== null && !isHat(hat)) throw new Error(`startBattle: no hat ${String(hat)}`);
+
 	const leashQuality = options.leashQuality ?? 1;
 	if (!(leashQuality > 0)) throw new Error('startBattle: leashQuality must be positive');
 
@@ -113,6 +120,7 @@ export function startBattle(
 		party: party.map((a) => ({ ...a })),
 		active,
 		opponent: { ...wild },
+		...(hat !== null ? { hat } : {}),
 		leashQuality,
 		realm,
 		...(options.bonus && Object.keys(options.bonus).length > 0
