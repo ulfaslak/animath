@@ -20,7 +20,8 @@ import {
 	type Flight,
 	type GameEvent,
 	type GridPos,
-	type PartyIntent
+	type PartyIntent,
+	seekChests
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import type { Keyboard, TeamPick } from '../input/keyboard';
@@ -134,6 +135,9 @@ interface FlightOnScreen {
  * front of them. Its battle in the air started as they landed, and waits
  * for that (`landing`) before its circle closes.
  */
+/** How far round the player the treasure chests are looked for, in tiles: well past the chunks drawn. */
+const AHEAD = 90;
+
 export class ExploreController {
 	private pos: GridPos = { x: 0, y: 0 };
 	private from: GridPos = { x: 0, y: 0 };
@@ -187,7 +191,7 @@ export class ExploreController {
 				// agree about which way the player looks.
 				this.playerId = event.playerId;
 				this.seed = event.seed;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.pos = this.from = event.pos;
 				this.progress = 1;
 				this.facing = event.facing;
@@ -207,7 +211,7 @@ export class ExploreController {
 				if (event.playerId !== this.playerId) break;
 				team.close();
 				this.seed = event.seed;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.pos = this.from = event.pos;
 				this.progress = 1;
 				this.facing = event.facing;
@@ -244,6 +248,14 @@ export class ExploreController {
 				}
 				// The ring shows the tool only while something stands there to clear.
 				this.ringKey = '';
+				break;
+			}
+			case 'chests-changed': {
+				if (event.playerId !== this.playerId) break;
+				const before = this.edits;
+				this.edits = before.withChests(new Set(event.gone));
+				this.renderer.chestsChanged(this.edits, before.chestsDiffering(this.edits));
+				this.follower?.setEdits(this.edits);
 				break;
 			}
 			case 'skin-won':
@@ -463,6 +475,11 @@ export class ExploreController {
 		// On a mount's back: where it put the trainer's seat last frame, with this frame's hop.
 		const seat = this.follower?.seat(this.progress);
 		this.renderer.setPlayer(this.from, this.pos, this.progress, this.facing, this.airPose(), seat);
+		// The chests a walk will bring near are looked for ahead, a little every frame, so a
+		// chunk never waits for a whole search as it is built.
+		const { x, y } = this.pos;
+		const near = { x0: x - AHEAD, y0: y - AHEAD, x1: x + AHEAD, y1: y + AHEAD };
+		seekChests(this.seed, near, 1);
 		this.renderer.ensureChunksAround(this.pos);
 		const trainer = this.renderer.trainerPoint();
 		// A bird that noticed the glider: after it, or swooping in once the kid is down.

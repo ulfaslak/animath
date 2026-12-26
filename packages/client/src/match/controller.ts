@@ -47,6 +47,7 @@ import type { GameRenderer } from '../render/renderer';
 import type { KeyValueStore } from '../save/storage';
 import { account } from '../state/account.svelte';
 import { battle } from '../state/battle.svelte';
+import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
 import { game } from '../state/game.svelte';
 import { hud, type MatchLine } from '../state/hud.svelte';
@@ -1499,6 +1500,7 @@ export class MatchController implements MatchHooks {
 			!game.flying &&
 			!battle.active &&
 			!doctor.active &&
+			!chest.active &&
 			!pause.open &&
 			!travel.active &&
 			!title.open &&
@@ -1511,7 +1513,12 @@ export class MatchController implements MatchHooks {
 	/** Whether a match can take the screen now: from explore, or over the pause menu. */
 	private canShow(): boolean {
 		return (
-			game.mode === 'explore' && !battle.active && !doctor.active && !travel.active && !title.open
+			game.mode === 'explore' &&
+			!battle.active &&
+			!doctor.active &&
+			!chest.active &&
+			!travel.active &&
+			!title.open
 		);
 	}
 }

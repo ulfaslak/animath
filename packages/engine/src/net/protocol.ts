@@ -96,7 +96,8 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * Version 19: a shared landscape (`look`, `clear`, `marks`, `marked`, `kept`),
  * which a version 18 server counts as junk, and a version 18 page neither
  * asks for nor tells about: it reloads into this build.
- * Version 20: treasure chests (`open`, `chest`, the mark `opened`): a version
+ * Version 20: treasure chests (`open`, `chest`, the mark `opened`, and `chest`
+ * among the `BUSY_STATES`): a version
  * 19 page would leave a chest standing that somebody opened.
  */
 export const PROTOCOL_VERSION = 20;
@@ -179,7 +180,8 @@ export const BUSY_STATES = [
 	'menu',
 	'match',
 	'flight',
-	'plane'
+	'plane',
+	'chest'
 ] as const;
 export type Busy = (typeof BUSY_STATES)[number];
 

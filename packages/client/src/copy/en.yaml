@@ -1427,6 +1427,12 @@ explore:
   talkPromptTouch: Tap Talk to talk to the druid
   # The touch controls' round button: talk to the druid, as Enter does.
   talk: Talk
+  # Under the latest message while the player faces a treasure chest.
+  openPrompt: Press Enter to open the chest
+  # The same, with the touch controls on; "Open" is explore.open.
+  openPromptTouch: Tap Open to open the chest
+  # The touch controls' round button (explore.talk) at a treasure chest.
+  open: Open
   # Under the latest message while the player faces a tree and owns the axe.
   chopPrompt: Press Enter to chop the tree
   # The same, with the touch controls on; "Chop" is explore.chop.
@@ -2499,6 +2505,7 @@ presence:
   busy:
     battle: battling a wild animal
     doctor: at the druid
+    chest: opening a treasure chest
     menu: taking a break
     match: in a friendly match
     # Up in the air with the paraglider (no bubble: the glider shows it; only the list says it).
@@ -4335,6 +4342,30 @@ ideas:
 
 # The map ([[UI_SPEC]] § Explore mode, "The map"): the round map in the corner, and the whole
 # map in the menu's place (M, or a tap on the round map).
+# A treasure chest's card: one hard puzzle, and a few chances to get it right.
+chest:
+  title: Treasure chest
+  # Under the title: how many answers the player has left.
+  chances:
+    one: '{count} chance left'
+    other: '{count} chances left'
+  # The button that puts the puzzle away; the chest, the puzzle and the chances stay.
+  later: Later
+  # The last chance was used: the chest is gone for this player, for good.
+  gone: Poof! The chest disappeared.
+  # Another player got the answer first ({name} is their name).
+  taken: '{name} opened the chest!'
+  # The same, when nobody can say who it was.
+  takenSomeone: Someone opened the chest!
+  # Under gone, taken and takenSomeone.
+  another: There are more chests out there. Keep looking!
+  # Opened by a player who owns every skin already: money instead.
+  tokens:
+    one: You found {count} {money.word}!
+    other: You found {count} {money.words}!
+  tokensBody: The chest is yours. Well done!
+  ok: OK
+
 map:
   # The whole map's title.
   title: Map

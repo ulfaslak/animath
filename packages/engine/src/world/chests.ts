@@ -25,7 +25,7 @@ import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } 
 const CHEST_SALT = hashString('chest');
 
 /** The side of a cell, in tiles, by land: 20 of the land's tents' share of the ground each. */
-export const CHEST_CELL: Readonly<Record<LandId, number>> = { nordland: 232, arctic: 93 };
+export const CHEST_CELL: Readonly<Record<LandId, number>> = { nordland: 233, arctic: 93 };
 
 /** Spots tried in a cell before it holds no chest (all sea, or all peaks). */
 const CHEST_TRIES = 60;

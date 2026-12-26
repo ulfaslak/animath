@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '../copy';
+	import { chest } from '../state/chest.svelte';
 	import { doctor } from '../state/doctor.svelte';
 	import { pause } from '../state/pause.svelte';
 	import { travel } from '../state/travel.svelte';
@@ -46,7 +47,7 @@
 		return cover.closing ? cover.p : 1 - cover.p;
 	});
 
-	const banner = $derived(pause.open || doctor.active ? null : travel.banner);
+	const banner = $derived(pause.open || doctor.active || chest.active ? null : travel.banner);
 	const letters = $derived(banner ? Array.from(t('worlds.arrive', { world: banner.world })) : []);
 	/** The banner fades away over its last moments. */
 	const bannerOpacity = $derived(

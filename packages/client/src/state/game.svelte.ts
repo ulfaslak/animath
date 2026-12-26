@@ -138,7 +138,7 @@ class GameView {
 				this.caught = event.caught;
 				this.freed = event.freed;
 				this.told = event.told;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.chart = Chart.decode(event.chart);
 				this.flying = false;
 				this.mode = 'explore';
@@ -167,7 +167,7 @@ class GameView {
 				this.seed = event.seed;
 				this.pos = event.pos;
 				this.facing = event.facing;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.chart = Chart.decode(event.chart);
 				break;
 			case 'charted':
@@ -186,6 +186,11 @@ class GameView {
 			case 'others-cleared':
 				if (event.playerId === this.playerId) {
 					this.edits = this.edits.replaced(event.chunks, event.cleared);
+				}
+				break;
+			case 'chests-changed':
+				if (event.playerId === this.playerId) {
+					this.edits = this.edits.withChests(new Set(event.gone));
 				}
 				break;
 			case 'player-moved':

@@ -535,6 +535,7 @@ export type {
 	AcceptMessage,
 	AskingMessage,
 	BattleMessage,
+	ChestMessage,
 	BeatMessage,
 	Busy,
 	ByeMessage,

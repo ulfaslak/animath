@@ -14,6 +14,11 @@ import {
 	type ServerMessage,
 	type WhereMessage,
 	type LandId,
+	WorldEdits,
+	chunkOf,
+	type ChestMessage,
+	type ChestRef,
+	type ChunkRef,
 	type PlaceEdits,
 	type GridPos
 } from '@mathgame/engine';
@@ -25,7 +30,9 @@ import { safeArea } from '../safe-area';
 import type { KeyValueStore } from '../save/storage';
 import { account } from '../state/account.svelte';
 import { battle } from '../state/battle.svelte';
+import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
+import { mapChestBox } from '../map/chests';
 import { game } from '../state/game.svelte';
 import { hud } from '../state/hud.svelte';
 import { pause } from '../state/pause.svelte';
@@ -49,6 +56,7 @@ import {
 import { guestId } from './identity';
 import { ArrivalNotes } from './notes';
 import { BattleReport } from './report';
+import { ChestClaims } from './chests';
 import { TerrainSync } from './terrain';
 
 /**
@@ -147,6 +155,8 @@ export interface PresenceOptions {
 	throwaway: boolean;
 	/** What the game under way cleared itself, in every world: the server is told, and shares it. */
 	ownClearings?: () => readonly PlaceEdits[];
+	/** The treasure chests opened that the server has not heard of. */
+	owedChests?: () => readonly ChestRef[];
 	/** The page is behind the save and takes no play: it is not present either. */
 	behind: () => boolean;
 	/** Save now, before a reload. */
@@ -170,6 +180,7 @@ export class PresenceController {
 	private readonly report = new BattleReport();
 	private readonly clock: () => number;
 	private readonly terrain: TerrainSync;
+	private readonly chests: ChestClaims;
 	/** A go-to that knows where the friend is, and waits to know what was cleared there. */
 	private going: { near: GridPos; name: string; since: number } | null = null;
 	private underWay = false;
@@ -200,14 +211,25 @@ export class PresenceController {
 		this.clock = options.clock ?? (() => performance.now() / 1000);
 		this.terrain = new TerrainSync({
 			send: (m) => this.connection.send(m),
-			apply: (place, cleared, area) =>
-				options.authority.dispatch({
-					type: 'share-clearings',
-					...place,
-					cleared,
-					...(area ? { area } : {})
-				}),
+			apply: (place, marks, area) => {
+				const where = { ...place, ...(area ? { area } : {}) };
+				const { cleared, opened } = marks;
+				// Whole chunks say it all, nothing changed there included.
+				if (area || cleared) {
+					options.authority.dispatch({ type: 'share-clearings', ...where, cleared: cleared ?? [] });
+				}
+				if (area || opened) {
+					options.authority.dispatch({ type: 'share-chests', ...where, opened: opened ?? [] });
+				}
+			},
 			now: () => this.clock() * 1000
+		});
+		this.chests = new ChestClaims({
+			online: () => this.connection.status === 'on',
+			send: (m) => this.connection.send(m),
+			tell: (word) => options.authority.dispatch(word),
+			owed: () => options.owedChests?.() ?? [],
+			now: this.clock
 		});
 		const make =
 			options.connection ?? ((onMessage, onStatus) => new PresenceConnection(onMessage, onStatus));
@@ -223,6 +245,7 @@ export class PresenceController {
 			case 'welcome':
 				// A game under way: nobody from before is on screen.
 				this.underWay = true;
+				this.chests.clear();
 				this.met = false;
 				this.who = { name: event.name, world: event.world, land: event.land };
 				this.terrain.begin(
@@ -248,8 +271,12 @@ export class PresenceController {
 			case 'tile-cleared':
 				if (event.playerId === game.playerId) this.terrain.cleared(event.pos, event.regrown);
 				break;
+			case 'chest-claim':
+				this.chests.claim(event.chest);
+				break;
 			case 'game-left':
 				this.underWay = false;
+				this.chests.clear();
 				this.finding = null;
 				this.going = null;
 				this.connection.stop();
@@ -288,6 +315,7 @@ export class PresenceController {
 
 	/** Once a frame while the page runs. */
 	update(): void {
+		if (!this.options.behind()) this.chests.update();
 		if (!this.underWay) return;
 		const now = this.clock();
 		if (this.options.behind()) {
@@ -303,10 +331,13 @@ export class PresenceController {
 		if (where && this.connection.status === 'on') {
 			// After where they are, too: the server answers for the land and world that named.
 			this.terrain.update(this.going ? [this.going.near, game.pos] : [game.pos], () =>
-				pause.screen === 'map' && pause.open ? game.chart.chunkRefs() : []
+				pause.screen === 'map' && pause.open ? this.mapChunks() : []
 			);
 		}
-		if (this.going && (this.terrain.knows(this.going.near) || now - this.going.since > LOOK_SECONDS))
+		if (
+			this.going &&
+			(this.terrain.knows(this.going.near) || now - this.going.since > LOOK_SECONDS)
+		)
 			this.go(this.going);
 		if (this.connection.status === 'outdated' && this.calm()) this.reloadOnce();
 		if (this.finding && now - this.finding.since > FIND_SECONDS) {
@@ -479,6 +510,25 @@ export class PresenceController {
 		this.options.authority.dispatch({ type: 'met-player' });
 	}
 
+	/** The chunks the whole map shows: every charted one, and those of the treasure chests on it. */
+	private mapChunks(): ChunkRef[] {
+		const box = game.chart.bounds();
+		const chests = box ? game.edits.chestsIn(game.seed, mapChestBox(box), true) : [];
+		return [...game.chart.chunkRefs(), ...chests.map(chunkOf)];
+	}
+
+	/** Somebody just opened a chest (`chest`), or it is the answer to this page's own kid. */
+	private hearChest(m: ChestMessage): void {
+		if (this.chests.receive(m) || m.word !== 'taken') return;
+		this.options.authority.dispatch({
+			type: 'share-chests',
+			land: m.land,
+			world: m.world,
+			opened: [...WorldEdits.none.with({ x: m.x, y: m.y }).encode()],
+			...(m.name === undefined ? {} : { by: m.name })
+		});
+	}
+
 	private receive(m: ServerMessage): void {
 		const others = this.options.renderer.others;
 		const now = this.clock();
@@ -495,6 +545,10 @@ export class PresenceController {
 				// A battle going on is told to this server anew: it knows nothing of it.
 				this.report.again();
 				this.terrain.connected();
+				this.chests.connected();
+				break;
+			case 'chest':
+				this.hearChest(m);
 				break;
 			case 'fight':
 				// Someone near is in a battle: it is drawn beside them. Never the player's own.
@@ -631,6 +685,7 @@ export class PresenceController {
 			!travel.active &&
 			!battle.active &&
 			!doctor.active &&
+			!chest.active &&
 			!pause.open &&
 			!this.options.match?.onScreen
 		);
@@ -667,6 +722,7 @@ function busyNow(): Busy {
 	if (title.open) return 'menu';
 	if (battle.active) return 'battle';
 	if (doctor.active) return 'doctor';
+	if (chest.active) return 'chest';
 	// An account card (logging in, the save card) or a prize's card is a break too: nobody asks for a match meanwhile.
 	if (pause.open || account.card !== null || account.prompt || prize.shown !== null) return 'menu';
 	if (game.flying) return 'flight';

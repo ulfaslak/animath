@@ -3,6 +3,8 @@ import {
 	CHART_CELL,
 	CHUNK_SIZE,
 	editedChunk,
+	knownChestsInBox,
+	seekChests,
 	type Chart,
 	type GridPos,
 	type Tile,
@@ -12,6 +14,7 @@ import {
 import { ARCTIC_COLORS, COLORS, PROP_COLORS } from '../render/palette';
 import { CAMERA_YAW } from '../render/renderer';
 import { PEAK_HEIGHT, groundColor } from '../render/tiles';
+import { mapChestBox } from './chests';
 
 /**
  * The map's pictures ([[UI_SPEC]] § Explore mode, "The map"): the round map
@@ -96,6 +99,8 @@ export class MapPictures {
 	private wanted = new Map<string, { seed: number; edits: WorldEdits; cx: number; cy: number }>();
 	private listeners = new Set<() => void>();
 	private frame = 0;
+	/** Where chests are still looked for: the box drawn last. */
+	private sought: { seed: number; box: TileBox } | null = null;
 
 	/** The picture of chunk `(cx, cy)` of world `seed` as `edits` leave it, or null while it waits its turn. */
 	picture(seed: number, edits: WorldEdits, cx: number, cy: number): Picture | null {
@@ -123,6 +128,13 @@ export class MapPictures {
 		return null;
 	}
 
+	/** Look for the treasure chests in `box`, a little a frame, whoever subscribed told of the ones found. */
+	seek(seed: number, box: TileBox): void {
+		if (seekChests(seed, box, 0)) return;
+		this.sought = { seed, box };
+		if (this.frame === 0) this.frame = requestAnimationFrame(() => this.paint());
+	}
+
 	/** `listener` hears whenever pictures were painted. The function returned stops it. */
 	subscribe(listener: () => void): () => void {
 		this.listeners.add(listener);
@@ -132,6 +144,7 @@ export class MapPictures {
 	/** Nothing asked for is painted any more: the whole map closed. */
 	forgetWanted(): void {
 		this.wanted.clear();
+		this.sought = null;
 	}
 
 	private paint(): void {
@@ -150,14 +163,22 @@ export class MapPictures {
 			if (this.cache.size <= KEPT) break;
 			this.cache.delete(key);
 		}
-		if (this.wanted.size > 0) this.frame = requestAnimationFrame(() => this.paint());
+		if (this.sought) {
+			const { seed, box } = this.sought;
+			const before = knownChestsInBox(seed, box).length;
+			do {
+				if (seekChests(seed, box, 1)) this.sought = null;
+			} while (this.sought && performance.now() < until);
+			if (knownChestsInBox(seed, box).length > before) painted++;
+		}
+		if (this.wanted.size > 0 || this.sought) this.frame = requestAnimationFrame(() => this.paint());
 		if (painted > 0) for (const listener of this.listeners) listener();
 	}
 }
 
 /** One chunk's picture: a pixel a tile, as the map colours it. */
 function paintChunk(seed: number, edits: WorldEdits, cx: number, cy: number): Picture {
-	const chunk = editedChunk(seed, edits, cx, cy);
+	const chunk = editedChunk(seed, edits.groundOnly(), cx, cy);
 	const canvas = document.createElement('canvas');
 	canvas.width = CHUNK_SIZE;
 	canvas.height = CHUNK_SIZE;
@@ -191,7 +212,11 @@ export const MAP_COLORS = {
 	ring: '#ffffff',
 	/** A tent's mark: the druid's tent cloth, edged with its door's darker orange. */
 	tent: '#f2a65a',
-	tentEdge: '#a85a17'
+	tentEdge: '#a85a17',
+	/** A treasure chest's mark: its wood, edged dark, with its gold lock. */
+	chest: '#b87839',
+	chestEdge: '#5e3716',
+	chestGold: '#ffd24d'
 } as const;
 
 /** What `drawMap` draws, in the canvas's own pixels. */
@@ -363,6 +388,20 @@ export function drawMap(
 		const { px, py } = onCanvas(tent.x + 0.5, tent.y + 0.5);
 		drawTent(ctx, px, py, view.mark * 1.15);
 	}
+	// A treasure chest shows wherever it stands in what the map shows, over fog too: that is
+	// what sends a kid there. Only the ones found so far: `pictures` looks for the rest, and the map is drawn again.
+	const half = (Math.hypot(view.width, view.height) / 2 + view.mark) / view.scale;
+	const shown = mapChestBox({
+		x0: Math.floor(view.center.x - half),
+		y0: Math.floor(view.center.y - half),
+		x1: Math.ceil(view.center.x + half),
+		y1: Math.ceil(view.center.y + half)
+	});
+	pictures.seek(view.seed, shown);
+	for (const chest of view.edits.chestsIn(view.seed, shown, true)) {
+		const { px, py } = onCanvas(chest.x + 0.5, chest.y + 0.5);
+		drawChest(ctx, px, py, view.mark * 1.15);
+	}
 	const me = onCanvas(view.player.x + 0.5, view.player.y + 0.5);
 	drawPlayer(ctx, me.px, me.py, view.mark, view.facing);
 	return { missing };
@@ -388,6 +427,22 @@ function drawTent(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 	ctx.closePath();
 	ctx.fillStyle = MAP_COLORS.tentEdge;
 	ctx.fill();
+}
+
+/** A treasure chest's mark: a little chest, its lid's edge and its lock in gold. */
+function drawChest(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+	const line = Math.max(1, r * 0.22);
+	ctx.lineWidth = line;
+	ctx.lineJoin = 'round';
+	ctx.strokeStyle = MAP_COLORS.chestEdge;
+	ctx.fillStyle = MAP_COLORS.chest;
+	ctx.beginPath();
+	ctx.rect(x - r, y - r * 0.75, r * 2, r * 1.5);
+	ctx.fill();
+	ctx.stroke();
+	ctx.fillStyle = MAP_COLORS.chestGold;
+	ctx.fillRect(x - r + line / 2, y - r * 0.2, r * 2 - line, r * 0.25);
+	ctx.fillRect(x - r * 0.25, y - r * 0.3, r * 0.5, r * 0.6);
 }
 
 /** The angle on the canvas a grid direction points, turned as the camera is. */

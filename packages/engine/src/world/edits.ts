@@ -149,6 +149,28 @@ export class WorldEdits {
 		return new WorldEdits(this.chunks, this.size, gone);
 	}
 
+	/** The overlay without its chests: the ground alone, as the map paints it. */
+	groundOnly(): WorldEdits {
+		return this.chestsGone === null ? this : new WorldEdits(this.chunks, this.size);
+	}
+
+	/** Whether the same chests stand here as in `other`. */
+	sameChests(other: WorldEdits): boolean {
+		if ((this.chestsGone === null) !== (other.chestsGone === null)) return false;
+		return this.chestsDiffering(other).length === 0;
+	}
+
+	/** The tiles of the chests gone here or in `other`, and not in both. */
+	chestsDiffering(other: WorldEdits): GridPos[] {
+		const a = this.chestsGone ?? new Set<string>();
+		const b = other.chestsGone ?? new Set<string>();
+		const keys = [...[...a].filter((key) => !b.has(key)), ...[...b].filter((key) => !a.has(key))];
+		return keys.map((key) => {
+			const [x, y] = key.split(',').map(Number) as [number, number];
+			return { x, y };
+		});
+	}
+
 	/** Whether a treasure chest stands on tile (x, y) of the world of `seed`, in this overlay. */
 	hasChest(seed: number, x: number, y: number): boolean {
 		if (this.chestsGone === null || this.chestsGone.has(chestKey(x, y))) return false;

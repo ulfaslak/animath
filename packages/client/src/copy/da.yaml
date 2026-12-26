@@ -1381,6 +1381,9 @@ explore:
   talkPrompt: Tryk på Enter for at snakke med druiden
   talkPromptTouch: Tryk på Snak for at snakke med druiden
   talk: Snak
+  openPrompt: Tryk på Enter for at åbne kisten
+  openPromptTouch: Tryk på Åbn for at åbne kisten
+  open: Åbn
   chopPrompt: Tryk på Enter for at fælde træet
   chopPromptTouch: Tryk på Fæld for at fælde træet
   breakPrompt: Tryk på Enter for at knuse stenen
@@ -2100,6 +2103,7 @@ presence:
   busy:
     battle: kæmper mod et vildt dyr
     doctor: hos druiden
+    chest: åbner en skattekiste
     menu: holder pause
     match: kæmper mod en ven
     flight: flyver
@@ -3749,6 +3753,22 @@ ideas:
   failed: Det blev ikke sendt. Prøv igen om lidt.
   tooMany: Det er mange idéer på én gang! Vent lidt og send den så.
   empty: Skriv din idé først.
+
+chest:
+  title: Skattekiste
+  chances:
+    one: '{count} forsøg tilbage'
+    other: '{count} forsøg tilbage'
+  later: Senere
+  gone: Puf! Kisten forsvandt.
+  taken: '{name} åbnede kisten!'
+  takenSomeone: En anden åbnede kisten!
+  another: Der er flere kister derude. Hold godt øje!
+  tokens:
+    one: Du fandt {count} {money.word}!
+    other: Du fandt {count} {money.words}!
+  tokensBody: Kisten er din. Flot klaret!
+  ok: OK
 
 map:
   title: Kort
