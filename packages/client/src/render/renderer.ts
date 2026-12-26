@@ -19,7 +19,7 @@ import { BOAT_STAND, buildBoatMesh, poseBoat, standAstern } from './boat';
 import { SUN_FROM, WORLD_LIGHT } from './campfire';
 import { Chaser } from './chaser';
 import { ChunkRing } from './chunks';
-import { ClearingEffects, SWING_SECONDS, animateSwing, buildTool } from './clearing';
+import { ClearingEffects, SWING_SECONDS, SWING_STRIKE, animateSwing, buildTool } from './clearing';
 import { FishingEffect, type CastOutcome } from './fishing';
 import { Skis } from './skis';
 import { SLED_STAND, Sled } from './sled';
@@ -468,6 +468,23 @@ export class GameRenderer {
 		const now = performance.now() / 1000;
 		this.clearings.play(tileAtWorld(this.seed, pos.x, pos.y), pos, facing, now);
 		this.startSwing(tool, now);
+	}
+
+	/**
+	 * Others cleared tiles in `chunks` (or an operator put some back): the
+	 * world is as `edits` leave it. The chunks are built again a few a frame,
+	 * since a whole area can come at once.
+	 */
+	othersCleared(edits: WorldEdits, chunks: readonly ChunkRef[]): void {
+		this.edits = edits;
+		this.chunks.setEdits(edits, chunks, true);
+	}
+
+	/** What the seed put at `pos` comes down now, by someone else's hand: no swing of this trainer's. */
+	fall(pos: GridPos): void {
+		if (!this.chunks.holds(pos)) return;
+		const now = performance.now() / 1000;
+		this.clearings.play(tileAtWorld(this.seed, pos.x, pos.y), pos, 'down', now - SWING_STRIKE);
 	}
 
 	/**

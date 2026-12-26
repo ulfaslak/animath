@@ -20,6 +20,7 @@ import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { clientAddress, rateKey } from '../request.js';
 import { PresenceHub, type Peer } from './hub.js';
 import { Matches, type MatchOptions } from './matches.js';
+import { Terrain, type TerrainOptions } from './terrain.js';
 
 /**
  * The presence socket: a WebSocket at `/api/ws` on the API's own HTTP
@@ -69,6 +70,8 @@ import { Matches, type MatchOptions } from './matches.js';
  *   the hub passes it on to the players near it: at most `battleRatePerSecond`
  *   a second (a kid plays a step every second or two), so what one page can
  *   make the server send each player near it stays small.
+ * - **The landscape.** What the players change in a world goes over it too
+ *   (`look`, `clear`): `terrain.ts`, with limits of its own on how much.
  */
 export const PRESENCE_PATH = '/api/ws';
 
@@ -124,11 +127,14 @@ export interface PresenceOptions {
 	log?: (line: string) => void;
 	/** The friendly matches' times and limits (`matches.ts`). */
 	matches?: MatchOptions;
+	/** How much of the landscape a player may change (`terrain.ts`). */
+	terrain?: TerrainOptions;
 }
 
 export interface Presence {
 	readonly hub: PresenceHub;
 	readonly matches: Matches;
+	readonly terrain: Terrain;
 	/**
 	 * This server is about to stop: every socket is told to come straight back
 	 * (`bye: restart`, closed with its code) and closed, and no new socket is
@@ -185,6 +191,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 		maxPerWorld: options.maxPerWorld
 	});
 	const matches = new Matches(hub, { log, ...options.matches });
+	const terrain = new Terrain(hub, { log, ...options.terrain });
 	const wss = new WebSocketServer({
 		noServer: true,
 		maxPayload: MAX_MESSAGE_BYTES,
@@ -240,13 +247,13 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				if (stopping) return refuse(socket, '503 Service Unavailable');
 				wss.handleUpgrade(req, socket, head, (ws) => {
 					socket.off('error', quiet);
-					open(ws, account);
+					open(ws, account, address);
 				});
 			});
 	};
 	server.on('upgrade', onUpgrade);
 
-	function open(ws: WebSocket, account: Account | null): void {
+	function open(ws: WebSocket, account: Account | null, address: string): void {
 		const now = Date.now();
 		const state: SocketState = {
 			alive: true,
@@ -364,6 +371,12 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				case 'find':
 					hub.find(peer, message.pid);
 					return;
+				case 'look':
+					void terrain.look(peer, message);
+					return;
+				case 'clear':
+					void terrain.clear(peer, address, message);
+					return;
 				case 'challenge':
 				case 'withdraw':
 				case 'accept':
@@ -412,6 +425,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 	return {
 		hub,
 		matches,
+		terrain,
 		restart() {
 			if (stopping) return;
 			stopping = true;

@@ -60,6 +60,9 @@ const DELTA: Record<Direction, readonly [number, number]> = {
 /** How far the canopy has come out of its roll by the end of the wind-up (0 folded, 1 open): a jump is coming. */
 const WIND_UP_OPEN = 0.45;
 
+/** The most trees and rocks seen falling at once as others clear them; more just go. */
+const MAX_FALLING = 12;
+
 type TileCleared = Extract<GameEvent, { type: 'tile-cleared' }>;
 
 /**
@@ -154,7 +157,7 @@ export class ExploreController {
 	private facing: Direction = 'down';
 	private seed = 0;
 	private playerId = '';
-	/** The tiles the player has cleared: `welcome`'s, then every `tile-cleared`. */
+	/** The tiles cleared here, by anyone: `welcome`'s, then every `tile-cleared` and `others-cleared`. */
 	private edits = WorldEdits.none;
 	/** The flight on screen, while the trainer is up in the air (or coming down). */
 	private flight: FlightOnScreen | null = null;
@@ -228,6 +231,21 @@ export class ExploreController {
 				if (this.flight?.landed) this.flight.cleared = event;
 				else this.clearTile(event);
 				break;
+			case 'others-cleared': {
+				// A friend's tree falls where they chop it; what was cleared before just is so.
+				if (event.playerId !== this.playerId) break;
+				const before = this.edits;
+				this.edits = before.replaced(event.chunks, event.cleared);
+				this.renderer.othersCleared(this.edits, event.chunks);
+				this.follower?.setEdits(this.edits);
+				if (event.live) {
+					const fallen = this.edits.minus(before).tiles();
+					if (fallen.length <= MAX_FALLING) for (const at of fallen) this.renderer.fall(at);
+				}
+				// The ring shows the tool only while something stands there to clear.
+				this.ringKey = '';
+				break;
+			}
 			case 'skin-won':
 			case 'wardrobe-changed':
 				// A skin won, or put on or taken off in the wardrobe.

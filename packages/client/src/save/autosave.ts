@@ -546,6 +546,8 @@ export class Autosave {
 			// page carries on from its save, which holds them already. Saving then would write
 			// this page's own whereabouts over the tab being played.
 			case 'charted':
+			// The others changed the world: the server keeps that, and this page's next write a copy.
+			case 'others-cleared':
 			// A starter asked for after a flight (the flight saved), or a pick refused.
 			case 'starter-wanted':
 			case 'starter-refused':

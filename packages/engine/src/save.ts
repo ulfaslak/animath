@@ -24,6 +24,7 @@ import {
 	type TopicRecord
 } from './puzzles/record.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
+import { MAX_SHARED_PLACES, sharedAt, type PlaceEdits } from './world/shared.js';
 import { MAX_CHARTS, isChartText, type ChartStay } from './world/chart.js';
 import { WorldEdits, editedTileAt, isEditsText } from './world/edits.js';
 import { spawnPoint } from './world/spawn.js';
@@ -219,6 +220,11 @@ export interface SavedGame {
 	 * recently first. Within `MAX_CHARTS` and `CHARTS_BUDGET`.
 	 */
 	charts: ChartStay[];
+	/**
+	 * What others cleared in the worlds the player was in lately, `world`
+	 * first (`world/shared.ts`, `fitShared`): a copy of what the server said.
+	 */
+	shared: PlaceEdits[];
 }
 
 /**
@@ -443,6 +449,13 @@ export interface SaveV8 {
 	 * land this build lacks is kept as it is.
 	 */
 	charts?: ChartStay[];
+	/**
+	 * What others cleared, one entry per land and world (`PlaceEdits`), so a
+	 * page with no server yet stands the player where they were. Written only
+	 * while there is any. No version for it: it is the server's to say again,
+	 * and an older build carrying on without it loses nothing.
+	 */
+	shared?: PlaceEdits[];
 }
 
 /** The tally as a save holds it: a number left out is 0, and `lastDay` is absent before the first day counted. */
@@ -494,7 +507,8 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'doors',
 	'skins',
 	'outfit',
-	'charts'
+	'charts',
+	'shared'
 ]);
 
 /**
@@ -518,9 +532,10 @@ const WHEREABOUTS: ReadonlySet<string> = new Set([
  * badges (steps, a first take-off, a ride), and a game picked up is given its
  * badges before it writes, so comparing them would put a page behind another
  * that only walked. The map's charts, which only grow too, and with every
- * walk: the page carrying on joins the other page's to its own.
+ * walk: the page carrying on joins the other page's to its own. And what
+ * others cleared (`shared`), which is no progress of this game's.
  */
-const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges', 'charts']);
+const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges', 'charts', 'shared']);
 
 /** The animal book's lists of species ids. */
 const BOOK_KEYS = ['seen', 'caught', 'freed', 'told'] as const;
@@ -1054,6 +1069,30 @@ function validateCharts(charts: unknown): string | null {
 	return null;
 }
 
+/** What others cleared (`PlaceEdits`): the error, or null. Each land and world once. */
+function validateShared(shared: unknown): string | null {
+	if (!Array.isArray(shared)) return 'shared must be a list';
+	if (shared.length > MAX_SHARED_PLACES) {
+		return `shared must hold at most ${MAX_SHARED_PLACES} worlds`;
+	}
+	const seen = new Set<string>();
+	for (let i = 0; i < shared.length; i++) {
+		const p: unknown = shared[i];
+		if (!isRecord(p)) return `shared[${i}] must be an object`;
+		if (!isContentId(p.land)) return `shared[${i}].land must be a land id`;
+		if (!isWorldNumber(p.world)) {
+			return `shared[${i}].world must be a whole number from ${FIRST_WORLD} to ${LAST_WORLD}`;
+		}
+		if (!isEditsText(p.edits)) {
+			return `shared[${i}].edits must be a list of "cx,cy:" entries with tile indices in hex`;
+		}
+		const key = `${p.land} ${p.world}`;
+		if (seen.has(key)) return `shared[${i}] repeats a land and world`;
+		seen.add(key);
+	}
+	return null;
+}
+
 function findSaveError(input: Doc): string | null {
 	const unstorable = findUnstorable(input, '');
 	if (unstorable) return unstorable;
@@ -1133,6 +1172,10 @@ function findSaveError(input: Doc): string | null {
 	const doors = input.doors;
 	if (doors !== undefined && (!Array.isArray(doors) || !doors.every(isTallyDay))) {
 		return 'doors must be a list of days written YYYY-MM-DD';
+	}
+	if (input.shared !== undefined) {
+		const error = validateShared(input.shared);
+		if (error) return error;
 	}
 	if (input.charts !== undefined) {
 		const error = validateCharts(input.charts);
@@ -1358,7 +1401,8 @@ export function newGame(
 		doors: [],
 		skins: [],
 		outfit: {},
-		charts: []
+		charts: [],
+		shared: []
 	};
 }
 
@@ -1430,7 +1474,9 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 	const edits = (save.edits ? WorldEdits.decode(save.edits) : WorldEdits.none).trimmedAround(
 		save.pos
 	).edits;
-	const here = editedTileAt(seed, edits, save.pos.x, save.pos.y).kind;
+	// The world as the others left it too: a kid on a path a friend chopped stays there.
+	const all = edits.union(sharedAt(save.shared ?? [], land, save.world));
+	const here = editedTileAt(seed, all, save.pos.x, save.pos.y).kind;
 	// Out on the water only with the boat; without it (a save from a game that
 	// somehow lost it) the player is back on the spawn tile, never stranded.
 	const standable = isPassable(here, gearOf({ items }));
@@ -1450,7 +1496,7 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 	// A fish hooked through a fishing hole is fought in the water from the ice's edge, facing it.
 	const facing = save.facing ?? 'down';
 	const ahead = step(save.pos, facing);
-	const fishing = editedTileAt(seed, edits, ahead.x, ahead.y).kind === 'hole';
+	const fishing = editedTileAt(seed, all, ahead.x, ahead.y).kind === 'hole';
 	const battle = standable ? readBattle(save.battle, party, tileRealm(here), fishing) : null;
 	const named = save.name === undefined ? null : checkName(save.name);
 	const left = (save.lands ?? []).filter((stay) => stay.land !== land).map(landStayOf(save.home));
@@ -1488,8 +1534,15 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		doors: [...new Set(save.doors ?? [])],
 		skins: [...new Set(save.skins ?? [])],
 		outfit: { ...(save.outfit ?? {}) },
-		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }))
+		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
+		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
 	};
+}
+
+/** Everything a save knows to be cleared in the world it is in, by its kid and by the others. */
+export function savedEdits(save: SaveV8): WorldEdits {
+	const own = save.edits ? WorldEdits.decode(save.edits) : WorldEdits.none;
+	return own.union(sharedAt(save.shared ?? [], save.land ?? FIRST_LAND, save.world));
 }
 
 /**
@@ -1731,6 +1784,10 @@ export function saveDocument(
 	const charts = game.charts.filter((c) => c.cells.length > 0);
 	if (charts.length > 0) {
 		doc.charts = charts.map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }));
+	}
+	// Only while others are known to have cleared something.
+	if (game.shared.length > 0) {
+		doc.shared = game.shared.map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }));
 	}
 	return doc;
 }
