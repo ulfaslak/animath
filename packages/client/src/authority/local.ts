@@ -78,6 +78,11 @@ import {
 	recordObserved,
 	isDoorDate,
 	getSkin,
+	getSkinSet,
+	ownsSet,
+	putOnSet,
+	takeOffSet,
+	wornSet,
 	giveSkin,
 	isSkinSlot,
 	recordTold,
@@ -826,6 +831,11 @@ export class LocalAuthority implements Authority {
 		if (intent.type === 'wear') {
 			// In any mode: a look only, which changes nothing a battle or a visit decides.
 			this.wear(intent.slot, intent.skin);
+			return;
+		}
+		if (intent.type === 'wear-set') {
+			// In any mode, as `wear`.
+			this.wearSet(intent.set, intent.on);
 			return;
 		}
 		if (intent.type === 'match-answers') {
@@ -1581,6 +1591,20 @@ export class LocalAuthority implements Authority {
 			if (!this.skins.includes(skin) || this.outfit[slot] === skin) return;
 			this.outfit = { ...this.outfit, [slot]: skin };
 		}
+		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
+	}
+
+	/**
+	 * Put every piece of a skin set on at once, or take the whole set off
+	 * (`wear-set`): only a set of this build, all of it owned to put it on,
+	 * all of it worn to take it off. Refused, or already so, it says nothing.
+	 */
+	private wearSet(id: unknown, on: unknown): void {
+		const set = getSkinSet(id);
+		if (!set || typeof on !== 'boolean') return;
+		if ((wornSet(this.outfit) === set) === on) return;
+		if (on && !ownsSet(set, this.skins)) return;
+		this.outfit = on ? putOnSet(this.outfit, set) : takeOffSet(this.outfit, set);
 		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
 	}
 

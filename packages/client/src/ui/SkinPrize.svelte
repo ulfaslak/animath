@@ -1,13 +1,15 @@
 <script lang="ts">
-	import { getSkin } from '@mathgame/engine';
+	import { getSkin, setCompletedBy, wornSet } from '@mathgame/engine';
 	import { t } from '../copy';
+	import { game } from '../state/game.svelte';
 	import { skinPictures } from '../state/wardrobe.svelte';
 	import GiftIcon from './GiftIcon.svelte';
 
 	/**
 	 * A skin just won ([[UI_SPEC]] § Doctor, "The Christmas calendar", and §
 	 * Explore mode, "A skin won"): its picture on a disc in its rarity's colour,
-	 * its name and rarity, and that the kid wears it now. What every card that
+	 * its name and rarity, and that the kid wears it now, or that it was
+	 * a set's last piece and they wear the whole set. What every card that
 	 * gives a skin shows; the card round it, its Thank you! and the fanfare are
 	 * the card's own. Its picture is drawn by `main.ts` while a card asks.
 	 *
@@ -16,6 +18,12 @@
 	 */
 	let { skin }: { skin: string } = $props();
 	const rarity = $derived(getSkin(skin)?.rarity ?? 'common');
+	/**
+	 * The set this skin made whole, and whether the kid wears all of it: not
+	 * when a skin won since, whose card waits behind this one, took a place.
+	 */
+	const whole = $derived(setCompletedBy(skin, game.skins));
+	const wearing = $derived(wornSet(game.outfit) === whole);
 	const picture = $derived(skinPictures.pictures[skin]);
 </script>
 
@@ -27,7 +35,13 @@
 		<div class="won"><GiftIcon size={22} />{t('skins.won')}</div>
 		<div class="ware-name">{t(`skins.names.${skin}`)}</div>
 		<div><span class="rarity">{t(`skins.rarity.${rarity}`)}</span></div>
-		<div class="detail">{t('skins.wornNow')}</div>
+		<div class="detail">
+			{whole
+				? t(wearing ? 'skins.sets.doneWorn' : 'skins.sets.done', {
+						name: t(`skins.sets.names.${whole.id}`)
+					})
+				: t('skins.wornNow')}
+		</div>
 	</div>
 </div>
 

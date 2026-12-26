@@ -4129,6 +4129,34 @@ describe('LocalAuthority: skins', () => {
 		expect(s.authority.snapshot().outfit).toEqual({ back: 'red-cape' });
 	});
 
+	it('puts a whole set on in one go, and off, only with every piece owned, and says nothing otherwise', () => {
+		const space = ['space-helmet', 'space-suit', 'jetpack'];
+		const s = wearing([...space, 'fox-hood', 'sunglasses'], {
+			face: 'sunglasses',
+			hat: 'fox-hood'
+		});
+		const set = (id: unknown, on: unknown) =>
+			s.authority.dispatch({ type: 'wear-set', set: id, on } as Intent);
+		for (const [id, on] of [
+			['fox', true],
+			['space', false],
+			['space', 'yes'],
+			['later-set', true],
+			['constructor', true],
+			[null, true]
+		])
+			set(id, on);
+		expect(changes(s)).toEqual([]);
+		set('space', true);
+		set('space', true);
+		const whole = { face: 'sunglasses', hat: 'space-helmet', shirt: 'space-suit', back: 'jetpack' };
+		expect(changes(s)).toEqual([expect.objectContaining({ outfit: whole })]);
+		set('space', false);
+		set('space', false);
+		expect(changes(s)).toHaveLength(2);
+		expect(changes(s)[1]).toMatchObject({ outfit: { face: 'sunglasses' } });
+	});
+
 	it('wins a skin once: owned, worn over what the slot wore, and told; owned already or unknown, nothing', () => {
 		const authority = new LocalAuthority({
 			skins: ['santa-hat', 'red-cape'],
