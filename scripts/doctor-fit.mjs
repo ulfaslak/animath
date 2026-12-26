@@ -539,6 +539,11 @@ const STATES = {
 		{ prize: true, line: { say: 'doorSkin', festival: 'christmas' } },
 		'golden-armour'
 	),
+	// A set's last piece, the set's name the longest in either language.
+	'calendar-prize-set': {
+		...unveiled(23, 'reindeer', true, { prize: true, line: { say: 'doorSkin' } }, 'royal-cape'),
+		owned: ['crown', 'golden-armour', 'royal-cape']
+	},
 	// Each holiday's card, its scene over the words: a skin door waiting, one whose day has not
 	// come (the most words), all opened, a puzzle, the longest facts, and the skins with the
 	// longest names.
@@ -641,7 +646,9 @@ for (const name of [
 
 /** Fill the open card, field by field as the controller does, leaving it mounted between states. */
 function show(state) {
-	const { doctor, tabRows } = window.__doctor;
+	const { doctor, tabRows, game } = window.__doctor;
+	// The skins owned: whether the one won made a set whole.
+	game.skins = state.owned ?? [];
 	const blank = {
 		party: [],
 		tokens: 0,
@@ -982,11 +989,17 @@ try {
 		await page.goto(new URL('?new', args.url).href);
 		await page.waitForSelector('.party', { timeout: 120_000 });
 		const fonts = await page.evaluate(async () => {
-			const [state, copy] = await Promise.all([
+			const [state, copy, held] = await Promise.all([
 				import('/src/state/doctor.svelte.ts'),
-				import('/src/copy/index.ts')
+				import('/src/copy/index.ts'),
+				import('/src/state/game.svelte.ts')
 			]);
-			window.__doctor = { doctor: state.doctor, tabRows: state.tabRows, language: copy.language };
+			window.__doctor = {
+				doctor: state.doctor,
+				tabRows: state.tabRows,
+				language: copy.language,
+				game: held.game
+			};
 			await document.fonts.ready;
 			return document.fonts.check('800 20px Nunito');
 		});

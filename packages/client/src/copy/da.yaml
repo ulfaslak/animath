@@ -3723,6 +3723,36 @@ skins:
   keys: ← ↑ → ↓ flyt · Enter tag på eller af · Esc tilbage
   won: Du vandt et skin!
   wornNow: Du har det på nu. Skift dine skins i menuen.
+  sets:
+    heading: Sæt
+    pieces: '{count} af {total} dele'
+    missing:
+      one: Vind den sidste del, så sker der noget sjovt!
+      other: Vind alle delene, så sker der noget sjovt!
+    putOn: Tag hele sættet på
+    takeOff: Tag sættet af
+    wearing: Du har hele sættet på!
+    done: 'Du har hele sættet: {name}!'
+    doneWorn: 'Du har hele sættet: {name}! Du har det på nu.'
+    names:
+      space: Astronaut
+      knight: Ridder
+      hero: Superhelt
+      santa: Julemand
+      fox: Ræv
+      pirate: Pirat
+      royal: Konge eller dronning
+      angel: Engel
+      wizard: Troldmand
+      party: Fest
+      garden: Have
+      rock: Rockstjerne
+      cat: Kat
+      jester: Nar
+      chick: Kylling
+      egg-hunter: Æggejæger
+      pumpkin: Græskar
+      night: Flagermusnat
   names:
     santa-hat: Nissehue
     elf-hat: Grøn nissehue
@@ -3766,6 +3796,7 @@ skins:
     bunny-nose: Kaninsnude
     pumpkin-nose: Græskarnæse
     bat-glasses: Flagermusbriller
+    wizard-beard: Troldmandsskæg
     christmas-jumper: Julesweater
     sailor-shirt: Sømandsbluse
     football-shirt: Fodboldtrøje
@@ -3786,6 +3817,11 @@ skins:
     painted-egg-shirt: Påskeægstrøje
     pumpkin-suit: Græskardragt
     skeleton-shirt: Skelettrøje
+    fox-jumper: Rævetrøje
+    cloud-jumper: Skytrøje
+    wizard-robe: Troldmandskåbe
+    flower-shirt: Blomstertrøje
+    rock-jacket: Rockjakke
     red-cape: Rød kappe
     royal-cape: Kongekappe
     butterfly-wings: Sommerfuglevinger
@@ -3804,6 +3840,8 @@ skins:
     egg-basket: Kurv med påskeæg
     bat-wings: Flagermusvinger
     ghost-buddy: Lille spøgelse
+    knight-shield: Ridderskjold
+    parrot: Papegøje
 
 tips:
   button: Tips

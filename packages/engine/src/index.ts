@@ -214,7 +214,6 @@ export {
 	SKIN_SLOTS,
 	drawSkin,
 	getSkin,
-	giveSkin,
 	isSkinId,
 	isSkinSlot,
 	readOutfit,
@@ -224,10 +223,20 @@ export {
 	type Rarity,
 	type Skin,
 	type SkinPool,
-	type SkinSlot,
-	type SkinSource,
-	type Wardrobe
+	type SkinSlot
 } from './skins/catalog.js';
+export {
+	SKIN_SETS,
+	getSkinSet,
+	ownsSet,
+	putOnSet,
+	setCompletedBy,
+	setOfSkin,
+	takeOffSet,
+	wornSet,
+	type SkinSet
+} from './skins/sets.js';
+export { giveSkin, type SkinSource, type Wardrobe } from './skins/give.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export {
 	QUEST_ANSWERS,

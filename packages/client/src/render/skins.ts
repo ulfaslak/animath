@@ -552,6 +552,14 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 			beam(0.005, C.gold, [0.09, 0.59, 0.122], [0.15, -1, 0.1], 0.13)
 		]
 	}),
+	'wizard-beard': () => ({
+		body: [
+			ball(0.09, C.steel, [0, 0.52, 0.09], [1.2, 0.8, 0.5]),
+			horn(0.085, C.steel, [0, 0.5, 0.095], [0, -1, 0.12], 0.26, 6),
+			ball(0.034, C.white, [-0.035, 0.567, 0.12], [1.4, 0.55, 0.6], [0, 0, 0.35]),
+			ball(0.034, C.white, [0.035, 0.567, 0.12], [1.4, 0.55, 0.6], [0, 0, -0.35])
+		]
+	}),
 
 	// Fastelavn's.
 	'cat-whiskers': () => ({
@@ -787,6 +795,69 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 				ball(0.012, C.gold, [s * 0.07, 0.4, TORSO.front + 0.006])
 			])
 		]
+	}),
+	'fox-jumper': () => ({
+		shirt: { body: C.fox, sleeves: C.fox },
+		body: [ball(0.09, C.fur, [0, 0.34, 0.065], [1.05, 1.4, 0.35]), band(0.03, C.bark, 0.215)],
+		arm: (s) => [cuff(s, 0.05, C.bark, 0.262)]
+	}),
+	'cloud-jumper': () => ({
+		shirt: { body: C.sky, sleeves: C.sky },
+		body: [
+			...[TORSO.front, TORSO.back].flatMap((z) => [
+				ball(0.04, C.white, [-0.035, 0.34, z], [1.1, 0.8, 0.3]),
+				ball(0.05, C.white, [0.01, 0.355, z], [1.1, 0.9, 0.3]),
+				ball(0.035, C.white, [0.055, 0.335, z], [1.1, 0.8, 0.3])
+			]),
+			band(0.03, C.white, 0.215)
+		],
+		arm: (s) => [cuff(s, 0.035, C.white, 0.255)]
+	}),
+	'wizard-robe': () => ({
+		shirt: { body: C.navy, sleeves: C.navy },
+		body: [
+			// A skirt over the legs, short enough to walk in.
+			cyl(0.165, 0.2, 0.13, C.navy, [0, 0.165, 0], 8),
+			cyl(0.203, 0.205, 0.022, C.gold, [0, 0.105, 0], 8),
+			band(0.03, C.gold, 0.235),
+			gem(0.022, C.gold, [-0.06, 0.4, TORSO.front]),
+			gem(0.016, C.gold, [0.065, 0.33, TORSO.front]),
+			gem(0.022, C.gold, [0.05, 0.4, TORSO.back]),
+			gem(0.016, C.gold, [-0.05, 0.32, TORSO.back])
+		],
+		arm: (s) => [cuff(s, 0.035, C.gold, 0.255)]
+	}),
+	'flower-shirt': () => ({
+		shirt: { body: C.leaf, sleeves: C.leaf },
+		body: [TORSO.front, TORSO.back].flatMap((z) =>
+			(
+				[
+					[-0.075, 0.41, C.pink],
+					[0.07, 0.37, C.white],
+					[-0.03, 0.3, C.gold],
+					[0.085, 0.265, C.pink]
+				] as const
+			).flatMap(([x, y, hex]) => [
+				cyl(0.034, 0.034, 0.008, hex, [x, y, z], 5, [Math.PI / 2, 0, 0]),
+				ball(0.012, hex === C.gold ? C.coral : C.gold, [x, y, z * 1.06])
+			])
+		),
+		arm: (s) => [cuff(s, 0.03, C.pink, 0.255)]
+	}),
+	'rock-jacket': () => ({
+		shirt: { body: C.black, sleeves: C.black },
+		body: [
+			patch(0.09, 0.26, C.white, 0, 0.345, TORSO.front),
+			...both((s) => [
+				patch(0.035, 0.12, C.iron, s * 0.055, 0.42, TORSO.front + 0.004, s * -0.35),
+				box(0.09, 0.02, 0.1, C.steel, [s * 0.14, 0.488, 0])
+			]),
+			// A lightning bolt on the back.
+			patch(0.04, 0.1, C.gold, 0.015, 0.39, TORSO.back, -0.4),
+			patch(0.04, 0.1, C.gold, -0.015, 0.31, TORSO.back, -0.4),
+			band(0.03, C.iron, 0.215)
+		],
+		arm: (s) => [cuff(s, 0.03, C.steel, 0.255)]
 	}),
 
 	// Fastelavn's: a black cat with a bell, and the jester's diamonds.
@@ -1131,7 +1202,29 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 				])
 			]
 		};
-	}
+	},
+	'knight-shield': () => ({
+		body: [
+			cyl(0.17, 0.17, 0.03, C.steel, [0, 0.35, -0.115], 8, [Math.PI / 2, 0, 0]),
+			cyl(0.145, 0.145, 0.034, C.red, [0, 0.35, -0.118], 8, [Math.PI / 2, 0, 0]),
+			box(0.045, 0.26, 0.014, C.white, [0, 0.35, -0.136]),
+			box(0.26, 0.045, 0.014, C.white, [0, 0.36, -0.136]),
+			dome(0.04, C.brass, [0, 0.36, -0.14], [1, 0.8, 1], [-Math.PI / 2, 0, 0])
+		]
+	}),
+	parrot: () => ({
+		// Sitting on the shoulder, looking the way the kid looks.
+		body: [
+			ball(0.055, C.red, [-0.2, 0.555, -0.02], [0.9, 1.3, 0.95], [-0.2, 0, 0]),
+			ball(0.044, C.red, [-0.2, 0.645, 0.005]),
+			horn(0.02, C.gold, [-0.2, 0.645, 0.04], [0, -0.55, 1], 0.05, 5),
+			ball(0.009, C.white, [-0.236, 0.655, 0.025]),
+			ball(0.009, C.white, [-0.164, 0.655, 0.025]),
+			ball(0.04, C.blue, [-0.25, 0.555, -0.03], [0.4, 1.2, 0.9], [-0.2, 0, 0]),
+			ball(0.04, C.leaf, [-0.15, 0.555, -0.03], [0.4, 1.2, 0.9], [-0.2, 0, 0]),
+			box(0.04, 0.15, 0.015, C.blue, [-0.2, 0.46, -0.09], [0.45, 0, 0])
+		]
+	})
 };
 
 /** Whether `id` is a skin this build draws. */
