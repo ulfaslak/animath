@@ -1136,7 +1136,8 @@ describe('newGame and restoreGame', () => {
 			doors: [],
 			skins: [],
 			outfit: {},
-			charts: []
+			charts: [],
+			shared: []
 		});
 		expect(newGame(1, testStarter(), 'Nini').name).toBe('Nini');
 		expect(newGame(1, testStarter()).pos).toEqual({ x: -2, y: 6 });
@@ -1212,6 +1213,11 @@ describe('newGame and restoreGame', () => {
 				{ land: 'nordland', world: FIRST_WORLD, cells: ['-1,0:ffff', '0,0:0f30'] },
 				{ land: 'nordland', world: 4321, cells: ['5,-2:0001'] },
 				{ land: 'jungle', world: 7, cells: ['0,0:8000'] }
+			],
+			// What others cleared, a land this build lacks among them.
+			shared: [
+				{ land: 'nordland', world: FIRST_WORLD, edits: ['0,0:0f'] },
+				{ land: 'jungle' as LandId, world: 7, edits: ['1,1:00'] }
 			]
 		};
 		const doc = saveDocument(game, { lineage: 'L', seq: 9 });

@@ -339,6 +339,7 @@ describe('the handlers of the authority’s events', () => {
 		'doctor-visit-updated',
 		'doctor-visit-ended',
 		'tile-cleared',
+		'others-cleared',
 		'tool-needed',
 		'nothing-to-interact',
 		'message',

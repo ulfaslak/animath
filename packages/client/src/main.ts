@@ -200,6 +200,7 @@ const presenceController: PresenceController = new PresenceController({
 	store: browserStore(),
 	session: browserStore('session'),
 	throwaway: flags.throwaway,
+	ownClearings: () => authority.ownClearings,
 	behind: () => autosave.behind !== null,
 	flush: () => autosave.flush(),
 	reload: () => location.reload(),

@@ -1,6 +1,7 @@
 import {
 	STARTERS,
 	WorldEdits,
+	sharedAt,
 	bundles,
 	checkName,
 	getLand,
@@ -517,7 +518,7 @@ export class TitleController {
 				saved.facing,
 				// One of each kind in the team, however many it holds: the scene stays light.
 				bundles(saved.party).map((b) => b.speciesId),
-				WorldEdits.decode(saved.edits),
+				WorldEdits.decode(saved.edits).union(sharedAt(saved.shared, saved.land, saved.world)),
 				hasItem(saved, 'boat'),
 				saved.outfit
 			);
