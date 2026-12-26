@@ -3620,7 +3620,7 @@ skins:
     putOn: Tag hele sættet på
     takeOff: Tag sættet af
     wearing: Du har hele sættet på!
-    done: 'Du har hele sættet: {name}!'
+    done: 'Du har hele sættet: {name}! Du har det på nu.'
     names:
       space: Astronaut
       knight: Ridder

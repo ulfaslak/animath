@@ -205,6 +205,25 @@ describe('the effect of a whole set', () => {
 		disposeFigure(figure);
 	});
 
+	it('keeps its opening burst while something covers the world, then plays it, and a friend’s opens with none', () => {
+		const wide = (figure: THREE.Group) => {
+			const m = matrices(figure)!;
+			return Math.max(...m.filter((_, i) => i % 16 === 12).map(Math.abs));
+		};
+		const [{ figure, aura }, still] = [dressed('royal', true), dressed('royal')];
+		for (let k = 0; k < 100; k++) aura.update(5, 0.05, false, 1, false, true);
+		still.aura.update(5, 0.05, false, 1, false);
+		expect(wide(figure)).toBeCloseTo(wide(still.figure));
+		aura.update(5, BURST_SECONDS / 4, false, 1, false);
+		expect(wide(figure)).toBeGreaterThan(wide(still.figure) * 1.7);
+		for (let k = 0; k < 20; k++) aura.update(5, 0.06, false, 1, false);
+		expect(wide(figure)).toBeCloseTo(wide(still.figure));
+		for (const d of [{ figure, aura }, still]) {
+			d.aura.dispose();
+			disposeFigure(d.figure);
+		}
+	});
+
 	it('stands still with reduced motion, with no burst, and is gone with a trainer who has faded', () => {
 		for (const { id } of SKIN_SETS) {
 			const { figure, aura } = dressed(id, true);

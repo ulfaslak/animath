@@ -190,6 +190,8 @@ export class GameRenderer {
 	/** The effect of a whole skin set on the trainer (`set-effects.ts`), and whether they are on their way. */
 	private aura: SetAura;
 	private going = false;
+	/** Something is over the world (the menu, a card): a set's opening burst waits for it to go. */
+	covered = false;
 	private figures: THREE.Group[] = [];
 	private chunks = new ChunkRing(this.scene);
 	private seed = 0;
@@ -832,7 +834,7 @@ export class GameRenderer {
 			motion.reduced
 		);
 		const dt = this.lastT < 0 ? 0 : Math.min(0.1, Math.max(0, t - this.lastT));
-		this.aura.update(t, dt, this.going, 1, motion.reduced);
+		this.aura.update(t, dt, this.going, 1, motion.reduced, this.covered);
 		// The others walk and fade (their followers are figures too, idled below), and their
 		// battles play beside them.
 		const centre = { x: Math.round(this.cameraTarget.x), y: Math.round(this.cameraTarget.z) };

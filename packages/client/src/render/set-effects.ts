@@ -507,9 +507,18 @@ export class SetAura {
 
 	/**
 	 * This frame: `t` the clock and `dt` the frame's seconds, whether they are
-	 * `moving`, how much of them is `there` (0 to 1, fading in or out).
+	 * `moving`, how much of them is `there` (0 to 1, fading in or out). A burst
+	 * waits while something covers the world (`covered`: the menu the set was
+	 * put on in, the card it was won on), so the kid sees it.
 	 */
-	update(t: number, dt: number, moving: boolean, there: number, calm: boolean): void {
+	update(
+		t: number,
+		dt: number,
+		moving: boolean,
+		there: number,
+		calm: boolean,
+		covered = false
+	): void {
 		const { mesh, figure } = this;
 		if (!mesh || this.id === null) return;
 		const effect = SET_EFFECTS[this.id]!;
@@ -518,7 +527,7 @@ export class SetAura {
 		mesh.castShadow = false;
 		this.go += ((moving && !calm ? 1 : 0) - this.go) * Math.min(1, dt * GO_RATE);
 		let b = 0;
-		if (this.burst !== null) {
+		if (this.burst !== null && !covered) {
 			this.burst += dt;
 			const p = this.burst / BURST_SECONDS;
 			if (p >= 1 || calm) this.burst = null;

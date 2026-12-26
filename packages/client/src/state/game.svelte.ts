@@ -66,9 +66,9 @@ class GameView {
 	tokens = $state(0);
 	/** The ids of the items the player owns (`hasItem`), in the order bought. */
 	items = $state<string[]>([]);
-	/** The skins the kid owns, in the order won: `welcome`'s, then every `wardrobe-changed`. */
+	/** The skins the kid owns, in the order won: `welcome`'s, then every `skin-won` and `wardrobe-changed`. */
 	skins = $state<string[]>([]);
-	/** What the trainer wears, a skin id by slot: `welcome`'s, then every `wardrobe-changed`. */
+	/** What the trainer wears, a skin id by slot: `welcome`'s, then every `skin-won` and `wardrobe-changed`. */
 	outfit = $state.raw<Outfit>({});
 	/** The puzzles the player has solved: `welcome`'s, then every `solved-changed`. */
 	solved = $state(0);
@@ -215,6 +215,7 @@ class GameView {
 				this.tokens = event.tokens;
 				this.items = event.items;
 				break;
+			case 'skin-won':
 			case 'wardrobe-changed':
 				this.skins = event.skins;
 				this.outfit = event.outfit;

@@ -4149,7 +4149,7 @@ skins:
     takeOff: Take the set off
     wearing: You are wearing the set!
     # The prize card, when the skin won is a set's last piece.
-    done: 'You have the whole set: {name}!'
+    done: 'You have the whole set: {name}! You are wearing it now.'
     names:
       space: Astronaut
       knight: Knight

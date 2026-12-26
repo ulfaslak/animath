@@ -53,6 +53,16 @@ export function ownsSet(s: SkinSet, owned: readonly string[]): boolean {
 	return s.pieces.every((p) => owned.includes(p));
 }
 
+/**
+ * The set skin `id` made whole when it was won, `skins` being the skins owned
+ * in the order won, or undefined when it did not: a piece was still missing
+ * then, or it is of no set.
+ */
+export function setCompletedBy(id: string, skins: readonly string[]): SkinSet | undefined {
+	const set = setOfSkin(id);
+	return set && ownsSet(set, skins.slice(0, skins.indexOf(id) + 1)) ? set : undefined;
+}
+
 /** The set `outfit` wears whole, or null: the one whose effect shows. */
 export function wornSet(outfit: Outfit | undefined): SkinSet | null {
 	const worn = new Set(Object.values(readOutfit(outfit)));
@@ -60,7 +70,7 @@ export function wornSet(outfit: Outfit | undefined): SkinSet | null {
 }
 
 /** `outfit` with every piece of `s` on, each in its slot; the slots it leaves alone stay as they are. */
-export function putOnSet(outfit: Outfit, s: SkinSet): Outfit {
+export function putOnSet(outfit: Outfit, s: SkinSet): Record<string, string> {
 	const out: Record<string, string> = { ...outfit };
 	for (const piece of s.pieces) out[getSkin(piece)!.slot] = piece;
 	return out;

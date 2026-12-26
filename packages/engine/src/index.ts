@@ -212,9 +212,12 @@ export {
 	isSkinId,
 	isSkinSlot,
 	readOutfit,
+	skinsLeft,
+	type Holiday,
 	type Outfit,
 	type Rarity,
 	type Skin,
+	type SkinPool,
 	type SkinSlot
 } from './skins/catalog.js';
 export {
@@ -222,11 +225,13 @@ export {
 	getSkinSet,
 	ownsSet,
 	putOnSet,
+	setCompletedBy,
 	setOfSkin,
 	takeOffSet,
 	wornSet,
 	type SkinSet
 } from './skins/sets.js';
+export { giveSkin, type SkinSource, type Wardrobe } from './skins/give.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';
