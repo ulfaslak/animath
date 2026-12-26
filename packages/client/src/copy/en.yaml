@@ -4136,7 +4136,7 @@ skins:
   # The page with no skin won yet, and how to win one: as prizes, and while
   # the druid's Christmas calendar is up, behind its last three doors.
   empty: No skins yet!
-  emptyHow: Skins are prizes. Win one, and put it on here.
+  emptyHow: Skins are prizes. Catch a wild animal in a hat, and the hat is yours!
   emptyCalendar: Open door 22, 23 or 24 of the druid's Christmas calendar to win one!
   # A slot's heading over its skins on the page.
   slots:
