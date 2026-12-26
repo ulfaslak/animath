@@ -92,9 +92,9 @@ The kids' ideas (`POST /api/ideas`) share the bucket too, but a page sends one o
 
 **What**: `PUT /api/account/save`, and the guest game a registration brings, are checked for the document's shape, not for whether the game in it could have happened: an HP above the species' maximum (`restoreGame` cuts it on load), a party of any animals, a position anywhere, any number of tokens and any tools, a `battle` the server never looks inside (the client checks it with `readBattle` on load). A modified client, or a hand-edited `localStorage` save, is stored in the account as sent. The saved battle also carries the puzzle's answer, as `BattleState` does ([[CHEATSHEET]] § Exploits and quirks).
 
-**Why deferred**: the save is the single-player authority's state, and that authority is the client, by choice ([[DECISIONS]] § Multiplayer): nothing a player gains can reach another player, and a friendly match changes nothing, so cheating gains nothing.
+**Why deferred**: the save is the single-player authority's state, and that authority is the client, by choice ([[DECISIONS]] § Multiplayer): nothing a player gains can reach another player, and a friendly match changes nothing, so cheating gains nothing. The clearings a save holds do reach others, and those the server judges as they are told, never from the save ([[INVARIANTS]] § World, "One page can't flatten a world").
 
-**Trigger**: the first feature through which a gain can flow between players (trading, match rewards, shared world edits), or that otherwise makes one player's save matter to another (a leaderboard). Then move the rule behind that gain to the server, so the server stops taking the client's word for it.
+**Trigger**: the first feature through which a gain can flow between players (trading, match rewards), or that otherwise makes one player's save matter to another (a leaderboard). Then move the rule behind that gain to the server, so the server stops taking the client's word for it.
 
 ### A saved position assumes today's world generator
 

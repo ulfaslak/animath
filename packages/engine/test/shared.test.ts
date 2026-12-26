@@ -14,7 +14,6 @@ import {
 	restoreGame,
 	sameProgress,
 	saveDocument,
-	savedEdits,
 	type SaveV8
 } from '../src/save.js';
 import { WorldEdits, editedTileAt } from '../src/world/edits.js';
@@ -128,7 +127,6 @@ describe('the copy a save keeps', () => {
 		expect(game.pos).toEqual(tree);
 		// Others' clearings never become the kid's own, which they would tell the server as theirs.
 		expect(game.edits).toEqual([]);
-		expect(savedEdits(read.save).has(tree.x, tree.y)).toBe(true);
 		expect(restoreGame(doc({ pos: tree }), mint).pos).toEqual(spawnPoint(SEED));
 	});
 

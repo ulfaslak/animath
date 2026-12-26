@@ -590,7 +590,6 @@ export {
 	replacesAnotherGame,
 	restoreGame,
 	sameProgress,
-	savedEdits,
 	saveDocument,
 	saveExtras,
 	saveLineage,

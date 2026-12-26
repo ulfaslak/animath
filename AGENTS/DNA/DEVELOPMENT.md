@@ -371,9 +371,13 @@ pnpm admin clear-home <name>                       # forgets the account's own b
 pnpm admin import-save [--name <name>] [--origin <address>] < save.json             # an account for it, with no password, and a welcome link
 pnpm admin errors [--since 7d] [--new] [--json]    # the error reports the game's pages sent, by message and build (§ Errors and health)
 pnpm admin ideas [--days 14]                       # the ideas the kids sent, newest first (§ Ideas)
+pnpm admin changes [--land <land>] [--world <n>]    # who cleared how much of the landscape, by land and world, a guest by a hash of their id
+pnpm admin undo-changes <name | guest:<hash>> [--land <land>] [--world <n>] [--since 24h] [--yes]   # puts one player's clearings back; without --yes, only says how many
 ```
 
-The last two move a kid's game from one server to another (below).
+`undo-changes` marks the rows and deletes nothing. Pages near the place see the trees back within two minutes or so; the player's own page keeps what its save holds, for itself alone.
+
+`import-save` moves a kid's game from one server to another (below).
 
 A name is matched the way the game matches it, whatever its case or however its letters were typed; quote one with a space (`"Anna Sofie"`). Locally the CLI uses `.env`'s `DATABASE_URL`, the `mathgame` database; from a worktree, give it your own database's. In production it runs in the app container, against production's database, from the directory that holds `docker-compose.prod.yml`:
 
