@@ -1735,6 +1735,8 @@ export class LocalAuthority implements Authority {
 		if (skin !== null) this.winSkin(skin, 'chest');
 		else {
 			this.tokens += CHEST_TOKENS;
+			// A visit under way counts from its own purse, and hands it back.
+			if (this.doctor) this.doctor.state = { ...this.doctor.state, tokens: this.tokens };
 			this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
 		}
 		if (visit === null) return;

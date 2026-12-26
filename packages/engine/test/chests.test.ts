@@ -27,6 +27,7 @@ import { isLandable } from '../src/world/flight.js';
 import { tileAtWorld } from '../src/world/generate.js';
 import { TENT_LATTICE } from '../src/world/lattice.js';
 import { moveFrom } from '../src/world/slide.js';
+import { seekSpawn, spawnPoint } from '../src/world/spawn.js';
 import { nearestTent } from '../src/world/tents.js';
 import { CHUNK_SIZE, isIce, isWalkable, type GridPos } from '../src/world/types.js';
 
@@ -135,6 +136,20 @@ describe('where treasure chests stand', () => {
 		while (!seekChests(seed, box, 1)) looks++;
 		expect(looks).toBeGreaterThan(2);
 		expect(knownChestsInBox(seed, box)).toEqual(chestsInBox(seed, box));
+	});
+
+	it('the search for the spawn a chest keeps clear of stops as often, and finds the same spawn', () => {
+		// A server runs it for a world nobody was in yet, with others to answer meanwhile (#288's
+		// second review: a fifth of a second in one go).
+		for (const land of LANDS) {
+			const seed = landSeed(land, 7331);
+			const search = seekSpawn(seed);
+			let stops = 0;
+			let next = search.next();
+			for (; !next.done; next = search.next()) stops++;
+			expect(stops).toBeGreaterThan(5);
+			expect(next.value).toEqual(spawnPoint(seed));
+		}
 	});
 });
 

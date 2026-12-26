@@ -33,7 +33,7 @@ const AT = CHESTS[0]!;
 function server() {
 	const hub = new PresenceHub({ pidFor: (key, n) => `${key}-${n}` });
 	const chests = new Chests(hub, new Terrain(hub));
-	const join = (key: string, name = key, world = PLACE.world) => {
+	const join = (key: string, name = key, world = PLACE.world, guest = key) => {
 		const got: ServerMessage[] = [];
 		const peer: Peer = { send: (m) => got.push(m), close: () => {} };
 		hub.join(peer, key, name);
@@ -44,7 +44,7 @@ function server() {
 			/** What it heard of chests, and nothing of who else is there. */
 			heard: () => got.filter((m) => m.t === 'chest' || m.t === 'marked'),
 			words: () => got.filter((m): m is ChestMessage => m.t === 'chest'),
-			open: (pos = AT) => chests.open(peer, { t: 'open', ...PLACE, ...pos })
+			open: (pos = AT) => chests.open(peer, guest, { t: 'open', ...PLACE, ...pos })
 		};
 	};
 	return { hub, join };
@@ -87,6 +87,40 @@ describe('the race for a chest', () => {
 		const again = server().join('guest:a');
 		await again.open();
 		expect(again.words().map((w) => w.word)).toEqual(['yours']);
+	});
+
+	it('a winner back on a new socket before the word is told it is theirs, never that they were beaten by themselves', async () => {
+		const s = server();
+		const old = s.join('guest:a', 'Ada');
+		const bo = s.join('guest:b', 'Bo');
+		const opening = old.open();
+		const back = s.join('guest:a', 'Ada');
+		await opening;
+		await back.open();
+		expect(back.words().map((w) => w.word)).toEqual(['yours']);
+		expect(bo.words().map((w) => w.name)).toEqual(['Ada']);
+	});
+
+	it('a guest who makes an account before they hear the word is still the winner', async () => {
+		const old = await findUser(nameKey('Chest Bo'));
+		if (old) await deleteUser(old.id);
+		await createAccount({
+			name: 'Chest Bo',
+			nameKey: nameKey('Chest Bo'),
+			passwordHash: 'x',
+			save: null
+		});
+		const { id } = (await findUser(nameKey('Chest Bo')))!;
+		await server().join('guest:a', 'Bo', PLACE.world, 'tablet').open();
+		const again = server().join(`account:${id}`, 'Chest Bo', PLACE.world, 'tablet');
+		await again.open();
+		expect(again.words().map((w) => w.word)).toEqual(['yours']);
+		// The other way round: the account's own chest, asked about by its browser as a guest.
+		await again.open(CHESTS[1]);
+		const guest = server().join('guest:a', 'Bo', PLACE.world, 'tablet');
+		await guest.open(CHESTS[1]);
+		expect(guest.words().map((w) => w.word)).toEqual(['yours']);
+		await deleteUser(id);
 	});
 
 	it('one who comes late hears an account’s name, and a guest’s as unknown', async () => {

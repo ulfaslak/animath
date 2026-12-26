@@ -52,19 +52,38 @@ const DIRECTIONS: readonly Direction[] = ['up', 'right', 'left', 'down'];
  * reaches this), the nearest grass tile, and past that (0, 0) unchecked.
  */
 export function spawnPoint(seed: number): GridPos {
+	const search = seekSpawn(seed);
+	for (;;) {
+		const next = search.next();
+		if (next.done) return next.value;
+	}
+}
+
+/** A search that stops now and then, so whoever runs it can see to other work, and answers at its end. */
+type Search<T> = Generator<undefined, T, undefined>;
+
+/** Places looked round between two stops of `hasRoom`. */
+const STRETCH = 24;
+
+/**
+ * `spawnPoint`, a stretch at a time: in a world not seen lately the search
+ * takes up to a fifth of a second, which a server with other players to
+ * answer can't stand still for.
+ */
+export function* seekSpawn(seed: number): Search<GridPos> {
 	const known = cache.get(seed);
 	if (known) return { x: known.x, y: known.y };
-	const spawn = findSpawn(seed);
+	const spawn = yield* findSpawn(seed);
 	if (cache.size >= CACHE_LIMIT) cache.clear();
 	cache.set(seed, spawn);
 	return { x: spawn.x, y: spawn.y };
 }
 
-function findSpawn(seed: number): GridPos {
+function* findSpawn(seed: number): Search<GridPos> {
 	const o = originOf(seed);
-	const nearest = nearestGrass(seed, o);
+	const nearest = yield* nearestGrass(seed, o);
 	// The nearest grass tile of all, when it will do: World 1's (−2, 6).
-	if (nearest && suits(seed, nearest)) return nearest;
+	if (nearest && (yield* suits(seed, nearest))) return nearest;
 	// Otherwise the grass tiles a few steps from each tent, nearest tents first, until no
 	// tent further out could have one nearer the origin than the best found.
 	const candidates = new Map<string, GridPos>();
@@ -75,12 +94,13 @@ function findSpawn(seed: number): GridPos {
 	for (const tent of latticeByRing(o)) {
 		if (best && ring(best) < ring(tent) - SPAWN_DOCTOR_STEPS - 1) break;
 		if (tileAtWorld(seed, tent.x, tent.y).kind !== 'tent') continue;
+		yield;
 		for (const pos of grassNear(seed, tent)) candidates.set(`${pos.x},${pos.y}`, pos);
 		best = null;
 		for (const pos of [...candidates.values()].sort(order)) {
 			const key = `${pos.x},${pos.y}`;
 			let roomy = room.get(key);
-			if (roomy === undefined) room.set(key, (roomy = hasRoom(seed, pos)));
+			if (roomy === undefined) room.set(key, (roomy = yield* hasRoom(seed, pos)));
 			if (roomy) {
 				best = pos;
 				break;
@@ -91,8 +111,9 @@ function findSpawn(seed: number): GridPos {
 }
 
 /** The first plain ground in square rings round the origin `o`, within 64 tiles: the spawn rule before numbered worlds. */
-function nearestGrass(seed: number, o: GridPos): GridPos | null {
+function* nearestGrass(seed: number, o: GridPos): Search<GridPos | null> {
 	for (let r = 0; r < 64; r++) {
+		yield;
 		for (let dy = -r; dy <= r; dy++) {
 			for (let dx = -r; dx <= r; dx++) {
 				if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
@@ -105,8 +126,10 @@ function nearestGrass(seed: number, o: GridPos): GridPos | null {
 }
 
 /** Whether `pos` is a spawn: a doctor near enough on foot, and room enough round it. */
-function suits(seed: number, pos: GridPos): boolean {
-	return nearestTent(seed, pos, SPAWN_DOCTOR_STEPS) !== null && hasRoom(seed, pos);
+function* suits(seed: number, pos: GridPos): Search<boolean> {
+	if (nearestTent(seed, pos, SPAWN_DOCTOR_STEPS) === null) return false;
+	yield;
+	return yield* hasRoom(seed, pos);
 }
 
 /**
@@ -149,14 +172,16 @@ function grassNear(seed: number, tent: GridPos): GridPos[] {
  * the whole slide (as `moveFrom` slides), so only the places a slide stops
  * on count, and a lake a kid can only slide across is no room.
  */
-function hasRoom(seed: number, pos: GridPos): boolean {
+function* hasRoom(seed: number, pos: GridPos): Search<boolean> {
 	const kindAt = (p: GridPos) => travelKindAt(seed, p.x, p.y);
 	const seen = new Set<string>([`${pos.x},${pos.y}`]);
 	let edge: GridPos[] = [pos];
 	let reached = 1;
+	let looked = 0;
 	while (edge.length > 0) {
 		const next: GridPos[] = [];
 		for (const p of edge) {
+			if (++looked % STRETCH === 0) yield;
 			for (const dir of DIRECTIONS) {
 				let n = step(p, dir);
 				if (!isWalkable(kindAt(n))) continue;

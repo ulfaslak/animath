@@ -5,6 +5,7 @@ import {
 	chestPuzzle,
 	chestsInBox,
 	newGame,
+	priceIn,
 	type ChestFate,
 	type ChestMessage,
 	type ChestRef,
@@ -98,6 +99,22 @@ describe('a treasure chest in the game', () => {
 		// Said twice, it is won once.
 		s.word('yours');
 		expect(s.saved().skins).toHaveLength(1);
+	});
+
+	it('tokens won in the middle of a visit to the druid outlast it', () => {
+		// Every skin owned, solved just before a reload: the word comes once the kid is at the tent.
+		const s = play(beside({ skins: SKINS.map((k) => k.id), tokens: 100 }));
+		s.enter();
+		s.right();
+		const t = play({ ...s.saved(), pos: { x: 5, y: 6 }, facing: 'down' });
+		t.enter();
+		expect(t.of('doctor-visit-started')).toHaveLength(1);
+		t.word('yours');
+		expect(t.saved().tokens).toBe(110);
+		t.authority.dispatch({ type: 'doctor', intent: { type: 'buy', itemId: 'axe' } });
+		t.authority.dispatch({ type: 'doctor', intent: { type: 'leave' } });
+		const cost = t.saved().items.includes('axe') ? priceIn('nordland', 'axe') : 0;
+		expect(t.saved().tokens).toBe(110 - cost);
 	});
 
 	it('solved, but another was first: no skin, and who it was', () => {

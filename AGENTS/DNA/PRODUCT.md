@@ -602,7 +602,7 @@ Treasure chests stand out in the world, because the human asked for them: a rare
 - **Three chances**, for good: walking off, a reload or another day gives no new chance and no new puzzle. After the third wrong answer the chest disappears for that kid, forever; for the others it still stands.
 - **The first right answer in that world and land opens it**, and it is gone for everyone, for good. Anyone else still at its puzzle is taken out of it and told who opened it.
 - **What is in it**: a random skin the kid does not own (§4 "Skins"), put on at once. A kid who owns every skin finds **10** of the land's money. The puzzle never says what is inside.
-- **With no server**, or one that does not answer within 4 seconds, the kid opens the chest anyway, and the server is told when it can be reached. A skin won is never taken back, even when somebody else turns out to have been first.
+- **With no server**, one that does not answer within 4 seconds, or a page it no longer talks to (an old one after an update, or a game taken up on another device), the kid opens the chest anyway, and the server is told when it can be reached. A skin won is never taken back, even when somebody else turns out to have been first.
 - A right answer counts among the puzzles solved, and every answer goes in the puzzle record, as anywhere.
 
 ### Starting out

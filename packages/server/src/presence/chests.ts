@@ -11,9 +11,6 @@ import { chestOpener, openChest } from '../world-changes.js';
 import type { Peer, PresenceHub } from './hub.js';
 import type { Terrain } from './terrain.js';
 
-/** Stretches of a search for a chest between two looks at the server's other work (`seekChests`). */
-const STRETCHES = 4;
-
 /**
  * Who opened a treasure chest ([[ARCHITECTURE]] § The shared landscape): an
  * opened chest is a mark, `opened`, on its tile, and the store makes each
@@ -31,12 +28,13 @@ export class Chests {
 		private readonly log: (line: string) => void = () => {}
 	) {}
 
-	/** Answer an `open`. None when the database is away: the page goes on without one. */
-	async open(peer: Peer, m: OpenMessage): Promise<void> {
+	/** Answer an `open` from `guest`'s browser. None when the database is away: the page goes on without one. */
+	async open(peer: Peer, guest: string, m: OpenMessage): Promise<void> {
 		const present = this.hub.present(peer);
 		if (!present || this.opening.has(peer)) return;
 		this.opening.add(peer);
-		const { key: opener, name } = present;
+		const { key, name } = present;
+		const opener = { key, guest };
 		const spot = { land: m.land, world: m.world, x: m.x, y: m.y };
 		const answer = (rest: Pick<ChestMessage, 'word' | 'name'>): void =>
 			peer.send({ t: 'chest', ...spot, ...rest });
@@ -48,10 +46,11 @@ export class Chests {
 			}
 			if (await openChest(m, m, opener)) {
 				answer({ word: 'yours' });
-				// Who it was goes first: the mark alone says only that somebody did.
+				// Who it was goes first: the mark alone says only that somebody did. Never to the
+				// winner, who may be back on a new socket by now, asking again.
 				const taken: ChestMessage = { t: 'chest', ...spot, word: 'taken', name };
-				this.hub.tellPlace(m.land, m.world, taken, peer);
-				this.terrain.tell(m, 'opened', WorldEdits.none.with(m), peer);
+				this.hub.tellPlace(m.land, m.world, taken, key);
+				this.terrain.tell(m, 'opened', WorldEdits.none.with(m), key);
 				return;
 			}
 			const by = await chestOpener(m, m, opener);
@@ -63,10 +62,10 @@ export class Chests {
 		}
 	}
 
-	/** Whether a chest stands there in the seeded world, looked for a few milliseconds at a time. */
+	/** Whether a chest stands there in the seeded world, looked for a stretch at a time, with the server's other work in between: a millisecond or two each, 20 at the worst. */
 	private async isChest({ land, world, x, y }: OpenMessage): Promise<boolean> {
 		const seed = landSeed(land, world);
-		while (!seekChests(seed, { x0: x, y0: y, x1: x, y1: y }, STRETCHES)) {
+		while (!seekChests(seed, { x0: x, y0: y, x1: x, y1: y }, 1)) {
 			await new Promise((resolve) => setImmediate(resolve));
 		}
 		return isChestSpot(seed, x, y);

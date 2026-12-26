@@ -101,15 +101,22 @@ export async function makeChanges(
 	return WorldEdits.decode(rows.map(entry));
 }
 
-/** Who opened a chest: the hub's key for a player, `account:<id>` or `guest:<id>`. */
-export type Opener = string;
+/**
+ * Who opened a chest: the hub's key for them (`account:<id>` or
+ * `guest:<id>`), and their browser's guest id, which stays the same when a
+ * guest makes an account.
+ */
+export interface Opener {
+	key: string;
+	guest: string;
+}
 
 /** The columns an opener is kept in. A guest's id opens their place in the game, so only its hash is kept. */
-function openerColumns(opener: Opener): { accountId: string | null; guest: string | null } {
-	const id = opener.slice(opener.indexOf(':') + 1);
-	return opener.startsWith('account:')
-		? { accountId: id, guest: null }
-		: { accountId: null, guest: createHash('sha256').update(id).digest('base64url').slice(0, 16) };
+function openerColumns({ key, guest }: Opener): { accountId: string | null; guest: string } {
+	return {
+		accountId: key.startsWith('account:') ? key.slice('account:'.length) : null,
+		guest: createHash('sha256').update(guest).digest('base64url').slice(0, 16)
+	};
 }
 
 /**
@@ -153,6 +160,8 @@ export async function chestOpener(
 	const row = rows[0];
 	if (!row) return { own: false, name: null };
 	const { accountId, guest } = openerColumns(asker);
-	const own = accountId !== null ? row.account_id === accountId : row.guest === guest;
+	// From the same browser too: a guest who made an account before they heard the word is still
+	// the one who won.
+	const own = (accountId !== null && row.account_id === accountId) || row.guest === guest;
 	return { own, name: own ? null : row.name };
 }

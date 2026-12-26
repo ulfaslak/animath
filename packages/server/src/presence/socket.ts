@@ -280,6 +280,8 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 			ws.close(code, reason);
 			setTimeout(() => ws.terminate(), CLOSE_GRACE_MS).unref();
 		};
+		/** The browser's guest id, from its hello, whoever is logged in on it. */
+		let guest = '';
 		const peer: Peer = {
 			send(message: ServerMessage) {
 				if (ws.readyState !== WebSocket.OPEN) return;
@@ -343,6 +345,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				}
 				const hello = parseClientMessage(value);
 				if (hello?.t !== 'hello') return bad();
+				guest = hello.guest;
 				let key: string;
 				let name: string;
 				if (account) {
@@ -373,7 +376,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 					hub.find(peer, message.pid);
 					return;
 				case 'open':
-					void chests.open(peer, message);
+					void chests.open(peer, guest, message);
 					return;
 				case 'look':
 					void terrain.look(peer, message);
