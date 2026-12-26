@@ -10,7 +10,7 @@ import type { LandId } from './lands/ids.js';
 import type { MatchEvent, MatchSide } from './match/types.js';
 import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
-import type { Outfit } from './skins/catalog.js';
+import type { Outfit, SkinSource } from './skins/catalog.js';
 import type { ChunkRef } from './world/edits.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
@@ -362,9 +362,17 @@ export type GameEvent =
 	 */
 	| { type: 'belongings-changed'; tokens: number; items: string[] }
 	/**
-	 * The skins the kid owns (`skins`, in the order won) or what the trainer
-	 * wears (`outfit`, by slot) changed: a skin won behind a calendar door,
-	 * which the trainer puts on at once, or a `wear`. Always both, whole.
+	 * The kid won skin `skin` (`giveSkin`): theirs for good, and the trainer
+	 * wears it now. `from` says what gave it. `skins` (every skin owned, in the
+	 * order won) and `outfit` (what the trainer wears, by slot) are both whole,
+	 * after it; no `wardrobe-changed` comes beside it. Never sent for a skin
+	 * owned already. A client celebrates it on a card of its own, but for one
+	 * from `calendar`, which the druid's card shows.
+	 */
+	| { type: 'skin-won'; skin: string; from: SkinSource; skins: string[]; outfit: Outfit }
+	/**
+	 * What the trainer wears (`outfit`, by slot) changed: a `wear`. `skins`,
+	 * the skins owned in the order won, comes with it. Always both, whole.
 	 */
 	| { type: 'wardrobe-changed'; skins: string[]; outfit: Outfit }
 	/**
