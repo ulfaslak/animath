@@ -44,6 +44,11 @@ Nobody walks on open water: the boat sails it, and in The Arctic a kid walks and
 
 - **Built:**
   - #280: skins, worn from the Skins tile on the pause menu: hats, things for the face, shirts and things on the back
+  - #286: the druid's quests: answer puzzles of one kind and win the skin shown
+  - #287: wild animals in hats: catch one and win its hat
+  - #288: treasure chests: a rare find with a hard puzzle, and a skin for the first to solve it
+  - #289: skin sets: wear every piece of one and an effect shows round the trainer
+  - #291: Fastelavn, Easter and Halloween at the druid's, each with skins of its own
 - **Ideas:** 6
 
-The Christmas calendar's doors 22, 23 and 24 each give a random skin, so a kid has three at most, won from 22 to 27 December, when the calendar goes away until next December. Three doors at each of Fastelavn, Easter and Halloween give a skin of that holiday's own, eight a holiday. Other players see what a kid wears. There are no shoes.
+Every skin is won, never bought, and is put on at once; the Skins tile on the pause menu shows the ones a kid has and changes what is worn. All year round there are three ways: a quest from the druid, which shows its skin first; a treasure chest, for the first kid to solve its puzzle; and a wild animal in a hat, about one in twenty, whose hat goes to the kid who catches it. At holidays the druid's doors give more: three of the Christmas calendar's, and three each at Fastelavn, Easter and Halloween, whose skins are won in no other way. A kid never wins the same skin twice, so all of them can be collected in time. Other players see what a kid wears. There are no shoes.
