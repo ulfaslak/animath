@@ -59,7 +59,9 @@ import { hud } from './state/hud.svelte';
 import { match } from './state/match.svelte';
 import { pause } from './state/pause.svelte';
 import { surprise } from './state/surprise.svelte';
+import { SHORT_SCREEN } from './short-screen';
 import { badges } from './state/badges.svelte';
+import { questBanner } from './state/quest.svelte';
 import { DayTeller } from './badges/day';
 import { plane } from './state/plane.svelte';
 import { prize } from './state/prize.svelte';
@@ -384,6 +386,7 @@ function deliver(event: GameEvent): void {
 	surprise.apply(event);
 	game.apply(event);
 	badges.apply(event);
+	questBanner.apply(event);
 	prizeCard.handle(event);
 	hud.apply(event);
 	explore.handle(event);
@@ -777,6 +780,14 @@ function frame(now: number) {
 			planeController.update(dt);
 			// The message line's clock runs only while the explore HUD is on screen; a line
 			// already read there goes when a battle or a match takes the screen.
+			questBanner.update(
+				dt,
+				battle.active
+					? { correct: battle.judged?.correct ?? null }
+					: doctor.active
+						? { correct: doctor.judged?.correct ?? null, hidden: innerHeight <= SHORT_SCREEN }
+						: null
+			);
 			if (!battle.active && !doctor.active && !pause.open && prize.shown === null) hud.tick(dt);
 			else if (battle.active) hud.covered();
 			offerAccount();
@@ -786,6 +797,8 @@ function frame(now: number) {
 		if (doctor.active && doctor.unveiled !== null) drawPortrait([doctor.unveiled.speciesId]);
 		if (pause.open && pause.screen === 'skins') drawSkinPicture(game.skins);
 		if (doctor.active && doctor.unveiled?.skin) drawSkinPicture([doctor.unveiled.skin]);
+		if (doctor.active && doctor.questOffer) drawSkinPicture([doctor.questOffer.skin]);
+		if (questBanner.shown) drawSkinPicture([questBanner.shown.skin]);
 		if (prize.shown !== null) drawSkinPicture([prize.shown]);
 		renderer.render();
 	}

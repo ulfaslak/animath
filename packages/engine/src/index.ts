@@ -224,6 +224,21 @@ export {
 	type Wardrobe
 } from './skins/catalog.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
+export {
+	QUEST_ANSWERS,
+	beginQuest,
+	countQuest,
+	keepPrize,
+	managedLevel,
+	questActive,
+	questOffer,
+	questTopic,
+	questWay,
+	type Quest,
+	type QuestAsk,
+	type QuestOffer,
+	type QuestWay
+} from './doctor/quest.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';
 export {
