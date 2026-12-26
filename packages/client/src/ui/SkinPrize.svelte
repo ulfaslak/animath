@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getSkin, setCompletedBy } from '@mathgame/engine';
+	import { getSkin, setCompletedBy, wornSet } from '@mathgame/engine';
 	import { t } from '../copy';
 	import { game } from '../state/game.svelte';
 	import { skinPictures } from '../state/wardrobe.svelte';
@@ -18,8 +18,12 @@
 	 */
 	let { skin }: { skin: string } = $props();
 	const rarity = $derived(getSkin(skin)?.rarity ?? 'common');
-	/** The set this skin made whole: the kid wears all of it now. */
+	/**
+	 * The set this skin made whole, and whether the kid wears all of it: not
+	 * when a skin won since, whose card waits behind this one, took a place.
+	 */
 	const whole = $derived(setCompletedBy(skin, game.skins));
+	const wearing = $derived(wornSet(game.outfit) === whole);
 	const picture = $derived(skinPictures.pictures[skin]);
 </script>
 
@@ -33,7 +37,9 @@
 		<div><span class="rarity">{t(`skins.rarity.${rarity}`)}</span></div>
 		<div class="detail">
 			{whole
-				? t('skins.sets.done', { name: t(`skins.sets.names.${whole.id}`) })
+				? t(wearing ? 'skins.sets.doneWorn' : 'skins.sets.done', {
+						name: t(`skins.sets.names.${whole.id}`)
+					})
 				: t('skins.wornNow')}
 		</div>
 	</div>

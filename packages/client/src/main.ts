@@ -834,7 +834,7 @@ function frame(now: number) {
 		!account.prompt &&
 		action === 'play';
 	prizeCard.update(dt, forPrize);
-	renderer.covered = !calmWorld || prize.shown !== null;
+	renderer.covered = !calmWorld || prize.shown !== null || account.card !== null || account.prompt;
 	if (badges.tick(dt, calmWorld && prize.shown === null)) sfx.play('badge');
 	days.tick(dt);
 	noteScreen();

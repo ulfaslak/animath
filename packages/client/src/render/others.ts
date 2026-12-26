@@ -467,9 +467,10 @@ export class OtherPlayers {
 			if (rig) poseRider(rig, sitting);
 			const going =
 				other.progress < 1 && (other.from.x !== other.to.x || other.from.y !== other.to.y);
-			other.aura.update(t + phaseOf(other), dt, going, other.opacity, calm);
 			const aboard = this.poseTrip(other, y, t, dt, calm);
 			this.fade(other);
+			// After the fade, which sets the shadow of everything on them: an effect casts none.
+			other.aura.update(t + phaseOf(other), dt, going, other.opacity, calm);
 			// Their lead: on land who they say, carrying them with the harness when it can; out on
 			// the water one that swims swims, and one that can't rides in the boat once they have
 			// stepped into it. Nobody follows a friend up into the air.
