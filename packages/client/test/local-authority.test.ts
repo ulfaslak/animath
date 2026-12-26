@@ -4491,6 +4491,28 @@ describe('LocalAuthority: wild animals in hats', () => {
 		expect(s.authority.snapshot().skins).toEqual(['wizard-hat']);
 	});
 
+	it('a hat that is a set’s last piece, caught after a reload mid-battle, puts the whole set on, once', () => {
+		const skins = ['crown', 'wizard-beard', 'wizard-robe', 'sunglasses', 'balloon'];
+		const outfit = { hat: 'crown', face: 'sunglasses', back: 'balloon' };
+		const options = { wildHat: 'wizard-hat', party: parseParty('bear*3')!, skins, outfit };
+		let s = session(options);
+		for (let battles = 0; battles < 40 && won(s).length === 0; battles++) {
+			s = session(options);
+			walkIntoBattle(s);
+			s = reloaded(s, { wildHat: 'wizard-hat' });
+			expect(latestBattle(s).hat).toBe('wizard-hat');
+			tryToCatch(s);
+		}
+		const worn = { hat: 'wizard-hat', face: 'wizard-beard', shirt: 'wizard-robe', back: 'balloon' };
+		expect(won(s)).toMatchObject([{ skin: 'wizard-hat', from: 'animal', outfit: worn }]);
+		const after = reloaded(s);
+		expect(won(after)).toEqual([]);
+		expect(after.authority.snapshot()).toMatchObject({
+			skins: [...skins, 'wizard-hat'],
+			outfit: worn
+		});
+	});
+
 	it('never wears the hat a quest under way promises', () => {
 		const left = ['crown', 'halo'];
 		const owned = EVERY_HAT.filter((id) => !left.includes(id));
@@ -4505,6 +4527,8 @@ describe('LocalAuthority: wild animals in hats', () => {
 		const worn = (s: Session) => new Set(hatsMet(s, 6000).hats.filter((h) => h !== null));
 		expect(worn(session({ skins: owned }))).toEqual(new Set(left));
 		expect(worn(session({ skins: owned, quest }))).toEqual(new Set(['halo']));
+		// `?hat=` puts no such hat on either.
+		expect(walkIntoBattle(session({ wildHat: 'crown', quest })).hat).toBeUndefined();
 	});
 
 	it('beating it, losing to it and running from it win nothing', () => {

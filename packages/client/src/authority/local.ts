@@ -1374,11 +1374,11 @@ export class LocalAuthority implements Authority {
 	 * keyed by the step, so walking there again after a reload meets the same.
 	 */
 	private wildHat(steps: number): string | null {
-		const always = this.options.wildHat;
-		if (always !== undefined) return this.skins.includes(always) ? null : always;
 		// Never the hat a quest under way promises: its last answer can come in this very
 		// battle, and the catch would then win nothing.
 		const taken = questActive(this.quest) ? [...this.skins, this.quest!.skin] : this.skins;
+		const always = this.options.wildHat;
+		if (always !== undefined) return taken.includes(always) ? null : always;
 		return rollWildHat(new Rng(hashInts(this.seed, HAT_SALT, steps)), taken);
 	}
 

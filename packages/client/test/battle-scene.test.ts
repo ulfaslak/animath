@@ -527,7 +527,8 @@ describe('a short screen', () => {
 			['src/styles.css', styles] as const
 		].map(([file, text]) => ({
 			file,
-			heights: [...text.matchAll(/@media \(max-height: (\d+)px\)/g)].map((m) => Number(m[1]))
+			// Not one that asks for a width too: a low, wide window (the hat's label), which the scene does not know.
+			heights: [...text.matchAll(/@media \(max-height: (\d+)px\)\s*\{/g)].map((m) => Number(m[1]))
 		}));
 		const bad = lines.filter(
 			({ heights }) => heights.length === 0 || heights.some((h) => h !== SHORT_SCREEN)

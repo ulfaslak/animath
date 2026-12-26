@@ -666,7 +666,7 @@ Errors are JSON `{ error: string }`, except the health check's. All routes are u
 
 ```ts
 {
-	version: 8,
+	version: 9,
 	home: number,                  // the world the game began in, 1–9999
 	world: number,                 // the world the player is in, 1–9999: its seed is landSeed(land, world)
 	land?: string,                 // the land the player is in (written in every save; none is Nordland): a land this build lacks makes the save newer

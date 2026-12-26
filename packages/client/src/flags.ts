@@ -125,8 +125,7 @@ interface Flags {
 	prizes: string[] | null;
 	/**
 	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins`,
-	 * `?hat=` or `?prize`: a throwaway game,
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins`, `?quest=` or `?prize`: a throwaway game,
+	 * `?hat=`, `?quest=` or `?prize`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
