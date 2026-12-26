@@ -189,6 +189,7 @@ export { bestLead, meetingPlaces, revealChoices } from './doctor/reveal.js';
 export {
 	CALENDAR,
 	DOORS,
+	FESTIVALS,
 	LAST_DAY,
 	calendarUp,
 	doorAnimal,
@@ -196,10 +197,15 @@ export {
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
+	easterSunday,
+	festivalUp,
+	getFestival,
 	FIRST_SKIN_DOOR,
 	isDoorDate,
 	isSkinDoor,
-	todaysDoor
+	todaysDoor,
+	type Festival,
+	type FestivalId
 } from './doctor/calendar.js';
 export {
 	RARITIES,
@@ -215,6 +221,7 @@ export {
 	type Outfit,
 	type Rarity,
 	type Skin,
+	type SkinHoliday,
 	type SkinSlot
 } from './skins/catalog.js';
 export type { MeetingPlaces } from './doctor/reveal.js';

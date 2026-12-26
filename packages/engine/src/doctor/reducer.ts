@@ -17,11 +17,11 @@ import { checkAnswer, generatePuzzle } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind } from '../puzzles/types.js';
 import { Rng, hashInts } from '../rng.js';
 import {
-	DOORS,
 	doorAnimal,
 	doorDate,
 	doorsOpen,
 	doorsOpened,
+	festivalUp,
 	isDoorDate,
 	isSkinDoor
 } from './calendar.js';
@@ -73,7 +73,7 @@ import type {
  *   animal costs a harder puzzle. Right, and he tells which it is (the book
  *   keeps it, `recordTold`). Wrong, and a different puzzle asks for the same
  *   animal.
- * - Open a door of the Christmas calendar (`calendar.ts`) whose day has come
+ * - Open a door of the Christmas calendar, or of the holiday up (`calendar.ts`), whose day has come
  *   and that is not open yet: the doctor asks one puzzle at its animal's
  *   `healingDifficulty(tier)`, of a kind its own attacks ask. Right, and the
  *   door is open: he tells about the animal, and a kind the kid had not seen
@@ -389,20 +389,20 @@ function reveal(state: DoctorState, seed: number): DoctorStep {
 }
 
 /**
- * A door of the Christmas calendar: one whose day has come (`doorsOpen`) and
+ * A door of the festival up today (`festivalUp`): one whose day has come (`doorsOpen`) and
  * not opened yet this year, and the puzzle its animal asks, at its healing
  * difficulty.
  */
 function openDoor(state: DoctorState, seed: number, door: number): DoctorStep {
-	const open = doorsOpen(state.today);
-	if (!Number.isInteger(door) || door < 1 || door > DOORS || open === 0) {
+	const festival = festivalUp(state.today);
+	if (!festival || !Number.isInteger(door) || door < 1 || door > festival.animals.length) {
 		return reject(state, 'no-such-door');
 	}
-	if (door > open) return reject(state, 'door-not-yet');
+	if (door > doorsOpen(state.today)) return reject(state, 'door-not-yet');
 	if (doorsOpened(state.doors, state.today).includes(door)) {
 		return reject(state, 'door-already-open');
 	}
-	const puzzle = healingPuzzle(rngFor(seed, state), doorAnimal(door));
+	const puzzle = healingPuzzle(rngFor(seed, state), doorAnimal(festival.id, door));
 	return accept(state, { kind: 'opening-door', door, puzzle }, [
 		{ type: 'door-shown', door, puzzle }
 	]);
@@ -528,7 +528,7 @@ function tell(state: DoctorState, speciesId: string, judged: DoctorEvent): Docto
 	});
 }
 
-/** A wrong answer behind a calendar door: the same door, a different puzzle. */
+/** A wrong answer behind a festival's door: the same door, a different puzzle. */
 function retryDoor(
 	state: DoctorState,
 	seed: number,
@@ -536,7 +536,9 @@ function retryDoor(
 	judged: DoctorEvent
 ): DoctorStep {
 	const { door } = phase;
-	const puzzle = healingPuzzle(rngFor(seed, state), doorAnimal(door), phase.puzzle.prompt);
+	// A door is open only while its festival is up, and the visit keeps its day.
+	const { id } = festivalUp(state.today)!;
+	const puzzle = healingPuzzle(rngFor(seed, state), doorAnimal(id, door), phase.puzzle.prompt);
 	return accept(state, { kind: 'opening-door', door, puzzle }, [
 		judged,
 		{ type: 'door-shown', door, puzzle }
@@ -544,19 +546,23 @@ function retryDoor(
 }
 
 /**
- * A calendar door's puzzle is solved: the door is open for good this year,
+ * A festival door's puzzle is solved: the door is open for good this year,
  * the druid tells about its animal, and a kind not seen before is seen.
  * Behind a skin door (`isSkinDoor`) the kid also wins a random skin they do
- * not have yet (`drawSkin`), drawn from this step's stream.
+ * not have yet (`drawSkin`), one of the holiday's own at a holiday, drawn
+ * from this step's stream.
  */
 function unveil(state: DoctorState, seed: number, door: number, judged: DoctorEvent): DoctorStep {
-	const speciesId = doorAnimal(door);
+	const { id: festival, pool } = festivalUp(state.today)!;
+	const speciesId = doorAnimal(festival, door);
 	const observed = !hasSeen(state.book, speciesId);
-	const skin = isSkinDoor(door) ? drawSkin(rngFor(seed, state), state.skins) : null;
+	const skin = isSkinDoor(festival, door)
+		? drawSkin(rngFor(seed, state), state.skins, { holiday: pool })
+		: null;
 	return accept(
 		state,
 		{ kind: 'choose-patient' },
-		[judged, { type: 'door-opened', door, speciesId, observed, skin }],
+		[judged, { type: 'door-opened', festival, door, speciesId, observed, skin }],
 		{
 			doors: [...state.doors, doorDate(state.today!, door)],
 			book: seeSpecies(state.book, speciesId),

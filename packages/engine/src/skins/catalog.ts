@@ -25,13 +25,19 @@ export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 /** The rarities, commonest first. */
 export const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 
+/** A holiday with skins of its own ([[PRODUCT]] §4 "The holidays"). */
+export type SkinHoliday = 'fastelavn' | 'easter' | 'halloween';
+
 export interface Skin {
 	readonly id: string;
 	readonly slot: SkinSlot;
 	readonly rarity: Rarity;
+	/** The holiday whose prize it is: won then and in no other way (`drawSkin`). */
+	readonly holiday?: SkinHoliday;
 }
 
-const skin = (id: string, slot: SkinSlot, rarity: Rarity): Skin => ({ id, slot, rarity });
+const skin = (id: string, slot: SkinSlot, rarity: Rarity, holiday?: SkinHoliday): Skin =>
+	holiday ? { id, slot, rarity, holiday } : { id, slot, rarity };
 
 /**
  * The skin library, slot by slot. New skins join the end of their slot's
@@ -59,6 +65,12 @@ export const SKINS: readonly Skin[] = [
 	skin('fox-hood', 'hat', 'rare'),
 	skin('flower-crown', 'hat', 'common'),
 	skin('propeller-cap', 'hat', 'rare'),
+	skin('cat-king-crown', 'hat', 'legendary', 'fastelavn'),
+	skin('jester-hat', 'hat', 'rare', 'fastelavn'),
+	skin('eggshell-hat', 'hat', 'common', 'easter'),
+	skin('easter-bonnet', 'hat', 'rare', 'easter'),
+	skin('pumpkin-hat', 'hat', 'epic', 'halloween'),
+	skin('witch-hat', 'hat', 'rare', 'halloween'),
 	// The face.
 	skin('round-glasses', 'face', 'common'),
 	skin('sunglasses', 'face', 'common'),
@@ -70,6 +82,12 @@ export const SKINS: readonly Skin[] = [
 	skin('hero-mask', 'face', 'epic'),
 	skin('santa-beard', 'face', 'rare'),
 	skin('monocle', 'face', 'rare'),
+	skin('cat-whiskers', 'face', 'common', 'fastelavn'),
+	skin('carnival-mask', 'face', 'rare', 'fastelavn'),
+	skin('chick-beak', 'face', 'common', 'easter'),
+	skin('bunny-nose', 'face', 'rare', 'easter'),
+	skin('pumpkin-nose', 'face', 'common', 'halloween'),
+	skin('bat-glasses', 'face', 'common', 'halloween'),
 	// Shirts: each takes the shirt's place, sleeves and all.
 	skin('christmas-jumper', 'shirt', 'rare'),
 	skin('sailor-shirt', 'shirt', 'common'),
@@ -85,6 +103,12 @@ export const SKINS: readonly Skin[] = [
 	skin('penguin-suit', 'shirt', 'rare'),
 	skin('tiger-stripes', 'shirt', 'rare'),
 	skin('overalls', 'shirt', 'common'),
+	skin('cat-suit', 'shirt', 'common', 'fastelavn'),
+	skin('harlequin-suit', 'shirt', 'epic', 'fastelavn'),
+	skin('chick-suit', 'shirt', 'common', 'easter'),
+	skin('painted-egg-shirt', 'shirt', 'epic', 'easter'),
+	skin('pumpkin-suit', 'shirt', 'rare', 'halloween'),
+	skin('skeleton-shirt', 'shirt', 'epic', 'halloween'),
 	// On the back.
 	skin('red-cape', 'back', 'rare'),
 	skin('royal-cape', 'back', 'legendary'),
@@ -97,7 +121,13 @@ export const SKINS: readonly Skin[] = [
 	skin('fox-tail', 'back', 'common'),
 	skin('scarf', 'back', 'common'),
 	skin('guitar', 'back', 'rare'),
-	skin('balloon', 'back', 'epic')
+	skin('balloon', 'back', 'epic'),
+	skin('cat-tail', 'back', 'common', 'fastelavn'),
+	skin('carnival-twigs', 'back', 'epic', 'fastelavn'),
+	skin('chick-wings', 'back', 'rare', 'easter'),
+	skin('egg-basket', 'back', 'legendary', 'easter'),
+	skin('bat-wings', 'back', 'rare', 'halloween'),
+	skin('ghost-buddy', 'back', 'legendary', 'halloween')
 ];
 
 const BY_ID: ReadonlyMap<string, Skin> = new Map(SKINS.map((s) => [s.id, s]));
@@ -157,14 +187,20 @@ export const RARITY_WEIGHTS: Readonly<Record<Rarity, number>> = {
 /**
  * A prize: a random skin the kid does not own yet (`owned`), its rarity drawn
  * by `RARITY_WEIGHTS` among the rarities with a skin left to win, then a skin
- * of that rarity, each as likely. Null when the kid owns every skin. Draws
+ * of that rarity, each as likely. A holiday's skins are its own: they come up
+ * only when `holiday` asks for its pool, and then nothing else does. Null
+ * when the kid owns every skin of the pool. Draws
  * from `rng` only, so the same stream gives the same prize.
  */
-export function drawSkin(rng: Rng, owned: readonly string[]): string | null {
+export function drawSkin(
+	rng: Rng,
+	owned: readonly string[],
+	{ holiday = null }: { holiday?: SkinHoliday | null } = {}
+): string | null {
 	const have = new Set(owned);
 	const left = new Map<Rarity, string[]>();
 	for (const s of SKINS) {
-		if (have.has(s.id)) continue;
+		if (have.has(s.id) || (s.holiday ?? null) !== holiday) continue;
 		const list = left.get(s.rarity) ?? [];
 		list.push(s.id);
 		left.set(s.rarity, list);
