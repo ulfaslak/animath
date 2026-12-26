@@ -168,7 +168,7 @@ function apply(state: DoctorState, intent: DoctorIntent, seed: number): DoctorSt
 		expect(after.book).toEqual(seeSpecies(state.book, door.speciesId));
 		expect(after.doors).toEqual([...state.doors, doorDate(state.today!, door.door)]);
 		// A skin door gives a skin the kid did not own, while one is left; no other door gives one.
-		const pool = SKINS.filter((s) => (s.holiday ?? null) === festival.pool).map((s) => s.id);
+		const pool = SKINS.filter((s) => s.holiday === festival.pool.holiday).map((s) => s.id);
 		const left = pool.some((id) => !state.skins.includes(id));
 		if (isSkinDoor(festival.id, door.door) && left) {
 			expect(door.skin, 'a skin door gave no skin').not.toBeNull();

@@ -1832,6 +1832,9 @@ describe('the Christmas calendar at the druid', () => {
 				expect(doctor.unveiled!.speciesId).toBe(animal);
 				const skin = doctor.unveiled!.skin!;
 				expect(getSkin(skin)!.holiday).toBe(id);
+				expect(t.events.filter((e) => e.type === 'skin-won')).toMatchObject([
+					{ skin, from: 'holiday' }
+				]);
 				expect(t.authority.snapshot().outfit).toEqual({ [getSkin(skin)!.slot]: skin });
 				t.press('Escape');
 				expect([doctor.prize, doctor.line]).toEqual([true, { say: 'doorSkin', festival: id }]);
@@ -1875,11 +1878,11 @@ describe('the Christmas calendar at the druid', () => {
 		it('says the weekday a door opens, in both languages', () => {
 			const line = { say: 'doorNotYet', festival: 'easter', door: 7, today: '2027-03-25' } as const;
 			expect(doctorWords(line)).toContain('Sunday');
-			language.current = 'da';
+			language.set('da');
 			try {
 				expect(doctorWords(line)).toContain('søndag');
 			} finally {
-				language.current = 'en';
+				language.set('en');
 			}
 		});
 	});

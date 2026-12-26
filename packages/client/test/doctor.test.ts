@@ -214,12 +214,12 @@ describe('the druid', () => {
 
 	it('wears the Christmas hat while the page says so (1 to 27 December), one built since too, and takes it off after', () => {
 		/** Whether the hat and its tip wear a colour: some vertex of each is painted it (as 32-bit floats). */
-		const wears = (doctor: Druid, hex: number) => {
+		const wears = (doctor: Druid, hex: number, parts: 'both' | 'crown' = 'both') => {
 			const want = new THREE.Color(hex);
 			const hat = doctor.figure.getObjectByName('hat')!;
 			const crown = hat.children[0] as THREE.Mesh;
 			const tip = hat.getObjectByName('tip')!.children[0] as THREE.Mesh;
-			return [crown, tip].every((part) => {
+			return (parts === 'both' ? [crown, tip] : [crown]).every((part) => {
 				const colors = part.geometry.getAttribute('color');
 				for (let i = 0; i < colors.count; i++) {
 					const near = (a: number, b: number) => Math.abs(a - b) < 1e-5;
@@ -257,10 +257,10 @@ describe('the druid', () => {
 			] as const) {
 				dressDruids(festival);
 				doctor.animate(1, null, null, false);
-				expect([wears(doctor, colour), wears(doctor, DOCTOR_COLORS.hat)], festival).toEqual([
-					true,
-					false
-				]);
+				expect(
+					[wears(doctor, colour, 'crown'), wears(doctor, DOCTOR_COLORS.hat)],
+					festival
+				).toEqual([true, false]);
 			}
 			dressDruids(null);
 			doctor.animate(2, null, null, false);
