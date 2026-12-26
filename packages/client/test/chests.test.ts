@@ -5,11 +5,11 @@ import {
 	chestPuzzle,
 	chestsInBox,
 	newGame,
-	priceIn,
 	type ChestFate,
 	type ChestMessage,
 	type ChestRef,
 	type ClientMessage,
+	type DoctorIntent,
 	type GameEvent,
 	type SavedGame
 } from '@mathgame/engine';
@@ -101,20 +101,24 @@ describe('a treasure chest in the game', () => {
 		expect(s.saved().skins).toHaveLength(1);
 	});
 
-	it('tokens won in the middle of a visit to the druid outlast it', () => {
+	it('tokens won in the middle of a visit to the druid outlast it, whether the sum of a purchase is up or not', () => {
 		// Every skin owned, solved just before a reload: the word comes once the kid is at the tent.
 		const s = play(beside({ skins: SKINS.map((k) => k.id), tokens: 1000 }));
 		s.enter();
 		s.right();
-		const t = play({ ...s.saved(), pos: { x: 5, y: 6 }, facing: 'down' });
-		t.enter();
-		expect(t.of('doctor-visit-started')).toHaveLength(1);
-		t.word('yours');
-		expect(t.saved().tokens).toBe(1010);
-		t.authority.dispatch({ type: 'doctor', intent: { type: 'buy', itemId: 'axe' } });
-		t.authority.dispatch({ type: 'doctor', intent: { type: 'leave' } });
-		expect(t.saved().items).toContain('axe');
-		expect(t.saved().tokens).toBe(1010 - priceIn('nordland', 'axe'));
+		for (const during of [false, true]) {
+			const t = play({ ...s.saved(), pos: { x: 5, y: 6 }, facing: 'down' });
+			const doctor = (intent: DoctorIntent) => t.authority.dispatch({ type: 'doctor', intent });
+			t.enter();
+			if (!during) t.word('yours');
+			doctor({ type: 'buy', itemId: 'axe' });
+			const { phase } = t.of('doctor-visit-updated').at(-1)!.state;
+			if (phase.kind !== 'buying') throw new Error(phase.kind);
+			if (during) t.word('yours');
+			doctor({ type: 'answer', input: String(phase.puzzle.answer) });
+			expect(t.saved().items).toContain('axe');
+			expect(t.saved().tokens).toBe(1010 - phase.price);
+		}
 	});
 
 	it('solved, but another was first: no skin, and who it was', () => {
