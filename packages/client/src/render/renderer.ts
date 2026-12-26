@@ -30,6 +30,7 @@ import { buildPlaneMesh, disposePlane, doorOf, posePlane, type PlanePose } from 
 import { WatchedFights } from './fights';
 import { release } from './merge';
 import { OtherPlayers } from './others';
+import { SetAura, effectSamples } from './set-effects';
 import { outfitKey } from './skins';
 import { COLORS, GLIDER_COLORS, PLAYER_LOOK } from './palette';
 import { SIT_DROP, poseRider } from './mount';
@@ -186,6 +187,11 @@ export class GameRenderer {
 	private player: THREE.Group;
 	/** The skins the trainer wears (`setOutfit`). */
 	private outfit: Outfit = {};
+	/** The effect of a whole skin set on the trainer (`set-effects.ts`), and whether they are on their way. */
+	private aura: SetAura;
+	private going = false;
+	/** Something is over the world (the menu, a card): a set's opening burst waits for it to go. */
+	covered = false;
 	private figures: THREE.Group[] = [];
 	private chunks = new ChunkRing(this.scene);
 	private seed = 0;
@@ -298,6 +304,8 @@ export class GameRenderer {
 
 		this.player = buildPlayerMesh();
 		this.scene.add(this.player);
+		this.aura = new SetAura(this.player);
+		this.scene.add(effectSamples());
 		this.player.add(this.skis.group);
 		this.player.add(this.sled.group);
 
@@ -384,10 +392,12 @@ export class GameRenderer {
 	/**
 	 * The trainer in the skins the kid wears ([[PRODUCT]] §4 "Skins"): a hat
 	 * in the cap's place, a shirt in the shirt's, and whatever the face and
-	 * the back wear. Only the figure changes, as `dress` does.
+	 * the back wear. Only the figure changes, as `dress` does. `fresh`: just
+	 * put on, so a whole set's effect opens with a burst.
 	 */
-	setOutfit(outfit: Outfit): void {
+	setOutfit(outfit: Outfit, fresh = false): void {
 		this.outfit = outfit;
+		this.aura.wear(outfit, fresh);
 		this.dress(Boolean(this.player.userData.warm));
 	}
 
@@ -628,6 +638,7 @@ export class GameRenderer {
 			!this.pull &&
 			!slidesBetween(this.world(), from, to);
 		this.step.progress = moving ? progress : 1;
+		this.going = (from.x !== to.x || from.y !== to.y) && progress < 1;
 		this.step.stride = strideOnto(to);
 		this.placeShadow(x, z, lift);
 	}
@@ -774,6 +785,12 @@ export class GameRenderer {
 		return this.studio.drawSkin(skinId);
 	}
 
+	/** A picture of the trainer in `outfit` (`PortraitStudio.drawOutfit`), as `skinPortrait` is of one skin. */
+	outfitPortrait(outfit: Outfit): string | null {
+		this.studio ??= new PortraitStudio(this.renderer);
+		return this.studio.drawOutfit(outfit);
+	}
+
 	/**
 	 * Draw `stage` instead of the world (a battle, the starter stage), or
 	 * `null` for the world. The first time a stage is shown, everything in its
@@ -833,6 +850,7 @@ export class GameRenderer {
 			motion.reduced
 		);
 		const dt = this.lastT < 0 ? 0 : Math.min(0.1, Math.max(0, t - this.lastT));
+		this.aura.update(t, dt, this.going, 1, motion.reduced, this.covered);
 		// The others walk and fade (their followers are figures too, idled below), and their
 		// battles play beside them.
 		const centre = { x: Math.round(this.cameraTarget.x), y: Math.round(this.cameraTarget.z) };

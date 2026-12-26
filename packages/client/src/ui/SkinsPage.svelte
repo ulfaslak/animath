@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { calendarUp, getSkin, SKIN_SLOTS } from '@mathgame/engine';
+	import { calendarUp, getSkin, setOfSkin, SKIN_SLOTS, wornSet } from '@mathgame/engine';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { localDay } from '../badges/day';
 	import { t } from '../copy';
@@ -7,7 +7,12 @@
 	import { optionKey, unfocusable } from '../input/press';
 	import { game } from '../state/game.svelte';
 	import { pause } from '../state/pause.svelte';
-	import { skinPictures, wardrobeOrder } from '../state/wardrobe.svelte';
+	import {
+		setPictureKey,
+		skinPictures,
+		startedSets,
+		wardrobeTiles
+	} from '../state/wardrobe.svelte';
 	import GiftIcon from './GiftIcon.svelte';
 	import Tick from './Tick.svelte';
 
@@ -16,11 +21,15 @@
 	 * ([[UI_SPEC]] § Pause menu, "Skins"): on the left the skins the kid has
 	 * won, slot by slot in `SKIN_SLOTS`' order under each slot's heading
 	 * (`wardrobeOrder`), each its picture on a disc rimmed in its rarity's
-	 * colour, a tick on the ones worn; on the right the lit one's card: its
+	 * colour, a tick on the ones worn, and before them the sets the kid has a
+	 * piece of (`startedSets`), each the trainer in the pieces won with how
+	 * many of them there are; on the right the lit one's card: its
 	 * picture big, its name, its rarity, and a button that puts it on, or
-	 * takes it off while it is worn. With none won yet, the page says how to
+	 * takes it off while it is worn. A set's card shows its pieces, a "?" for
+	 * each still to win, and once all are won one button for the whole set.
+	 * With none won yet, the page says how to
 	 * win one. It reads `pause.option` (the lit skin, by its place in
-	 * `wardrobeOrder`), `game.skins` and `game.outfit`; a skin is its
+	 * `wardrobeTiles`), `game.skins` and `game.outfit`; a skin is its
 	 * `option:<i>` key, the card's button the lit one's, and the grid tells
 	 * `pause.skinColumns` how many skins it lays to a row. Enter puts on and
 	 * takes off through the pause controller's `wear` intent.
@@ -29,9 +38,19 @@
 	/** A phone held sideways: smaller pictures, as "My badges"' smaller medals ([[UI_SPEC]] § Frame). */
 	const short = new MediaQuery('max-height: 500px');
 
-	const order = $derived(wardrobeOrder(game.skins));
-	const lit = $derived(order[Math.min(pause.option, order.length - 1)] ?? null);
-	const worn = $derived(lit !== null && game.outfit[lit.slot] === lit.id);
+	const order = $derived(wardrobeTiles(game.skins));
+	const setTiles = $derived(order.filter((o) => o.kind === 'set').length);
+	const litAt = $derived(Math.min(pause.option, order.length - 1));
+	const lit = $derived(order[litAt] ?? null);
+	const setOn = $derived(wornSet(game.outfit));
+	const worn = $derived(
+		lit !== null && (lit.kind === 'set' ? setOn === lit.set : game.outfit[lit.slot] === lit.id)
+	);
+	/** The set the lit skin is a piece of, as far as it is won. */
+	const partOf = $derived.by(() => {
+		const set = lit?.kind === 'skin' ? setOfSkin(lit.id) : undefined;
+		return set ? startedSets(game.skins).find((s) => s.set === set) : undefined;
+	});
 	/** While the druid's calendar is up, its last three doors are where a skin is won. */
 	const calendar = $derived(calendarUp(flags.day ?? localDay()));
 
@@ -61,23 +80,50 @@
 		{#if calendar}<div class="goal">{t('skins.emptyCalendar')}</div>{/if}
 	</div>
 {:else}
-	{@const bigPicture = skinPictures.pictures[lit.id]}
 	<div class="skins">
 		<div class="grid" {@attach skinGrid}>
+			{#if setTiles > 0}
+				<div class="slot">{t('skins.sets.heading')}</div>
+				{#each order as tile, i (i)}
+					{#if tile.kind === 'set'}
+						{@const picture = skinPictures.pictures[setPictureKey(tile)]}
+						{@const whole = tile.have.length === tile.set.pieces.length}
+						<button
+							type="button"
+							class="skin"
+							class:lit={i === litAt}
+							data-press={optionKey(i)}
+							{@attach unfocusable}
+							{@attach (el) => {
+								if (i === litAt) el.scrollIntoView({ block: 'nearest' });
+							}}
+						>
+							<span class="disc set" class:whole>
+								{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+							</span>
+							{#if setOn === tile.set}
+								<span class="worn"><Tick size={short.current ? 18 : 22} /></span>
+							{:else}
+								<span class="count" class:whole>{tile.have.length}/{tile.set.pieces.length}</span>
+							{/if}
+						</button>
+					{/if}
+				{/each}
+			{/if}
 			{#each SKIN_SLOTS as slot (slot)}
-				{#if order.some((s) => s.slot === slot)}
+				{#if order.some((s) => s.kind === 'skin' && s.slot === slot)}
 					<div class="slot">{t(`skins.slots.${slot}`)}</div>
-					{#each order as skin, i (skin.id)}
-						{#if skin.slot === slot}
+					{#each order as skin, i (i)}
+						{#if skin.kind === 'skin' && skin.slot === slot}
 							{@const picture = skinPictures.pictures[skin.id]}
 							<button
 								type="button"
 								class="skin {rarityOf(skin.id)}"
-								class:lit={lit.id === skin.id}
+								class:lit={i === litAt}
 								data-press={optionKey(i)}
 								{@attach unfocusable}
 								{@attach (el) => {
-									if (lit.id === skin.id) el.scrollIntoView({ block: 'nearest' });
+									if (i === litAt) el.scrollIntoView({ block: 'nearest' });
 								}}
 							>
 								<span class="disc">
@@ -93,23 +139,66 @@
 			{/each}
 		</div>
 		<div class="card">
-			<span class="disc big {rarityOf(lit.id)}">
-				{#if bigPicture}<img src={bigPicture} alt="" draggable="false" />{/if}
-			</span>
-			<div class="name">{t(`skins.names.${lit.id}`)}</div>
-			<div class="rarity {rarityOf(lit.id)}">{t(`skins.rarity.${rarityOf(lit.id)}`)}</div>
-			{#if worn}
-				<div class="status"><Tick size={24} />{t('skins.wearing')}</div>
+			{#if lit.kind === 'set'}
+				{@const picture = skinPictures.pictures[setPictureKey(lit)]}
+				{@const left = lit.set.pieces.length - lit.have.length}
+				<span class="disc big set" class:whole={left === 0}>
+					{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+				</span>
+				<div class="name">{t(`skins.sets.names.${lit.set.id}`)}</div>
+				<div class="pieces">
+					{#each lit.set.pieces as piece (piece)}
+						{@const has = lit.have.includes(piece)}
+						<span class="disc piece {has ? rarityOf(piece) : 'missing'}">
+							{#if !has}?{:else if skinPictures.pictures[piece]}<img
+									src={skinPictures.pictures[piece]}
+									alt=""
+									draggable="false"
+								/>{/if}
+						</span>
+					{/each}
+				</div>
+				{#if left > 0}
+					<div class="line">
+						{t('skins.sets.pieces', { count: lit.have.length, total: lit.set.pieces.length })}
+					</div>
+					<div class="goal">{t('skins.sets.missing', { count: left })}</div>{/if}
+			{:else}
+				{@const picture = skinPictures.pictures[lit.id]}
+				<span class="disc big {rarityOf(lit.id)}">
+					{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+				</span>
+				<div class="name">{t(`skins.names.${lit.id}`)}</div>
+				<div class="rarity {rarityOf(lit.id)}">{t(`skins.rarity.${rarityOf(lit.id)}`)}</div>
+				{#if partOf}
+					<div class="line">
+						{t(`skins.sets.names.${partOf.set.id}`)}: {t('skins.sets.pieces', {
+							count: partOf.have.length,
+							total: partOf.set.pieces.length
+						})}
+					</div>
+				{/if}
 			{/if}
-			<button
-				type="button"
-				class="wear"
-				class:off={worn}
-				data-press={optionKey(order.indexOf(lit))}
-				{@attach unfocusable}
-			>
-				{worn ? t('skins.takeOff') : t('skins.putOn')}
-			</button>
+			{#if worn}
+				<div class="status">
+					<Tick size={24} />{lit.kind === 'set' ? t('skins.sets.wearing') : t('skins.wearing')}
+				</div>
+			{/if}
+			{#if lit.kind === 'skin' || lit.have.length === lit.set.pieces.length}
+				<button
+					type="button"
+					class="wear"
+					class:off={worn}
+					data-press={optionKey(litAt)}
+					{@attach unfocusable}
+				>
+					{#if lit.kind === 'set'}
+						{worn ? t('skins.sets.takeOff') : t('skins.sets.putOn')}
+					{:else}
+						{worn ? t('skins.takeOff') : t('skins.putOn')}
+					{/if}
+				</button>
+			{/if}
 		</div>
 	</div>
 {/if}
@@ -185,6 +274,7 @@
 	}
 	/* A skin's picture on a disc, rimmed in its rarity's colour. */
 	.disc {
+		flex: none;
 		display: grid;
 		place-items: center;
 		width: 68px;
@@ -203,6 +293,47 @@
 		width: 128px;
 		height: 128px;
 		box-shadow: inset 0 0 0 6px var(--rarity);
+	}
+	/* A set: rimmed in grey until every piece is won, then in the accent. */
+	.set {
+		--rarity: #b9c2cc;
+	}
+	.set.whole {
+		--rarity: var(--accent);
+	}
+	/* How many of a set's pieces are won, on the disc's corner. */
+	.count {
+		position: absolute;
+		top: 2px;
+		right: 4px;
+		padding: 0 6px;
+		border-radius: 999px;
+		background: #66707c;
+		color: white;
+		font-weight: 800;
+		font-size: 16px;
+		line-height: 1.25;
+	}
+	.count.whole {
+		background: var(--accent);
+		color: #3a2a1c;
+	}
+	/* A set's pieces on its card, one still to win a question mark. */
+	.pieces {
+		display: flex;
+		justify-content: center;
+		gap: 6px;
+	}
+	.disc.piece {
+		width: 52px;
+		height: 52px;
+		box-shadow: inset 0 0 0 3px var(--rarity);
+	}
+	.piece.missing {
+		--rarity: #c9d0d8;
+		color: #66707c;
+		font-weight: 800;
+		font-size: 24px;
 	}
 	/* Worn: a tick on the disc's corner, as a caught card's in the book. */
 	.worn {
@@ -314,6 +445,24 @@
 		.disc.big {
 			width: 72px;
 			height: 72px;
+		}
+		/* A set's pieces say it all where there is no room for its picture too. */
+		.disc.big.set {
+			display: none;
+		}
+		.count {
+			top: 0;
+			right: 0;
+			padding: 0 4px;
+		}
+		.disc.piece {
+			width: 38px;
+			height: 38px;
+			font-size: 18px;
+		}
+		.line,
+		.goal {
+			font-size: 16px;
 		}
 		.card {
 			gap: 4px;

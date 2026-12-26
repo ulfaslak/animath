@@ -4172,6 +4172,34 @@ skins:
   # On the druid's card, under a calendar door's fact, when a skin came with it.
   won: You won a skin!
   wornNow: You are wearing it now. Change your skins in the menu.
+  # Skins that belong together: the page's Sets, and a set's name.
+  sets:
+    heading: Sets
+    # In a skin's card, and a set's: how many of its pieces are won.
+    pieces: '{count} of {total} pieces'
+    # In a set's card, by how many pieces are still to win: a surprise to look forward to.
+    missing:
+      one: Win the last piece, and something fun happens!
+      other: Win every piece, and something fun happens!
+    putOn: Put on the whole set
+    takeOff: Take the set off
+    wearing: You are wearing the set!
+    # The prize card, when the skin won is a set's last piece.
+    done: 'You have the whole set: {name}!'
+    doneWorn: 'You have the whole set: {name}! You are wearing it now.'
+    names:
+      space: Astronaut
+      knight: Knight
+      hero: Superhero
+      santa: Santa
+      fox: Fox
+      pirate: Pirate
+      royal: King or queen
+      angel: Angel
+      wizard: Wizard
+      party: Party
+      garden: Garden
+      rock: Rock star
   # Every skin's name.
   names:
     santa-hat: Santa hat
@@ -4204,6 +4232,7 @@ skins:
     hero-mask: Hero mask
     santa-beard: Santa beard
     monocle: Monocle
+    wizard-beard: Wizard's beard
     christmas-jumper: Christmas jumper
     sailor-shirt: Sailor shirt
     football-shirt: Football shirt
@@ -4218,6 +4247,11 @@ skins:
     penguin-suit: Penguin suit
     tiger-stripes: Tiger stripes
     overalls: Overalls
+    fox-jumper: Fox jumper
+    cloud-jumper: Cloud jumper
+    wizard-robe: Wizard's robe
+    flower-shirt: Flower shirt
+    rock-jacket: Rock jacket
     red-cape: Red cape
     royal-cape: Royal cape
     butterfly-wings: Butterfly wings
@@ -4230,6 +4264,8 @@ skins:
     scarf: Scarf
     guitar: Guitar
     balloon: Balloon
+    knight-shield: Knight's shield
+    parrot: Parrot
 
 # The "?" button at the bottom right of the explore screen, and the card it
 # opens at the bottom of the screen: one tip at a time about how to play.
