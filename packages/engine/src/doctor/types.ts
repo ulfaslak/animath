@@ -4,6 +4,7 @@ import type { ItemId } from '../items/catalog.js';
 import type { LandId } from '../lands/ids.js';
 import type { FlyRefusal } from '../lands/lands.js';
 import type { Puzzle, PuzzleKind, PuzzleTopic } from '../puzzles/types.js';
+import type { Quest, QuestOffer } from './quest.js';
 
 /**
  * A visit to the doctor. `startDoctorVisit` builds a state, `applyDoctorIntent`
@@ -29,6 +30,9 @@ import type { Puzzle, PuzzleKind, PuzzleTopic } from '../puzzles/types.js';
  *   of the druid's calendar (`calendar.ts`) whose day has come, once they
  *   solve a puzzle at its animal's healing difficulty; he tells a fact about
  *   the animal, and the book has it seen. A wrong answer asks another.
+ * And one thing asks no puzzle there: **a quest** (`quest.ts`), a skin to win
+ * with right answers of one kind of puzzle, given anywhere. The kid takes it
+ * (`take-quest`), and the authority counts the answers.
  * A hand-over and a purchase each complete only when the player works out
  * the tokens they will have afterwards; a wrong answer asks the same sum
  * again. Nothing is lost by backing out, picking something else or leaving.
@@ -99,6 +103,10 @@ export interface DoctorState {
 	 * among them as kept: a skin door never gives one of these (`drawSkin`).
 	 */
 	skins: readonly string[];
+	/** The kid's quest, under way or the last one done (`quest.ts`), or null before the first. */
+	quest: Quest | null;
+	/** The quest the druid offers in this visit (`questOffer`), or null when he has none. */
+	offer: QuestOffer | null;
 	phase: DoctorPhase;
 }
 
@@ -122,6 +130,8 @@ export type DoctorIntent =
 	| { type: 'open-door'; door: number }
 	/** Answer the puzzle that is open: a healing puzzle, a token sum, the fare, the druid's puzzle about an animal, or a calendar door's. */
 	| { type: 'answer'; input: string }
+	/** Take the quest the druid offers (`offer`). */
+	| { type: 'take-quest' }
 	/** Say yes to the trip the druid offers (`offering`): off they fly, no fare asked. */
 	| { type: 'accept-offer' }
 	/** Close the open puzzle, or say not now to the trip offered, without answering it. Nothing changes. */
@@ -158,6 +168,8 @@ export type DoctorRejection =
 	| 'door-not-yet'
 	/** An `open-door` for a door opened already this year: its fact is the client's to show again. */
 	| 'door-already-open'
+	/** A `take-quest` with no quest offered. */
+	| 'no-quest'
 	/** A `fly` the rules refuse (`flyRefusal`): not a land, the land the tent is in, not built yet, or locked. */
 	| FlyRefusal;
 
@@ -215,6 +227,8 @@ export type DoctorEvent =
 	 * door (`isSkinDoor`) while one is left to win, else null.
 	 */
 	| { type: 'door-opened'; door: number; speciesId: string; observed: boolean; skin: string | null }
+	/** The kid took the quest offered: `quest`, with nothing counted yet. */
+	| { type: 'quest-taken'; quest: Quest }
 	/** The open puzzle was put away (`back`). */
 	| { type: 'closed' }
 	| { type: 'ended' }

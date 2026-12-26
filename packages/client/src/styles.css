@@ -2,7 +2,12 @@
 @import '@fontsource/nunito/600.css';
 @import '@fontsource/nunito/800.css';
 
+/* The quest banner is up in explore: the notes at the top middle stand under it. */
+:root.questing {
+	--quest-room: 58px;
+}
 :root {
+	--quest-room: 0px;
 	--font-ui: 'Nunito', system-ui, sans-serif;
 	--panel-bg: rgba(255, 252, 245, 0.92);
 	/* The panels' cream, opaque: the rim round the title's letters. */

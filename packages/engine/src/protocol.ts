@@ -1,6 +1,7 @@
 import type { AnimalInstance } from './animals/types.js';
 import type { BadgeCounts } from './badges/earn.js';
 import type { BattleEvent, BattleIntent, BattleState } from './battle/types.js';
+import type { Quest } from './doctor/quest.js';
 import type { DoctorEvent, DoctorIntent, DoctorState } from './doctor/types.js';
 import type { Line } from './lines.js';
 import type { NameRejection } from './names.js';
@@ -218,7 +219,8 @@ export type GameEvent =
 	 * a family a newer build added), and `found` says how many: the client
 	 * says so once, without a celebration for each. A new game's badges come
 	 * after it, in a `badges-changed`. `skins` are the skins the kid owns and
-	 * `outfit` what the trainer wears, as `wardrobe-changed` has them.
+	 * `outfit` what the trainer wears, as `wardrobe-changed` has them, and
+	 * `quest` the druid's quest, as `quest-changed` has it.
 	 * `chart` is what the map has charted of `world` (`Chart`'s text form):
 	 * empty without the land's map, and before it charted anything.
 	 */
@@ -249,6 +251,7 @@ export type GameEvent =
 			found: number;
 			skins: string[];
 			outfit: Outfit;
+			quest: Quest | null;
 			chart: string[];
 	  }
 	/** `new-game` was refused, and nothing started: why, as a code. */
@@ -384,6 +387,14 @@ export type GameEvent =
 	 * the skins owned in the order won, comes with it. Always both, whole.
 	 */
 	| { type: 'wardrobe-changed'; skins: string[]; outfit: Outfit }
+	/**
+	 * The druid's quest (`doctor/quest.ts`) is `quest` now: taken, a right
+	 * answer of its kind counted (`answered`), done (`got` is `need`: the
+	 * skin's own events follow), or with another skin to win, the kid having
+	 * won its own somewhere else. Null when every skin is won. Sent at the end
+	 * of the intent that did it.
+	 */
+	| { type: 'quest-changed'; quest: Quest | null; answered: boolean }
 	/**
 	 * The player solved a puzzle: an answer was judged right (`countSolved`),
 	 * in a battle, at the doctor or in a friendly match. `solved` is the whole
