@@ -10,6 +10,7 @@ import {
 	readSave,
 	restoreGame,
 	saveDocument,
+	saveExtras,
 	startMatch,
 	type AnimalInstance,
 	type GameEvent,
@@ -329,6 +330,35 @@ describe('the quest in the save', () => {
 		// A kind and a skin a later build added are kept.
 		const later = readSave(doc(quest({ topic: 'integral', skin: 'later-hat' })));
 		expect(later.ok && restoreGame(later.save, mint).quest?.topic).toBe('integral');
+	});
+
+	it('loses nothing to a page of a build without quests, which leaves the field alone', () => {
+		// The save such a page reads, and writes again after play: the quest is a field it does not
+		// name, kept as it was, while its record and its skins grow.
+		const taken = quest({ got: 2, counted: 3 });
+		const add = { tried: 9, right: 7, recent: '' };
+		const { quest: field, ...rest } = saveDocument(
+			{ ...newGame(1, testStarter()), quest: taken, puzzles: { add } },
+			STAMP
+		);
+		const old = readSave(rest);
+		if (!old.ok) throw new Error('unreadable');
+		const played = { ...restoreGame(old.save, mint), skins: ['crown'] };
+		const extras = { ...saveExtras(old.save), quest: field };
+		const back = readSave(
+			JSON.parse(JSON.stringify(saveDocument(played, { ...STAMP, seq: 2 }, extras)))
+		);
+		if (!back.ok) throw new Error('unreadable');
+		const game = restoreGame(back.save, mint);
+		expect(game.quest).toEqual(taken);
+		// Played on by this build: the four right answers count, for another skin as rare.
+		const authority = new LocalAuthority();
+		authority.start({ game });
+		authority.dispatch({ type: 'day', day: '2026-03-02' });
+		const now = authority.snapshot().quest!;
+		expect(now).toMatchObject({ day: taken.day, topic: 'add', need: 15, got: 6, counted: 7 });
+		expect(now.skin).not.toBe('crown');
+		expect(getSkin(now.skin)!.rarity).toBe('legendary');
 	});
 });
 
