@@ -9,7 +9,6 @@ import {
 	doorsWaiting,
 	festivalUp,
 	getFestival,
-	getSkin,
 	skinsLeft,
 	FIRST_LAND,
 	kindGoingHome,

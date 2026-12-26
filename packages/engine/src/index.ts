@@ -191,7 +191,6 @@ export {
 	DOORS,
 	FESTIVALS,
 	LAST_DAY,
-	calendarUp,
 	doorAnimal,
 	doorDate,
 	doorsOpen,

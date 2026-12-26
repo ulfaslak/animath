@@ -123,7 +123,7 @@ export interface Festival {
 	readonly animals: readonly string[];
 	/** The doors with a skin behind them too. */
 	readonly skinDoors: readonly number[];
-	/** The holiday whose own skins the doors give (`drawSkin`), or null: any skin of no holiday. */
+	/** The skins its skin doors draw from: its own at a holiday, those of no holiday at Christmas (`{}`). */
 	readonly pool: SkinPool;
 	/** Days it is up from door 1's: the doors' own, and those after them to catch up. */
 	readonly days: number;
@@ -240,11 +240,6 @@ function placeOf(date: string | null): { festival: Festival; year: number; into:
  */
 export function festivalUp(today: string | null): Festival | null {
 	return placeOf(today)?.festival ?? null;
-}
-
-/** Whether the Christmas calendar is up on `today`: 1 to `LAST_DAY` December. */
-export function calendarUp(today: string | null): boolean {
-	return festivalUp(today)?.id === 'christmas';
 }
 
 /**

@@ -5,7 +5,6 @@ import {
 	CALENDAR,
 	DOORS,
 	FESTIVALS,
-	calendarUp,
 	doorAnimal,
 	doorDate,
 	doorsOpen,
@@ -47,13 +46,13 @@ describe('the calendar', () => {
 		// After the 27th the calendar, the hat and the button are gone until next December.
 		expect(doorsOpen('2026-12-28')).toBe(0);
 		expect(doorsOpen('2026-12-31')).toBe(0);
-		expect(calendarUp('2026-12-27')).toBe(true);
-		expect(calendarUp('2026-12-28')).toBe(false);
+		expect(festivalUp('2026-12-27')?.id).toBe('christmas');
+		expect(festivalUp('2026-12-28')).toBeNull();
 		expect(todaysDoor('2026-12-28')).toBe(null);
 		expect(doorsOpen('2027-01-01')).toBe(0);
 		expect(doorsOpen('2026-12')).toBe(0);
-		expect(calendarUp('2026-12-01')).toBe(true);
-		expect(calendarUp('2026-11-01')).toBe(false);
+		expect(festivalUp('2026-12-01')?.id).toBe('christmas');
+		expect(festivalUp('2026-11-01')).toBeNull();
 		expect(todaysDoor('2026-12-07')).toBe(7);
 		expect(todaysDoor('2026-12-24')).toBe(24);
 		expect(todaysDoor('2026-12-25')).toBe(null);
