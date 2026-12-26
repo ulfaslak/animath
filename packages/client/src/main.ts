@@ -1,5 +1,5 @@
 import './styles.css';
-import { calendarUp, getSkin, isSkinId, type GameEvent, type SavedGame } from '@mathgame/engine';
+import { festivalUp, getSkin, isSkinId, type GameEvent, type SavedGame } from '@mathgame/engine';
 import { flushSync, mount } from 'svelte';
 import {
 	SessionCheck,
@@ -93,13 +93,13 @@ window.addEventListener('contextmenu', (e) => {
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 const authority = new LocalAuthority(authorityOptions(flags));
-// The calendar's day for the badges' days played and the druid's Christmas calendar, told now
+// The calendar's day for the badges' days played and the druid's festivals, told now
 // and whenever it turns; `?day=` sets it, in a throwaway game.
 const day = flags.day;
 const days = new DayTeller(
 	(intent) => {
-		// The druid's Christmas hat comes and goes with the calendar (1 to 27 December).
-		if (intent.type === 'day') dressDruids(calendarUp(intent.day));
+		// The druid's hat at Christmas and the holidays comes and goes with them.
+		if (intent.type === 'day') dressDruids(festivalUp(intent.day)?.id ?? null);
 		authority.dispatch(intent);
 	},
 	day === null ? undefined : () => day

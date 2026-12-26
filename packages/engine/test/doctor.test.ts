@@ -4,7 +4,16 @@ import { deepFreeze } from './freeze.js';
 import { EMPTY_BOOK, bookOf, hasSeen, seeSpecies, tellSpecies } from '../src/animals/book.js';
 import { ANIMALS, canFightIn, getAnimal } from '../src/animals/catalog.js';
 import { REALMS, type AnimalInstance, type Realm } from '../src/animals/types.js';
-import { CALENDAR, DOORS, doorAnimal, doorDate, isSkinDoor } from '../src/doctor/calendar.js';
+import {
+	CALENDAR,
+	DOORS,
+	FESTIVALS,
+	doorAnimal,
+	doorDate,
+	doorsOpen,
+	festivalUp,
+	isSkinDoor
+} from '../src/doctor/calendar.js';
 import { RARITIES, SKINS, SKIN_IDS, isSkinId } from '../src/skins/catalog.js';
 import { careFor, doctorComes, knockOut } from '../src/doctor/knockout.js';
 import {
@@ -152,15 +161,18 @@ function apply(state: DoctorState, intent: DoctorIntent, seed: number): DoctorSt
 		expect(correct, 'a door opened without a right answer').toBe(true);
 		if (state.phase.kind !== 'opening-door') throw new Error('a door opened with no door asked');
 		expect(door.door).toBe(state.phase.door);
-		expect(door.speciesId).toBe(doorAnimal(door.door));
+		const festival = festivalUp(state.today)!;
+		expect(door.festival).toBe(festival.id);
+		expect(door.speciesId).toBe(doorAnimal(festival.id, door.door));
 		expect(door.observed).toBe(!hasSeen(state.book, door.speciesId));
 		expect(after.book).toEqual(seeSpecies(state.book, door.speciesId));
 		expect(after.doors).toEqual([...state.doors, doorDate(state.today!, door.door)]);
 		// A skin door gives a skin the kid did not own, while one is left; no other door gives one.
-		const left = SKIN_IDS.some((id) => !state.skins.includes(id));
-		if (isSkinDoor(door.door) && left) {
+		const pool = SKINS.filter((s) => s.holiday === festival.pool.holiday).map((s) => s.id);
+		const left = pool.some((id) => !state.skins.includes(id));
+		if (isSkinDoor(festival.id, door.door) && left) {
 			expect(door.skin, 'a skin door gave no skin').not.toBeNull();
-			expect(isSkinId(door.skin)).toBe(true);
+			expect(pool, 'a skin of another pool').toContain(door.skin);
 			expect(state.skins).not.toContain(door.skin);
 			expect(after.skins).toEqual([...state.skins, door.skin]);
 		} else {
@@ -1919,7 +1931,7 @@ describe('the Christmas calendar', () => {
 
 	it("asks the puzzle of the animal behind the door: its healing difficulty, its attacks' kinds", () => {
 		for (let door = 1; door <= DOORS; door++) {
-			const spec = getAnimal(doorAnimal(door));
+			const spec = getAnimal(doorAnimal('christmas', door));
 			const kinds = new Set(spec.attacks.flatMap((a) => a.kinds));
 			for (let seed = 0; seed < 5; seed++) {
 				const { puzzle } = opening(
@@ -1958,7 +1970,14 @@ describe('the Christmas calendar', () => {
 				kind: puzzle.kind,
 				difficulty: puzzle.difficulty
 			},
-			{ type: 'door-opened', door: 3, speciesId: CALENDAR[2], observed: true, skin: null }
+			{
+				type: 'door-opened',
+				festival: 'christmas',
+				door: 3,
+				speciesId: CALENDAR[2],
+				observed: true,
+				skin: null
+			}
 		]);
 		state = step.state;
 		expect(state.phase).toEqual({ kind: 'choose-patient' });
@@ -2012,7 +2031,7 @@ describe('the Christmas calendar', () => {
 			const step = openRight(visit('2026-12-25'), door, door);
 			const opened = step.events.find((e) => e.type === 'door-opened');
 			if (opened?.type !== 'door-opened') throw new Error(`door ${door} did not open`);
-			expect(isSkinDoor(door)).toBe(door >= 22);
+			expect(isSkinDoor('christmas', door)).toBe(door >= 22);
 			if (door < 22) {
 				expect(opened.skin, `door ${door}`).toBeNull();
 				expect(step.state.skins).toEqual([]);
@@ -2043,7 +2062,9 @@ describe('the Christmas calendar', () => {
 			const opened = step.events[1];
 			if (opened?.type === 'door-opened' && opened.skin) won.add(opened.skin);
 		}
-		expect([...won].sort()).toEqual([...SKIN_IDS].sort());
+		// Every skin but the holidays' own, which no Christmas door gives.
+		const own = SKINS.filter((s) => s.holiday === undefined).map((s) => s.id);
+		expect([...won].sort()).toEqual(own.sort());
 	});
 
 	it('three doors in a row give three different skins, and a reopened door gives nothing', () => {
@@ -2057,6 +2078,99 @@ describe('the Christmas calendar', () => {
 			]);
 		}
 		expect(RARITIES.every((r) => SKINS.some((s) => s.rarity === r))).toBe(true);
+	});
+
+	describe('a holiday', () => {
+		/** Each holiday's days in 2027: the day before, the first, a middle one, the main one, the last and the day after. */
+		const DAYS = {
+			fastelavn: [
+				'2027-01-31',
+				'2027-02-01',
+				'2027-02-04',
+				'2027-02-07',
+				'2027-02-08',
+				'2027-02-09'
+			],
+			easter: ['2027-03-21', '2027-03-22', '2027-03-25', '2027-03-28', '2027-03-29', '2027-03-30'],
+			halloween: [
+				'2027-10-24',
+				'2027-10-25',
+				'2027-10-28',
+				'2027-10-31',
+				'2027-11-01',
+				'2027-11-02'
+			]
+		} as const;
+		const HOLIDAYS = ['fastelavn', 'easter', 'halloween'] as const;
+
+		it.each(HOLIDAYS)(
+			'%s opens a door a day, all seven on its main day, and none outside it',
+			(id) => {
+				for (const [i, open] of [0, 1, 4, 7, 7, 0].entries()) {
+					const today = DAYS[id][i]!;
+					expect(doorsOpen(today), today).toBe(open);
+					for (let door = 1; door <= 8; door++) {
+						const [event] = apply(visit(today), { type: 'open-door', door }, door).events;
+						expect(event).toMatchObject(
+							door <= open
+								? { type: 'door-shown', door }
+								: {
+										type: 'rejected',
+										reason: open === 0 || door > 7 ? 'no-such-door' : 'door-not-yet'
+									}
+						);
+					}
+				}
+			}
+		);
+
+		it.each(HOLIDAYS)(
+			'%s gives three skins a year, all of its own pool, till none is left',
+			(id) => {
+				const pool = SKINS.filter((s) => s.holiday === id).map((s) => s.id);
+				const mainDay = DAYS[id][3];
+				const won = new Set<string>();
+				for (let seed = 0; seed < 40; seed++) {
+					let state = visit(mainDay);
+					for (let door = 1; door <= 7; door++)
+						state = openRight(state, door, seed * 8 + door).state;
+					expect(state.skins.length).toBe(3);
+					expect(state.doors.length).toBe(7);
+					for (const skin of state.skins) won.add(skin);
+				}
+				expect([...won].sort()).toEqual([...pool].sort());
+				// Every skin of the pool owned, and no other: the door opens, its animal comes, no prize.
+				const step = openRight(visit(mainDay, [], undefined, pool), 7, 1);
+				expect(step.events[1]).toMatchObject({ festival: id, door: 7, skin: null });
+				// Every skin but the pool's owned: the pool still gives.
+				const rest = SKIN_IDS.filter((s) => !pool.includes(s));
+				expect(pool).toContain(
+					openRight(visit(mainDay, [], undefined, rest), 7, 1).state.skins.at(-1)
+				);
+			}
+		);
+
+		it("asks its animals' puzzles, another for a wrong answer, and starts shut the next year", () => {
+			for (const festival of FESTIVALS) {
+				const today = festival.id === 'christmas' ? '2027-12-24' : DAYS[festival.id][3];
+				for (let door = 1; door <= festival.animals.length; door++) {
+					const spec = getAnimal(doorAnimal(festival.id, door));
+					const kinds = new Set(spec.attacks.flatMap((a) => a.kinds));
+					const asked = apply(visit(today), { type: 'open-door', door }, door).state;
+					expect(opening(asked).puzzle.difficulty).toBe(healingDifficulty(spec.tier));
+					const wrong = WRONG_INPUTS[0]!(opening(asked).puzzle.answer);
+					const again = opening(apply(asked, { type: 'answer', input: wrong }, door).state);
+					expect(again.door).toBe(door);
+					expect(again.puzzle.difficulty).toBe(healingDifficulty(spec.tier));
+					expect(kinds.has(again.puzzle.kind)).toBe(true);
+				}
+			}
+			const opened = openRight(visit('2027-03-28'), 7, 5).state;
+			expect(opened.doors).toEqual(['2027-03-28']);
+			// Easter Sunday 2028 is 16 April.
+			const next = apply(visit('2028-04-16', [...opened.doors]), { type: 'open-door', door: 7 }, 5);
+			expect(next.events[0]!.type).toBe('door-shown');
+		});
 	});
 
 	it('refuses skins that are not a list of ids as the visit opens', () => {

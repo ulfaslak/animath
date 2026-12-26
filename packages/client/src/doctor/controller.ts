@@ -4,10 +4,12 @@ import {
 	buyRefusal,
 	canGoHome,
 	doorAnimal,
-	DOORS,
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
+	festivalUp,
+	getFestival,
+	skinsLeft,
 	FIRST_LAND,
 	kindGoingHome,
 	needsHealing,
@@ -73,6 +75,13 @@ interface Beat {
  */
 function calendarKey(key: string): DoctorTab | undefined {
 	return key === 'c' || key === 'j' ? 'calendar' : undefined;
+}
+
+/** The festival's skin doors, while a skin it gives is left to win; none once the kid owns them all. */
+function promisedSkins(state: DoctorState): number[] {
+	const festival = festivalUp(state.today);
+	if (!festival) return [];
+	return skinsLeft(state.skins, festival.pool).length > 0 ? [...festival.skinDoors] : [];
 }
 
 /** "Not quite!" stays up this long before the next puzzle, or the same sum, is asked again. */
@@ -219,9 +228,12 @@ export class DoctorController {
 		doctor.land = state.land;
 		doctor.lands = state.open.filter((land) => land !== state.land);
 		doctor.unlocked = [...state.unlocked];
+		doctor.today = state.today;
+		doctor.festival = festivalUp(state.today)?.id ?? 'christmas';
 		doctor.doorsOpen = doorsOpen(state.today);
 		doctor.doorsOpened = doorsOpened(state.doors, state.today);
 		doctor.todaysDoor = todaysDoor(state.today);
+		doctor.skinDoors = promisedSkins(state);
 		// A kid with no animal here yet (a first arrival, waiting for a starter) has nobody to
 		// heal or set free: the card opens where they can fly back.
 		if (state.party.length === 0 && doctor.lands.length > 0) {
@@ -254,6 +266,7 @@ export class DoctorController {
 		doctor.revealing = false;
 		doctor.door = null;
 		doctor.doorsOpened = doorsOpened(state.doors, state.today);
+		doctor.skinDoors = promisedSkins(state);
 		doctor.offer = null;
 		this.showQuest(state);
 		doctor.line = this.said;
@@ -465,7 +478,7 @@ export class DoctorController {
 	private showPrize(): boolean {
 		if (!doctor.unveiled?.skin || doctor.prize) return false;
 		doctor.prize = true;
-		this.said = { say: 'doorSkin' };
+		this.said = { say: 'doorSkin', festival: doctor.festival };
 		doctor.line = this.said;
 		sfx.play('badge');
 		this.guard.show();
@@ -663,16 +676,21 @@ export class DoctorController {
 				if (row.door > doctor.doorsOpen) {
 					this.shakeRow(doctor.cursor);
 					sfx.play('wrong');
-					this.said = { say: 'doorNotYet', door: row.door };
+					this.said = {
+						say: 'doorNotYet',
+						festival: doctor.festival,
+						door: row.door,
+						today: doctor.today
+					};
 					doctor.line = this.said;
 					return;
 				}
 				// A door opened before shows its animal again, with no puzzle: nothing changes.
 				if (doctor.doorsOpened.includes(row.door)) {
 					sfx.play('confirm');
-					const speciesId = doorAnimal(row.door);
+					const speciesId = doorAnimal(doctor.festival, row.door);
 					doctor.unveiled = { door: row.door, speciesId, observed: false, skin: null };
-					this.said = { say: 'doorAgain', door: row.door, speciesId };
+					this.said = { say: 'doorAgain', festival: doctor.festival, door: row.door, speciesId };
 					doctor.line = this.said;
 					doctor.screen = 'told';
 					this.guard.show();
@@ -839,7 +857,14 @@ export class DoctorController {
 	// --- rows ----------------------------------------------------------------
 
 	private rows(): DoctorRow[] {
-		return tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, this.hasQuest());
+		return tabRows(
+			doctor.tab,
+			doctor.party,
+			doctor.shop,
+			doctor.lands,
+			this.hasQuest(),
+			doctor.festival
+		);
 	}
 
 	/** The row of the animal at `partyIndex` on the tab on screen. */
@@ -855,11 +880,18 @@ export class DoctorController {
 	 * opened, or today's door when none waits (the last, from Christmas Day).
 	 */
 	private firstStop(tab: DoctorTab): number {
-		const rows = tabRows(tab, doctor.party, doctor.shop, doctor.lands, this.hasQuest());
+		const rows = tabRows(
+			tab,
+			doctor.party,
+			doctor.shop,
+			doctor.lands,
+			this.hasQuest(),
+			doctor.festival
+		);
 		if (tab === 'calendar') {
 			const state = this.latest;
 			const waiting = state ? doorsWaiting(state.doors, state.today)[0] : undefined;
-			const door = waiting ?? doctor.todaysDoor ?? Math.min(DOORS, doctor.doorsOpen);
+			const door = waiting ?? doctor.todaysDoor ?? doctor.doorsOpen;
 			return Math.max(
 				0,
 				rows.findIndex((r) => r.kind === 'door' && r.door === door)
@@ -938,8 +970,12 @@ export class DoctorController {
 				return { say: 'flyIntro' };
 			case 'calendar':
 				return state && doorsWaiting(state.doors, state.today).length === 0
-					? { say: 'calendarDone', all: doorsOpen(state.today) === DOORS }
-					: { say: 'calendarIntro' };
+					? {
+							say: 'calendarDone',
+							festival: doctor.festival,
+							all: doorsOpen(state.today) === getFestival(doctor.festival).animals.length
+						}
+					: { say: 'calendarIntro', festival: doctor.festival };
 		}
 	}
 
@@ -1002,10 +1038,15 @@ export class DoctorController {
 					break;
 				}
 				case 'door-shown':
-					this.said = { say: 'doorCount', door: e.door };
+					this.said = { say: 'doorCount', festival: doctor.festival, door: e.door };
 					break;
 				case 'door-opened': {
-					const line: DoctorLine = { say: 'doorOpened', door: e.door, speciesId: e.speciesId };
+					const line: DoctorLine = {
+						say: 'doorOpened',
+						festival: e.festival,
+						door: e.door,
+						speciesId: e.speciesId
+					};
 					this.said = line;
 					this.telling = true;
 					beats.push({

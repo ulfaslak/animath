@@ -1,7 +1,7 @@
 import { getSkin, type Outfit } from './catalog.js';
 import { putOnSet, setCompletedBy } from './sets.js';
 
-/** Where a skin was won: behind a calendar door, or from a source away from the druid's calendar. */
+/** Where a skin was won: behind a door of the Christmas calendar or a holiday's, or from a source away from the druid's card. */
 export type SkinSource = 'calendar' | 'chest' | 'quest' | 'animal' | 'holiday';
 
 /** What a kid owns (`skins`, in the order won) and what the trainer wears (`outfit`, by slot). */

@@ -1051,11 +1051,25 @@ describe('the account save', () => {
 				days: 99_999,
 				lastDay: '2026-12-21'
 			},
-			doors: Array.from({ length: 24 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`),
+			// A whole year's: Christmas's 24 doors, and the holidays' in February, March and October.
+			doors: [
+				...Array.from({ length: 24 }, (_, i) => `2026-12-${String(i + 1).padStart(2, '0')}`),
+				...Array.from({ length: 7 }, (_, i) => `2027-02-0${i + 1}`),
+				...Array.from({ length: 7 }, (_, i) => `2027-03-${i + 22}`),
+				...Array.from({ length: 7 }, (_, i) => `2027-10-${i + 25}`)
+			],
 			skins: [...SKIN_IDS],
 			outfit: Object.fromEntries(
 				SKIN_SLOTS.map((slot) => [slot, SKINS.find((k) => k.slot === slot)!.id])
 			),
+			quest: {
+				day: '2026-12-21',
+				topic: ALL_PUZZLE_TOPICS.reduce((a, b) => (b.length > a.length ? b : a)),
+				skin: SKIN_IDS.reduce((a, b) => (b.length > a.length ? b : a)),
+				need: 12,
+				got: 11,
+				counted: 99_999
+			},
 			seen: species,
 			caught: species,
 			freed: species,

@@ -65,6 +65,12 @@ export const SKINS: readonly Skin[] = [
 	skin('fox-hood', 'hat', 'rare'),
 	skin('flower-crown', 'hat', 'common'),
 	skin('propeller-cap', 'hat', 'rare'),
+	skin('cat-king-crown', 'hat', 'legendary', 'fastelavn'),
+	skin('jester-hat', 'hat', 'rare', 'fastelavn'),
+	skin('eggshell-hat', 'hat', 'common', 'easter'),
+	skin('easter-bonnet', 'hat', 'rare', 'easter'),
+	skin('pumpkin-hat', 'hat', 'epic', 'halloween'),
+	skin('witch-hat', 'hat', 'rare', 'halloween'),
 	// The face.
 	skin('round-glasses', 'face', 'common'),
 	skin('sunglasses', 'face', 'common'),
@@ -77,6 +83,12 @@ export const SKINS: readonly Skin[] = [
 	skin('santa-beard', 'face', 'rare'),
 	skin('monocle', 'face', 'rare'),
 	skin('wizard-beard', 'face', 'common'),
+	skin('cat-whiskers', 'face', 'common', 'fastelavn'),
+	skin('carnival-mask', 'face', 'rare', 'fastelavn'),
+	skin('chick-beak', 'face', 'common', 'easter'),
+	skin('bunny-nose', 'face', 'rare', 'easter'),
+	skin('pumpkin-nose', 'face', 'common', 'halloween'),
+	skin('bat-glasses', 'face', 'common', 'halloween'),
 	// Shirts: each takes the shirt's place, sleeves and all.
 	skin('christmas-jumper', 'shirt', 'rare'),
 	skin('sailor-shirt', 'shirt', 'common'),
@@ -97,6 +109,12 @@ export const SKINS: readonly Skin[] = [
 	skin('wizard-robe', 'shirt', 'common'),
 	skin('flower-shirt', 'shirt', 'common'),
 	skin('rock-jacket', 'shirt', 'common'),
+	skin('cat-suit', 'shirt', 'common', 'fastelavn'),
+	skin('harlequin-suit', 'shirt', 'epic', 'fastelavn'),
+	skin('chick-suit', 'shirt', 'common', 'easter'),
+	skin('painted-egg-shirt', 'shirt', 'epic', 'easter'),
+	skin('pumpkin-suit', 'shirt', 'rare', 'halloween'),
+	skin('skeleton-shirt', 'shirt', 'epic', 'halloween'),
 	// On the back.
 	skin('red-cape', 'back', 'rare'),
 	skin('royal-cape', 'back', 'legendary'),
@@ -111,7 +129,13 @@ export const SKINS: readonly Skin[] = [
 	skin('guitar', 'back', 'rare'),
 	skin('balloon', 'back', 'epic'),
 	skin('knight-shield', 'back', 'common'),
-	skin('parrot', 'back', 'common')
+	skin('parrot', 'back', 'common'),
+	skin('cat-tail', 'back', 'common', 'fastelavn'),
+	skin('carnival-twigs', 'back', 'epic', 'fastelavn'),
+	skin('chick-wings', 'back', 'rare', 'easter'),
+	skin('egg-basket', 'back', 'legendary', 'easter'),
+	skin('bat-wings', 'back', 'rare', 'halloween'),
+	skin('ghost-buddy', 'back', 'legendary', 'halloween')
 ];
 
 const BY_ID: ReadonlyMap<string, Skin> = new Map(SKINS.map((s) => [s.id, s]));

@@ -1,4 +1,4 @@
-import { calendarUp, canFightIn, getLand, type LandId } from '@mathgame/engine';
+import { canFightIn, festivalUp, getLand, type FestivalId, type LandId } from '@mathgame/engine';
 import { localDay } from './badges/day';
 import { flags } from './flags';
 import { touch } from './input/touch.svelte';
@@ -37,8 +37,8 @@ export interface TipContext {
 	others: number;
 	/** A guest's game while the server can keep an account: the game offers one. */
 	canMakeAccount: boolean;
-	/** The druid's Christmas calendar is up today (1 to 27 December). */
-	calendar: boolean;
+	/** The druid's festival up today: his Christmas calendar, or a holiday. */
+	festival: FestivalId | null;
 }
 
 export interface Tip {
@@ -63,7 +63,10 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'grass', when: (c) => c.land === 'nordland' },
 	{ id: 'deepSnow', when: (c) => c.land === 'arctic' },
 	{ id: 'druid' },
-	{ id: 'christmas', when: (c) => c.calendar },
+	{ id: 'christmas', when: (c) => c.festival === 'christmas' },
+	{ id: 'fastelavn', when: (c) => c.festival === 'fastelavn' },
+	{ id: 'easter', when: (c) => c.festival === 'easter' },
+	{ id: 'halloween', when: (c) => c.festival === 'halloween' },
 	{ id: 'catch' },
 	{ id: 'hint', keys: true },
 	{ id: 'levels', keys: true },
@@ -187,8 +190,8 @@ export function tipContext(): TipContext {
 		home: game.home,
 		others: presence.roster.length,
 		canMakeAccount: account.name === null && account.ready,
-		// The day the druid's hat and calendar follow: `?day=` in a throwaway game.
-		calendar: calendarUp(flags.day ?? localDay())
+		// The day the druid's hat and festival follow: `?day=` in a throwaway game.
+		festival: festivalUp(flags.day ?? localDay())?.id ?? null
 	};
 }
 

@@ -7,8 +7,8 @@ import { prize } from '../state/prize.svelte';
 
 /**
  * The prize card over the explore screen ([[UI_SPEC]] § Explore mode, "A skin
- * won"): every skin won (`skin-won`) away from the druid's calendar, whose
- * own card shows its skins, is celebrated here. A skin won in a battle, at the
+ * won"): every skin won (`skin-won`) away from the druid's calendars
+ * (Christmas's and the holidays'), whose own card shows their skins, is celebrated here. A skin won in a battle, at the
  * druid's or on a trip waits until the world is calm, and several wait in a
  * queue, one card after the other. The skin is the kid's and worn before its
  * card comes, so a game left or a reload drops the queue and loses nothing.
@@ -21,7 +21,7 @@ export class PrizeCard {
 	handle(event: GameEvent): void {
 		switch (event.type) {
 			case 'skin-won':
-				if (event.from !== 'calendar') this.due.push(event.skin);
+				if (event.from !== 'calendar' && event.from !== 'holiday') this.due.push(event.skin);
 				break;
 			case 'welcome':
 			case 'game-left':

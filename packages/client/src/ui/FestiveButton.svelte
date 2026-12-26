@@ -1,20 +1,22 @@
 <script lang="ts">
 	/**
-	 * The Christmas calendar's button ([[UI_SPEC]] § Doctor, "The Christmas
-	 * calendar"), up from 1 to 27 December while the druid's card is open: a
-	 * Santa-red pill with a little tree, rimmed in gold, that bobs and shines
-	 * in the middle of the world over the card, with the number of doors that
-	 * wait to be opened in a gold bubble and, with a keyboard, its key. A tap
-	 * is the key `tab:calendar`, as C and J are: it opens the calendar's card.
+	 * The festival's button ([[UI_SPEC]] § Doctor, "The festive button"), up
+	 * while Christmas's calendar or a holiday is and the druid's card is open:
+	 * a pill in the festival's colour with a little picture (a tree, a barrel,
+	 * an egg, a pumpkin), rimmed in gold, that bobs and shines in the middle
+	 * of the world over the card, with the number of doors that wait to be
+	 * opened in a gold bubble and, with a keyboard, its key. A tap is the key
+	 * `tab:calendar`, as C and J are: it opens the festival's card.
 	 *
 	 * `docked`: on a phone held sideways, where the card leaves no world in
-	 * view, the button is a little tree in the card's top corner, in place of
-	 * the druid's name, and only shines.
+	 * view, the button is the little picture in the card's top corner, in
+	 * place of the druid's name, and only shines.
 	 */
-	import { t } from '../copy';
+	import { festivalWords } from '../doctor/festival';
 	import { tabKey, unfocusable } from '../input/press';
 	import { touch } from '../input/touch.svelte';
 	import { doctor } from '../state/doctor.svelte';
+	import HolidayThing from './HolidayThing.svelte';
 
 	let { docked = false }: { docked?: boolean } = $props();
 
@@ -24,29 +26,33 @@
 
 <button
 	type="button"
-	class="xmas"
+	class="festive-button {doctor.festival}"
 	class:docked
 	data-press={tabKey('calendar')}
-	aria-label={t('doctor.calendar.button')}
+	aria-label={festivalWords(doctor.festival, 'button')}
 	{@attach unfocusable}
 >
 	<!-- The face and its bubble together: the bubble sits on the face, wherever the button's
 	     edge is (on touch the docked one reaches a finger's width round its face). -->
 	<span class="pill">
 		<span class="face">
-			<svg class="tree" viewBox="0 0 24 28" aria-hidden="true">
-				<path class="needles" d="M12 4 20 15h-3.5l5 7.5H2.5l5-7.5H4Z" />
-				<rect class="trunk" x="10" y="22.5" width="4" height="4" rx="1" />
-				<path
-					class="star"
-					d="m12 0 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 6.2 9.5 7.6l.6-2.8L8 2.9l2.8-.3Z"
-				/>
-				<circle class="bauble" cx="9" cy="17.5" r="1.4" />
-				<circle class="bauble" cx="15.5" cy="19.5" r="1.4" />
-				<circle class="bauble" cx="12" cy="12" r="1.2" />
-			</svg>
-			{#if !docked}<span class="word">{t('doctor.calendar.button')}</span>{/if}
-			{#if !docked && !touch.on}<kbd>{t('doctor.calendar.key')}</kbd>{/if}
+			{#if doctor.festival === 'christmas'}
+				<svg class="tree" viewBox="0 0 24 28" aria-hidden="true">
+					<path class="needles" d="M12 4 20 15h-3.5l5 7.5H2.5l5-7.5H4Z" />
+					<rect class="trunk" x="10" y="22.5" width="4" height="4" rx="1" />
+					<path
+						class="star"
+						d="m12 0 1.2 2.6 2.8.3-2.1 1.9.6 2.8L12 6.2 9.5 7.6l.6-2.8L8 2.9l2.8-.3Z"
+					/>
+					<circle class="bauble" cx="9" cy="17.5" r="1.4" />
+					<circle class="bauble" cx="15.5" cy="19.5" r="1.4" />
+					<circle class="bauble" cx="12" cy="12" r="1.2" />
+				</svg>
+			{:else}
+				<HolidayThing holiday={doctor.festival} n={7} size={docked ? 25 : 36} button />
+			{/if}
+			{#if !docked}<span class="word">{festivalWords(doctor.festival, 'button')}</span>{/if}
+			{#if !docked && !touch.on}<kbd>{festivalWords(doctor.festival, 'key')}</kbd>{/if}
 			<span class="sheen" aria-hidden="true"></span>
 		</span>
 		{#if waiting > 0}<span class="count">{waiting}</span>{/if}
@@ -65,9 +71,10 @@
 </button>
 
 <style>
-	.xmas {
-		--santa: #d63a3a;
-		--santa-edge: #a82626;
+	.festive-button {
+		--light: #e65050;
+		--colour: #d63a3a;
+		--edge: #a82626;
 		--gold: var(--warn);
 		position: absolute;
 		left: 50%;
@@ -82,6 +89,21 @@
 		cursor: pointer;
 		animation: bob 2.4s ease-in-out infinite;
 	}
+	.fastelavn {
+		--light: #9b6bd6;
+		--colour: #7d4fc4;
+		--edge: #583394;
+	}
+	.easter {
+		--light: #56b067;
+		--colour: #3a8a4c;
+		--edge: #27683a;
+	}
+	.halloween {
+		--light: #e8762b;
+		--colour: #c2570c;
+		--edge: #8a3b05;
+	}
 	.pill {
 		position: relative;
 		display: block;
@@ -94,18 +116,18 @@
 		padding: 10px 22px 10px 16px;
 		border-radius: 999px;
 		overflow: hidden;
-		background: linear-gradient(180deg, #e65050, var(--santa) 60%);
+		background: linear-gradient(180deg, var(--light), var(--colour) 60%);
 		border: 3px solid var(--gold);
 		/* The chunky toy button's edge under its face, and a warm glow round it. */
 		box-shadow:
-			0 var(--press) 0 var(--santa-edge),
+			0 var(--press) 0 var(--edge),
 			0 0 22px rgba(245, 184, 61, 0.75),
 			var(--hud-shadow);
 	}
-	.xmas:active .face {
+	.festive-button:active .face {
 		translate: 0 var(--press);
 		box-shadow:
-			0 0 0 var(--santa-edge),
+			0 0 0 var(--edge),
 			0 0 22px rgba(245, 184, 61, 0.75);
 	}
 	.tree {
@@ -126,7 +148,7 @@
 		fill: var(--gold);
 	}
 	.bauble {
-		fill: var(--santa);
+		fill: var(--colour);
 		stroke: white;
 		stroke-width: 0.6;
 	}
@@ -134,7 +156,7 @@
 		font-weight: 800;
 		font-size: 22px;
 		white-space: nowrap;
-		text-shadow: 0 1px 0 var(--santa-edge);
+		text-shadow: 0 1px 0 var(--edge);
 	}
 	kbd {
 		font-family: inherit;
@@ -220,7 +242,7 @@
 		justify-content: center;
 		border-width: 2px;
 		box-shadow:
-			0 2px 0 var(--santa-edge),
+			0 2px 0 var(--edge),
 			0 0 10px rgba(245, 184, 61, 0.7);
 	}
 	.docked .tree {
@@ -272,13 +294,13 @@
 	}
 	/* A phone held sideways (`SHORT_SCREEN`): the card leaves no world in view; the docked one shows. */
 	@media (max-height: 560px) {
-		.xmas:not(.docked) {
+		.festive-button:not(.docked) {
 			display: none;
 		}
 	}
 	/* Less motion: it stands still, unshining, its stars lit. */
 	@media (prefers-reduced-motion: reduce) {
-		.xmas,
+		.festive-button,
 		.sheen,
 		.sparkle {
 			animation: none;

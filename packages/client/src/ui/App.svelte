@@ -31,7 +31,7 @@
 	import SoundChip from './SoundChip.svelte';
 	import SurpriseParty from './SurpriseParty.svelte';
 	import BadgeNote from './BadgeNote.svelte';
-	import ChristmasButton from './ChristmasButton.svelte';
+	import FestiveButton from './FestiveButton.svelte';
 	import TitleScreen from './TitleScreen.svelte';
 	import TouchControls from './TouchControls.svelte';
 	import Travel from './Travel.svelte';
@@ -53,8 +53,8 @@
 {:else if doctor.active}
 	<DoctorCard />
 	<QuestBanner where="druid" />
-	<!-- 1 to 27 December: the Christmas calendar's button, in the middle of the world over the card. -->
-	{#if calendarButton(doctor)}<ChristmasButton />{/if}
+	<!-- While a festival is up (Christmas, a holiday): its button, in the middle of the world over the card. -->
+	{#if calendarButton(doctor)}<FestiveButton />{/if}
 {:else if pause.open && pause.screen === 'idea'}
 	<!-- The explore HUD's light bulb: the idea card, in the menu's place. -->
 	<IdeaCard />
