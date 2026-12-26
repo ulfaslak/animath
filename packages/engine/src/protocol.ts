@@ -12,6 +12,8 @@ import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
 import type { Outfit, SkinSource } from './skins/catalog.js';
 import type { ChunkRef } from './world/edits.js';
+import type { ChestRef } from './chests/marks.js';
+import type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
 import type { ChunkArea } from './world/shared.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
@@ -194,6 +196,30 @@ export type Intent =
 			area?: ChunkArea;
 			cleared: readonly string[];
 	  }
+	/** At a treasure chest: an answer to its puzzle, or `leave`. Answered with `chest-visit-updated` or `chest-visit-ended`. */
+	| { type: 'chest'; intent: ChestIntent }
+	/**
+	 * The host's word on a `chest-claim`, or on a chest opened offline
+	 * (`chestsOwed`): `yours`, this kid was first; `taken`, somebody else was
+	 * (`by`, their name when it is known); `none`, there was nobody to ask, so
+	 * the chest opens and the server is told later. In any mode.
+	 */
+	| { type: 'chest-word'; chest: ChestRef; word: 'yours' | 'taken' | 'none'; by?: string }
+	/**
+	 * The treasure chests opened in this land and world, as the server says, in
+	 * `WorldEdits`' text form: with `area`, all of them in those chunks;
+	 * without, ones somebody opened just now (`by`, their name when known). A
+	 * kid at one of these has lost it. In any mode. For another land or world it
+	 * is nothing. Answered with `chests-changed` when any went or came back.
+	 */
+	| {
+			type: 'share-chests';
+			land: LandId;
+			world: number;
+			area?: ChunkArea;
+			opened: readonly string[];
+			by?: string;
+	  }
 	/**
 	 * The day it is on the kid's own calendar, `YYYY-MM-DD`: the host tells
 	 * it before the game starts and again whenever the date turns, so the
@@ -251,6 +277,7 @@ export type GameEvent =
 			told: string[];
 			newGame: boolean;
 			edits: string[];
+			chestsGone: string[];
 			badges: string[];
 			counts: BadgeCounts;
 			found: number;
@@ -258,6 +285,27 @@ export type GameEvent =
 			outfit: Outfit;
 			chart: string[];
 	  }
+	/**
+	 * The kid turned to a treasure chest (`interact`): its puzzle, and the
+	 * chances left. `visit` numbers it; the events after it carry the same.
+	 */
+	| { type: 'chest-visit-started'; visit: number; state: ChestState }
+	/** An answer was judged at the chest: `events`, and the state after them. */
+	| { type: 'chest-visit-updated'; visit: number; events: ChestEvent[]; state: ChestState }
+	/**
+	 * The visit is over. `left`: put away, the chest and the chances still
+	 * there. `gone`: three wrong answers, and it is gone for this kid. `opened`:
+	 * it is theirs; a `skin-won` came just before, or, for a kid who owns every
+	 * skin, `tokens` (with a `belongings-changed`). `taken`: somebody else was
+	 * first (`by`, their name when it is known).
+	 */
+	| { type: 'chest-visit-ended'; visit: number; how: 'left' | 'gone' }
+	| { type: 'chest-visit-ended'; visit: number; how: 'opened'; tokens?: number }
+	| { type: 'chest-visit-ended'; visit: number; how: 'taken'; by?: string }
+	/** The kid solved `chest`: the host asks the server who was first, and answers with `chest-word`. */
+	| { type: 'chest-claim'; chest: ChestRef }
+	/** The chests no longer standing in this world for this kid, all of them, as `"x,y"` (`WorldEdits.withChests`). */
+	| { type: 'chests-changed'; playerId: string; gone: string[] }
 	/** `new-game` was refused, and nothing started: why, as a code. */
 	| { type: 'new-game-refused'; reason: NewGameRejection }
 	/** The player has a name now (`choose-name`): the name as `checkName` keeps it. */
@@ -287,6 +335,7 @@ export type GameEvent =
 			pos: GridPos;
 			facing: Direction;
 			edits: string[];
+			chestsGone: string[];
 			firstVisit: boolean;
 			chart: string[];
 	  }

@@ -96,8 +96,10 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * Version 19: a shared landscape (`look`, `clear`, `marks`, `marked`, `kept`),
  * which a version 18 server counts as junk, and a version 18 page neither
  * asks for nor tells about: it reloads into this build.
+ * Version 20: treasure chests (`open`, `chest`, the mark `opened`): a version
+ * 19 page would leave a chest standing that somebody opened.
  */
-export const PROTOCOL_VERSION = 19;
+export const PROTOCOL_VERSION = 20;
 
 /**
  * The most a message may take on the wire, in bytes (the server closes a
@@ -382,7 +384,21 @@ export interface ClearMessage {
 	fresh?: true;
 }
 
+/**
+ * "This page's kid solved the chest at (x, y)": whose is it? In any land and
+ * world, since one opened offline is told later. Answered with `chest` for
+ * the same spot. One at a time, as `look`.
+ */
+export interface OpenMessage {
+	t: 'open';
+	world: number;
+	land: LandId;
+	x: number;
+	y: number;
+}
+
 export type ClientMessage =
+	| OpenMessage
 	| LookMessage
 	| ClearMessage
 	| HelloMessage
@@ -685,7 +701,26 @@ export interface KeptMessage {
 	wait?: number;
 }
 
+/**
+ * A treasure chest and whose it is. To the page that asked (`open`): `yours`,
+ * its kid was first (or asks again about their own); `taken`, somebody was
+ * before them (`name`, when the server knows it); `wait`, ask again in that
+ * many ms. To everyone else in that land of that world: `taken`, just now,
+ * by `name`.
+ */
+export interface ChestMessage {
+	t: 'chest';
+	world: number;
+	land: LandId;
+	x: number;
+	y: number;
+	word: 'yours' | 'taken' | 'wait';
+	name?: string;
+	wait?: number;
+}
+
 export type ServerMessage =
+	| ChestMessage
 	| MarksMessage
 	| MarkedMessage
 	| KeptMessage
@@ -951,6 +986,15 @@ function readCells(value: unknown, max: number): string[] | null {
 	return tiles <= max ? [...value] : null;
 }
 
+/** Where a chest is, on the wire: a land, a world and a tile. */
+function readChestSpot(o: Record<string, unknown>): Omit<OpenMessage, 't'> | null {
+	const { land, world, x, y } = o;
+	if (!isWireWorld(world) || !isLandId(land)) return null;
+	if (!isWhole(x, -MAX_WIRE_COORD, MAX_WIRE_COORD)) return null;
+	if (!isWhole(y, -MAX_WIRE_COORD, MAX_WIRE_COORD)) return null;
+	return { land, world, x: x + 0, y: y + 0 };
+}
+
 /** Marks by kind. A kind this build does not know (a newer server's) is left out. */
 function readMarks(value: unknown): Marks | null {
 	if (!isRecord(value)) return null;
@@ -974,6 +1018,10 @@ const CLIENT_PARSERS: { [K in ClientMessage['t']]: Parser<Extract<ClientMessage,
 		return spot && isWireWorld(o.world) && isLandId(o.land)
 			? { t: 'where', world: o.world, land: o.land, ...spot }
 			: null;
+	},
+	open: (o) => {
+		const spot = readChestSpot(o);
+		return spot && { t: 'open', ...spot };
 	},
 	look: (o) => {
 		const area = readArea(o.area);
@@ -1273,6 +1321,20 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 					...(beat === undefined ? {} : { beat })
 				}
 			: null;
+	},
+	chest: (o) => {
+		const spot = readChestSpot(o);
+		const { word, name, wait } = o;
+		if (!spot || (word !== 'yours' && word !== 'taken' && word !== 'wait')) return null;
+		if (name !== undefined && !isWireName(name)) return null;
+		if (word === 'wait' ? !isWhole(wait, 0, 2 ** 31) : wait !== undefined) return null;
+		return {
+			t: 'chest',
+			...spot,
+			word,
+			...(typeof name === 'string' ? { name } : {}),
+			...(word === 'wait' ? { wait: wait as number } : {})
+		};
 	},
 	marks: (o) => {
 		const area = readArea(o.area);

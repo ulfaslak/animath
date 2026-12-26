@@ -52,18 +52,15 @@ const DIRECTIONS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 type Search = Generator<undefined, GridPos | null, undefined>;
 const STRETCH = 100;
 
-/** Cells looked at lately, by world, and searches begun. A cache, not state: a cell's chest is always the same. */
+/**
+ * Cells looked at lately and searches begun, in any world (a server is asked
+ * about many at once). A cache, not state: a cell's chest is always the same.
+ */
 const CELLS_KEPT = 4096;
-let cellsSeed: number | null = null;
+const SEARCHES_KEPT = 256;
 const cells = new Map<string, GridPos | null>();
 const searches = new Map<string, Search>();
-
-function enter(seed: number): void {
-	if (cellsSeed === seed) return;
-	cells.clear();
-	searches.clear();
-	cellsSeed = seed;
-}
+const keyOf = (seed: number, i: number, j: number): string => `${seed}:${i},${j}`;
 
 function learn(key: string, chest: GridPos | null): void {
 	if (cells.size >= CELLS_KEPT) cells.clear();
@@ -73,8 +70,7 @@ function learn(key: string, chest: GridPos | null): void {
 
 /** The chest of cell `(i, j)` of the world of `seed`, or null when it holds none. */
 export function chestInCell(seed: number, i: number, j: number): GridPos | null {
-	enter(seed);
-	const key = `${i},${j}`;
+	const key = keyOf(seed, i, j);
 	const known = cells.get(key);
 	if (known !== undefined) return known;
 	const search = searches.get(key) ?? findChest(seed, i, j);
@@ -90,14 +86,16 @@ export function chestInCell(seed: number, i: number, j: number): GridPos | null 
  * cell the box touches is known, and `chestsInBox` only looks them up.
  */
 export function seekChests(seed: number, box: TileBox, stretches: number): boolean {
-	enter(seed);
 	let left = stretches;
 	for (const [i, j] of cellsOf(seed, box)) {
-		const key = `${i},${j}`;
+		const key = keyOf(seed, i, j);
 		while (cells.get(key) === undefined) {
 			if (left-- <= 0) return false;
 			let search = searches.get(key);
-			if (!search) searches.set(key, (search = findChest(seed, i, j)));
+			if (!search) {
+				if (searches.size >= SEARCHES_KEPT) searches.clear();
+				searches.set(key, (search = findChest(seed, i, j)));
+			}
 			const next = search.next();
 			if (next.done) learn(key, next.value);
 		}
@@ -144,10 +142,9 @@ export function chestsInBox(seed: number, box: TileBox): GridPos[] {
  * wait for a search: the rest join as they are found.
  */
 export function knownChestsInBox(seed: number, box: TileBox): GridPos[] {
-	enter(seed);
 	const out: GridPos[] = [];
 	for (const [i, j] of cellsOf(seed, box)) {
-		const c = cells.get(`${i},${j}`);
+		const c = cells.get(keyOf(seed, i, j));
 		if (c && c.x >= box.x0 && c.x <= box.x1 && c.y >= box.y0 && c.y <= box.y1) {
 			out.push({ x: c.x, y: c.y });
 		}

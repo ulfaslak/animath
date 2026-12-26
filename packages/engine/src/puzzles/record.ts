@@ -1,4 +1,5 @@
 import type { BattleEvent } from '../battle/types.js';
+import type { ChestEvent } from '../chests/visit.js';
 import type { DoctorEvent } from '../doctor/types.js';
 import type { MatchEvent, MatchSide } from '../match/types.js';
 import { puzzleFace, type PuzzleFace } from './face.js';
@@ -140,11 +141,14 @@ interface Judged {
 
 /** Where the events were judged: a wild battle's go into `recent` too; a match's are only `side`'s. */
 export type Judging =
-	{ where: 'battle' } | { where: 'doctor' } | { where: 'match'; side: MatchSide };
+	| { where: 'battle' }
+	| { where: 'doctor' }
+	| { where: 'chest' }
+	| { where: 'match'; side: MatchSide };
 
 /**
  * `record` after `events`, the events of one step of a wild battle, a
- * doctor visit or a friendly match (`where`): every answer they judged,
+ * doctor visit, a visit to a chest or a friendly match (`where`): every answer they judged,
  * right or wrong, under its topic, and by its kind and difficulty too when
  * the event says ones a puzzle can have (a token sum, and a match's server
  * from before them, say none), in a match only `side`'s, the kid's own; a
@@ -152,7 +156,7 @@ export type Judging =
  */
 export function recordAnswers(
 	record: PuzzleRecord,
-	events: readonly (BattleEvent | DoctorEvent | MatchEvent)[],
+	events: readonly (BattleEvent | DoctorEvent | ChestEvent | MatchEvent)[],
 	judging: Judging
 ): PuzzleRecord {
 	let out = record;

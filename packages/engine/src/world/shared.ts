@@ -13,10 +13,12 @@ import { CHUNK_SIZE, type GridPos } from './types.js';
  *
  * Each change is a **mark**: a tile and a kind. A mark holds nothing else,
  * so two pages' marks always join as a union, whoever was first. A new kind
+ * `cleared` is a tree, a rock or an ice block gone; `opened` a treasure chest
+ * somebody opened (`world/chests.ts`). A new kind
  * is a name in `MARK_KINDS`; it travels and is kept as `cleared` is, in
  * `WorldEdits`' text form. Whether a mark may be made is each kind's own rule.
  */
-export const MARK_KINDS = ['cleared'] as const;
+export const MARK_KINDS = ['cleared', 'opened'] as const;
 export type MarkKind = (typeof MARK_KINDS)[number];
 
 /** Marked tiles by kind, each in `WorldEdits`' text form; a kind with none is left out. */

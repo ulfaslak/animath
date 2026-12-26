@@ -1,5 +1,12 @@
 import { createHash } from 'node:crypto';
-import { WorldEdits, type ChunkArea, type LandId, type MarkKind, type Marks } from '@mathgame/engine';
+import {
+	WorldEdits,
+	type ChunkArea,
+	type GridPos,
+	type LandId,
+	type MarkKind,
+	type Marks
+} from '@mathgame/engine';
 import { pool } from './db/index.js';
 
 /**
@@ -109,4 +116,33 @@ export async function makeChanges(
 		[place.land, place.world, kind, accountId, guest, ...columns(tiles), anew]
 	);
 	return WorldEdits.decode(rows.map(entry));
+}
+
+/**
+ * Who made the mark at `pos`: whether it is `maker`'s own, and otherwise the
+ * maker's name when an account made it (a guest's is not kept).
+ */
+export async function madeBy(
+	place: Place,
+	kind: MarkKind,
+	pos: GridPos,
+	maker: Maker
+): Promise<{ own: boolean; name: string | null }> {
+	const [[cx], [cy], [tile]] = columns(WorldEdits.none.with(pos));
+	const { rows } = await pool.query<{
+		account_id: string | null;
+		guest: string | null;
+		name: string | null;
+	}>(
+		`select c.account_id, c.guest, u.name from world_changes c
+		   left join users u on u.id = c.account_id
+		  where c.land = $1 and c.world = $2 and c.kind = $3
+		    and c.cx = $4 and c.cy = $5 and c.tile = $6`,
+		[place.land, place.world, kind, cx, cy, tile]
+	);
+	const row = rows[0];
+	if (!row) return { own: false, name: null };
+	const { accountId, guest } = makerColumns(maker);
+	const own = accountId !== null ? row.account_id === accountId : row.guest === guest;
+	return { own, name: own ? null : row.name };
 }

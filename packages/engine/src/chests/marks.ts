@@ -149,12 +149,15 @@ export function chestsSpent(entries: readonly string[], land: LandId, world: num
 	return out;
 }
 
-/** The chests opened that the server is still to hear of, oldest first. */
-export function chestsOwed(entries: readonly string[]): ChestRef[] {
-	const out: ChestRef[] = [];
-	for (const entry of entries) {
-		const mark = readChestMark(entry);
-		if (mark?.fate.state === 'owed') out.push(mark.ref);
-	}
-	return out;
+/** The chests of `entries` in `state`, oldest first. */
+function chestsIn(entries: readonly string[], state: ChestFate['state']): ChestRef[] {
+	const marks = entries.map(readChestMark);
+	return marks.flatMap((mark) => (mark?.fate.state === state ? [mark.ref] : []));
 }
+
+/** The chests opened that the server is still to hear of, oldest first. */
+export const chestsOwed = (entries: readonly string[]): ChestRef[] => chestsIn(entries, 'owed');
+
+/** The chests solved, with no word yet on who was first, oldest first. */
+export const chestsAwaiting = (entries: readonly string[]): ChestRef[] =>
+	chestsIn(entries, 'solved');

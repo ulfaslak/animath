@@ -18,6 +18,7 @@ import {
 } from '@mathgame/engine';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { clientAddress, rateKey } from '../request.js';
+import { Chests, type ChestOptions } from './chests.js';
 import { PresenceHub, type Peer } from './hub.js';
 import { Matches, type MatchOptions } from './matches.js';
 import { Terrain, type TerrainOptions } from './terrain.js';
@@ -71,7 +72,8 @@ import { Terrain, type TerrainOptions } from './terrain.js';
  *   a second (a kid plays a step every second or two), so what one page can
  *   make the server send each player near it stays small.
  * - **The landscape.** What the players change in a world goes over it too
- *   (`look`, `clear`): `terrain.ts`, with limits of its own on how much.
+ *   (`look`, `clear`): `terrain.ts`, with limits of its own on how much; and
+ *   who opened a treasure chest (`open`): `chests.ts`.
  */
 export const PRESENCE_PATH = '/api/ws';
 
@@ -129,6 +131,8 @@ export interface PresenceOptions {
 	matches?: MatchOptions;
 	/** How much of the landscape a player may change (`terrain.ts`). */
 	terrain?: TerrainOptions;
+	/** How many treasure chests a player may open (`chests.ts`). */
+	chests?: ChestOptions;
 }
 
 export interface Presence {
@@ -192,6 +196,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 	});
 	const matches = new Matches(hub, { log, ...options.matches });
 	const terrain = new Terrain(hub, { log, ...options.terrain });
+	const chests = new Chests(hub, terrain, { log, ...options.chests });
 	const wss = new WebSocketServer({
 		noServer: true,
 		maxPayload: MAX_MESSAGE_BYTES,
@@ -370,6 +375,9 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 					return;
 				case 'find':
 					hub.find(peer, message.pid);
+					return;
+				case 'open':
+					void chests.open(peer, address, message);
 					return;
 				case 'look':
 					void terrain.look(peer, message);
