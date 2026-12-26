@@ -19,8 +19,8 @@ import { groundTop } from './tiles';
 
 /**
  * The world a trainer walks in: a seed (the world as it was made, for another
- * player, whose cleared tiles are their own), or the world as the player left
- * it (`worldOf(seed, edits)`), where a broken ice block afloat is water.
+ * player, who may stand where this page has not heard of the clearing yet), or
+ * the world as the player sees it (`worldOf(seed, edits)`), where a broken ice block afloat is water.
  */
 export type WorldAt = number | { readonly seed: number; readonly edits: WorldEdits };
 

@@ -197,6 +197,21 @@ describe('counting for a quest', () => {
 		expect(s.of('doctor-visit-updated').at(-1)!.state.offer).not.toBeNull();
 	});
 
+	it('puts the whole set on when its skin is a set’s last piece', () => {
+		const s = session({
+			quest: quest({ need: 1 }),
+			skins: ['golden-armour', 'royal-cape', 'top-hat', 'tuxedo'],
+			outfit: { hat: 'top-hat', shirt: 'tuxedo' },
+			today: '2026-03-02'
+		});
+		s.talk();
+		heal(s, true, () => s.of('skin-won').length > 0);
+		const royal = { hat: 'crown', shirt: 'golden-armour', back: 'royal-cape' };
+		expect(s.of('skin-won')).toHaveLength(1);
+		expect(s.of('skin-won')[0]).toMatchObject({ skin: 'crown', from: 'quest', outfit: royal });
+		expect(s.saved().outfit).toEqual(royal);
+	});
+
 	it('gives one quest a day in a visit left open past midnight', () => {
 		const s = session({ quest: quest({ need: 1 }), today: '2026-03-02' });
 		s.talk();

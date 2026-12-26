@@ -15,6 +15,13 @@ import {
 	applyBattleIntent,
 	applyDoctorIntent,
 	fitCharts,
+	chunkOf,
+	fitShared,
+	isEditsText,
+	sharedAt,
+	type ChunkRef,
+	type PlaceEdits,
+	type Stand,
 	isChartText,
 	swapCharts,
 	applyPartyIntent,
@@ -78,6 +85,11 @@ import {
 	recordObserved,
 	isDoorDate,
 	getSkin,
+	getSkinSet,
+	ownsSet,
+	putOnSet,
+	takeOffSet,
+	wornSet,
 	giveSkin,
 	isSkinSlot,
 	recordTold,
@@ -323,10 +335,19 @@ export class LocalAuthority implements Authority {
 	 */
 	private book: AnimalBook = EMPTY_BOOK;
 	/**
-	 * The tiles the player has cleared with a tool in this world: the world is
-	 * the seed's, as they left it (`editedTileAt`). Saved with the game.
+	 * The tiles cleared in this world, by the player (`mine`) and by the others
+	 * (`shared`): the world is the seed's, as they all left it
+	 * (`editedTileAt`). Every rule reads this one; `joinEdits` keeps it.
 	 */
 	private edits = WorldEdits.none;
+	/** What the player cleared with a tool in this world. Saved with the game. */
+	private mine = WorldEdits.none;
+	/** What others cleared here, as the server said (`share-clearings`), without the player's own. */
+	private shared = WorldEdits.none;
+	/** What others cleared in the worlds left lately (`fitShared`). Saved with the game. */
+	private sharedElsewhere: readonly PlaceEdits[] = [];
+	/** `savedShared`'s last answer, and what it was made from. */
+	private fittedShared: { from: readonly unknown[]; places: PlaceEdits[] } | null = null;
 	/**
 	 * The worlds the player has been to and left, the one left most recently
 	 * first: where they stood and what they cleared in each (`travel`). Saved
@@ -479,7 +500,10 @@ export class LocalAuthority implements Authority {
 		// met: whatever the game handed in says (a `restoreGame`'s says so already).
 		this.book = recordParty(bookOf(game.seen, game.caught, game.freed, game.told), this.party);
 		if (game.battle) this.book = recordBattle(this.book, game.battle);
-		this.edits = WorldEdits.decode(game.edits);
+		this.mine = WorldEdits.decode(game.edits);
+		this.shared = sharedAt(game.shared, game.land, game.world).minus(this.mine);
+		this.sharedElsewhere = game.shared;
+		this.joinEdits();
 		this.worlds = game.worlds.map(copyStay);
 		const charted = game.charts.find((c) => c.land === game.land && c.world === game.world);
 		this.chart = charted ? Chart.decode(charted.cells) : Chart.none;
@@ -587,7 +611,9 @@ export class LocalAuthority implements Authority {
 		const battle = this.battle ? this.battle.state : air;
 		const party = battle ? battle.party : this.party;
 		const book = air ? recordBattle(this.book, air) : this.book;
-		const edits = landing?.cleared ? landing.edits : this.edits;
+		const edits = landing?.cleared
+			? this.mine.with(landing.cleared.pos).trimmedAround(landing.pos).edits
+			: this.mine;
 		const fitted = landing?.cleared
 			? this.fitted(edits)
 			: { worlds: this.worlds, lands: this.lands };
@@ -621,7 +647,8 @@ export class LocalAuthority implements Authority {
 			outfit: { ...this.outfit },
 			quest: this.quest,
 			// Coming down from a flight, the map has charted round the landing tile too.
-			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart)
+			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart),
+			shared: this.savedShared(landing?.pos ?? this.pos)
 		};
 	}
 
@@ -814,6 +841,11 @@ export class LocalAuthority implements Authority {
 			this.wear(intent.slot, intent.skin);
 			return;
 		}
+		if (intent.type === 'wear-set') {
+			// In any mode, as `wear`.
+			this.wearSet(intent.set, intent.on);
+			return;
+		}
 		if (intent.type === 'match-answers') {
 			// In any mode: a right answer in a match is the kid's to keep, whatever else is up.
 			this.countMatch(intent);
@@ -822,6 +854,11 @@ export class LocalAuthority implements Authority {
 		if (intent.type === 'met-player') {
 			// In any mode: whoever the kid met, they met.
 			this.moments.push('firsts.social-animal');
+			return;
+		}
+		if (intent.type === 'share-clearings') {
+			// In any mode: the world goes on round whatever the kid is doing.
+			this.shareClearings(intent);
 			return;
 		}
 		if (this.battle) {
@@ -1118,11 +1155,16 @@ export class LocalAuthority implements Authority {
 				world: this.world,
 				pos: this.pos,
 				facing: this.facing,
-				edits: this.edits,
+				edits: this.mine,
 				worlds: this.worlds
 			},
 			to,
-			{ home: this.home, items: this.items, land: this.land }
+			{
+				home: this.home,
+				items: this.items,
+				land: this.land,
+				shared: sharedAt(this.sharedElsewhere, this.land, Number(to))
+			}
 		);
 		if (!trip.ok) {
 			this.emit({ type: 'travel-refused', reason: trip.reason });
@@ -1131,14 +1173,14 @@ export class LocalAuthority implements Authority {
 		const here = trip.whereabouts;
 		const moment = tripMoment(this.world, here.world, this.home);
 		if (moment) this.moments.push(moment);
-		const left = { land: this.land, world: this.world };
+		const left = { land: this.land, world: this.world, pos: this.pos };
 		this.world = here.world;
 		this.seed = landSeed(this.land, here.world);
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { x: here.pos.x, y: here.pos.y };
 		this.facing = here.facing;
-		this.edits = here.edits;
 		this.worlds = here.worlds.map(copyStay);
+		this.swapEdits(left, here.edits);
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
@@ -1233,10 +1275,7 @@ export class LocalAuthority implements Authority {
 		this.pos = { ...landing.pos };
 		this.facing = flight.dir;
 		const cleared = landing.cleared;
-		if (cleared) {
-			this.edits = landing.edits;
-			this.fitAround(this.edits);
-		}
+		const regrown = cleared ? this.clearOwn(cleared.pos) : [];
 		// Noticed on the way down to the landing tile (a `land` sent early carries the flight on).
 		if (bird && noticed) this.follows(bird, noticed.pos, noticed.flown);
 		this.chaser = null;
@@ -1249,7 +1288,7 @@ export class LocalAuthority implements Authority {
 		});
 		this.chartAlong([this.pos]);
 		if (cleared) {
-			const { pos, was, tool, regrown } = cleared;
+			const { pos, was, tool } = cleared;
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
 		}
 		if (bird) this.beginBattle(bird, 'air');
@@ -1437,10 +1476,8 @@ export class LocalAuthority implements Authority {
 		const player = { pos: this.pos, facing: this.facing, items: this.items };
 		const result = clearTile(this.seed, this.edits, player, step(this.pos, this.facing));
 		if (result.ok) {
-			this.edits = result.edits;
-			// Every world's cleared tiles share one budget: this world's come first.
-			this.fitAround(this.edits);
-			const { pos, was, tool, regrown } = result.cleared;
+			const { pos, was, tool } = result.cleared;
+			const regrown = this.clearOwn(pos);
 			this.tally = addToTally(this.tally, 'cleared');
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
 		} else if (result.reason === 'needs-tool' && result.kind && result.tool) {
@@ -1449,6 +1486,101 @@ export class LocalAuthority implements Authority {
 		} else {
 			this.emit({ type: 'nothing-to-interact', playerId: this.playerId });
 		}
+	}
+
+	/**
+	 * The player cleared `pos`: one more of their own tiles, which share one
+	 * budget over every world, this one's first. Answers the chunks that grew
+	 * back for it. What others cleared in those goes too, so the page and the
+	 * authority hold the same world; the server says it again on the way there.
+	 */
+	private clearOwn(pos: GridPos): ChunkRef[] {
+		const { edits, regrown } = this.mine.with(pos).trimmedAround(this.pos);
+		this.mine = edits;
+		this.shared = this.shared.minus(edits).without(regrown);
+		this.joinEdits();
+		this.fitAround(this.mine);
+		return regrown;
+	}
+
+	private joinEdits(): void {
+		this.edits = this.mine.union(this.shared);
+	}
+
+	/** Where the player stood in every world they left. */
+	private stands(): Stand[] {
+		const of = (land: LandId, worlds: readonly WorldStay[]) =>
+			worlds.map((w) => ({ land, world: w.world, pos: w.pos }));
+		return [...of(this.land, this.worlds), ...this.lands.flatMap((l) => of(l.land, l.worlds))];
+	}
+
+	/**
+	 * What others cleared, as a save holds it with the player at `near`. Every
+	 * step saves, and in a busy world cutting the copy to its budget takes many
+	 * milliseconds, so it is done again only when something it reads changed.
+	 */
+	private savedShared(near: GridPos): PlaceEdits[] {
+		const { cx, cy } = chunkOf(near);
+		const from = [this.shared, this.sharedElsewhere, this.worlds, this.lands, cx, cy];
+		if (!this.fittedShared || from.some((v, i) => v !== this.fittedShared!.from[i])) {
+			const here = { land: this.land, world: this.world, edits: this.shared, near };
+			this.fittedShared = { from, places: fitShared(here, this.sharedElsewhere, this.stands()) };
+		}
+		return this.fittedShared.places.map((p) => ({ ...p, edits: [...p.edits] }));
+	}
+
+	/** From the world `left` to the one the player is in now, where they cleared `mine` themselves. */
+	private swapEdits(left: { land: LandId; world: number; pos: GridPos }, mine: WorldEdits): void {
+		// Read before the copies are cut to their budget, as `travel` read it to stand them there.
+		const there = sharedAt(this.sharedElsewhere, this.land, this.world);
+		this.sharedElsewhere = fitShared(
+			{ ...left, edits: this.shared, near: left.pos },
+			this.sharedElsewhere,
+			this.stands()
+		);
+		this.mine = mine;
+		this.shared = there.minus(mine);
+		this.joinEdits();
+	}
+
+	/**
+	 * `share-clearings`: what others cleared here, as the server says, joined
+	 * with what was known. It only opens the way, so it can come at any moment:
+	 * nobody stands on a tree, and a glide's reach stays a place to land.
+	 */
+	private shareClearings(told: Intent & { type: 'share-clearings' }): void {
+		if (told.land !== this.land || told.world !== this.world) return;
+		if (!isEditsText(told.cleared)) return;
+		const before = this.edits;
+		this.shared = this.shared.union(WorldEdits.decode(told.cleared)).minus(this.mine);
+		this.joinEdits();
+		const seen = new Map(
+			[...before.chunkRefs(), ...this.edits.chunkRefs()].map((c) => [`${c.cx},${c.cy}`, c])
+		);
+		const chunks = [...seen.values()].filter((c) => !before.sameChunk(this.edits, c.cx, c.cy));
+		if (chunks.length === 0) return;
+		const changed = new Set(chunks.map((c) => `${c.cx},${c.cy}`));
+		this.emit({
+			type: 'others-cleared',
+			playerId: this.playerId,
+			chunks,
+			cleared: [...this.edits.filter((cx, cy) => changed.has(`${cx},${cy}`)).encode()],
+			live: told.live
+		});
+	}
+
+	/**
+	 * Everything the player cleared themselves, in every world of every land:
+	 * what the page tells the server, which shares it (`presence/terrain.ts`).
+	 */
+	get ownClearings(): PlaceEdits[] {
+		const stays = (land: LandId, worlds: readonly WorldStay[]) =>
+			worlds.map((w) => ({ land, world: w.world, edits: w.edits }));
+		return [
+			{ land: this.land, world: this.world, edits: this.mine.encode() },
+			...stays(this.land, this.worlds),
+			...this.lands.flatMap((l) => stays(l.land, l.worlds))
+		].filter((place) => place.edits.length > 0);
 	}
 
 	/**
@@ -1549,6 +1681,20 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
+	 * Put every piece of a skin set on at once, or take the whole set off
+	 * (`wear-set`): only a set of this build, all of it owned to put it on,
+	 * all of it worn to take it off. Refused, or already so, it says nothing.
+	 */
+	private wearSet(id: unknown, on: unknown): void {
+		const set = getSkinSet(id);
+		if (!set || typeof on !== 'boolean') return;
+		if ((wornSet(this.outfit) === set) === on) return;
+		if (on && !ownsSet(set, this.skins)) return;
+		this.outfit = on ? putOnSet(this.outfit, set) : takeOffSet(this.outfit, set);
+		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
+	}
+
+	/**
 	 * The kid won skin `skin` from `from`: owned and worn at once (`giveSkin`),
 	 * and told (`skin-won`). One owned already gives nothing and says nothing.
 	 * Every source of skins gives them here.
@@ -1639,7 +1785,7 @@ export class LocalAuthority implements Authority {
 				world: this.world,
 				pos: this.pos,
 				facing: this.facing,
-				edits: this.edits,
+				edits: this.mine,
 				worlds: this.worlds,
 				party: this.party,
 				tokens: this.tokens,
@@ -1652,18 +1798,18 @@ export class LocalAuthority implements Authority {
 		);
 		if (!trip.ok) return;
 		const here = trip.place;
-		const left = { land: this.land, world: this.world };
+		const left = { land: this.land, world: this.world, pos: this.pos };
 		this.land = here.land;
 		this.seed = landSeed(here.land, here.world);
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { ...here.pos };
 		this.facing = here.facing;
-		this.edits = here.edits;
 		this.worlds = here.worlds.map(copyStay);
 		this.party = here.party.map((a) => ({ ...a }));
 		this.tokens = here.tokens;
 		this.items = [...here.items];
 		this.lands = here.lands.map(copyLand);
+		this.swapEdits(left, here.edits);
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',

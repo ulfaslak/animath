@@ -11,8 +11,10 @@ import type { LandId } from './lands/ids.js';
 import type { MatchEvent, MatchSide } from './match/types.js';
 import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
-import type { Outfit, SkinSource } from './skins/catalog.js';
+import type { Outfit } from './skins/catalog.js';
+import type { SkinSource } from './skins/give.js';
 import type { ChunkRef } from './world/edits.js';
+import type { ChunkArea } from './world/shared.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
 import type { TravelRejection } from './world/worlds.js';
@@ -87,6 +89,14 @@ export type Intent =
 	 * refused or when the slot already wears it.
 	 */
 	| { type: 'wear'; slot: string; skin: string | null }
+	/**
+	 * Put every piece of the skin set `set` on at once (`on`), or take the
+	 * whole set off (the wardrobe, [[PRODUCT]] §4 "Skins"). Only a set of this
+	 * build the kid owns every piece of can be put on, and only one worn whole
+	 * taken off. Answered with one `wardrobe-changed`, or with nothing when
+	 * refused or when it is already so.
+	 */
+	| { type: 'wear-set'; set: string; on: boolean }
 	/**
 	 * Go to world `world`, a world number as the player chose it. Only while
 	 * exploring: in a battle, at the doctor or in the air it does nothing. The engine's
@@ -179,6 +189,20 @@ export type Intent =
 	 * Answered with `badges-changed` when it earns the badge, else with nothing.
 	 */
 	| { type: 'met-player' }
+	/**
+	 * What the players cleared in this land and world, as the server says:
+	 * `live`, somebody just now; else at some time before. In any mode, since the world goes on round a battle.
+	 * For another land or world (one just left) it is nothing. It only ever
+	 * clears tiles: none comes back. Answered with `others-cleared` when the world
+	 * changed, else with nothing.
+	 */
+	| {
+			type: 'share-clearings';
+			land: LandId;
+			world: number;
+			cleared: readonly string[];
+			live: boolean;
+	  }
 	/**
 	 * The day it is on the kid's own calendar, `YYYY-MM-DD`: the host tells
 	 * it before the game starts and again whenever the date turns, so the
@@ -366,7 +390,7 @@ export type GameEvent =
 	| { type: 'belongings-changed'; tokens: number; items: string[] }
 	/**
 	 * The kid won skin `skin` (`giveSkin`): theirs for good, and the trainer
-	 * wears it now. `from` says what gave it. `skins` (every skin owned, in the
+	 * wears it now, and with a set's last piece the whole set. `from` says what gave it. `skins` (every skin owned, in the
 	 * order won) and `outfit` (what the trainer wears, by slot) are both whole,
 	 * after it; no `wardrobe-changed` comes beside it. Never sent for a skin
 	 * owned already. A client celebrates it on a card of its own, but for one
@@ -471,6 +495,18 @@ export type GameEvent =
 			was: ClearableKind;
 			tool: ItemId;
 			regrown: ChunkRef[];
+	  }
+	/**
+	 * Others changed the world the player is in: in each of `chunks`, exactly
+	 * the tiles of `cleared` (`WorldEdits`' text form) are cleared now, the
+	 * player's own among them. `live`: somebody did it this moment.
+	 */
+	| {
+			type: 'others-cleared';
+			playerId: string;
+			chunks: ChunkRef[];
+			cleared: string[];
+			live: boolean;
 	  }
 	/**
 	 * `interact` while facing a tree, a rock or an ice block without the tool

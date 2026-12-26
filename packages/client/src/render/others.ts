@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { motion } from '../motion';
 import { animateIdle, animateWalk, buildPlayerMesh, disposeFigure } from './animals';
 import { release } from './merge';
+import { SetAura } from './set-effects';
 import { outfitKey, tagHeight } from './skins';
 import { BOAT_SWING_SECONDS, buildBoatMesh, disposeBoat, poseBoat, standAstern } from './boat';
 import { doubleHop, smoothstep } from './ease';
@@ -146,6 +147,8 @@ interface Other {
 	readonly figure: THREE.Group;
 	/** The skins they wear, as they last said (`look`), by `outfitKey`: what their figure is drawn in. */
 	worn: string;
+	/** The effect of a whole skin set on them (`set-effects.ts`). */
+	readonly aura: SetAura;
 	/** The trainer's own materials (copies of the shared ones), faded together. */
 	materials: THREE.Material[];
 	/** How high over their feet their name sits: over the cap, or over a taller hat (`tagHeight`). */
@@ -462,8 +465,12 @@ export class OtherPlayers {
 				afloat === 1 ? 0 : 1 - sitting
 			);
 			if (rig) poseRider(rig, sitting);
+			const going =
+				other.progress < 1 && (other.from.x !== other.to.x || other.from.y !== other.to.y);
 			const aboard = this.poseTrip(other, y, t, dt, calm);
 			this.fade(other);
+			// After the fade, which sets the shadow of everything on them: an effect casts none.
+			other.aura.update(t + phaseOf(other), dt, going, other.opacity, calm);
 			// Their lead: on land who they say, carrying them with the harness when it can; out on
 			// the water one that swims swims, and one that can't rides in the boat once they have
 			// stepped into it. Nobody follows a friend up into the air.
@@ -670,6 +677,7 @@ export class OtherPlayers {
 			look,
 			figure,
 			worn: outfitKey(peer.look),
+			aura: new SetAura(figure),
 			materials,
 			tagHeight: tagHeight(peer.look),
 			boat: null,
@@ -699,6 +707,7 @@ export class OtherPlayers {
 			trip: null,
 			byPlane: false
 		};
+		other.aura.wear(peer.look, false);
 		if (peer.boat) this.setBoat(other, true);
 		// One who comes into view by plane comes down in it, and gets off once they say so.
 		if (peer.busy === 'plane') this.startTrip(other, at, peer.facing, ARRIVE_LEGS);
@@ -794,6 +803,7 @@ export class OtherPlayers {
 		other.figure.children.unshift(dressed);
 		other.materials = ownMaterials(dressed);
 		other.tagHeight = tagHeight(outfit);
+		other.aura.wear(outfit, true);
 		this.fade(other, true);
 	}
 
@@ -848,6 +858,8 @@ export class OtherPlayers {
 		other.trip?.dispose();
 		other.trip = null;
 		other.figure.removeFromParent();
+		// Its shape and material are every effect's: taken off before the figure is freed.
+		other.aura.dispose();
 		// The skis' boxes and colours are shared by every pair: taken off, never freed.
 		other.skis?.group.removeFromParent();
 		other.sled?.group.removeFromParent();
@@ -869,7 +881,7 @@ export class OtherPlayers {
 
 	/**
 	 * Out on the water, as the one standing there sees it: a tile they could
-	 * only stand on once they cleared it themselves (a broken ice block afloat)
+	 * only stand on once it was cleared (a broken ice block afloat)
 	 * is what clearing leaves, as the friendly-match rule reads it.
 	 */
 	private waterAt(p: GridPos): boolean {

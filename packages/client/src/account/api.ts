@@ -4,7 +4,8 @@ import {
 	nameKey,
 	type NameRejection,
 	type PasswordRefusal,
-	type SaveWrite
+	type SaveWrite,
+	withLeastShared
 } from '@mathgame/engine';
 import {
 	errorOf,
@@ -613,7 +614,7 @@ export function accountSaveServer(session: SessionCheck, base = '/api'): SaveSer
 				method: 'PUT',
 				keepalive,
 				headers: { ...JSON_TYPE, ...naming(session.name) },
-				body: JSON.stringify(doc)
+				body: keepalive ? closingBody(doc) : JSON.stringify(doc)
 			});
 			if (!res) return { kind: 'offline' };
 			const error = errorOf(res.body);
@@ -631,4 +632,18 @@ export function accountSaveServer(session: SessionCheck, base = '/api'): SaveSer
 			return { kind: 'offline' };
 		}
 	};
+}
+
+/** What a browser lets the requests sent as a page closes carry, all together, with some to spare. */
+const CLOSING_BYTES = 63 * 1024;
+
+/**
+ * A save as text for a page that is closing. One too big to go that way goes
+ * with only the tiles the kid stands on of what others cleared
+ * (`withLeastShared`): the rest is a copy of what the server knows.
+ */
+function closingBody(doc: SaveWrite): string {
+	const whole = JSON.stringify(doc);
+	if (new TextEncoder().encode(whole).length <= CLOSING_BYTES) return whole;
+	return JSON.stringify(withLeastShared(doc));
 }

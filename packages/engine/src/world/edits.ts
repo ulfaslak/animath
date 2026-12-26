@@ -3,11 +3,11 @@ import { generateChunk, tileAtWorld } from './generate.js';
 import { CHUNK_SIZE, type Chunk, type ClearableKind, type GridPos, type Tile } from './types.js';
 
 /**
- * World edits: the tiles a player has cleared with a tool, trees chopped
- * down with the axe and rocks broken with the pickaxe ([[PRODUCT]] §4
- * "World"). An overlay on the seeded world, which stays a pure function of
- * its seed: `editedTileAt(seed, edits, x, y)` is the world as this player
- * has left it.
+ * World edits: tiles cleared with a tool, trees chopped down with the axe
+ * and rocks broken with the pickaxe ([[PRODUCT]] §4 "World"), by this player
+ * or by anyone else in the same land of the same world (`world/shared.ts`).
+ * An overlay on the seeded world, which stays a pure function of its seed:
+ * `editedTileAt(seed, edits, x, y)` is the world as the players have left it.
  *
  * An edit only ever turns a tree or a rock into plain ground (`grass`, The
  * Arctic's `snow`), or an ice block into what it stood on (snow, a fishing
@@ -203,6 +203,74 @@ export class WorldEdits {
 			chunks.delete(key);
 		}
 		return size === 0 ? WorldEdits.none : new WorldEdits(chunks, size);
+	}
+
+	/** The overlay with everything `other` cleared too: this one when that adds nothing. */
+	union(other: WorldEdits): WorldEdits {
+		if (other.size === 0 || other === this) return this;
+		if (this.size === 0) return other;
+		return this.merge(other, (mine, theirs) => mine | theirs);
+	}
+
+	/** The overlay without the tiles `other` cleared: this one when they share none. */
+	minus(other: WorldEdits): WorldEdits {
+		if (other.size === 0 || this.size === 0) return this;
+		return this.merge(other, (mine, theirs) => mine & ~theirs);
+	}
+
+	/** Every chunk of `other` worked into this overlay's, word by word; a chunk left empty goes. */
+	private merge(other: WorldEdits, word: (mine: number, theirs: number) => number): WorldEdits {
+		const chunks = new Map(this.chunks);
+		let size = this.size;
+		for (const [key, theirs] of other.chunks) {
+			const old = chunks.get(key);
+			const mask = new Uint32Array(WORDS);
+			for (let i = 0; i < WORDS; i++) mask[i] = word(old?.[i] ?? 0, theirs[i]!);
+			const before = old ? countOf(old) : 0;
+			const after = countOf(mask);
+			if (after === before) continue;
+			size += after - before;
+			if (after === 0) chunks.delete(key);
+			else chunks.set(key, mask);
+		}
+		if (size === this.size) return this;
+		return size === 0 ? WorldEdits.none : new WorldEdits(chunks, size);
+	}
+
+	/** The overlay with exactly the tiles of `text` cleared in `chunks`, whatever was before (`others-cleared`). */
+	replaced(chunks: readonly ChunkRef[], text: readonly string[]): WorldEdits {
+		return this.without(chunks).union(WorldEdits.decode(text));
+	}
+
+	/** The part of the overlay in the chunks `keep` says yes to. */
+	filter(keep: (cx: number, cy: number) => boolean): WorldEdits {
+		return this.without(this.chunkRefs().filter((c) => !keep(c.cx, c.cy)));
+	}
+
+	/** The chunks with anything cleared in them. */
+	chunkRefs(): ChunkRef[] {
+		return [...this.chunks.keys()].map((key) => {
+			const [cx, cy] = key.split(',').map(Number) as [number, number];
+			return { cx, cy };
+		});
+	}
+
+	/** Every cleared tile, chunk by chunk. */
+	tiles(): GridPos[] {
+		return this.chunkRefs().flatMap(({ cx, cy }) =>
+			this.inChunk(cx, cy).map((i) => ({
+				x: cx * CHUNK_SIZE + (i % CHUNK_SIZE),
+				y: cy * CHUNK_SIZE + Math.floor(i / CHUNK_SIZE)
+			}))
+		);
+	}
+
+	/** Whether chunk (cx, cy) has the same tiles cleared here as in `other`. */
+	sameChunk(other: WorldEdits, cx: number, cy: number): boolean {
+		const a = this.chunks.get(keyOf(cx, cy));
+		const b = other.chunks.get(keyOf(cx, cy));
+		if (!a || !b) return a === b;
+		return a.every((word, i) => word === b[i]);
 	}
 
 	/**

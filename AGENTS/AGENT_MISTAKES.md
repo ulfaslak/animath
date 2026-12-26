@@ -616,6 +616,17 @@ To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology, or under P
 
 To become `[learned]`: a line under Phase 2's "Regardless of what the change is" that when two times of one event come from two systems (a commit's time and GitHub's, the Mac's clock and the database's), the comparison is made on one source or by order, never across both; and in [[DEVELOPMENT]] § Checks and tests, that root scripts (`scripts/*.mts`) are not type-checked by `pnpm check`, with the command that checks one without emitting.
 
+### 2026-12-26 — skin sets with an effect (feat/skin-sets) — a command's target printed and not read, and a flourish played where nobody could see it `[not codified]`
+
+- **A database swap that failed silently, and its printed result not read** (self-testing). The worktree's `.env` URL was to be turned into the agent's own database by a `sed` whose pattern did not match on macOS; the unchanged URL was printed by the same command line that then ran `pnpm db:migrate` and started an API, on the human's `mathgame`. A pending migration of main's was applied there (one empty table, nothing lost). The same run pointed the players' script at a port a sibling had taken. Fixed: the URL written out in full, and the server's own `DATABASE_URL` checked before anything is pointed at it.
+- **A flourish started while something covered the world** (self-testing). A set's opening burst began as the set went on, which happens in the menu, at the druid's or under the prize card: it was over before the kid saw the world. Fixed: it waits until the world is uncovered (`SetAura`); `skins.test.ts` pins it.
+- **A flag set for a whole figure, set back by the part it does not suit one step too early** (cold review). An effect turned its shadow off each frame, then the friend's fade, later in the same frame, turned on the shadow of everything on them: one frame with a shadow, and a shader compiled for it. Fixed: the effect is updated after the fade; `others.test.ts` pins it.
+- **A sibling's gate not copied whole** (cold review). The burst waited for the menu and the cards, not for the account card, which the prize card's gate, three lines above, named. Fixed: `covered` names it too.
+- **Checks on the whole client left until the pull request** (CI). A badge's text at 12 and 15 px, under the 16 px floor, and a colour variable nobody defines: `text-size.test.ts` and `css-vars.test.ts` said so at once, but only the tests of the files changed had been run, on a machine too busy for them all. Fixed: 16 px, a plain colour.
+- **A test that asserted inside its sweep** (self-testing): half a million `expect` calls, past the time limit on a busy machine. Fixed: the sweep keeps the extremes and asserts once a set.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sentence: `pnpm db:migrate` from a linked worktree refuses the database `mathgame` unless told otherwise.
+
 ### 2026-12-26 — the holidays at the druid's (feat/holidays) — a cleanup command that hit the whole machine, a default two branches spelled differently, and a row one name too long `[not codified]`
 
 - **A cleanup that matched everyone.** `pkill -f "vitest run" -u 501 -f "feat-holidays.*vitest"`, meant for one test run, took `-u`, `501` and `-f` as patterns too, because macOS stops reading `pkill`'s options at the first pattern. It sent SIGTERM to every process of the user with one of them in its command line: Chrome's helpers, two system agents, and very likely other agents' commands. Seen from its "Operation not permitted" lines, and confirmed in the system log. Told to everyone at once. [[ENVIRONMENT_NOTES]] already warned that a kill by name reaches siblings, and was not read again before cleaning up; it now names the macOS trap too, and says to stop a process by its pid or its port.
@@ -644,3 +655,14 @@ To become `[learned]`: in Phase 2's "A new screen state", beside the grep for ga
 - **Prose that said more than the code** (cold review). "The same quest waits all day" was true of its skin and not of its kind.
 
 To become `[learned]`: a line under Phase 2's "Prose is a claim" that a rule about a day, a count or a turn names the one place its value is read from; and in [[DEVELOPMENT]] § Testing ideology, that a test never picks its cases with the function it tests.
+
+### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — a list copied for every row, and state read back after it was cut `[not codified]`
+
+The first two found by the cold review, the third by a second one, the last by CI; the author's own tests and an hour of play with real pages had passed.
+
+- **A list copied once per row**, on the server's one thread: 1 s for 6,000 rows. The tests had a few hundred rows. Fixed: added to in place, with a test over a full area.
+- **Read after trimming.** A trip chose the kid's spot with the full copy of what others cleared, then cut the copy to its budget, then read the ground from what was left: the kid stood in a tree. Fixed: read once, before the cut.
+- **A copy cut without asking who stands on it** (second cold review). The copy of a world the kid had left was dropped from a full save, so the spot they stood on read as a tree and they came back at the spawn. The test for the finding above went there and straight back, the one way it could not happen. Fixed: no cut takes the tile underfoot.
+- **A test that lists every field, found by CI**: a new save field broke `starters.test.ts`, which the author had not run. Fixed: the field is in the list.
+
+To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a list the server builds is tested at the most its bounds allow.
