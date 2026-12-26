@@ -261,7 +261,7 @@ export class ExploreController {
 			case 'skin-won':
 			case 'wardrobe-changed':
 				// A skin won, or put on or taken off in the wardrobe.
-				this.renderer.setOutfit(event.outfit);
+				this.renderer.setOutfit(event.outfit, true);
 				break;
 			case 'belongings-changed':
 				// Bought at the doctor: it grows onto the trainer's back.

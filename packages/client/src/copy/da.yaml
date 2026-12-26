@@ -1589,6 +1589,26 @@ doctor:
   came: En druide kom forbi og passede godt på dine dyr. Nu har alle det godt igen!
   hello: Hej! Hvem skal jeg hjælpe i dag?
   helloAllFit: Hej! Alle dine dyr er friske og glade.
+  helloQuest: Hej! Hvem skal jeg hjælpe i dag? Jeg har også en mission til dig!
+  helloAllFitQuest: Hej! Alle dine dyr er friske og glade. Og jeg har en mission til dig!
+  quest:
+    offered: En mission til dig!
+    yours: Din mission
+    progress: '{got} / {need}'
+    ask: Se, hvad jeg har! Vil du vinde den?
+    win: 'så vinder du:'
+    how: '{animal.the} har dem: vælg {attack} på {level}!'
+    howCatch: 'Fang {animal.a}! Det dyr har dem: vælg {attack} på {level}.'
+    howFar: 'I {land} bor {animal.a}. Det dyr har dem: vælg {attack} på {level}.'
+    counts: Hvert rigtigt svar tæller. Tag dig bare god tid!
+    notNow: Ikke nu
+    'yes': Ja, det vil jeg!
+    keys: ← → flyt · Enter vælg · Esc ikke nu
+    taken: Hurra! Hvert rigtigt svar bringer dig tættere på.
+    left:
+      one: Kun {count} mere, så er den din!
+      other: Godt klaret indtil nu! {count} mere, så er den din!
+    banner: '{task}: {got} af {need}'
   letsHelp: Lad os hjælpe {animal.the}! Kan du løse den her?
   letsHelpMore: Lad os hjælpe {animal.the} og {others} til! Kan du løse den her?
   notQuite: Ikke helt! Lad os prøve en anden.
@@ -3597,7 +3617,7 @@ skins:
     other: '{count} af {total} skins'
   help: Tag de skins på, du har vundet. De andre spillere kan se, hvad du har på!
   empty: Ingen skins endnu!
-  emptyHow: Skins er præmier. Vind et og tag det på her.
+  emptyHow: Skins er præmier. Druiden har en mission, hvor du kan vinde et!
   emptyCalendar: Åbn låge 22, 23 eller 24 i druidens julekalender for at vinde et!
   slots:
     hat: Hatte
@@ -3615,6 +3635,30 @@ skins:
   keys: ← ↑ → ↓ flyt · Enter tag på eller af · Esc tilbage
   won: Du vandt et skin!
   wornNow: Du har det på nu. Skift dine skins i menuen.
+  sets:
+    heading: Sæt
+    pieces: '{count} af {total} dele'
+    missing:
+      one: Vind den sidste del, så sker der noget sjovt!
+      other: Vind alle delene, så sker der noget sjovt!
+    putOn: Tag hele sættet på
+    takeOff: Tag sættet af
+    wearing: Du har hele sættet på!
+    done: 'Du har hele sættet: {name}!'
+    doneWorn: 'Du har hele sættet: {name}! Du har det på nu.'
+    names:
+      space: Astronaut
+      knight: Ridder
+      hero: Superhelt
+      santa: Julemand
+      fox: Ræv
+      pirate: Pirat
+      royal: Konge eller dronning
+      angel: Engel
+      wizard: Troldmand
+      party: Fest
+      garden: Have
+      rock: Rockstjerne
   names:
     santa-hat: Nissehue
     elf-hat: Grøn nissehue
@@ -3646,6 +3690,7 @@ skins:
     hero-mask: Heltemaske
     santa-beard: Julemandsskæg
     monocle: Monokel
+    wizard-beard: Troldmandsskæg
     christmas-jumper: Julesweater
     sailor-shirt: Sømandsbluse
     football-shirt: Fodboldtrøje
@@ -3660,6 +3705,11 @@ skins:
     penguin-suit: Pingvindragt
     tiger-stripes: Tigerstriber
     overalls: Smækbukser
+    fox-jumper: Rævetrøje
+    cloud-jumper: Skytrøje
+    wizard-robe: Troldmandskåbe
+    flower-shirt: Blomstertrøje
+    rock-jacket: Rockjakke
     red-cape: Rød kappe
     royal-cape: Kongekappe
     butterfly-wings: Sommerfuglevinger
@@ -3672,6 +3722,8 @@ skins:
     scarf: Halstørklæde
     guitar: Guitar
     balloon: Ballon
+    knight-shield: Ridderskjold
+    parrot: Papegøje
 
 tips:
   button: Tips

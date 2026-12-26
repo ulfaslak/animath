@@ -1,6 +1,7 @@
 import type { AnimalInstance } from './animals/types.js';
 import type { BadgeCounts } from './badges/earn.js';
 import type { BattleEvent, BattleIntent, BattleState } from './battle/types.js';
+import type { Quest } from './doctor/quest.js';
 import type { DoctorEvent, DoctorIntent, DoctorState } from './doctor/types.js';
 import type { Line } from './lines.js';
 import type { NameRejection } from './names.js';
@@ -10,7 +11,8 @@ import type { LandId } from './lands/ids.js';
 import type { MatchEvent, MatchSide } from './match/types.js';
 import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
-import type { Outfit, SkinSource } from './skins/catalog.js';
+import type { Outfit } from './skins/catalog.js';
+import type { SkinSource } from './skins/give.js';
 import type { ChunkRef } from './world/edits.js';
 import type { ChestRef } from './chests/marks.js';
 import type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
@@ -89,6 +91,14 @@ export type Intent =
 	 * refused or when the slot already wears it.
 	 */
 	| { type: 'wear'; slot: string; skin: string | null }
+	/**
+	 * Put every piece of the skin set `set` on at once (`on`), or take the
+	 * whole set off (the wardrobe, [[PRODUCT]] §4 "Skins"). Only a set of this
+	 * build the kid owns every piece of can be put on, and only one worn whole
+	 * taken off. Answered with one `wardrobe-changed`, or with nothing when
+	 * refused or when it is already so.
+	 */
+	| { type: 'wear-set'; set: string; on: boolean }
 	/**
 	 * Go to world `world`, a world number as the player chose it. Only while
 	 * exploring: in a battle, at the doctor or in the air it does nothing. The engine's
@@ -251,7 +261,8 @@ export type GameEvent =
 	 * a family a newer build added), and `found` says how many: the client
 	 * says so once, without a celebration for each. A new game's badges come
 	 * after it, in a `badges-changed`. `skins` are the skins the kid owns and
-	 * `outfit` what the trainer wears, as `wardrobe-changed` has them.
+	 * `outfit` what the trainer wears, as `wardrobe-changed` has them, and
+	 * `quest` the druid's quest, as `quest-changed` has it.
 	 * `chart` is what the map has charted of `world` (`Chart`'s text form):
 	 * empty without the land's map, and before it charted anything.
 	 */
@@ -283,6 +294,7 @@ export type GameEvent =
 			found: number;
 			skins: string[];
 			outfit: Outfit;
+			quest: Quest | null;
 			chart: string[];
 	  }
 	/**
@@ -428,7 +440,7 @@ export type GameEvent =
 	| { type: 'belongings-changed'; tokens: number; items: string[] }
 	/**
 	 * The kid won skin `skin` (`giveSkin`): theirs for good, and the trainer
-	 * wears it now. `from` says what gave it. `skins` (every skin owned, in the
+	 * wears it now, and with a set's last piece the whole set. `from` says what gave it. `skins` (every skin owned, in the
 	 * order won) and `outfit` (what the trainer wears, by slot) are both whole,
 	 * after it; no `wardrobe-changed` comes beside it. Never sent for a skin
 	 * owned already. A client celebrates it on a card of its own, but for one
@@ -440,6 +452,14 @@ export type GameEvent =
 	 * the skins owned in the order won, comes with it. Always both, whole.
 	 */
 	| { type: 'wardrobe-changed'; skins: string[]; outfit: Outfit }
+	/**
+	 * The druid's quest (`doctor/quest.ts`) is `quest` now: taken, a right
+	 * answer of its kind counted (`answered`), done (`got` is `need`: the
+	 * skin's own events follow), or with another skin to win, the kid having
+	 * won its own somewhere else. Null when every skin is won. Sent at the end
+	 * of the intent that did it.
+	 */
+	| { type: 'quest-changed'; quest: Quest | null; answered: boolean }
 	/**
 	 * The player solved a puzzle: an answer was judged right (`countSolved`),
 	 * in a battle, at the doctor or in a friendly match. `solved` is the whole

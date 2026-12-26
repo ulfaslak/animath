@@ -1508,12 +1508,12 @@ describe('Skins', () => {
 			{},
 			{
 				// A skin a later build has: kept, never shown.
-				skins: ['crown', 'red-cape', 'sunglasses', 'santa-hat', 'future-hat']
+				skins: ['top-hat', 'scarf', 'moustache', 'elf-hat', 'future-hat']
 			}
 		);
 		pause.skinColumns = 4;
 		press('Escape', 'ArrowUp', 'ArrowLeft', 'Enter');
-		// The page's order: the hats in the library's order (Santa hat, then the crown), the face, the back.
+		// The page's order: the hats in the library's order (elf hat, then the top hat), the face, the back.
 		const at = () => pause.option;
 		press('ArrowRight');
 		expect(at()).toBe(1);
@@ -1528,25 +1528,53 @@ describe('Skins', () => {
 		press('ArrowRight', 'ArrowDown');
 		expect(at()).toBe(2);
 		press('ArrowUp', 'Enter');
-		expect(worn(sent)).toEqual([{ type: 'wear', slot: 'hat', skin: 'santa-hat' }]);
-		expect(game.outfit).toEqual({ hat: 'santa-hat' });
+		expect(worn(sent)).toEqual([{ type: 'wear', slot: 'hat', skin: 'elf-hat' }]);
+		expect(game.outfit).toEqual({ hat: 'elf-hat' });
 		press('ArrowRight', 'Enter');
-		expect(game.outfit).toEqual({ hat: 'crown' });
+		expect(game.outfit).toEqual({ hat: 'top-hat' });
 		press('Enter');
 		expect(worn(sent).at(-1)).toEqual({ type: 'wear', slot: 'hat', skin: null });
 		expect(game.outfit).toEqual({});
-		// A tap lights the cape, a second tap wears it; a tap past the last does nothing.
+		// A tap lights the scarf, a second tap wears it; a tap past the last does nothing.
 		const before = worn(sent).length;
 		press(optionKey(3));
 		expect([at(), worn(sent).length]).toEqual([3, before]);
 		press(optionKey(3));
-		expect(game.outfit).toEqual({ back: 'red-cape' });
+		expect(game.outfit).toEqual({ back: 'scarf' });
 		press(optionKey(4));
 		expect([at(), worn(sent).length]).toEqual([3, before + 1]);
 		press('Escape');
 		expect([pause.screen, game.skins]).toEqual([
 			'list',
-			['crown', 'red-cape', 'sunglasses', 'santa-hat', 'future-hat']
+			['top-hat', 'scarf', 'moustache', 'elf-hat', 'future-hat']
 		]);
+	});
+
+	it('puts a whole set on and off at once from its own place, first on the page, and hums over one with a piece missing', () => {
+		const cues: CueName[] = [];
+		const stop = sfx.onCue((cue) => cues.push(cue));
+		try {
+			const { press, sent } = setup(
+				undefined,
+				undefined,
+				{},
+				{ skins: ['jetpack', 'crown', 'space-suit', 'space-helmet'] }
+			);
+			const sets = () => sent.filter((i) => i.type === 'wear-set');
+			press('Escape', 'ArrowUp', 'ArrowLeft', 'Enter');
+			press('Enter');
+			expect(game.outfit).toEqual({ hat: 'space-helmet', shirt: 'space-suit', back: 'jetpack' });
+			press(optionKey(0));
+			expect(game.outfit).toEqual({});
+			expect(sets()).toEqual([
+				{ type: 'wear-set', set: 'space', on: true },
+				{ type: 'wear-set', set: 'space', on: false }
+			]);
+			cues.length = 0;
+			press('ArrowDown', 'Enter');
+			expect([sets().length, cues]).toEqual([2, ['move', 'wrong']]);
+		} finally {
+			stop();
+		}
 	});
 });

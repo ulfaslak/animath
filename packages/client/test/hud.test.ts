@@ -153,6 +153,8 @@ describe('the explore message line', () => {
 				today: null,
 				doors: [],
 				skins: [],
+				quest: null,
+				offer: null,
 				phase: { kind: 'ended' as const }
 			});
 			hud.apply({ type: 'doctor-visit-started', visit: 1, state: state(before) });
@@ -214,6 +216,7 @@ describe('the explore message line', () => {
 			counts: {},
 			found: 0,
 			skins: [],
+			quest: null,
 			outfit: {},
 			chart: []
 		});
@@ -233,6 +236,8 @@ describe('the explore message line', () => {
 				today: null,
 				doors: [],
 				skins: [],
+				quest: null,
+				offer: null,
 				phase: { kind: 'ended' }
 			}
 		});
@@ -372,6 +377,7 @@ describe('the explore message line', () => {
 			counts: {},
 			found: 0,
 			skins: [],
+			quest: null,
 			outfit: {},
 			chart: []
 		});
@@ -410,6 +416,7 @@ describe('the explore message line', () => {
 			counts: {},
 			found: 0,
 			skins: [],
+			quest: null,
 			outfit: {},
 			chart: []
 		});

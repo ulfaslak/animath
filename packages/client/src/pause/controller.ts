@@ -8,7 +8,8 @@ import {
 	type Authority,
 	type GameEvent,
 	type LandId,
-	type PartyIntent
+	type PartyIntent,
+	wornSet
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { isLanguage, language, nextLanguage } from '../copy';
@@ -27,7 +28,7 @@ import { clipIdea, sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
 import { hud } from '../state/hud.svelte';
-import { wardrobeOrder, wardrobeRows } from '../state/wardrobe.svelte';
+import { wardrobeRows, wardrobeTiles } from '../state/wardrobe.svelte';
 import { presence } from '../state/presence.svelte';
 import {
 	MENU_ITEMS,
@@ -700,15 +701,17 @@ export class PauseController {
 
 	/**
 	 * The Skins page, in the menu's place: the skins won, slot by slot
-	 * (`wardrobeOrder`), in a grid whose rows are `pause.skinColumns` wide.
+	 * (`wardrobeTiles`), in a grid whose rows are `pause.skinColumns` wide.
 	 * The arrows walk it as "My badges"' (left and right one skin, up and down
 	 * a row, slot to slot, staying put at an edge). Enter, Space, the card's
 	 * button or a tap on the lit skin puts it on, or takes it off when it is
-	 * worn (`wear`); a tap on another lights it. Escape or Back goes back to
+	 * worn (`wear`); on a set, which stand before the skins, it puts every
+	 * piece on or takes them off (`wear-set`), once all are won. A tap on
+	 * another lights it. Escape or Back goes back to
 	 * the list, on its row.
 	 */
 	private skinsKey(key: string): boolean {
-		const order = wardrobeOrder(game.skins);
+		const order = wardrobeTiles(game.skins);
 		const count = order.length;
 		const at = Math.min(pause.option, Math.max(0, count - 1));
 		const light = (to: number): boolean => {
@@ -721,6 +724,17 @@ export class PauseController {
 		const toggle = (): boolean => {
 			const lit = order[at];
 			if (!lit) return true;
+			if (lit.kind === 'set') {
+				const { set, have } = lit;
+				if (have.length < set.pieces.length) {
+					sfx.play('wrong');
+					return true;
+				}
+				const on = wornSet(game.outfit) !== set;
+				sfx.play(on ? 'lead' : 'confirm');
+				this.authority.dispatch({ type: 'wear-set', set: set.id, on });
+				return true;
+			}
 			const worn = game.outfit[lit.slot] === lit.id;
 			sfx.play(worn ? 'confirm' : 'lead');
 			this.authority.dispatch({ type: 'wear', slot: lit.slot, skin: worn ? null : lit.id });
