@@ -26,7 +26,7 @@
 
 <button
 	type="button"
-	class="festive {doctor.festival}"
+	class="festive-button {doctor.festival}"
 	class:docked
 	data-press={tabKey('calendar')}
 	aria-label={festivalWords(doctor.festival, 'button')}
@@ -71,7 +71,7 @@
 </button>
 
 <style>
-	.festive {
+	.festive-button {
 		--light: #e65050;
 		--colour: #d63a3a;
 		--edge: #a82626;
@@ -124,7 +124,7 @@
 			0 0 22px rgba(245, 184, 61, 0.75),
 			var(--hud-shadow);
 	}
-	.festive:active .face {
+	.festive-button:active .face {
 		translate: 0 var(--press);
 		box-shadow:
 			0 0 0 var(--edge),
@@ -294,13 +294,13 @@
 	}
 	/* A phone held sideways (`SHORT_SCREEN`): the card leaves no world in view; the docked one shows. */
 	@media (max-height: 560px) {
-		.festive:not(.docked) {
+		.festive-button:not(.docked) {
 			display: none;
 		}
 	}
 	/* Less motion: it stands still, unshining, its stars lit. */
 	@media (prefers-reduced-motion: reduce) {
-		.festive,
+		.festive-button,
 		.sheen,
 		.sparkle {
 			animation: none;

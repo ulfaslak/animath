@@ -2162,7 +2162,7 @@ describe('the Christmas calendar', () => {
 			const opened = openRight(visit('2027-03-28'), 7, 5).state;
 			expect(opened.doors).toEqual(['2027-03-28']);
 			// Easter Sunday 2028 is 16 April.
-			const next = apply(visit('2028-04-16', opened.doors), { type: 'open-door', door: 7 }, 5);
+			const next = apply(visit('2028-04-16', [...opened.doors]), { type: 'open-door', door: 7 }, 5);
 			expect(next.events[0]!.type).toBe('door-shown');
 		});
 	});

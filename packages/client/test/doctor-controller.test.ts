@@ -1,4 +1,5 @@
 import {
+	SKINS,
 	answerText,
 	doorAnimal,
 	getAnimal,
@@ -18,6 +19,7 @@ import type { CueName } from '../src/audio/cues';
 import { sfx } from '../src/audio/sfx.svelte';
 import { LocalAuthority } from '../src/authority/local';
 import { DoctorController } from '../src/doctor/controller';
+import { language } from '../src/copy';
 import { doctorWords } from '../src/doctor/lines';
 import { hintOf } from '../src/hint';
 import { PICK_QUIET_SECONDS } from '../src/input/pick-guard';
@@ -68,7 +70,12 @@ let stopListening: (() => void) | undefined;
 
 function setup(
 	party?: AnimalInstance[],
-	options: { tokens?: number; shop?: readonly ItemId[]; today?: string } = {}
+	options: {
+		tokens?: number;
+		shop?: readonly ItemId[];
+		today?: string;
+		skins?: readonly string[];
+	} = {}
 ) {
 	const authority = new LocalAuthority({ ...(party ? { party } : {}), ...options });
 	const controller = new DoctorController(authority);
@@ -1489,7 +1496,7 @@ describe('the Christmas calendar at the druid', () => {
 		expect(rowsOf('ask')).toEqual([{ kind: 'reveal' }, { kind: 'bye' }]);
 		t.press(tabKey('calendar'));
 		expect([doctor.tab, calendarButton(doctor)]).toEqual(['calendar', false]);
-		expect(doctor.line).toEqual({ say: 'calendarIntro' });
+		expect(doctor.line).toEqual({ say: 'calendarIntro', festival: 'christmas' });
 		const rows = rowsOf('calendar');
 		expect(rows.map((r) => (r.kind === 'door' ? r.door : r.kind))).toEqual([
 			...doorNumbers,
@@ -1617,7 +1624,7 @@ describe('the Christmas calendar at the druid', () => {
 		t.press(optionKey(0));
 		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
 		t.press('Escape', 'c');
-		expect(doctor.line).toEqual({ say: 'calendarDone', all: false });
+		expect(doctor.line).toEqual({ say: 'calendarDone', festival: 'christmas', all: false });
 		expect(rowsOf('calendar')[doctor.cursor]).toEqual({ kind: 'door', door: 1 });
 		// Christmas Day with all 24 open: the last door, and every door done.
 		const all = visitWith(
@@ -1626,7 +1633,7 @@ describe('the Christmas calendar at the druid', () => {
 		);
 		all.press('c');
 		expect(doctor.tab).toBe('calendar');
-		expect(doctor.line).toEqual({ say: 'calendarDone', all: true });
+		expect(doctor.line).toEqual({ say: 'calendarDone', festival: 'christmas', all: true });
 		expect(rowsOf('calendar')[doctor.cursor]).toEqual({ kind: 'door', door: 24 });
 	});
 
@@ -1641,7 +1648,7 @@ describe('the Christmas calendar at the druid', () => {
 			intent: { type: 'open-door', door: 1 }
 		});
 		expect([doctor.screen, doctor.door]).toEqual(['puzzle', 1]);
-		expect(doctor.line).toEqual({ say: 'doorCount', door: 1 });
+		expect(doctor.line).toEqual({ say: 'doorCount', festival: 'christmas', door: 1 });
 		const asked = doctor.puzzle!;
 		t.press(...String(t.answer() + 1), 'Enter');
 		t.run(2);
@@ -1652,7 +1659,12 @@ describe('the Christmas calendar at the druid', () => {
 		t.run(3);
 		expect([doctor.screen, doctor.puzzle, doctor.door]).toEqual(['told', null, null]);
 		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: true, skin: null });
-		expect(doctor.line).toEqual({ say: 'doorOpened', door: 1, speciesId: 'robin' });
+		expect(doctor.line).toEqual({
+			say: 'doorOpened',
+			festival: 'christmas',
+			door: 1,
+			speciesId: 'robin'
+		});
 		expect(doctor.tab).toBe('calendar');
 		expect(t.authority.snapshot().doors).toEqual(['2026-12-01']);
 		expect(t.authority.snapshot().seen).toContain('robin');
@@ -1674,7 +1686,12 @@ describe('the Christmas calendar at the druid', () => {
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(doctor.screen).toBe('told');
 		expect(doctor.unveiled).toEqual({ door: 1, speciesId: 'robin', observed: false, skin: null });
-		expect(doctor.line).toEqual({ say: 'doorAgain', door: 1, speciesId: 'robin' });
+		expect(doctor.line).toEqual({
+			say: 'doorAgain',
+			festival: 'christmas',
+			door: 1,
+			speciesId: 'robin'
+		});
 		t.press('Escape');
 		expect([doctor.tab, doctor.screen, doctor.active]).toEqual(['calendar', 'list', true]);
 	});
@@ -1717,7 +1734,11 @@ describe('the Christmas calendar at the druid', () => {
 		t.run(PICK_QUIET_SECONDS);
 		t.cues.length = 0;
 		t.press(optionKey(0));
-		expect([doctor.screen, doctor.prize, doctor.line]).toEqual(['told', true, { say: 'doorSkin' }]);
+		expect([doctor.screen, doctor.prize, doctor.line]).toEqual([
+			'told',
+			true,
+			{ say: 'doorSkin', festival: 'christmas' }
+		]);
 		expect(t.cues).toEqual(['badge']);
 		t.press(optionKey(0));
 		expect(doctor.prize).toBe(true);
@@ -1749,7 +1770,7 @@ describe('the Christmas calendar at the druid', () => {
 		t.press(rowKey(21));
 		expect(doctor.unveiled).toEqual({
 			door: 22,
-			speciesId: doorAnimal(22),
+			speciesId: doorAnimal('christmas', 22),
 			observed: false,
 			skin: null
 		});
@@ -1768,7 +1789,94 @@ describe('the Christmas calendar at the druid', () => {
 		expect(t.doctorSent()).toHaveLength(sent);
 		expect(t.cues).toEqual(['wrong']);
 		expect(doctor.shake?.row).toBe(3);
-		expect(doctor.line).toEqual({ say: 'doorNotYet', door: 4 });
+		expect(doctor.line).toEqual({
+			say: 'doorNotYet',
+			festival: 'christmas',
+			door: 4,
+			today: '2026-12-03'
+		});
+	});
+
+	describe('at a holiday', () => {
+		const openDoor = (t: ReturnType<typeof setup>, door: number) => {
+			t.run(PICK_QUIET_SECONDS);
+			t.press(rowKey(door - 1));
+			t.press(...answerText(doctor.puzzle!), 'Enter');
+			t.run(3);
+			expect([doctor.screen, doctor.unveiled?.door]).toEqual(['told', door]);
+		};
+
+		it.each([
+			['fastelavn', '2027-02-07', 'lynx'],
+			['easter', '2027-03-28', 'rabbit'],
+			['halloween', '2027-10-31', 'eagle-owl']
+		] as const)(
+			'%s has seven doors on its own card, and the last gives a skin of its own',
+			(id, today, animal) => {
+				const t = setup(fit(), { today });
+				t.talk();
+				expect([doctor.festival, doctor.doorsOpen, calendarButton(doctor)]).toEqual([id, 7, true]);
+				t.press('c');
+				expect(doctor.line).toEqual({ say: 'calendarIntro', festival: id });
+				expect(tabRows('calendar', [], [], [], doctor.festival).map((r) => r.kind)).toEqual([
+					...Array<string>(7).fill('door'),
+					'back'
+				]);
+				expect(doctor.skinDoors).toEqual([3, 5, 7]);
+				openDoor(t, 7);
+				expect(doctor.unveiled!.speciesId).toBe(animal);
+				const skin = doctor.unveiled!.skin!;
+				expect(getSkin(skin)!.holiday).toBe(id);
+				expect(t.authority.snapshot().outfit).toEqual({ [getSkin(skin)!.slot]: skin });
+				t.press('Escape');
+				expect([doctor.prize, doctor.line]).toEqual([true, { say: 'doorSkin', festival: id }]);
+				t.press('Escape');
+				// Every door in turn: the last word is the holiday's own.
+				for (const door of [1, 2, 3, 4, 5, 6]) {
+					openDoor(t, door);
+					t.press('Escape');
+					if (doctor.screen === 'told') t.press('Escape');
+				}
+				t.press('Escape', 'c');
+				expect(doctor.line).toEqual({ say: 'calendarDone', festival: id, all: true });
+			}
+		);
+
+		it('promises no skin to a kid who owns the whole pool, and gives none', () => {
+			const skins = SKINS.filter((s) => s.holiday === 'easter').map((s) => s.id);
+			const t = setup(fit(), { today: '2027-03-28', skins });
+			t.talk();
+			t.press('c');
+			expect(doctor.skinDoors).toEqual([]);
+			openDoor(t, 7);
+			expect(doctor.unveiled!.skin).toBeNull();
+			t.press('Escape');
+			expect([doctor.screen, doctor.prize]).toEqual(['list', false]);
+		});
+
+		it('stops promising once the last skin of the pool is won', () => {
+			const skins = SKINS.filter((s) => s.holiday === 'easter').map((s) => s.id);
+			const t = setup(fit(), { today: '2027-03-28', skins: skins.slice(1) });
+			t.talk();
+			t.press('c');
+			expect(doctor.skinDoors).toEqual([3, 5, 7]);
+			openDoor(t, 3);
+			expect(doctor.unveiled!.skin).toBe(skins[0]);
+			t.press('Escape');
+			t.press('Escape');
+			expect(doctor.skinDoors).toEqual([]);
+		});
+
+		it('says the weekday a door opens, in both languages', () => {
+			const line = { say: 'doorNotYet', festival: 'easter', door: 7, today: '2027-03-25' } as const;
+			expect(doctorWords(line)).toContain('Sunday');
+			language.current = 'da';
+			try {
+				expect(doctorWords(line)).toContain('søndag');
+			} finally {
+				language.current = 'en';
+			}
+		});
 	});
 
 	it('the button waits while a question does: the confirm and the surprise', () => {

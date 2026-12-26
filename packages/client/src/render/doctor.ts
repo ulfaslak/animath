@@ -344,10 +344,7 @@ const BUBBLE = new THREE.SphereGeometry(0.026, 6, 4);
 /** Every shape the doctors and their campfires draw, built once and never disposed. */
 export const DOCTOR_GEOMETRIES: readonly THREE.BufferGeometry[] = [
 	BODY,
-	HAT,
-	TIP,
-	SANTA_HAT,
-	SANTA_TIP,
+	...Object.values(HATS).flatMap(({ hat, tip }) => [hat, tip]),
 	ARM,
 	STAFF,
 	POT,

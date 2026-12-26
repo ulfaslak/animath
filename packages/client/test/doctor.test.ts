@@ -239,7 +239,7 @@ describe('the druid', () => {
 				true,
 				false
 			]);
-			dressDruids(true);
+			dressDruids('christmas');
 			doctor.animate(1, null, null, false);
 			expect([wears(doctor, DOCTOR_COLORS.santa), wears(doctor, DOCTOR_COLORS.fur)]).toEqual([
 				true,
@@ -249,14 +249,27 @@ describe('the druid', () => {
 			// A druid built while it is Christmas (a chunk come into view) wears it from his first frame.
 			const { doctor: later } = camp();
 			expect(wears(later, DOCTOR_COLORS.santa)).toBe(true);
-			dressDruids(false);
+			// The holidays' hats, each in its turn.
+			for (const [festival, colour] of [
+				['fastelavn', DOCTOR_COLORS.jesterTeal],
+				['easter', DOCTOR_COLORS.chick],
+				['halloween', DOCTOR_COLORS.pumpkin]
+			] as const) {
+				dressDruids(festival);
+				doctor.animate(1, null, null, false);
+				expect([wears(doctor, colour), wears(doctor, DOCTOR_COLORS.hat)], festival).toEqual([
+					true,
+					false
+				]);
+			}
+			dressDruids(null);
 			doctor.animate(2, null, null, false);
 			expect([wears(doctor, DOCTOR_COLORS.hat), wears(doctor, DOCTOR_COLORS.santa)]).toEqual([
 				true,
 				false
 			]);
 		} finally {
-			dressDruids(false);
+			dressDruids(null);
 		}
 	});
 });
