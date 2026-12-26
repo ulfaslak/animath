@@ -10,7 +10,7 @@ import {
 	festivalUp,
 	getFestival,
 	getSkin,
-	SKINS,
+	skinsLeft,
 	FIRST_LAND,
 	kindGoingHome,
 	needsHealing,
@@ -80,10 +80,7 @@ function calendarKey(key: string): DoctorTab | undefined {
 function promisedSkins(state: DoctorState): number[] {
 	const festival = festivalUp(state.today);
 	if (!festival) return [];
-	const left = SKINS.some(
-		(s) => (s.holiday ?? null) === festival.pool && !state.skins.includes(s.id)
-	);
-	return left ? [...festival.skinDoors] : [];
+	return skinsLeft(state.skins, festival.pool).length > 0 ? [...festival.skinDoors] : [];
 }
 
 /** "Not quite!" stays up this long before the next puzzle, or the same sum, is asked again. */

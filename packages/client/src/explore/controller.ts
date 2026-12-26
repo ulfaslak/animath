@@ -228,8 +228,9 @@ export class ExploreController {
 				if (this.flight?.landed) this.flight.cleared = event;
 				else this.clearTile(event);
 				break;
+			case 'skin-won':
 			case 'wardrobe-changed':
-				// A skin won at the druid's, or put on or taken off in the wardrobe.
+				// A skin won, or put on or taken off in the wardrobe.
 				this.renderer.setOutfit(event.outfit);
 				break;
 			case 'belongings-changed':

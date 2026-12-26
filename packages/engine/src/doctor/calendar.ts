@@ -1,5 +1,5 @@
 import { isTallyDay } from '../badges/tally.js';
-import type { SkinHoliday } from '../skins/catalog.js';
+import type { Holiday, SkinPool } from '../skins/catalog.js';
 
 /**
  * The druid's festivals ([[PRODUCT]] §4 "The Christmas calendar" and "The
@@ -21,7 +21,7 @@ import type { SkinHoliday } from '../skins/catalog.js';
  */
 
 /** A festival's id: its words' key in the copy files too. */
-export type FestivalId = 'christmas' | SkinHoliday;
+export type FestivalId = 'christmas' | Holiday;
 
 /**
  * The animal behind each door of the Christmas calendar, door 1 first: every kid's calendar is the
@@ -124,7 +124,7 @@ export interface Festival {
 	/** The doors with a skin behind them too. */
 	readonly skinDoors: readonly number[];
 	/** The holiday whose own skins the doors give (`drawSkin`), or null: any skin of no holiday. */
-	readonly pool: SkinHoliday | null;
+	readonly pool: SkinPool;
 	/** Days it is up from door 1's: the doors' own, and those after them to catch up. */
 	readonly days: number;
 	/** Door 1's day in `year`, counted as `dayNumber` counts. */
@@ -181,7 +181,7 @@ const FASTELAVN_BEFORE_EASTER = 49;
 
 /** A holiday of seven doors, the seventh on its main day, and one more day to catch up. */
 function holiday(
-	id: SkinHoliday,
+	id: Holiday,
 	animals: readonly string[],
 	mainDay: (year: number) => number
 ): Festival {
@@ -189,7 +189,7 @@ function holiday(
 		id,
 		animals,
 		skinDoors: HOLIDAY_SKIN_DOORS,
-		pool: id,
+		pool: { holiday: id },
 		days: animals.length + 1,
 		first: (year) => mainDay(year) - (animals.length - 1)
 	};
@@ -206,7 +206,7 @@ export const FESTIVALS: readonly Festival[] = [
 		id: 'christmas',
 		animals: CALENDAR,
 		skinDoors: [FIRST_SKIN_DOOR, FIRST_SKIN_DOOR + 1, FIRST_SKIN_DOOR + 2],
-		pool: null,
+		pool: {},
 		days: LAST_DAY,
 		first: (year) => dayNumber(year, 12, 1)
 	}

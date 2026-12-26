@@ -9,6 +9,7 @@
 	import { calendarButton, doctor } from '../state/doctor.svelte';
 	import { game } from '../state/game.svelte';
 	import { pause } from '../state/pause.svelte';
+	import { prize } from '../state/prize.svelte';
 	import { title } from '../state/title.svelte';
 	import { travel } from '../state/travel.svelte';
 	import AccountCard from './AccountCard.svelte';
@@ -24,6 +25,7 @@
 	import Others from './Others.svelte';
 	import PauseMenu from './PauseMenu.svelte';
 	import PresenceNote from './PresenceNote.svelte';
+	import PrizeCard from './PrizeCard.svelte';
 	import SavePrompt from './SavePrompt.svelte';
 	import SoundChip from './SoundChip.svelte';
 	import SurpriseParty from './SurpriseParty.svelte';
@@ -73,6 +75,8 @@
 	<PresenceNote where="top" />
 	<!-- A friendly match's invite over the world (its Challenge button is the HUD's). -->
 	<MatchCard />
+	<!-- A skin won away from the druid's calendar, over the world and its HUD. -->
+	{#if prize.shown !== null}<PrizeCard skin={prize.shown} />{/if}
 {/if}
 
 <!-- Over the explore HUD: after every 1,000 steps of a guest's game, the offer to keep the game safe. -->

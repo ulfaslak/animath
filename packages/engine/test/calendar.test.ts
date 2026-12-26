@@ -214,7 +214,7 @@ describe('the holidays', () => {
 			expect(f.animals.length).toBe(f.id === 'christmas' ? 24 : 7);
 			expect(f.skinDoors.length).toBe(3);
 			expect(f.skinDoors.at(-1)).toBe(f.animals.length);
-			expect(f.pool).toBe(f.id === 'christmas' ? null : f.id);
+			expect(f.pool).toEqual(f.id === 'christmas' ? {} : { holiday: f.id });
 		}
 	});
 

@@ -556,9 +556,7 @@ function unveil(state: DoctorState, seed: number, door: number, judged: DoctorEv
 	const { id: festival, pool } = festivalUp(state.today)!;
 	const speciesId = doorAnimal(festival, door);
 	const observed = !hasSeen(state.book, speciesId);
-	const skin = isSkinDoor(festival, door)
-		? drawSkin(rngFor(seed, state), state.skins, { holiday: pool })
-		: null;
+	const skin = isSkinDoor(festival, door) ? drawSkin(rngFor(seed, state), state.skins, pool) : null;
 	return accept(
 		state,
 		{ kind: 'choose-patient' },

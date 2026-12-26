@@ -542,9 +542,30 @@ const STATES = {
 	// Each holiday's card, its scene over the words: a skin door waiting, one whose day has not
 	// come (the most words), all opened, a puzzle, the longest facts, and the skins with the
 	// longest names.
-	...holiday('fastelavn', '2027-02-07', '2027-02-01', ['wood-mouse', 2], ['hooded-seal', 6], 'carnival-mask'),
-	...holiday('easter', '2027-03-28', '2027-03-22', ['barnacle-goose', 5], ['turtle', 4], 'painted-egg-shirt'),
-	...holiday('halloween', '2027-10-31', '2027-10-25', ['great-grey-owl', 6], ['raven', 4], 'bat-glasses'),
+	...holiday(
+		'fastelavn',
+		'2027-02-07',
+		'2027-02-01',
+		['wood-mouse', 2],
+		['hooded-seal', 6],
+		'carnival-mask'
+	),
+	...holiday(
+		'easter',
+		'2027-03-28',
+		'2027-03-22',
+		['barnacle-goose', 5],
+		['turtle', 4],
+		'painted-egg-shirt'
+	),
+	...holiday(
+		'halloween',
+		'2027-10-31',
+		'2027-10-25',
+		['great-grey-owl', 6],
+		['raven', 4],
+		'bat-glasses'
+	),
 	'shop-list': {
 		party: TEAM,
 		tab: 'shop',
@@ -897,9 +918,7 @@ function measure(safe) {
 			const r = rect(el);
 			if (!inside(r, area)) out.push(`button ${name(el)} off the safe area (${past(r, area)})`);
 			if (docked && !inside(r, rect(b.closest('.card'))))
-				out.push(
-					`button ${name(el)} leaves the talk card (${past(r, rect(b.closest('.card')))})`
-				);
+				out.push(`button ${name(el)} leaves the talk card (${past(r, rect(b.closest('.card')))})`);
 		}
 		if (docked) continue;
 		const top = Math.min(...[...card.children].filter(shown).map((c) => rect(c).top));

@@ -215,14 +215,19 @@ export {
 	SKIN_SLOTS,
 	drawSkin,
 	getSkin,
+	giveSkin,
 	isSkinId,
 	isSkinSlot,
 	readOutfit,
+	skinsLeft,
+	type Holiday,
 	type Outfit,
 	type Rarity,
 	type Skin,
-	type SkinHoliday,
-	type SkinSlot
+	type SkinPool,
+	type SkinSlot,
+	type SkinSource,
+	type Wardrobe
 } from './skins/catalog.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';

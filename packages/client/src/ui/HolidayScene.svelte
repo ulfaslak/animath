@@ -7,10 +7,10 @@
 	 * opened ones lit. The words say the same, so it is decoration
 	 * (`aria-hidden`), and the first thing to go where the card is short.
 	 */
-	import type { SkinHoliday } from '@mathgame/engine';
+	import type { Holiday } from '@mathgame/engine';
 	import HolidayThing from './HolidayThing.svelte';
 
-	let { holiday, opened }: { holiday: SkinHoliday; opened: readonly number[] } = $props();
+	let { holiday, opened }: { holiday: Holiday; opened: readonly number[] } = $props();
 
 	const PAINTS = ['#e0553f', '#f5b83d', '#3cb8b0', '#9b6bd6', '#f07fb0', '#56c271', '#3d7be8'];
 	const SEVEN = [1, 2, 3, 4, 5, 6, 7];

@@ -8,7 +8,7 @@
 	 * button wears it, the whole barrel at Fastelavn. Always beside words that
 	 * say what it is, so it is decoration (`aria-hidden`).
 	 */
-	import type { SkinHoliday } from '@mathgame/engine';
+	import type { Holiday } from '@mathgame/engine';
 
 	let {
 		holiday,
@@ -17,7 +17,7 @@
 		size = 26,
 		button = false
 	}: {
-		holiday: SkinHoliday;
+		holiday: Holiday;
 		n: number;
 		opened?: boolean;
 		size?: number;
