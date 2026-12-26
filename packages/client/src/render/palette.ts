@@ -13,6 +13,7 @@ export const TILE_COLORS: Record<TileKind, number> = {
 	rock: 0xa8a39e,
 	tree: 0x8bd66b, // ground under the tree
 	tent: 0x8bd66b,
+	chest: 0x8bd66b,
 	// The Arctic (#191; `ARCTIC_COLORS` has the rest): snow a cool white, deep snow a
 	// shade bluer, the ice a pale glassy cyan, a fishing hole's ice round it.
 	snow: 0xeef4f8,
@@ -316,6 +317,10 @@ export const PROP_COLORS = {
 	gravel: 0xc9c0ad,
 	/** The same high on a mountain, paler like the peaks' rock. */
 	gravelHigh: 0xd8d3ca,
+	/** A treasure chest: its wood, its lid's lighter wood, its gold bands and lock. */
+	chest: 0x9c622d,
+	chestLid: 0xb87839,
+	chestGold: 0xf5b83d,
 	/** Fresh wood: the cut face of a stump, and the chips an axe sends flying. */
 	wood: 0xe8c48f,
 	/** A reed's head: the trunks' brown. */

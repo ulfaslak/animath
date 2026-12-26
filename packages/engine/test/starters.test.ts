@@ -137,6 +137,7 @@ describe('newGame with a starter', () => {
 			quest: null,
 			outfit: {},
 			charts: [],
+			chests: [],
 			shared: []
 		});
 		// A game that starts this way saves like any other.

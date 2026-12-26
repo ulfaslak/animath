@@ -9,7 +9,8 @@ import {
 	type Direction,
 	type GridPos,
 	type ItemId,
-	type Outfit
+	type Outfit,
+	chunkOf
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
@@ -112,7 +113,7 @@ const SUN_OFFSET = new THREE.Vector3(...SUN_FROM);
 function sameEdits(a: WorldEdits, b: WorldEdits): boolean {
 	if (a === b) return true;
 	const [x, y] = [a.encode(), b.encode()];
-	return x.length === y.length && x.every((entry, i) => entry === y[i]);
+	return a.sameChests(b) && x.length === y.length && x.every((entry, i) => entry === y[i]);
 }
 
 /**
@@ -487,6 +488,15 @@ export class GameRenderer {
 	othersCleared(edits: WorldEdits, chunks: readonly ChunkRef[]): void {
 		this.edits = edits;
 		this.chunks.setEdits(edits, chunks, true);
+	}
+
+	/** The treasure chests on `changed` went (or one came back): the world is as `edits` leave it. */
+	chestsChanged(edits: WorldEdits, changed: readonly GridPos[]): void {
+		this.edits = edits;
+		this.chunks.setEdits(edits, changed.map(chunkOf));
+		for (const pos of changed) {
+			if (this.chunks.holds(pos) && !edits.hasChest(this.seed, pos.x, pos.y)) this.poofAt(pos);
+		}
 	}
 
 	/** What the seed put at `pos` comes down now, by someone else's hand: no swing of this trainer's. */

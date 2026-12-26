@@ -6,6 +6,7 @@
 	import { account } from '../state/account.svelte';
 	import { battle } from '../state/battle.svelte';
 	import { behind } from '../state/behind.svelte';
+	import { chest } from '../state/chest.svelte';
 	import { calendarButton, doctor } from '../state/doctor.svelte';
 	import { game } from '../state/game.svelte';
 	import { pause } from '../state/pause.svelte';
@@ -15,6 +16,7 @@
 	import AccountCard from './AccountCard.svelte';
 	import BattlePanel from './BattlePanel.svelte';
 	import BehindCard from './BehindCard.svelte';
+	import ChestCard from './ChestCard.svelte';
 	import DoctorArrow from './DoctorArrow.svelte';
 	import DoctorCard from './DoctorCard.svelte';
 	import Hud from './Hud.svelte';
@@ -55,6 +57,9 @@
 	<QuestBanner where="druid" />
 	<!-- While a festival is up (Christmas, a holiday): its button, in the middle of the world over the card. -->
 	{#if calendarButton(doctor)}<FestiveButton />{/if}
+{:else if chest.active}
+	<ChestCard />
+	<QuestBanner where="druid" />
 {:else if pause.open && pause.screen === 'idea'}
 	<!-- The explore HUD's light bulb: the idea card, in the menu's place. -->
 	<IdeaCard />

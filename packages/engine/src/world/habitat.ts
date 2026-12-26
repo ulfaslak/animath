@@ -85,6 +85,7 @@ function coverOf(kind: TileKind): keyof Surroundings | null {
 		case 'tallgrass':
 		case 'sand':
 		case 'tent':
+		case 'chest':
 		case 'snow':
 		case 'deepsnow':
 			return null;

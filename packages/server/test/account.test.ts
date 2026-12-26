@@ -1058,6 +1058,12 @@ describe('the account save', () => {
 				...Array.from({ length: 7 }, (_, i) => `2027-03-${i + 22}`),
 				...Array.from({ length: 7 }, (_, i) => `2027-10-${i + 25}`)
 			],
+			// Two treasure chests a long way out, all still being tried. A save remembers
+			// more, and with them such a save passes what a closing page sends ([[DEFERRED]]).
+			chests: Array.from(
+				{ length: 2 },
+				(_, i) => `nordland:9999:-90${100 + i},-90${100 + i}:1.missing.10.4294967295`
+			),
 			skins: [...SKIN_IDS],
 			outfit: Object.fromEntries(
 				SKIN_SLOTS.map((slot) => [slot, SKINS.find((k) => k.slot === slot)!.id])

@@ -646,6 +646,21 @@ To become `[learned]`: a line in CLAUDE.md's Phase 4 that a process is stopped b
 
 To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
 
+### 2026-12-26 — treasure chests (feat/treasure-chests, PR #288) — a question asked about a smaller area than the one drawn, and a wait that gave up before its thing had begun `[not codified]`
+
+- **What is asked is not what is drawn** (cold review). The whole map drew chests over all of its canvas, fog and margins included, and asked the server which were opened only inside the charted box, so an opened chest out in the fog looked like one to walk to. Fixed: the map notes the box it draws and the page asks about that one; checked with a real page and a row in the database.
+- **"Not on" read as "off"** (cold review). A claim made as the game started met a socket still connecting, was answered "no server" on the first frame, and gave the prize without asking who was first. The test drove the authority by hand and never ran the part that waits. Fixed: a claim waits its time while the socket is on its way; `chests.test.ts` pins it.
+- **"Each player's own" drawn from numbers two players can share** (self-testing, two real pages). The puzzle's seed was the place and the steps walked; two kids as far walked got one puzzle. Fixed: the name is in it.
+- **A state counted as gone before anything said so** (its own test). `solved` was among the spent marks, so the later change to `opened` changed nothing and sent no event, and the chest stayed on screen. Fixed: a solved chest stands until the word on who was first.
+- **A cap that dropped the entry just written** (cold review). With a list full of marks that may not go, the new one was the only one left to forget. Fixed: never the newest.
+- **A socket taken for the player** (second cold review). The winner was left out of "somebody opened it" by their socket, and an account was told from a guest by which of the two the socket was. Back on a new socket, or with an account made meanwhile, a winner heard they had lost. Fixed: by the player's key, and by the browser's hash beside the account.
+- **A search cut into stretches that called one that was not** (second cold review). `seekChests` stopped every millisecond or two, but looked for the world's spawn in one go, up to a fifth of a second on the server. Its comment said "a few milliseconds". Fixed: the spawn's search stops too, and the comment's number is measured.
+- **A copy of the purse handed back** (second cold review). A druid's visit works on its own copy of the tokens; ten won from a chest meanwhile were lost at the next purchase. The skin beside it had been told to the visit, the tokens not.
+- **A line that asked for a press the game would drop** (self-testing, one failed run chased to its cause). "Press Enter to open the chest" showed at once, while Enter waits a quiet moment, so an early Enter did nothing. Every tent, tree and rock had it too. Fixed: the line and the lit button wait as well. A press that fails once in a run is timed against the guards before it is called a slow machine.
+- **A frame older than what it was to prove** (self-testing). A run was killed before it wrote the row it was testing, and the picture of the run before it looked like the fix failing. Caught by the file's time and the empty table. Delete the old frame before the run.
+
+To become `[learned]`: a line in Phase 2's edge cases that a query for what the screen shows is made from the box the screen drew, and in [[DEVELOPMENT]] § Testing ideology that a part that waits for a connection is tested in every state the connection has, "connecting" first.
+
 ### 2026-12-26 — the druid's quests (feat/druid-quests, PR #286) — a banner placed by one screen size, and one rule read off two clocks `[not codified]`
 
 - **A new thing at the top of the screen was placed by one screen size** (self-testing). The banner covered the party card on small phones and, with the widest names, on a 1024×768 tablet, and the druid's words on a phone. `pnpm fit` found all but the last, once the banner was in its list.

@@ -18,6 +18,7 @@ import {
 } from '@mathgame/engine';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { clientAddress, rateKey } from '../request.js';
+import { Chests } from './chests.js';
 import { PresenceHub, type Peer } from './hub.js';
 import { Matches, type MatchOptions } from './matches.js';
 import { Terrain } from './terrain.js';
@@ -71,7 +72,8 @@ import { Terrain } from './terrain.js';
  *   a second (a kid plays a step every second or two), so what one page can
  *   make the server send each player near it stays small.
  * - **The landscape.** What the players change in a world goes over it too
- *   (`look`, `clear`): `terrain.ts`.
+ *   (`look`, `clear`): `terrain.ts`; and who opened a treasure chest
+ *   (`open`): `chests.ts`.
  */
 export const PRESENCE_PATH = '/api/ws';
 
@@ -190,6 +192,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 	});
 	const matches = new Matches(hub, { log, ...options.matches });
 	const terrain = new Terrain(hub, log);
+	const chests = new Chests(hub, terrain, log);
 	const wss = new WebSocketServer({
 		noServer: true,
 		maxPayload: MAX_MESSAGE_BYTES,
@@ -277,6 +280,8 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 			ws.close(code, reason);
 			setTimeout(() => ws.terminate(), CLOSE_GRACE_MS).unref();
 		};
+		/** The browser's guest id, from its hello, whoever is logged in on it. */
+		let guest = '';
 		const peer: Peer = {
 			send(message: ServerMessage) {
 				if (ws.readyState !== WebSocket.OPEN) return;
@@ -340,6 +345,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				}
 				const hello = parseClientMessage(value);
 				if (hello?.t !== 'hello') return bad();
+				guest = hello.guest;
 				let key: string;
 				let name: string;
 				if (account) {
@@ -368,6 +374,9 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 					return;
 				case 'find':
 					hub.find(peer, message.pid);
+					return;
+				case 'open':
+					void chests.open(peer, guest, message);
 					return;
 				case 'look':
 					void terrain.look(peer, message);

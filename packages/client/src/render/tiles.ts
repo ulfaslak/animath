@@ -135,6 +135,7 @@ export function groundColor(tile: Tile): number {
 		case 'snow':
 		case 'tree':
 		case 'tent':
+		case 'chest':
 			return look.ground;
 		case 'tallgrass':
 		case 'deepsnow':
@@ -607,6 +608,21 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 			group.add(camp);
 			const doctors = (group.userData.doctors ??= []) as Druid[];
 			doctors.push(camp.userData.doctor as Druid);
+			return;
+		}
+		case 'chest': {
+			// A treasure chest, its front to the camera: a box of dark wood under a lighter lid
+			// (two slabs, the upper narrower, so it reads as rounded), two gold bands and a lock.
+			const { chest, chestLid, chestGold } = PROP_COLORS;
+			props.add('slab', x, top + 0.17, z, chest, [0.66, 0.34, 0.44]);
+			props.add('slab', x, top + 0.41, z, chestLid, [0.7, 0.14, 0.48]);
+			props.add('slab', x, top + 0.51, z, chestLid, [0.7, 0.08, 0.32]);
+			for (const side of [-0.21, 0.21]) {
+				props.add('slab', x + side, top + 0.24, z, chestGold, [0.08, 0.49, 0.5]);
+				props.add('slab', x + side, top + 0.52, z, chestGold, [0.08, 0.09, 0.34]);
+			}
+			props.add('slab', x, top + 0.35, z, chestGold, [0.71, 0.035, 0.49]);
+			props.add('slab', x, top + 0.33, z + 0.24, chestGold, [0.13, 0.15, 0.05]);
 			return;
 		}
 		default:

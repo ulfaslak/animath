@@ -11,7 +11,9 @@ import {
 	type Authority,
 	type GameEvent,
 	type LandId,
-	type SavedGame
+	type SavedGame,
+	chestKey,
+	chestsSpent
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { WORLD_SEED } from '../authority/local';
@@ -518,7 +520,14 @@ export class TitleController {
 				saved.facing,
 				// One of each kind in the team, however many it holds: the scene stays light.
 				bundles(saved.party).map((b) => b.speciesId),
-				WorldEdits.decode(saved.edits).union(sharedAt(saved.shared, saved.land, saved.world)),
+				// The chests too, as the game will show them, so Continue finds its world standing.
+				WorldEdits.decode(saved.edits)
+					.union(sharedAt(saved.shared, saved.land, saved.world))
+					.withChests(
+						new Set(
+							chestsSpent(saved.chests, saved.land, saved.world).map((c) => chestKey(c.x, c.y))
+						)
+					),
 				hasItem(saved, 'boat'),
 				saved.outfit
 			);

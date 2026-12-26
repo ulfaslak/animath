@@ -10,6 +10,7 @@ import {
 	type ClientMessage,
 	type GridPos,
 	type LandId,
+	type Marks,
 	type PlaceEdits,
 	type ServerMessage
 } from '@mathgame/engine';
@@ -30,7 +31,8 @@ import {
  *   open. Known chunks are asked for again after `STALE_MS`, which mends
  *   whatever was missed; after that the server says each change live.
  *
- * What comes back goes to the authority (`share-clearings`), which decides.
+ * What comes back goes to the authority (`share-clearings`, `share-chests`),
+ * which decides.
  */
 
 /** Chunks known round the kid's own, each way: one more than are drawn. */
@@ -51,8 +53,8 @@ interface Place {
 
 export interface TerrainDeps {
 	send(message: ClientMessage): boolean;
-	/** What the server said was cleared: `live`, just now. */
-	apply(place: Place, cleared: readonly string[], live: boolean): void;
+	/** What the server said was changed: `live`, just now. */
+	apply(place: Place, marks: Marks, live: boolean): void;
 	/** Milliseconds. */
 	now(): number;
 }
@@ -127,13 +129,11 @@ export class TerrainSync {
 					this.asked?.left.delete(chunkKey(c));
 				}
 				if (this.asked?.left.size === 0) this.asked = null;
-				this.deps.apply(this.place!, m.marks.cleared ?? [], false);
+				this.deps.apply(this.place!, m.marks, false);
 				return;
 			}
 			case 'marked':
-				if (this.isHere(m) && m.marks.cleared) {
-					this.deps.apply(this.place!, m.marks.cleared, true);
-				}
+				if (this.isHere(m)) this.deps.apply(this.place!, m.marks, true);
 		}
 	}
 

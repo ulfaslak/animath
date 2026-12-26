@@ -101,7 +101,7 @@ export class Terrain {
 	 * `except`, whose page made the change. Call it as soon as `makeChanges`
 	 * has answered, with what it answered.
 	 */
-	tell(place: Place, kind: MarkKind, tiles: WorldEdits, except?: Peer): void {
+	tell(place: Place, kind: MarkKind, tiles: WorldEdits, except?: Peer | string): void {
 		if (tiles.size === 0) return;
 		for (const read of this.reads) {
 			if (read.place.land !== place.land || read.place.world !== place.world) continue;

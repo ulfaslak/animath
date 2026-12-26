@@ -614,7 +614,7 @@
 				<div class="message" transition:fade={{ duration: 400 }}>{hud.message}</div>
 			{/if}
 			{#if hud.hint}
-				<div class="prompt">{hud.hint}</div>
+				<div class="prompt" class:waiting={hud.action !== null && !hud.offers}>{hud.hint}</div>
 			{/if}
 		</div>
 	{/if}
@@ -854,6 +854,10 @@
 		max-width: calc(
 			100vw - 2 * (20px + var(--tap) * 4 + 20px + max(var(--safe-left), var(--safe-right)))
 		);
+	}
+	/* Enter would not count yet: the line keeps its place and says nothing. */
+	.prompt.waiting {
+		visibility: hidden;
 	}
 	.message + .prompt {
 		margin-top: 2px;

@@ -13,7 +13,8 @@ import {
 	type ItemId,
 	type Line as MessageLine,
 	type PartyEvent,
-	type Realm
+	type Realm,
+	chestAhead
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { FISH_BITE_DELAY } from '../render/fishing';
@@ -31,7 +32,7 @@ import { game } from './game.svelte';
 /**
  * What the explore HUD's message line says (UI_SPEC § Explore mode): the
  * latest thing said, for a few seconds, and under it the prompt for what
- * Enter does in front of the player (talk to the doctor at a tent, chop a
+ * Enter does in front of the player (talk to the doctor at a tent, open a treasure chest, chop a
  * tree, break a rock or an ice block, or fish at a hole, with the tool it
  * takes), else, while the team needs the doctor, that it is tired and where
  * to go, or the controls hint for the first few steps.
@@ -213,6 +214,7 @@ const ACTIONS: Readonly<Record<ToolTarget, Exclude<ExploreAction, 'talk' | null>
 /** The prompt under the message line for what Enter does: with keys, and with the touch controls on. */
 export const PROMPTS: Readonly<Record<Exclude<ExploreAction, null>, readonly [string, string]>> = {
 	talk: ['explore.talkPrompt', 'explore.talkPromptTouch'],
+	open: ['explore.openPrompt', 'explore.openPromptTouch'],
 	chop: ['explore.chopPrompt', 'explore.chopPromptTouch'],
 	break: ['explore.breakPrompt', 'explore.breakPromptTouch'],
 	breakIce: ['explore.breakIcePrompt', 'explore.breakIcePromptTouch'],
@@ -227,10 +229,10 @@ export const NEEDS: Readonly<Record<ToolTarget, string>> = {
 };
 
 /**
- * What Enter (the touch controls' Talk) does in front of the player: talk,
+ * What Enter (the touch controls' Talk) does in front of the player: talk, open a chest,
  * chop a tree, break a rock or an ice block, fish at a hole, or nothing.
  */
-export type ExploreAction = 'talk' | 'chop' | 'break' | 'breakIce' | 'fish' | null;
+export type ExploreAction = 'talk' | 'open' | 'chop' | 'break' | 'breakIce' | 'fish' | null;
 
 function partyWords(notice: PartyNotice): string {
 	if ('speciesId' in notice) {
@@ -358,6 +360,8 @@ class HudView {
 
 	/** The player faces a doctor's tent: interacting now talks to the doctor. */
 	facingTent = $derived(canTalkToDoctor(game.seed, game.pos, game.facing));
+	/** The player faces a treasure chest: interacting now shows its puzzle. */
+	facingChest = $derived(chestAhead(game.seed, game.edits, game.pos, game.facing) !== null);
 	/**
 	 * A tree, a rock or an ice block in front of the player and the tool it
 	 * takes, or a fishing hole and the rod (owned or not); else null.
@@ -380,10 +384,19 @@ class HudView {
 			? null
 			: this.facingTent
 				? 'talk'
-				: this.ahead && game.items.includes(this.ahead.tool)
-					? ACTIONS[this.ahead.kind]
-					: null
+				: this.facingChest
+					? 'open'
+					: this.ahead && game.items.includes(this.ahead.tool)
+						? ACTIONS[this.ahead.kind]
+						: null
 	);
+	/** An Enter pressed now would be taken (`Keyboard.talkReady`), as `main.ts` last told it. */
+	enterReady = $state(false);
+	/**
+	 * Enter does something here, and would do it now: the prompt shows and the touch
+	 * controls' button is lit only then, never for a press the quiet moment drops.
+	 */
+	offers = $derived(this.action !== null && this.enterReady);
 	/**
 	 * The latest thing said while it is fresh, worded now, else ''. "Walk up to
 	 * a tent" is over once the player faces one: the prompt below says what next.

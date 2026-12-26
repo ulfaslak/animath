@@ -25,6 +25,7 @@ import {
 	type TopicRecord
 } from './puzzles/record.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
+import { fitChests, isChestsText } from './chests/marks.js';
 import {
 	MAX_SHARED_LISTED,
 	sharedAt,
@@ -229,6 +230,8 @@ export interface SavedGame {
 	 * recently first. Within `MAX_CHARTS` and `CHARTS_BUDGET`.
 	 */
 	charts: ChartStay[];
+	/** The treasure chests the kid touched (`chests/marks.ts`), as text, the latest last. */
+	chests: string[];
 	/**
 	 * What others cleared in the worlds the player was in lately, `world`
 	 * first (`world/shared.ts`, `fitShared`): a copy of what the server said.
@@ -469,6 +472,13 @@ export interface SaveV8 {
 	 */
 	charts?: ChartStay[];
 	/**
+	 * The treasure chests the kid touched, one entry a chest
+	 * (`chests/marks.ts`), the latest last. Written only once there is one. No
+	 * version for it: a build from before chests keeps it untouched among the
+	 * fields it does not know (`saveExtras`).
+	 */
+	chests?: string[];
+	/**
 	 * What others cleared, one entry per land and world (`PlaceEdits`), so a
 	 * page with no server yet stands the player where they were. Written only
 	 * while there is any. No version for it: it is the server's to say again,
@@ -528,6 +538,7 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'outfit',
 	'quest',
 	'charts',
+	'chests',
 	'shared'
 ]);
 
@@ -1193,6 +1204,9 @@ function findSaveError(input: Doc): string | null {
 	if (doors !== undefined && (!Array.isArray(doors) || !doors.every(isTallyDay))) {
 		return 'doors must be a list of days written YYYY-MM-DD';
 	}
+	if (input.chests !== undefined && !isChestsText(input.chests)) {
+		return 'chests must be a list of short texts';
+	}
 	if (input.shared !== undefined) {
 		const error = validateShared(input.shared);
 		if (error) return error;
@@ -1426,6 +1440,7 @@ export function newGame(
 		outfit: {},
 		quest: null,
 		charts: [],
+		chests: [],
 		shared: []
 	};
 }
@@ -1560,6 +1575,7 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		outfit: { ...(save.outfit ?? {}) },
 		quest: save.quest ? { ...save.quest } : null,
 		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
+		chests: fitChests([...new Set(save.chests ?? [])]),
 		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
 	};
 }
@@ -1823,6 +1839,8 @@ export function saveDocument(
 	if (charts.length > 0) {
 		doc.charts = charts.map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }));
 	}
+	// Only once a chest is touched.
+	if (game.chests.length > 0) doc.chests = [...game.chests];
 	// Only while others are known to have cleared something.
 	if (game.shared.length > 0) {
 		doc.shared = game.shared.map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }));
@@ -1952,6 +1970,7 @@ function withProgressDefaults(doc: SaveV8): Doc {
 	// The skins owned compare as a set too; nothing worn is an empty outfit.
 	out.skins = [...new Set(doc.skins ?? [])].sort();
 	if (out.outfit === undefined) out.outfit = {};
+	out.chests = [...new Set(doc.chests ?? [])].sort();
 	// A quest never taken is none.
 	out.quest = doc.quest ?? null;
 	out.unlocked = [...unlockLands(doc.unlocked ?? [], book.caught)].sort();

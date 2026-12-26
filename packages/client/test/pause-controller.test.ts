@@ -1351,6 +1351,7 @@ describe('the Worlds screen', () => {
 			pos: { x: 0, y: 0 },
 			facing: 'down',
 			edits: [],
+			chestsGone: [],
 			firstVisit: true,
 			chart: []
 		});

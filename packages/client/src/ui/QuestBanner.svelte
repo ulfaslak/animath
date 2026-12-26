@@ -17,7 +17,7 @@
 	 * Where (`where`): `explore`, at the top middle between the corners (on a
 	 * short screen, a phone held sideways, right under them), the notes that
 	 * share the place moving down (`--quest-room`); `druid`, there too, over
-	 * his card, but not on a short screen, which his card fills; `battle`, in the top right corner, which a battle
+	 * his card or a treasure chest's, but not on a short screen, which the card fills; `battle`, in the top right corner, which a battle
 	 * leaves free, and on a short screen, where the
 	 * narration has that corner, under the other animal's box.
 	 */

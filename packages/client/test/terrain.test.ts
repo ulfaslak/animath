@@ -213,7 +213,7 @@ function sync(own: string[] = []) {
 			sent.push(m);
 			return true;
 		},
-		apply: (_, cleared, live) => applied.push({ cleared, live }),
+		apply: (_, { cleared = [] }, live) => applied.push({ cleared, live }),
 		now: () => now
 	});
 	terrain.begin(PLACE, own.length ? [{ ...PLACE, edits: own }] : []);
