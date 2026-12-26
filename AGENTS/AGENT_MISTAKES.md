@@ -624,3 +624,14 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 - **Waiting for a queue that refills as it empties** (cold review). The card waited for no badge's note, but the note's queue starts the next in the same call that ends one, so it waited for them all, against its own comment. Fixed: the notes wait for the card.
 
 To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
+
+### 2026-12-26 — treasure chests (feat/treasure-chests, PR #288) — a question asked about a smaller area than the one drawn, and a wait that gave up before its thing had begun `[not codified]`
+
+- **What is asked is not what is drawn** (cold review). The whole map drew chests over all of its canvas, fog and margins included, and asked the server which were opened only inside the charted box, so an opened chest out in the fog looked like one to walk to. Fixed: the map notes the box it draws and the page asks about that one; checked with a real page and a row in the database.
+- **"Not on" read as "off"** (cold review). A claim made as the game started met a socket still connecting, was answered "no server" on the first frame, and gave the prize without asking who was first. The test drove the authority by hand and never ran the part that waits. Fixed: a claim waits its time while the socket is on its way; `chests.test.ts` pins it.
+- **"Each player's own" drawn from numbers two players can share** (self-testing, two real pages). The puzzle's seed was the place and the steps walked; two kids as far walked got one puzzle. Fixed: the name is in it.
+- **A state counted as gone before anything said so** (its own test). `solved` was among the spent marks, so the later change to `opened` changed nothing and sent no event, and the chest stayed on screen. Fixed: a solved chest stands until the word on who was first.
+- **A cap that dropped the entry just written** (cold review). With a list full of marks that may not go, the new one was the only one left to forget. Fixed: never the newest.
+- **A frame older than what it was to prove** (self-testing). A run was killed before it wrote the row it was testing, and the picture of the run before it looked like the fix failing. Caught by the file's time and the empty table. Delete the old frame before the run.
+
+To become `[learned]`: a line in Phase 2's edge cases that a query for what the screen shows is made from the box the screen drew, and in [[DEVELOPMENT]] § Testing ideology that a part that waits for a connection is tested in every state the connection has, "connecting" first.
