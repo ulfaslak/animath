@@ -1503,7 +1503,7 @@ describe('the Christmas calendar at the druid', () => {
 		expect([doctor.tab, doctor.active, doctor.line]).toEqual([
 			'heal',
 			true,
-			{ say: 'helloAllFit' }
+			{ say: 'helloAllFit', quest: true }
 		]);
 		t.press(tabKey('ask'), 'j');
 		expect(doctor.tab).toBe('calendar');

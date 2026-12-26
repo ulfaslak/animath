@@ -4463,6 +4463,22 @@ describe('LocalAuthority: wild animals in hats', () => {
 		expect(s.authority.snapshot().skins).toEqual(['wizard-hat']);
 	});
 
+	it('never wears the hat a quest under way promises', () => {
+		const left = ['crown', 'halo'];
+		const owned = EVERY_HAT.filter((id) => !left.includes(id));
+		const quest = {
+			day: '2026-12-26',
+			topic: 'mul' as const,
+			skin: 'crown',
+			need: 20,
+			got: 0,
+			counted: 0
+		};
+		const worn = (s: Session) => new Set(hatsMet(s, 6000).hats.filter((h) => h !== null));
+		expect(worn(session({ skins: owned }))).toEqual(new Set(left));
+		expect(worn(session({ skins: owned, quest }))).toEqual(new Set(['halo']));
+	});
+
 	it('beating it, losing to it and running from it win nothing', () => {
 		for (const end of [win, lose, (s: Session) => runAway(s.authority)]) {
 			const s = session({ wildHat: 'crown', party: parseParty('bear')! });

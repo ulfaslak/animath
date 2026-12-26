@@ -42,6 +42,7 @@ describe('URL switches', () => {
 			skins: null,
 			hat: null,
 			prizes: null,
+			quest: null,
 			throwaway: false
 		});
 		expect(readFlags('?zoo&debug&steps=20&party=fox&new&tokens=40&shop&items=harness')).toEqual({
@@ -60,6 +61,7 @@ describe('URL switches', () => {
 			skins: null,
 			hat: null,
 			prizes: null,
+			quest: null,
 			throwaway: true
 		});
 		// `?skins`: every skin won, none worn; `?skins=` a list: those won, the first of each
@@ -86,6 +88,14 @@ describe('URL switches', () => {
 		});
 		expect(authorityOptions(readFlags('?prize=crown'))).toMatchObject({ prizes: ['crown'] });
 		expect(authorityOptions(readFlags('')).prizes).toBeUndefined();
+		// `?quest=`: a quest under way, or nothing for a kind, a skin or a count that cannot be.
+		expect(readFlags('?quest=div:9:crown')).toMatchObject({
+			quest: { topic: 'div', skin: 'crown', got: 9, need: 15 },
+			throwaway: true
+		});
+		expect(readFlags('?quest=add').quest).toMatchObject({ skin: 'wizard-hat', got: 0 });
+		for (const typo of ['', 'division', 'div:x', 'div:-1', 'div:15:crown', 'div:0:later'])
+			expect(readFlags(`?quest=${typo}`).quest, typo).toBeNull();
 		// `?lands`: every land open and unlocked, in a throwaway game.
 		expect(readFlags('?lands')).toMatchObject({ lands: true, throwaway: true });
 		expect(authorityOptions(readFlags('?lands')).lands).toBe(true);
