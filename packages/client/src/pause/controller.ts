@@ -143,6 +143,7 @@ export class PauseController {
 			case 'game-left':
 			case 'battle-started':
 			case 'doctor-visit-started':
+			case 'chest-visit-started':
 				// Something else has the screen now; the menu never stays open under it.
 				this.close();
 				break;

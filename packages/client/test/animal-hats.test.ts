@@ -1,4 +1,4 @@
-import { ANIMALS, SKINS } from '@mathgame/engine';
+import { ANIMALS, SKINS, isHat } from '@mathgame/engine';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { COPY, LANGUAGES } from '../src/copy/languages';
@@ -17,7 +17,7 @@ import { shapesInUse } from '../src/render/merge';
  * checked by eye (`?zoo=hats`); this pins what holds for every species: it
  * has a head, the hat sits on it, and the figure stays the animal's in one mesh.
  */
-const HATS = SKINS.filter((s) => s.slot === 'hat').map((s) => s.id);
+const HATS = SKINS.map((s) => s.id).filter(isHat);
 
 function meshes(figure: THREE.Object3D): THREE.Mesh[] {
 	const found: THREE.Mesh[] = [];

@@ -1,6 +1,6 @@
 import './styles.css';
 import {
-	calendarUp,
+	festivalUp,
 	getSkin,
 	isHat,
 	isSkinId,
@@ -23,6 +23,7 @@ import { forgetWelcome, takeWelcomeToken, welcomeFrom } from './account/welcome'
 import { sfx } from './audio/sfx.svelte';
 import { LocalAuthority, mintId } from './authority/local';
 import { BattleController } from './battle/controller';
+import { ChestController } from './chest/controller';
 import { DoctorController } from './doctor/controller';
 import { ExploreController } from './explore/controller';
 import { DoctorWay } from './explore/doctor-way';
@@ -59,6 +60,7 @@ import { account } from './state/account.svelte';
 import { battle } from './state/battle.svelte';
 import { behind } from './state/behind.svelte';
 import { book } from './state/book.svelte';
+import { chest } from './state/chest.svelte';
 import { setPictureKey, skinPictures, startedSets } from './state/wardrobe.svelte';
 import { doctor } from './state/doctor.svelte';
 import { game } from './state/game.svelte';
@@ -100,13 +102,13 @@ window.addEventListener('contextmenu', (e) => {
 document.addEventListener('touchstart', () => {}, { passive: true });
 
 const authority = new LocalAuthority(authorityOptions(flags));
-// The calendar's day for the badges' days played and the druid's Christmas calendar, told now
+// The calendar's day for the badges' days played and the druid's festivals, told now
 // and whenever it turns; `?day=` sets it, in a throwaway game.
 const day = flags.day;
 const days = new DayTeller(
 	(intent) => {
-		// The druid's Christmas hat comes and goes with the calendar (1 to 27 December).
-		if (intent.type === 'day') dressDruids(calendarUp(intent.day));
+		// The druid's hat at Christmas and the holidays comes and goes with them.
+		if (intent.type === 'day') dressDruids(festivalUp(intent.day)?.id ?? null);
 		authority.dispatch(intent);
 	},
 	day === null ? undefined : () => day
@@ -117,6 +119,8 @@ const keyboard = new Keyboard(window);
 const explore = new ExploreController(authority, renderer, keyboard, new Follower(renderer));
 // A battle in the air waits for the landing on screen (and the bird's swoop) before its circle closes.
 const battleController = new BattleController(authority, renderer, () => explore.landing);
+// The treasure chest in front of the trainer: its puzzle, and how it ended.
+const chestController = new ChestController(authority);
 const doctorController = new DoctorController(authority, { devFly: flags.lands });
 // While the team is tired, the way to the nearest doctor's tent: an arrow at the screen's edge,
 // clear of every piece of the HUD but its own marker.
@@ -220,6 +224,7 @@ const presenceController: PresenceController = new PresenceController({
 	session: browserStore('session'),
 	throwaway: flags.throwaway,
 	ownClearings: () => authority.ownClearings,
+	owedChests: () => authority.owedChests,
 	behind: () => autosave.behind !== null,
 	flush: () => autosave.flush(),
 	reload: () => location.reload(),
@@ -385,6 +390,7 @@ const titleController = new TitleController(authority, new TitleScenery(renderer
 		game.mode === 'explore' &&
 		!plane.active &&
 		!doctor.active &&
+		!chest.active &&
 		!battle.active &&
 		!pause.open &&
 		!matchController.onScreen &&
@@ -406,6 +412,7 @@ function deliver(event: GameEvent): void {
 	explore.handle(event);
 	battleController.handle(event);
 	doctorController.handle(event);
+	chestController.handle(event);
 	pauseController.handle(event);
 	travelController.handle(event);
 	titleController.handle(event);
@@ -442,14 +449,14 @@ authority.subscribe((event) => {
  * is up, else the title while it is up, else a friendly match while it has the
  * screen (asking, starting, the match on the battle's screen, its result, the
  * update card), else the battle while it is up, else the doctor's card while
- * it is open, else the pause menu while it is open (the idea card is one of
+ * it is open, else a treasure chest's card while it is up, else the pause menu while it is open (the idea card is one of
  * its screens), else a skin's prize card while it is up, else explore (Escape there
  * opens the pause menu; an invite's card over it takes Enter and Escape
  * first, and a tip on screen Escape, `explore/tip-card.ts`). None while the
  * page loads, nor while a trip to another world covers the screen.
  */
 type KeyScreen =
-	'account' | 'title' | 'match' | 'battle' | 'doctor' | 'pause' | 'prize' | 'explore';
+	'account' | 'title' | 'match' | 'battle' | 'doctor' | 'chest' | 'pause' | 'prize' | 'explore';
 function keyScreen(): KeyScreen | null {
 	// The account card, over the title, the pause menu or the game, and the save card.
 	if (account.card !== null || account.prompt) return 'account';
@@ -459,6 +466,7 @@ function keyScreen(): KeyScreen | null {
 	if (matchController.onScreen) return 'match';
 	if (battle.active) return 'battle';
 	if (doctor.active) return 'doctor';
+	if (chest.active) return 'chest';
 	if (pause.open) return 'pause';
 	if (prize.shown !== null) return 'prize';
 	return game.mode === 'explore' ? 'explore' : null;
@@ -500,6 +508,7 @@ const exploreInput = () => keyScreen() === 'explore' && autosave.behind === null
 let screenSeen = '';
 let screenCount = 0;
 function noteScreen(): void {
+	hud.enterReady = keyboard.talkReady;
 	const now =
 		autosave.behind !== null
 			? 'behind'
@@ -517,13 +526,15 @@ function noteScreen(): void {
 									? `match:${match.stage}:${battle.screen}`
 									: battle.active
 										? `battle:${battle.screen}`
-										: doctor.active
-											? `doctor:${doctor.screen}:${doctor.tab}`
-											: pause.open
-												? `pause:${pause.screen}:${pause.species ?? ''}:${pause.picked ?? ''}`
-												: prize.shown !== null
-													? `prize:${prize.serial}`
-													: game.mode;
+										: chest.active
+											? `chest:${chest.screen}`
+											: doctor.active
+												? `doctor:${doctor.screen}:${doctor.tab}`
+												: pause.open
+													? `pause:${pause.screen}:${pause.species ?? ''}:${pause.picked ?? ''}`
+													: prize.shown !== null
+														? `prize:${prize.serial}`
+														: game.mode;
 	if (now !== screenSeen) {
 		screenSeen = now;
 		screenCount++;
@@ -584,6 +595,7 @@ window.addEventListener('keydown', (e) => {
 	else if (screen === 'match') matchController.onKey(e);
 	else if (screen === 'battle') battleController.onKey(e);
 	else if (screen === 'doctor') doctorController.onKey(e);
+	else if (screen === 'chest') chestController.onKey(e);
 	else if (screen === 'pause') pauseController.onKey(e);
 	else if (screen === 'prize') prizeCard.onKey(e);
 	else if (screen === 'explore' && !matchController.exploreKey(e) && !tipCardKey(e)) {
@@ -701,6 +713,7 @@ function offerAccount(): void {
 		!explore.flying &&
 		!battle.active &&
 		!doctor.active &&
+		!chest.active &&
 		!pause.open &&
 		!title.open &&
 		!travel.active &&
@@ -805,6 +818,7 @@ function frame(now: number) {
 			if (battle.active && !battle.vs) battleController.update(dt);
 			matchController.update(dt);
 			if (doctor.active) doctorController.update(dt);
+			if (chest.active) chestController.update(dt);
 			if (pause.open) pauseController.update(dt);
 			// A trip to another world: the cover closes, the world changes under it, and it opens.
 			travelController.update(dt);
@@ -818,9 +832,12 @@ function frame(now: number) {
 					? { correct: battle.judged?.correct ?? null }
 					: doctor.active
 						? { correct: doctor.judged?.correct ?? null, hidden: innerHeight <= SHORT_SCREEN }
-						: null
+						: chest.active
+							? { correct: chest.judged?.correct ?? null, hidden: innerHeight <= SHORT_SCREEN }
+							: null
 			);
-			if (!battle.active && !doctor.active && !pause.open && prize.shown === null) hud.tick(dt);
+			if (!battle.active && !doctor.active && !chest.active && !pause.open && prize.shown === null)
+				hud.tick(dt);
 			else if (battle.active) hud.covered();
 			offerAccount();
 		}

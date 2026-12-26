@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANIMALS, canFightIn, getAnimal } from '../src/animals/catalog.js';
 import { REALMS, type AnimalInstance } from '../src/animals/types.js';
-import { doorsOpened, doorsWaiting } from '../src/doctor/calendar.js';
+import { doorsOpen, doorsOpened, doorsWaiting } from '../src/doctor/calendar.js';
 import { applyBattleIntent, startBattle } from '../src/battle/reducer.js';
 import type { BattleState } from '../src/battle/types.js';
 import { needsDoctor } from '../src/doctor/party.js';
@@ -1138,6 +1138,7 @@ describe('newGame and restoreGame', () => {
 			quest: null,
 			outfit: {},
 			charts: [],
+			chests: [],
 			shared: []
 		});
 		expect(newGame(1, testStarter(), 'Nini').name).toBe('Nini');
@@ -1216,6 +1217,8 @@ describe('newGame and restoreGame', () => {
 				{ land: 'nordland', world: 4321, cells: ['5,-2:0001'] },
 				{ land: 'jungle', world: 7, cells: ['0,0:8000'] }
 			],
+			// Treasure chests: one tried, one opened, and one of a build to come, kept as it is.
+			chests: ['nordland:42:120,-7:2.mul.6.77', 'arctic:42:1,2:opened', 'jungle:42:1,2:buried'],
 			// What others cleared, a land this build lacks among them.
 			shared: [
 				{ land: 'nordland', world: FIRST_WORLD, edits: ['0,0:0f'] },
@@ -2507,6 +2510,20 @@ describe('which save wins', () => {
 		}
 	});
 
+	it('used chances and lost chests survive a build from before chests: a field at the top level, in no new version, that it hands back', () => {
+		const chests = ['nordland:1:29,95:1.mul.6.77', 'nordland:1:126,-131:gone'];
+		const game = { ...newGame(1, testStarter()), chests };
+		const doc = saveDocument(game, { lineage: 'L', seq: 5 });
+		expect(doc).toMatchObject({ version: SAVE_VERSION, chests });
+		// To it `chests` is a field it does not know; to this build, `treasure` is.
+		const { chests: marks, ...known } = doc;
+		const read = readSave({ ...known, treasure: marks });
+		if (!read.ok) throw new Error('unreadable');
+		const played = { ...restoreGame(read.save, mint), steps: 40 };
+		const again = saveDocument(played, { lineage: 'L', seq: 6 }, saveExtras(read.save));
+		expect(again).toMatchObject({ version: SAVE_VERSION, steps: 40, treasure: chests });
+	});
+
 	it('saveExtras returns only the fields SaveV9 does not name, and saveDocument writes them back', () => {
 		const withExtras = {
 			...written,
@@ -3423,6 +3440,31 @@ describe('the calendar doors in a save', () => {
 		const game = restoreGame(base, mint);
 		expect(game.doors).toEqual([]);
 		expect(saveDocument(game, { lineage: 'L', seq: 1 })).not.toHaveProperty('doors');
+	});
+
+	it("keeps the holidays' doors beside Christmas's when checked, read and restored, and each festival counts its own alone", () => {
+		// 7 February 2027 is Fastelavn Sunday, 28 March Easter Sunday.
+		const doors = ['2026-12-24', '2027-02-07', '2027-02-01', '2027-03-28', '2027-10-31'];
+		const sent = saveDocument({ ...restoreGame(base, mint), doors }, { lineage: 'L', seq: 1 });
+		const checked = validateSaveWrite(JSON.parse(JSON.stringify(sent)));
+		expect(checked.ok).toBe(true);
+		const read = readSave(JSON.parse(JSON.stringify(sent)));
+		if (!read.ok) throw new Error('the save was not read');
+		expect(restoreGame(read.save, mint).doors).toEqual(doors);
+		const counted: [string, number[]][] = [
+			['2026-12-24', [24]],
+			['2027-02-08', [1, 7]],
+			['2027-03-29', [7]],
+			['2027-11-01', [7]],
+			['2027-12-24', []],
+			['2028-02-28', []]
+		];
+		for (const [today, opened] of counted) {
+			expect(doorsOpened(doors, today), today).toEqual(opened);
+			expect(doorsWaiting(doors, today), today).toEqual(
+				Array.from({ length: doorsOpen(today) }, (_, i) => i + 1).filter((d) => !opened.includes(d))
+			);
+		}
 	});
 
 	it('keeps every day it holds, each once, in its order; a list of anything else is no save', () => {

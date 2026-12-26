@@ -1,4 +1,5 @@
 import {
+	isHat,
 	ATTACK_LEVELS,
 	CHARTS_BUDGET,
 	CHART_CELL,
@@ -2131,6 +2132,7 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: spawnPoint(worldSeed(42)),
 				facing: 'down',
 				edits: [],
+				chestsGone: [],
 				firstVisit: true,
 				chart: []
 			}
@@ -2197,6 +2199,7 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: tree.stand,
 				facing: tree.facing,
 				edits: cleared,
+				chestsGone: [],
 				firstVisit: false,
 				chart: []
 			}
@@ -4432,7 +4435,7 @@ describe('LocalAuthority: the map', () => {
 });
 
 describe('LocalAuthority: wild animals in hats', () => {
-	const EVERY_HAT = SKINS.filter((s) => s.slot === 'hat').map((s) => s.id);
+	const EVERY_HAT = SKINS.map((s) => s.id).filter(isHat);
 
 	/** A save round trip, as a reload does it. */
 	function reloaded(s: Session, options?: LocalAuthorityOptions): Session {

@@ -9,7 +9,6 @@
 		type PuzzleTopic,
 		homeTokens,
 		isPictureKind,
-		isSkinDoor,
 		keepsATeam,
 		mustStay,
 		needsHealing,
@@ -21,6 +20,7 @@
 	} from '@mathgame/engine';
 	import { tick } from 'svelte';
 	import { t } from '../copy';
+	import { doorDay, festivalWords } from '../doctor/festival';
 	import { badgeGoalOf } from '../badges/words';
 	import { questHow } from '../quest';
 	import { doctorWords, NAMES_LISTED, namesOf } from '../doctor/lines';
@@ -44,7 +44,9 @@
 		type DoctorRow,
 		type DoctorTab
 	} from '../state/doctor.svelte';
-	import ChristmasButton from './ChristmasButton.svelte';
+	import FestiveButton from './FestiveButton.svelte';
+	import HolidayScene from './HolidayScene.svelte';
+	import HolidayThing from './HolidayThing.svelte';
 	import Coin from './Coin.svelte';
 	import GiftIcon from './GiftIcon.svelte';
 	import HpBar from './HpBar.svelte';
@@ -76,7 +78,8 @@
 			doctor.party,
 			doctor.shop,
 			doctor.lands,
-			doctor.questOffer !== null || doctor.quest !== null
+			doctor.questOffer !== null || doctor.quest !== null,
+			doctor.festival
 		)
 	);
 	/** The quest on the card, offered or under way: its skin, its kind of puzzle and how many. */
@@ -103,8 +106,8 @@
 			row.kind === 'send' || row.kind === 'bye' || row.kind === 'back' ? [{ row, k }] : []
 		)
 	);
-	/** 1 to 27 December: the Christmas button, docked in place of the druid's name on a phone. */
-	const christmas = $derived(calendarButton(doctor));
+	/** While a festival is up: its button, docked in place of the druid's name on a phone. */
+	const festive = $derived(calendarButton(doctor));
 	const highlighted = $derived(rows[doctor.cursor]);
 	const hurt = $derived(hurtIndexes(doctor.party));
 	const marked = $derived(new Set(doctor.marked));
@@ -273,7 +276,7 @@
 			case 'fly':
 				return t('doctor.tabs.fly');
 			case 'calendar':
-				return t('doctor.calendar.button');
+				return festivalWords(doctor.festival, 'button');
 		}
 	}
 
@@ -453,8 +456,8 @@
 <div class="doctor" class:solo={solo || telling} class:pictured={(solo && pictured) || telling}>
 	<!-- The tokens come before the line, so that a crowded line's first line has them beside it. -->
 	<div class="card talk" class:crowded class:small bind:this={talk}>
-		{#if christmas}<span class="who dock"><ChristmasButton docked /></span>{/if}
-		<span class="who" class:festive={christmas}>{t('doctor.title')}</span>
+		{#if festive}<span class="who dock"><FestiveButton docked /></span>{/if}
+		<span class="who" class:festive>{t('doctor.title')}</span>
 		<span class="purse">
 			<Coin {currency} />
 			<span class="tokens">{t('doctor.tokens', { count: doctor.tokens, money: money() })}</span>
@@ -478,7 +481,7 @@
 		>
 			{#if doctor.tab === 'calendar'}
 				<!-- The calendar's own card: its title in the strip's place, no tabs to go round. -->
-				<span class="tab on festive">{tabName('calendar')}</span>
+				<span class="tab on festive {doctor.festival}">{tabName('calendar')}</span>
 			{:else}
 				{#each doctorTabs(doctor.lands) as tab (tab)}
 					<button
@@ -681,15 +684,17 @@
 					>
 						<span class="caret">▸</span>
 						<span class="label"
-							>{t('doctor.calendar.title', {
+							>{#if doctor.festival !== 'christmas'}<span class="thing"
+									><HolidayThing holiday={doctor.festival} n={row.door} {opened} size={26} /></span
+								>{/if}{festivalWords(doctor.festival, 'title', {
 								door: row.door
-							})}{#if isSkinDoor(row.door) && !opened}<span class="gift"
+							})}{#if doctor.skinDoors.includes(row.door) && !opened}<span class="gift"
 									><GiftIcon size={20} /></span
 								>{/if}</span
 						>
 						<span class="worth">
 							{#if opened}
-								<Tick size={16} />{speciesName(doorAnimal(row.door))}
+								<Tick size={16} />{speciesName(doorAnimal(doctor.festival, row.door))}
 							{:else if row.door === doctor.todaysDoor}
 								{t('doctor.calendar.today')}
 							{:else if row.door <= doctor.doorsOpen}
@@ -792,7 +797,7 @@
 					judged={doctor.judged}
 					typing={doctor.screen === 'puzzle'}
 					hinted={doctor.hinted}
-					story={t('doctor.calendar.story', { door: doctor.door })}
+					story={festivalWords(doctor.festival, 'story', { door: doctor.door })}
 					back={t('doctor.back')}
 				/>
 			{:else}
@@ -977,7 +982,16 @@
 							{#if picture}<img src={picture} alt="" draggable="false" />{/if}
 						</span>
 						<div class="where">
-							<div class="ware-name">{speciesName(shown.speciesId)}</div>
+							<div class="ware-name">
+								{#if doctor.festival !== 'christmas'}<span class="thing"
+										><HolidayThing
+											holiday={doctor.festival}
+											n={shown.door}
+											opened
+											size={34}
+										/></span
+									>{/if}{speciesName(shown.speciesId)}
+							</div>
 							<div class="detail">{factWords(shown.speciesId)}</div>
 							{#each doorLines(shown.speciesId, shown.observed) as line, i (i)}
 								<div class="detail strong">{line}</div>
@@ -999,31 +1013,43 @@
 				{#if !touch.on}<div class="keys">{t('doctor.ask.toldKeys')}</div>{/if}
 			{:else if highlighted?.kind === 'door'}
 				{@const door = highlighted.door}
-				<div class="ware-name">{t('doctor.calendar.title', { door })}</div>
+				{#if doctor.festival !== 'christmas'}
+					<HolidayScene holiday={doctor.festival} opened={doctor.doorsOpened} />
+				{/if}
+				<div class="ware-name">{festivalWords(doctor.festival, 'title', { door })}</div>
 				{#if doctor.doorsOpened.includes(door)}
 					<div class="detail">
-						{t('doctor.calendar.behind', { animal: animalWords({ speciesId: doorAnimal(door) }) })}
+						{festivalWords(doctor.festival, 'behind', {
+							animal: animalWords({ speciesId: doorAnimal(doctor.festival, door) })
+						})}
 					</div>
 				{:else if door <= doctor.doorsOpen}
 					<div class="detail">
-						{isSkinDoor(door) ? t('doctor.calendar.howSkin') : t('doctor.calendar.how')}
+						{festivalWords(doctor.festival, doctor.skinDoors.includes(door) ? 'howSkin' : 'how')}
 					</div>
 				{:else}
-					{#if isSkinDoor(door)}<div class="detail">{t('doctor.calendar.howSkin')}</div>{/if}
-					<div class="detail strong">{t('doctor.calendar.later', { door })}</div>
+					{#if doctor.skinDoors.includes(door)}
+						<div class="detail">{festivalWords(doctor.festival, 'howSkin')}</div>
+					{/if}
+					<div class="detail strong">
+						{festivalWords(doctor.festival, 'later', {
+							door,
+							day: doctor.today === null ? '' : doorDay(doctor.today, door)
+						})}
+					</div>
 				{/if}
 				<div class="tally">
 					<Tick size={24} />
-					{t('doctor.calendar.tally', { count: doctor.doorsOpened.length })}
+					{festivalWords(doctor.festival, 'tally', { count: doctor.doorsOpened.length })}
 				</div>
-				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
+				<div class="keys">{festivalWords(doctor.festival, touch.on ? 'touch' : 'keys')}</div>
 			{:else}
 				<div class="soft">{tabName('calendar')}</div>
 				<div class="tally">
 					<Tick size={24} />
-					{t('doctor.calendar.tally', { count: doctor.doorsOpened.length })}
+					{festivalWords(doctor.festival, 'tally', { count: doctor.doorsOpened.length })}
 				</div>
-				<div class="keys">{touch.on ? t('doctor.calendar.touch') : t('doctor.calendar.keys')}</div>
+				<div class="keys">{festivalWords(doctor.festival, touch.on ? 'touch' : 'keys')}</div>
 			{/if}
 		{:else if doctor.tab === 'ask'}
 			{#if doctor.told}
@@ -1372,6 +1398,16 @@
 		align-items: center;
 		justify-content: center;
 		background: #d63a3a;
+	}
+	/* A holiday's, in its button's colour. */
+	.tab.festive.fastelavn {
+		background: #7d4fc4;
+	}
+	.tab.festive.easter {
+		background: #3a8a4c;
+	}
+	.tab.festive.halloween {
+		background: #c2570c;
 	}
 	.tabs.close .tab {
 		padding: 0 4px;
@@ -1985,7 +2021,21 @@
 		height: 100%;
 		object-fit: contain;
 	}
-	/* The present on each of the calendar's last three doors, a skin behind it, till it is open. */
+	/* A holiday's own thing in its door's place: a board of the barrel, an egg, a pumpkin. */
+	.thing {
+		margin-right: 8px;
+	}
+	/* A phone held sideways: room for "Pumpkin 6 ✓ Great grey owl" on one line. */
+	@media (max-height: 560px) {
+		.label .thing {
+			margin-right: 5px;
+		}
+		.label .thing :global(svg) {
+			width: 20px;
+			height: 20px;
+		}
+	}
+	/* The present on each of a festival's skin doors, a skin behind it, till it is open. */
 	.gift {
 		margin-left: 6px;
 	}

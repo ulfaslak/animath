@@ -506,6 +506,11 @@ export class Autosave {
 			case 'line-cast':
 			case 'battle-started':
 			case 'battle-updated':
+			// A treasure chest: its puzzle is kept from the moment it shows, every chance spent, and
+			// what the kid knows of who opened it, with the skin or the tokens (their own events).
+			case 'chest-visit-started':
+			case 'chest-visit-updated':
+			case 'chest-visit-ended':
 			case 'doctor-visit-started':
 			case 'doctor-visit-updated':
 			// A puzzle solved. In a battle or at the doctor the event that judged it saves too;
@@ -550,6 +555,9 @@ export class Autosave {
 			case 'charted':
 			// The others changed the world: the server keeps that, and this page's next write a copy.
 			case 'others-cleared':
+			// The same of the chests; this kid's own are saved with the visit's events.
+			case 'chests-changed':
+			case 'chest-claim':
 			// A starter asked for after a flight (the flight saved), or a pick refused.
 			case 'starter-wanted':
 			case 'starter-refused':

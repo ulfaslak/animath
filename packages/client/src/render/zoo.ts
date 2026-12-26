@@ -1,4 +1,4 @@
-import { ANIMALS, SKINS, isWalkable, tileAtWorld, type GridPos } from '@mathgame/engine';
+import { ANIMALS, SKINS, isHat, isWalkable, tileAtWorld, type GridPos } from '@mathgame/engine';
 import type * as THREE from 'three';
 import { buildAnimalMesh } from './animals';
 import type { FigureHost } from './follower';
@@ -49,7 +49,7 @@ export function buildZoo(
 	tired = false,
 	hats: boolean | string = false
 ): THREE.Group[] {
-	const wardrobe = SKINS.filter((s) => s.slot === 'hat').map((s) => s.id);
+	const wardrobe = SKINS.map((s) => s.id).filter(isHat);
 	const spots = zooSpots(seed, origin, ANIMALS.length);
 	return ANIMALS.map((spec, i) => {
 		const { x, y } = spots[i]!;

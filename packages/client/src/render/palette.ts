@@ -13,6 +13,7 @@ export const TILE_COLORS: Record<TileKind, number> = {
 	rock: 0xa8a39e,
 	tree: 0x8bd66b, // ground under the tree
 	tent: 0x8bd66b,
+	chest: 0x8bd66b,
 	// The Arctic (#191; `ARCTIC_COLORS` has the rest): snow a cool white, deep snow a
 	// shade bluer, the ice a pale glassy cyan, a fishing hole's ice round it.
 	snow: 0xeef4f8,
@@ -288,7 +289,16 @@ export const DOCTOR_COLORS = {
 	flameGold: 0xf5b83d,
 	// His Christmas hat, 1 to 27 December: a Santa red, its fur brim and bobble a warm white.
 	santa: 0xd63a3a,
-	fur: 0xfff4e6
+	fur: 0xfff4e6,
+	// His hats at the holidays: a jester's, an eggshell with a chick in it, a pumpkin.
+	jesterRed: 0xe0553f,
+	jesterTeal: 0x3cb8b0,
+	eggshell: 0xfff4e6,
+	chick: 0xffd84d,
+	beak: 0xff9f43,
+	pumpkin: 0xff9f43,
+	pumpkinDark: 0xf07f1e,
+	stalk: 0x2c7a43
 } as const;
 
 /** Trees grow only in the forest: three dark greens, mixed at random, so it reads as deep woods. */
@@ -307,6 +317,10 @@ export const PROP_COLORS = {
 	gravel: 0xc9c0ad,
 	/** The same high on a mountain, paler like the peaks' rock. */
 	gravelHigh: 0xd8d3ca,
+	/** A treasure chest: its wood, its lid's lighter wood, its gold bands and lock. */
+	chest: 0x9c622d,
+	chestLid: 0xb87839,
+	chestGold: 0xf5b83d,
 	/** Fresh wood: the cut face of a stump, and the chips an axe sends flying. */
 	wood: 0xe8c48f,
 	/** A reed's head: the trunks' brown. */

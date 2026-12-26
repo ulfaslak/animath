@@ -19,7 +19,8 @@ import { changesIn, makeChanges } from '../src/world-changes.js';
 // from a page, who hears of it, and what is kept. Against the test database.
 
 afterAll(() => pool.end());
-beforeEach(() => pool.query('truncate world_changes'));
+// Only its own kind: the other kind's test file runs at the same time, on the same table.
+beforeEach(() => pool.query("delete from world_changes where kind = 'cleared'"));
 
 const PLACE = { land: 'nordland' as LandId, world: 42 };
 const AREA = { cx: -4, cy: -4, w: 8, h: 8 };
@@ -85,9 +86,9 @@ describe('clearing', () => {
 		for (let i = 0; i < trees.length; i += 500) await ada.clear(text(trees.slice(i, i + 500)));
 		expect(await cleared()).toEqual(text(trees));
 		const { rows } = await pool.query(
-			"select column_name as c from information_schema.columns where table_name = 'world_changes'"
+			"select account_id, guest from world_changes where kind = 'cleared' group by 1, 2"
 		);
-		expect(rows.map((r) => r.c).sort()).toEqual(['cx', 'cy', 'kind', 'land', 'tile', 'world']);
+		expect(rows).toEqual([{ account_id: null, guest: null }]);
 	});
 
 	it('takes only tiles that can be cleared there, and the rest of what was told', async () => {

@@ -189,17 +189,22 @@ export { bestLead, meetingPlaces, revealChoices } from './doctor/reveal.js';
 export {
 	CALENDAR,
 	DOORS,
+	FESTIVALS,
 	LAST_DAY,
-	calendarUp,
 	doorAnimal,
 	doorDate,
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
+	easterSunday,
+	festivalUp,
+	getFestival,
 	FIRST_SKIN_DOOR,
 	isDoorDate,
 	isSkinDoor,
-	todaysDoor
+	todaysDoor,
+	type Festival,
+	type FestivalId
 } from './doctor/calendar.js';
 export {
 	RARITIES,
@@ -381,6 +386,7 @@ export {
 	EDITS_BUDGET,
 	MAX_ENTRY_LENGTH,
 	WorldEdits,
+	chestKey,
 	clearedTile,
 	editedChunk,
 	editedTileAt,
@@ -398,6 +404,29 @@ export {
 	inArea,
 	sharedAt
 } from './world/shared.js';
+export {
+	CHEST_CELL,
+	chestCell,
+	chestsInBox,
+	isChestSpot,
+	knownChestsInBox,
+	seekChests
+} from './world/chests.js';
+export {
+	CHEST_CHANCES,
+	MAX_CHEST_MARKS,
+	chestFate,
+	chestsAwaiting,
+	chestsOwed,
+	chestsSpent,
+	markChest,
+	readChestMark,
+	sameChest
+} from './chests/marks.js';
+export type { ChestFate, ChestMark, ChestPuzzle, ChestRef } from './chests/marks.js';
+export { CHEST_FLOOR, chestDifficulty, chestKinds, chestPuzzle } from './chests/puzzle.js';
+export { CHEST_TOKENS, applyChestIntent, chestAhead, startChestVisit } from './chests/visit.js';
+export type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
 export type { ChunkArea, MarkKind, Marks, PlaceEdits, Stand } from './world/shared.js';
 export {
 	CHARTS_BUDGET,
@@ -536,6 +565,8 @@ export type {
 	AcceptMessage,
 	AskingMessage,
 	BattleMessage,
+	ChestMessage,
+	OpenMessage,
 	BeatMessage,
 	Busy,
 	ByeMessage,

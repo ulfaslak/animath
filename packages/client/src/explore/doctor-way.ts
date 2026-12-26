@@ -11,6 +11,7 @@ import type { Rect } from '../presence/labels';
 import type { GameRenderer } from '../render/renderer';
 import { safeArea } from '../safe-area';
 import { battle } from '../state/battle.svelte';
+import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
 import { doctorWay, needsTent } from '../state/doctor-way.svelte';
 import { game } from '../state/game.svelte';
@@ -133,6 +134,7 @@ export class DoctorWay {
 			game.mode === 'explore' &&
 			!battle.active &&
 			!doctor.active &&
+			!chest.active &&
 			!pause.open &&
 			!title.open
 		);

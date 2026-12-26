@@ -20,7 +20,7 @@ const protocol = Object.values(
 )[0] as string;
 
 /** What `welcome` and `travelled` both carry about where the player is: a copy taken at `welcome` goes stale on a trip. */
-const WORLD_FIELDS = ['seed', 'world', 'land', 'edits', 'pos', 'facing'];
+const WORLD_FIELDS = ['seed', 'world', 'land', 'edits', 'chestsGone', 'pos', 'facing'];
 /** The game's own view (`state/game.svelte.ts`), which takes every event first: a copy of it at `welcome` is a copy of the event. */
 const VIEWS = new Set(['game']);
 
@@ -342,6 +342,11 @@ describe('the handlers of the authority’s events', () => {
 		'doctor-visit-ended',
 		'tile-cleared',
 		'others-cleared',
+		'chest-visit-started',
+		'chest-visit-updated',
+		'chest-visit-ended',
+		'chest-claim',
+		'chests-changed',
 		'tool-needed',
 		'nothing-to-interact',
 		'message',

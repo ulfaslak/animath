@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import {
 	WorldEdits,
 	type ChunkArea,
+	type GridPos,
 	type LandId,
 	type MarkKind,
 	type Marks
@@ -97,4 +99,69 @@ export async function makeChanges(
 		[place.land, place.world, kind, ...columns(tiles)]
 	);
 	return WorldEdits.decode(rows.map(entry));
+}
+
+/**
+ * Who opened a chest: the hub's key for them (`account:<id>` or
+ * `guest:<id>`), and their browser's guest id, which stays the same when a
+ * guest makes an account.
+ */
+export interface Opener {
+	key: string;
+	guest: string;
+}
+
+/** The columns an opener is kept in. A guest's id opens their place in the game, so only its hash is kept. */
+function openerColumns({ key, guest }: Opener): { accountId: string | null; guest: string } {
+	return {
+		accountId: key.startsWith('account:') ? key.slice('account:'.length) : null,
+		guest: createHash('sha256').update(guest).digest('base64url').slice(0, 16)
+	};
+}
+
+/**
+ * Open the treasure chest at `pos` for `opener`: whether they are the first,
+ * on whichever copy of the server. The one kind of change that keeps who made
+ * it, written with the mark itself, so the winner and the name never part.
+ */
+export async function openChest(place: Place, pos: GridPos, opener: Opener): Promise<boolean> {
+	const [[cx], [cy], [tile]] = columns(WorldEdits.none.with(pos));
+	const { accountId, guest } = openerColumns(opener);
+	const { rowCount } = await pool.query(
+		`insert into world_changes (land, world, kind, cx, cy, tile, account_id, guest)
+		 values ($1, $2, 'opened', $3, $4, $5, (select id from users where id = $6::uuid), $7)
+		 on conflict do nothing`,
+		[place.land, place.world, cx, cy, tile, accountId, guest]
+	);
+	return rowCount === 1;
+}
+
+/**
+ * Who opened the chest at `pos`: whether it was `asker` themselves, and
+ * otherwise the opener's name when an account opened it (a guest's is not kept).
+ */
+export async function chestOpener(
+	place: Place,
+	pos: GridPos,
+	asker: Opener
+): Promise<{ own: boolean; name: string | null }> {
+	const [[cx], [cy], [tile]] = columns(WorldEdits.none.with(pos));
+	const { rows } = await pool.query<{
+		account_id: string | null;
+		guest: string | null;
+		name: string | null;
+	}>(
+		`select c.account_id, c.guest, u.name from world_changes c
+		   left join users u on u.id = c.account_id
+		  where c.land = $1 and c.world = $2 and c.kind = 'opened'
+		    and c.cx = $3 and c.cy = $4 and c.tile = $5`,
+		[place.land, place.world, cx, cy, tile]
+	);
+	const row = rows[0];
+	if (!row) return { own: false, name: null };
+	const { accountId, guest } = openerColumns(asker);
+	// From the same browser too: a guest who made an account before they heard the word is still
+	// the one who won.
+	const own = (accountId !== null && row.account_id === accountId) || row.guest === guest;
+	return { own, name: own ? null : row.name };
 }

@@ -122,6 +122,42 @@ const wing = () =>
 		[0, 0.25]
 	]).rotateX(-Math.PI / 2);
 
+/** A cat's paw print, flat on the ground, its toes towards -z. */
+const paw = () => {
+	const blob = (x: number, y: number, rx: number, ry: number) =>
+		new THREE.Shape().absellipse(x, y, rx, ry, 0, TAU, false, 0) as THREE.Shape;
+	return new THREE.ShapeGeometry(
+		[
+			blob(0, -0.35, 0.62, 0.5),
+			blob(-0.75, 0.25, 0.23, 0.32),
+			blob(-0.28, 0.65, 0.24, 0.34),
+			blob(0.28, 0.65, 0.24, 0.34),
+			blob(0.75, 0.25, 0.23, 0.32)
+		],
+		3
+	).rotateX(-Math.PI / 2);
+};
+
+/**
+ * Half a bat, lying flat: its body and ear at the origin, and a wing reaching along +x, three
+ * points behind.
+ */
+const halfBat = () =>
+	flat([
+		[0, -0.5],
+		[0.1, -0.55],
+		[0.2, -0.8],
+		[0.26, -0.35],
+		[0.7, -0.55],
+		[1.35, -0.25],
+		[1.2, 0.4],
+		[0.9, 0.1],
+		[0.7, 0.5],
+		[0.45, 0.15],
+		[0.2, 0.55],
+		[0, 0.5]
+	]).rotateX(-Math.PI / 2);
+
 /** Each set's effect, by the set's id (`SKIN_SETS`). */
 export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 	// Two flames under the jetpack, streaming back as they go, sparks falling off
@@ -419,12 +455,180 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 			);
 			faceCamera(out, Math.sin(t * 3.2 + i) * 0.3);
 		}
+	},
+	// Paw prints on the ground: an unseen cat going round them, or padding after them.
+	cat: {
+		shape: paw,
+		count: 8,
+		colours: [0xff9ec4, 0xfff0f6],
+		glow: true,
+		place(i, t, { go, bx, bz }, out) {
+			const p = frac(t * 0.45 + i / 8);
+			const side = i % 2 === 0 ? 0.07 : -0.07;
+			// Laid one by one, a step apart: where the cat was when it made this one.
+			const a = -(Math.round(t * 0.45 - p + i / 8) * 8 - i) * 0.35;
+			const r = 0.42 + side;
+			const late = 0.22 + p * 0.95;
+			put(
+				out,
+				Math.cos(a) * r * (1 - go) + bx * late - bz * side * 1.4,
+				0.03,
+				Math.sin(a) * r * (1 - go) + bz * late + bx * side * 1.4,
+				0.105 * Math.min(1, swell(p) * 2.5)
+			);
+			// Toes first: along the ring, or towards the trainer.
+			turn(out, 0, go > 0.5 ? Math.atan2(bx, bz) : -a, 0);
+		}
+	},
+	// Balls juggled from hand to hand, up over the hat.
+	jester: {
+		shape: () => new THREE.IcosahedronGeometry(1, 1),
+		count: 5,
+		colours: [0xe0453f, 0xffd75e, 0x3cb8b0, 0x9b6bd6, 0xff8fc0],
+		turns: true,
+		place(i, t, _air, out) {
+			const throws = t * 0.95 + i * 0.4;
+			const p = frac(throws);
+			const way = Math.floor(throws) % 2 === 0 ? 1 : -1;
+			put(out, way * (p - 0.5) * 0.62, 0.34 + 3.1 * p * (1 - p), 0.24, 0.068);
+			turn(out, t * 3, i, 0);
+		}
+	},
+	// Down shaken out of the wings, rocking to the ground.
+	chick: {
+		shape: () =>
+			flat([
+				[0, -1.1],
+				[0.3, -0.45],
+				[0.4, 0.2],
+				[0.22, 0.8],
+				[0, 1],
+				[-0.22, 0.8],
+				[-0.4, 0.2],
+				[-0.3, -0.45]
+			]),
+		count: 10,
+		colours: [0xffe27a, 0xffffff, 0xffd043, 0xfff6cf],
+		glow: true,
+		place(i, t, { bx, bz }, out) {
+			const life = t * 0.34 + i / 10;
+			const p = frac(life);
+			const a = dice(i + Math.floor(life) * 3) * TAU;
+			const rock = Math.sin(t * 2.6 + i * 1.9);
+			const r = 0.26 + p * 0.22;
+			put(
+				out,
+				Math.cos(a) * r + rock * 0.07 + bx * p * 0.55,
+				0.85 * (1 - p) + 0.05 + Math.abs(rock) * 0.04,
+				Math.sin(a) * r + bz * p * 0.55,
+				0.105 * Math.min(1, swell(p) * 2.5)
+			);
+			faceCamera(out, 1.2 + rock * 0.7 + i);
+		}
+	},
+	// Painted eggs hopping about, and in a row after them: an egg, then its painted band.
+	'egg-hunter': {
+		shape: () => new THREE.SphereGeometry(1, 8, 6),
+		count: 10,
+		colours: [
+			...[0x6cc3f0, 0xffffff, 0xff8fc0, 0xffe27a, 0xffd75e, 0xe0453f],
+			...[0x9be36b, 0xffffff, 0xb48cf2, 0xffe27a]
+		],
+		place(i, t, { go, bx, bz }, out) {
+			const who = Math.floor(i / 2);
+			const hop = Math.abs(Math.sin(t * 5.2 - who * 0.9));
+			const a = (who / 5) * TAU + t * 0.35;
+			const late = 0.34 + who * 0.2;
+			const side = (who % 2 === 0 ? 1 : -1) * 0.06 * go;
+			// Squashed as it lands.
+			const tall = 0.8 + 0.2 * Math.min(1, hop * 3);
+			const x = Math.cos(a) * 0.44 * (1 - go) + bx * late - bz * side;
+			const z = Math.sin(a) * 0.44 * (1 - go) + bz * late + bx * side;
+			put(out, x, 0.14 * tall + hop * 0.17, z, 0.082);
+			if (i % 2 === 0) out.sy = 0.145 * tall;
+			else {
+				out.sx = out.sz = 0.087;
+				out.sy = 0.036;
+			}
+			turn(out, 0, who, 0);
+		}
+	},
+	// Little pumpkins bobbing about them, three slices and a stalk each, and small
+	// friendly wisps of ghost floating up.
+	pumpkin: {
+		shape: () => new THREE.SphereGeometry(1, 6, 5),
+		count: 17,
+		colours: [
+			...Array.from({ length: 3 }, () => [0xf08a2c, 0xffa53d, 0xf08a2c, 0x4f8a3c]).flat(),
+			...Array.from({ length: 5 }, () => 0xf4f0ff)
+		],
+		place(i, t, { bx, bz }, out) {
+			if (i < 12) {
+				const who = Math.floor(i / 4);
+				const part = i % 4;
+				const a = (who / 3) * TAU + t * 0.7;
+				const y = 0.24 + who * 0.1 + Math.sin(t * 2 + who * 2.1) * 0.06;
+				const x = Math.cos(a) * 0.46 + bx * 0.12;
+				const z = Math.sin(a) * 0.46 + bz * 0.12;
+				if (part === 3) {
+					put(out, x, y + 0.085, z, 0.02);
+					out.sy = 0.045;
+				} else {
+					// The slices side by side as the camera sees them.
+					const off = (part - 1) * 0.05;
+					put(out, x + Math.cos(FACE_Y) * off, y, z - Math.sin(FACE_Y) * off, 0.066);
+					out.sy = part === 1 ? 0.082 : 0.074;
+				}
+				turn(out, 0, FACE_Y, 0);
+				return;
+			}
+			const p = frac(t * 0.36 + i / 5);
+			const a = i * 2.5;
+			const r = 0.3 + Math.sin(t * 2.2 + i) * 0.05;
+			put(
+				out,
+				Math.cos(a) * r + bx * p * 0.5,
+				0.15 + p * 0.85,
+				Math.sin(a) * r + bz * p * 0.5,
+				0.06 * Math.min(1, swell(p) * 1.8)
+			);
+			out.sy *= 1.6;
+			turn(out, 0, 0, Math.sin(t * 3 + i) * 0.35);
+		}
+	},
+	// Bats fluttering round the hat: two wings each, as the butterflies'.
+	night: {
+		shape: halfBat,
+		count: 10,
+		colours: [0x5b3a8c, 0x5b3a8c, 0x35304a, 0x35304a, 0x7a4fb5, 0x7a4fb5],
+		glow: true,
+		place(i, t, { bx, bz }, out) {
+			const who = Math.floor(i / 2);
+			const way = who % 2 === 0 ? 1 : -1;
+			const a = way * t * (1.5 + who * 0.17) + who * 1.3;
+			const r = 0.42 + Math.sin(t * 1.7 + who * 2.3) * 0.1;
+			const flap = -0.15 + 0.75 * Math.sin(t * 13 + who * 1.7);
+			put(
+				out,
+				Math.cos(a) * r + bx * 0.25,
+				0.42 + who * 0.13 + Math.sin(t * 3.1 + who * 1.9) * 0.07,
+				Math.sin(a) * r + bz * 0.25,
+				0.15
+			);
+			// The other wing is the same one mirrored, so both have their points behind.
+			const mirror = i % 2 === 0 ? 1 : -1;
+			out.sx *= mirror;
+			turn(out, 0, -a + (way > 0 ? 0 : Math.PI), flap * mirror);
+		}
 	}
 };
 
 const SUNLIT = new THREE.MeshLambertMaterial({ flatShading: true, side: THREE.DoubleSide });
 const GLOWING = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const shapes = new Map<string, THREE.BufferGeometry>();
+
+/** A scale never flat to nothing, as a copy of no size has no way up; below nought it is mirrored, and stays so. */
+const thick = (s: number) => (s < 0 ? Math.min(-1e-4, s) : Math.max(1e-4, s));
 
 /** Everything an effect draws stays inside this, however it bursts: what culls it. */
 const REACH = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 2.4);
@@ -549,12 +753,7 @@ export class SetAura {
 			effect.place(i, now, air, spot);
 			node.position.set(spot.x * (1 + 0.9 * b), spot.y * (1 + 0.25 * b), spot.z * (1 + 0.9 * b));
 			node.rotation.set(spot.rx, spot.ry, spot.rz);
-			// Never flat to nothing: a copy of no size has no way up.
-			node.scale.set(
-				Math.max(1e-4, spot.sx * size),
-				Math.max(1e-4, spot.sy * size),
-				Math.max(1e-4, spot.sz * size)
-			);
+			node.scale.set(thick(spot.sx * size), thick(spot.sy * size), thick(spot.sz * size));
 			node.updateMatrix();
 			mesh.setMatrixAt(i, node.matrix);
 		}

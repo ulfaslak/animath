@@ -343,10 +343,10 @@ export class PresenceHub {
 		return others.slice(0, MAX_ROSTER).map((o) => o.entry);
 	}
 
-	/** To everyone in that land of that world, but for `except`. */
-	tellPlace(land: LandId, world: number, message: ServerMessage, except?: Peer): void {
+	/** To everyone in that land of that world, but for `except`: a socket, or a player by their key, on whichever socket. */
+	tellPlace(land: LandId, world: number, message: ServerMessage, except?: Peer | string): void {
 		for (const member of this.rooms.get(placeKey(land, world))?.members ?? []) {
-			if (member.peer !== except) member.peer.send(message);
+			if (member.peer !== except && member.key !== except) member.peer.send(message);
 		}
 	}
 

@@ -2,7 +2,7 @@ import type { AnimalInstance, Realm } from './animals/types.js';
 import { ATTACK_LEVELS, REALMS } from './animals/types.js';
 import { bookOf, recordParty, seeSpecies, type AnimalBook } from './animals/book.js';
 import { EMPTY_TALLY, isTallyDay, type Tally } from './badges/tally.js';
-import { isDoorDate, isSkinDoor } from './doctor/calendar.js';
+import { isChristmasSkinDate } from './doctor/calendar.js';
 import { isQuest, type Quest } from './doctor/quest.js';
 import { ANIMALS, canFightIn, getAnimal } from './animals/catalog.js';
 import type { BattleState } from './battle/types.js';
@@ -27,6 +27,7 @@ import {
 	type TopicRecord
 } from './puzzles/record.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
+import { fitChests, isChestsText } from './chests/marks.js';
 import {
 	MAX_SHARED_LISTED,
 	sharedAt,
@@ -207,8 +208,8 @@ export interface SavedGame {
 	/** What the game counts for the badges alone (`badges/tally.ts`). Only grows. */
 	tally: Tally;
 	/**
-	 * The doors of the druid's Christmas calendar opened, as their dates
-	 * (`doorDate`, `YYYY-12-DD`), every year's, each once, in the order
+	 * The doors of the druid's Christmas calendar and of the holidays opened, as their dates
+	 * (`doorDate`, `YYYY-MM-DD`), every year's, each once, in the order
 	 * opened. Only grows.
 	 */
 	doors: string[];
@@ -231,6 +232,8 @@ export interface SavedGame {
 	 * recently first. Within `MAX_CHARTS` and `CHARTS_BUDGET`.
 	 */
 	charts: ChartStay[];
+	/** The treasure chests the kid touched (`chests/marks.ts`), as text, the latest last. */
+	chests: string[];
 	/**
 	 * What others cleared in the worlds the player was in lately, `world`
 	 * first (`world/shared.ts`, `fitShared`): a copy of what the server said.
@@ -434,8 +437,9 @@ export interface SaveV9 {
 	 */
 	tally?: SavedTally;
 	/**
-	 * The doors of the druid's Christmas calendar opened (`doctor/calendar.ts`),
-	 * as their dates, `YYYY-12-DD`. Written only once one is open: a save
+	 * The doors of the druid's Christmas calendar opened, and since the
+	 * holidays theirs too (`doctor/calendar.ts`), as their dates, `YYYY-MM-DD`:
+	 * no two festivals share a day, so a date says whose door it is. Written only once one is open: a save
 	 * without it has opened none. No version for it: an older build has no
 	 * calendar, so carrying on with it unread loses nothing (it keeps it as
 	 * an extra). Any day `YYYY-MM-DD` is kept as it is, so a newer build's
@@ -471,6 +475,13 @@ export interface SaveV9 {
 	 * land this build lacks is kept as it is.
 	 */
 	charts?: ChartStay[];
+	/**
+	 * The treasure chests the kid touched, one entry a chest
+	 * (`chests/marks.ts`), the latest last. Written only once there is one. No
+	 * version for it: a build from before chests keeps it untouched among the
+	 * fields it does not know (`saveExtras`).
+	 */
+	chests?: string[];
 	/**
 	 * What others cleared, one entry per land and world (`PlaceEdits`), so a
 	 * page with no server yet stands the player where they were. Written only
@@ -531,6 +542,7 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'outfit',
 	'quest',
 	'charts',
+	'chests',
 	'shared'
 ]);
 
@@ -718,7 +730,7 @@ const NAMED_SINCE_V8 = ['skins', 'outfit'] as const;
  * has won none and wears none, and everything else stays exactly as it was
  * but one thing; a v7 extra under a key v8 has taken goes under `V7_KEPT`. A
  * bump, not an optional field: an older build would carry on opening the
- * calendar's skin doors (`isSkinDoor`) without giving their skins
+ * calendar's skin doors (`isChristmasSkinDate`) without giving their skins
  * ([[DECISIONS]] § Saves). The bump stops that only once the older page meets
  * a v8 save, and a page left open since before the update may open one
  * first: so the skin doors a v7 save opened, which gave no skin, are closed
@@ -807,7 +819,7 @@ export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 		}
 		const doors = out.doors;
 		if (Array.isArray(doors)) {
-			const open = doors.filter((date) => !(isDoorDate(date) && isSkinDoor(Number(date.slice(8)))));
+			const open = doors.filter((date) => !isChristmasSkinDate(date));
 			if (open.length < doors.length) {
 				kept.doors = doors;
 				out.doors = open;
@@ -1207,6 +1219,9 @@ function findSaveError(input: Doc): string | null {
 	if (doors !== undefined && (!Array.isArray(doors) || !doors.every(isTallyDay))) {
 		return 'doors must be a list of days written YYYY-MM-DD';
 	}
+	if (input.chests !== undefined && !isChestsText(input.chests)) {
+		return 'chests must be a list of short texts';
+	}
 	if (input.shared !== undefined) {
 		const error = validateShared(input.shared);
 		if (error) return error;
@@ -1440,6 +1455,7 @@ export function newGame(
 		outfit: {},
 		quest: null,
 		charts: [],
+		chests: [],
 		shared: []
 	};
 }
@@ -1574,6 +1590,7 @@ export function restoreGame(save: SaveV9, mintId: () => string): SavedGame {
 		outfit: { ...(save.outfit ?? {}) },
 		quest: save.quest ? { ...save.quest } : null,
 		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
+		chests: fitChests([...new Set(save.chests ?? [])]),
 		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
 	};
 }
@@ -1839,6 +1856,8 @@ export function saveDocument(
 	if (charts.length > 0) {
 		doc.charts = charts.map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }));
 	}
+	// Only once a chest is touched.
+	if (game.chests.length > 0) doc.chests = [...game.chests];
 	// Only while others are known to have cleared something.
 	if (game.shared.length > 0) {
 		doc.shared = game.shared.map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }));
@@ -1968,6 +1987,7 @@ function withProgressDefaults(doc: SaveV9): Doc {
 	// The skins owned compare as a set too; nothing worn is an empty outfit.
 	out.skins = [...new Set(doc.skins ?? [])].sort();
 	if (out.outfit === undefined) out.outfit = {};
+	out.chests = [...new Set(doc.chests ?? [])].sort();
 	// A quest never taken is none.
 	out.quest = doc.quest ?? null;
 	out.unlocked = [...unlockLands(doc.unlocked ?? [], book.caught)].sort();

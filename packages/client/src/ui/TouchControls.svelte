@@ -176,11 +176,11 @@
 	{t('hud.menu')}
 </button>
 
-<!-- Enter: named for what it does in front of the player, and lit when it does something. -->
+<!-- Enter: named for what it does in front of the player, and lit when a press now would do it. -->
 <button
 	type="button"
 	class="round talk-button"
-	class:ready={hud.action !== null}
+	class:ready={hud.offers}
 	data-press="Enter"
 	data-keep-clear
 	{@attach unfocusable}
@@ -191,7 +191,9 @@
 			? t('explore.break')
 			: hud.action === 'fish'
 				? t('explore.fish')
-				: t('explore.talk')}
+				: hud.action === 'open'
+					? t('explore.open')
+					: t('explore.talk')}
 </button>
 
 <!-- Space, held while the finger stays: the glider takes off after a moment and flies until it lifts. -->

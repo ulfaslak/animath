@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { FestivalId } from '@mathgame/engine';
 import { smoothstep } from './ease';
 import { DOCTOR_COLORS as C } from './palette';
 
@@ -166,6 +167,121 @@ const SANTA_TIP = merged([
 	{ shape: new THREE.SphereGeometry(0.05, 8, 6), color: C.fur, at: [0, 0.21, 0] }
 ]);
 
+/**
+ * His hats at the holidays (`dressDruids`), on the same joints: a jester's at
+ * Fastelavn, its crown in four colours and a gold bell on its tip; a chick's
+ * at Easter, half an eggshell with the chick's head on its tip; and at
+ * Halloween a pumpkin, its stalk where the tip bends.
+ */
+const JESTER_HAT = merged([
+	{ shape: new THREE.CylinderGeometry(0.118, 0.122, 0.05, 10), color: C.band, at: [0, 0.025, 0] },
+	...[C.jesterRed, C.jesterTeal, C.jesterRed, C.jesterTeal].map((color, i) => ({
+		shape: new THREE.CylinderGeometry(
+			0.054,
+			0.104,
+			CROWN,
+			4,
+			1,
+			false,
+			(i * Math.PI) / 2,
+			Math.PI / 2
+		),
+		color,
+		at: [0, 0.012 + CROWN / 2, 0] as const
+	})),
+	// A second horn, falling to the other side of the tip's.
+	{
+		shape: new THREE.ConeGeometry(0.045, 0.17, 7),
+		color: C.jesterTeal,
+		at: [0.1, 0.17, 0],
+		turn: [0, 0, -1.25]
+	},
+	{ shape: new THREE.SphereGeometry(0.028, 6, 4), color: C.band, at: [0.185, 0.198, 0] }
+]);
+const JESTER_TIP = merged([
+	{ shape: new THREE.SphereGeometry(0.054, 8, 4), color: C.jesterRed },
+	{ shape: new THREE.ConeGeometry(0.052, 0.2, 8), color: C.jesterRed, at: [0, 0.1, 0] },
+	{ shape: new THREE.SphereGeometry(0.036, 6, 4), color: C.band, at: [0, 0.21, 0] }
+]);
+const EGG_HAT = merged([
+	{
+		shape: new THREE.CylinderGeometry(0.118, 0.112, 0.07, 10),
+		color: C.eggshell,
+		at: [0, 0.035, 0]
+	},
+	...Array.from({ length: 8 }, (_, i) => {
+		const a = (i / 8) * Math.PI * 2;
+		return {
+			shape: new THREE.ConeGeometry(0.045, 0.06, 4),
+			color: C.eggshell,
+			at: [Math.sin(a) * 0.1, 0.095, Math.cos(a) * 0.1] as const
+		};
+	}),
+	{ shape: new THREE.SphereGeometry(0.1, 8, 6), color: C.chick, at: [0, 0.1, 0] }
+]);
+const CHICK_TIP = merged([
+	{ shape: new THREE.SphereGeometry(0.075, 8, 6), color: C.chick, at: [0, 0.04, 0] },
+	{
+		shape: new THREE.ConeGeometry(0.02, 0.045, 4),
+		color: C.beak,
+		at: [0, 0.04, 0.09],
+		turn: [Math.PI / 2, 0, 0]
+	},
+	{ shape: new THREE.SphereGeometry(0.012, 6, 4), color: C.eyes, at: [-0.03, 0.065, 0.064] },
+	{ shape: new THREE.SphereGeometry(0.012, 6, 4), color: C.eyes, at: [0.03, 0.065, 0.064] },
+	{ shape: new THREE.ConeGeometry(0.016, 0.05, 4), color: C.chick, at: [0, 0.13, 0] }
+]);
+const PUMPKIN_HAT = merged([
+	...Array.from({ length: 8 }, (_, i) => {
+		const a = (i / 8) * Math.PI * 2;
+		return {
+			shape: new THREE.SphereGeometry(0.088, 8, 6),
+			color: i % 2 ? C.pumpkinDark : C.pumpkin,
+			at: [Math.sin(a) * 0.065, 0.11, Math.cos(a) * 0.065] as const,
+			size: [1, 1.15, 1] as const
+		};
+	}),
+	// Its smile, towards whoever he faces.
+	{
+		shape: new THREE.ConeGeometry(0.018, 0.03, 3),
+		color: C.eyes,
+		at: [-0.036, 0.14, 0.15],
+		size: [1, 1, 0.4]
+	},
+	{
+		shape: new THREE.ConeGeometry(0.018, 0.03, 3),
+		color: C.eyes,
+		at: [0.036, 0.14, 0.15],
+		size: [1, 1, 0.4]
+	},
+	{
+		shape: new THREE.SphereGeometry(0.03, 8, 4),
+		color: C.eyes,
+		at: [0, 0.08, 0.142],
+		size: [1.3, 0.45, 0.6]
+	}
+]);
+const PUMPKIN_TIP = merged([
+	{ shape: new THREE.CylinderGeometry(0.016, 0.03, 0.09, 6), color: C.stalk, at: [0, 0.03, 0] },
+	{
+		shape: new THREE.SphereGeometry(0.04, 6, 4),
+		color: C.gem,
+		at: [0.045, 0.02, 0.02],
+		size: [1.2, 0.25, 0.7]
+	}
+]);
+
+/** What he wears on his head: every day, and at each festival. */
+const HATS: Readonly<
+	Record<FestivalId | 'everyday', { hat: THREE.BufferGeometry; tip: THREE.BufferGeometry }>
+> = {
+	everyday: { hat: HAT, tip: TIP },
+	christmas: { hat: SANTA_HAT, tip: SANTA_TIP },
+	fastelavn: { hat: JESTER_HAT, tip: JESTER_TIP },
+	easter: { hat: EGG_HAT, tip: CHICK_TIP },
+	halloween: { hat: PUMPKIN_HAT, tip: PUMPKIN_TIP }
+};
+
 /** An arm, from its shoulder: a sleeve widening to the cuff, and the hand. */
 const ARM = merged([
 	{ shape: new THREE.CylinderGeometry(0.034, 0.052, 0.2, 6), color: C.robe, at: [0, -0.1, 0] },
@@ -228,10 +344,7 @@ const BUBBLE = new THREE.SphereGeometry(0.026, 6, 4);
 /** Every shape the doctors and their campfires draw, built once and never disposed. */
 export const DOCTOR_GEOMETRIES: readonly THREE.BufferGeometry[] = [
 	BODY,
-	HAT,
-	TIP,
-	SANTA_HAT,
-	SANTA_TIP,
+	...Object.values(HATS).flatMap(({ hat, tip }) => [hat, tip]),
 	ARM,
 	STAFF,
 	POT,
@@ -260,16 +373,16 @@ function joint(x: number, y: number, z: number, ...parts: THREE.Object3D[]): THR
 	return g;
 }
 
-/** Whether every druid wears his Christmas hat (`dressDruids`). */
-let christmas = false;
+/** What every druid wears on his head (`dressDruids`). */
+let dressedFor: keyof typeof HATS = 'everyday';
 
 /**
- * Puts the Christmas hat on every druid, the ones built later too, or takes
- * it off: the page says so from the kid's day (`calendarUp`, 1 to 27
- * December). Each druid changes at his next frame.
+ * Puts a festival's hat on every druid, the ones built later too, or with
+ * null his everyday one: the page says which from the kid's day
+ * (`festivalUp`). Each druid changes at his next frame.
  */
-export function dressDruids(on: boolean): void {
-	christmas = on;
+export function dressDruids(festival: FestivalId | null): void {
+	dressedFor = festival ?? 'everyday';
 }
 
 /** Which way he faces at rest: towards the camera, between grid "down" and the camera's yaw. */
@@ -355,10 +468,10 @@ export class Druid {
 	private rig = new THREE.Group();
 	private hat: THREE.Group;
 	private tip: THREE.Group;
-	/** The hat and its tip as worn: the everyday ones or the Christmas ones. */
+	/** The hat and its tip as worn: the everyday ones or a festival's. */
 	private crown: THREE.Mesh;
 	private bobble: THREE.Mesh;
-	private festive = false;
+	private wears: keyof typeof HATS = 'everyday';
 	private waving: THREE.Group;
 	private holding: THREE.Group;
 	private staff: THREE.Group;
@@ -422,10 +535,10 @@ export class Druid {
 		trainer: { x: number; z: number } | null,
 		calm: boolean
 	): void {
-		if (this.festive !== christmas) {
-			this.festive = christmas;
-			this.crown.geometry = christmas ? SANTA_HAT : HAT;
-			this.bobble.geometry = christmas ? SANTA_TIP : TIP;
+		if (this.wears !== dressedFor) {
+			this.wears = dressedFor;
+			this.crown.geometry = HATS[dressedFor].hat;
+			this.bobble.geometry = HATS[dressedFor].tip;
 		}
 		const first = this.lastT === null;
 		const dt = this.lastT === null ? 0 : Math.min(0.1, Math.max(0, t - this.lastT));

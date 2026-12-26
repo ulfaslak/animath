@@ -77,6 +77,10 @@ describe('a battle with an animal in a hat', () => {
 		expect(() => startBattle(party, wild, { hat: 'tuxedo' })).toThrow(/hat/);
 		expect('hat' in startBattle(party, wild, { hat: null })).toBe(false);
 		expect(isHat('tuxedo')).toBe(false);
+		// A holiday's hats are won only at that holiday.
+		const festive = SKINS.filter((s) => s.slot === 'hat' && s.holiday !== undefined);
+		expect(festive.length).toBeGreaterThan(0);
+		expect(festive.filter((s) => isHat(s.id))).toEqual([]);
 	});
 
 	it('comes back from a save with its hat; what is no hat is dropped, never the battle', () => {
@@ -111,7 +115,13 @@ describe('a battle with a hat, seen by the players near it', () => {
 
 	it('still shows a fight whose hat this page does not have, bare', () => {
 		const view = wildFight(startBattle(party, wild));
-		for (const hat of ['later-hat', 'tuxedo', 5, 'x'.repeat(5000)]) {
+		for (const hat of [
+			'later-hat',
+			'tuxedo',
+			SKINS.find((s) => s.holiday && s.slot === 'hat')!.id,
+			5,
+			'x'.repeat(5000)
+		]) {
 			expect(readFightView(json({ ...view, b: { ...view.b, hat } }))).toEqual(view);
 		}
 	});

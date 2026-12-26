@@ -155,7 +155,7 @@ Every number above was measured in Nordland's worlds, before The Arctic's slides
 
 ### An account's save over 1 MiB does not reach the server, and one over 64 KiB misses the send as the page closes
 
-**What**: a party has no cap, so a save grows with it, and since lands (#191) a save holds a party for every land the kid has been to: about 80 bytes an animal, up to 140 with a long name in 4-byte letters, twice that mid-battle. The tiles a kid cleared take up to `EDITS_BUDGET` more (24,000 characters, far from home past it), which brings the `keepalive` limit below closer: a kid who has chopped thousands of tiles reaches it with some 150 animals mid-battle with long names. The server refuses a body over `SAVE_MAX_BYTES` (1 MiB, about 3,500 animals in the worst case) with a `413`, which the autosave treats as a bug: one `console.error`, and nothing more sent that visit; the game in the browser is saved as always. Separately, the save sent on `pagehide` and when the page is hidden uses `fetch`'s `keepalive`, which browsers cap at 64 KiB of body: a bigger save (some 230 animals mid-battle with long names, 400 without) fails that request quietly, and the server's copy waits for the next ordinary send (1 s after something that matters, 15 s after walking), which a hidden tab still makes. The map's charts take up to `CHARTS_BUDGET` (8,000 characters) more: with every other field at its fullest too (every world each land remembers, the land left behind, a full puzzle record) and six animals in each land, a save is 63,423 bytes (`account.test.ts`), so about seven more animals with long names mid-battle take such a save past 64 KiB.
+**What**: a party has no cap, so a save grows with it, and since lands (#191) a save holds a party for every land the kid has been to: about 80 bytes an animal, up to 140 with a long name in 4-byte letters, twice that mid-battle. The tiles a kid cleared take up to `EDITS_BUDGET` more (24,000 characters, far from home past it), which brings the `keepalive` limit below closer: a kid who has chopped thousands of tiles reaches it with some 150 animals mid-battle with long names. The treasure chests a save remembers take up to 3,300 characters more (60, all far out and half tried). The server refuses a body over `SAVE_MAX_BYTES` (1 MiB, about 3,500 animals in the worst case) with a `413`, which the autosave treats as a bug: one `console.error`, and nothing more sent that visit; the game in the browser is saved as always. Separately, the save sent on `pagehide` and when the page is hidden uses `fetch`'s `keepalive`, which browsers cap at 64 KiB of body: a bigger save (some 230 animals mid-battle with long names, 400 without) fails that request quietly, and the server's copy waits for the next ordinary send (1 s after something that matters, 15 s after walking), which a hidden tab still makes. The map's charts take up to `CHARTS_BUDGET` (8,000 characters) more: with every other field at its fullest too (every world each land remembers, the land left behind, a full puzzle record) and six animals in each land, a save with a year of festival doors, a quest and two far treasure chests half tried is 64,386 bytes (`account.test.ts`), 126 under what the page sends as it closes (`CLOSING_BYTES`): one more animal with a long name mid-battle, or three more such chests, take it past.
 
 **Why deferred**: no kid is near either size; catching 400 animals takes well over ten hours of play.
 
@@ -242,3 +242,19 @@ A browser whose storage has no room for a second copy of the game cannot follow 
 **Why deferred**: the certificate has not yet renewed by itself (issued 2026-09-27, the first renewal due around 2026-11-26). If renewal fails while HSTS is long, a browser shows no "continue anyway" for as long as HSTS lasts.
 
 **Trigger**: the certificate's start date is later than 2026-09-27 (`echo | openssl s_client -connect animath.xyz:443 -servername animath.xyz 2>/dev/null | openssl x509 -noout -startdate`). Then `max-age=31536000` (the ramp in the template's comment; `includeSubDomains` only once no subdomain but `www` could ever serve plain HTTP; never `preload`).
+
+### The server takes a page's word that its kid solved a treasure chest's puzzle
+
+**What**: `open` says a chest was solved, and the server checks only that a chest stands on that tile (`presence/chests.ts`). A made-up page could open every chest in a world for everyone.
+
+**Why deferred**: the puzzle is drawn from the puzzle record, which lives in the browser, as do every other puzzle and prize, and there are thousands of other worlds.
+
+**Trigger**: chests vanish from a world in numbers no kid could open, or the rules move to the server's authority: then the server draws the puzzle and judges the answer.
+
+### The save keeps every festival door ever opened
+
+**What**: `doors` in the save only grows: 24 dates each December and 21 across the three holidays, about 585 bytes a year. The page and the druid need this year's alone.
+
+**Why deferred**: only a save full in every other way comes near the 64 KiB a browser lets the save sent as the page closes carry. The fullest save a test makes (`account.test.ts`, one year of doors, a quest and two half-tried chests) is under the page's own limit of 64,512 (`CLOSING_BYTES`) by 126; a second December's doors would take it over. Dropping dates loses the kid's record of them, and an older page open beside a new one would write them back.
+
+**Trigger**: the fullest-save test in `account.test.ts` fails on its size, or 2027-12-01, before the second December adds to a year of holidays. Then keep the last twelve months' doors when a save is written.

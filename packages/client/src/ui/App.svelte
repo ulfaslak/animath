@@ -6,6 +6,7 @@
 	import { account } from '../state/account.svelte';
 	import { battle } from '../state/battle.svelte';
 	import { behind } from '../state/behind.svelte';
+	import { chest } from '../state/chest.svelte';
 	import { calendarButton, doctor } from '../state/doctor.svelte';
 	import { game } from '../state/game.svelte';
 	import { pause } from '../state/pause.svelte';
@@ -15,6 +16,7 @@
 	import AccountCard from './AccountCard.svelte';
 	import BattlePanel from './BattlePanel.svelte';
 	import BehindCard from './BehindCard.svelte';
+	import ChestCard from './ChestCard.svelte';
 	import DoctorArrow from './DoctorArrow.svelte';
 	import DoctorCard from './DoctorCard.svelte';
 	import Hud from './Hud.svelte';
@@ -31,7 +33,7 @@
 	import SoundChip from './SoundChip.svelte';
 	import SurpriseParty from './SurpriseParty.svelte';
 	import BadgeNote from './BadgeNote.svelte';
-	import ChristmasButton from './ChristmasButton.svelte';
+	import FestiveButton from './FestiveButton.svelte';
 	import TitleScreen from './TitleScreen.svelte';
 	import TouchControls from './TouchControls.svelte';
 	import Travel from './Travel.svelte';
@@ -53,8 +55,11 @@
 {:else if doctor.active}
 	<DoctorCard />
 	<QuestBanner where="druid" />
-	<!-- 1 to 27 December: the Christmas calendar's button, in the middle of the world over the card. -->
-	{#if calendarButton(doctor)}<ChristmasButton />{/if}
+	<!-- While a festival is up (Christmas, a holiday): its button, in the middle of the world over the card. -->
+	{#if calendarButton(doctor)}<FestiveButton />{/if}
+{:else if chest.active}
+	<ChestCard />
+	<QuestBanner where="druid" />
 {:else if pause.open && pause.screen === 'idea'}
 	<!-- The explore HUD's light bulb: the idea card, in the menu's place. -->
 	<IdeaCard />

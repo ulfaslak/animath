@@ -310,6 +310,24 @@ describe('explore keyboard between screens', () => {
 		expect(t.take()).toMatchObject({ tap: 'left', interact: true });
 	});
 
+	it('says whether an Enter would talk now, and is right at every moment of a wait and of a mash', () => {
+		for (const gap of [0.1, 0.3, 0.5, 0.7, 0.9, 1.5]) {
+			const { keyboard, down, take } = setup({ settled: false });
+			for (let i = 0; i < 6; i++) {
+				keyboard.tick(gap);
+				const said = keyboard.talkReady;
+				down({ key: 'Enter' });
+				expect(take().interact, `${gap} s apart, press ${i}`).toBe(said);
+				expect(keyboard.talkReady).toBe(false);
+			}
+		}
+		// Another screen has the keys: never.
+		const { keyboard } = setup();
+		expect(keyboard.talkReady).toBe(true);
+		keyboard.setEnabled(false);
+		expect(keyboard.talkReady).toBe(false);
+	});
+
 	it('starts the quiet moment again each time explore takes the screen back', () => {
 		const t = setup();
 		t.keyboard.setEnabled(false); // the doctor's card, say

@@ -1,12 +1,13 @@
-import type { GameEvent } from '@mathgame/engine';
+import { BADGE_IDS, type GameEvent } from '@mathgame/engine';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sfx } from '../src/audio/sfx.svelte';
 import { PrizeCard } from '../src/explore/prize-card';
 import { PICK_QUIET_SECONDS } from '../src/input/pick-guard';
 import { optionKey } from '../src/input/press';
+import { BADGE_NOTE_SECONDS, badges } from '../src/state/badges.svelte';
 import { prize } from '../src/state/prize.svelte';
 
-const won = (skin: string, from: 'calendar' | 'chest' = 'chest') =>
+const won = (skin: string, from: 'calendar' | 'chest' | 'holiday' = 'chest') =>
 	({ type: 'skin-won', skin, from, skins: [skin], outfit: {} }) satisfies GameEvent;
 
 /** The card, with `play`'s cues and a key press as `main.ts` hands it on. */
@@ -26,6 +27,33 @@ describe('the prize card over the world', () => {
 	beforeEach(() => {
 		vi.restoreAllMocks();
 		prize.shown = null;
+	});
+
+	it('comes before a long queue of badges, over the note on screen, and the badges follow it', () => {
+		const { card, press } = setup();
+		const fresh = BADGE_IDS.slice(0, 6);
+		badges.apply({ type: 'badges-changed', badges: fresh, counts: {} as never, fresh });
+		/** A frame, as `main.ts` runs one. */
+		const frame = (dt: number) => {
+			card.update(dt, true);
+			badges.tick(dt, prize.shown === null);
+		};
+		frame(0.1);
+		expect(badges.note).toEqual({ kind: 'new', id: fresh[0] });
+		card.handle(won('crown'));
+		frame(0.1);
+		expect(prize.shown).toBe('crown');
+		// However long the kid looks at it, no badge goes by behind it.
+		frame(BADGE_NOTE_SECONDS * 9);
+		expect(badges.note).toEqual({ kind: 'new', id: fresh[0] });
+		press('Enter');
+		const seen = new Set<string>();
+		for (let i = 0; i < 60 * BADGE_NOTE_SECONDS; i++) {
+			if (badges.note?.kind === 'new') seen.add(badges.note.id);
+			frame(0.15);
+		}
+		expect([...seen]).toEqual(fresh);
+		badges.apply({ type: 'game-left' });
 	});
 
 	it('waits for a calm world, then shows the skins won one after the other, a fanfare each', () => {
@@ -50,6 +78,7 @@ describe('the prize card over the world', () => {
 	it('leaves the calendar’s skins to the druid’s card', () => {
 		const { card } = setup();
 		card.handle(won('crown', 'calendar'));
+		card.handle(won('jester-hat', 'holiday'));
 		card.update(1, true);
 		expect(prize.shown).toBeNull();
 	});

@@ -627,6 +627,16 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 
 To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sentence: `pnpm db:migrate` from a linked worktree refuses the database `mathgame` unless told otherwise.
 
+### 2026-12-26 — the holidays at the druid's (feat/holidays) — a cleanup command that hit the whole machine, a default two branches spelled differently, and a row one name too long `[not codified]`
+
+- **A cleanup that matched everyone.** `pkill -f "vitest run" -u 501 -f "feat-holidays.*vitest"`, meant for one test run, took `-u`, `501` and `-f` as patterns too, because macOS stops reading `pkill`'s options at the first pattern. It sent SIGTERM to every process of the user with one of them in its command line: Chrome's helpers, two system agents, and very likely other agents' commands. Seen from its "Operation not permitted" lines, and confirmed in the system log. Told to everyone at once. [[ENVIRONMENT_NOTES]] already warned that a kill by name reaches siblings, and was not read again before cleaning up; it now names the macOS trap too, and says to stop a process by its pid or its port.
+- **A default two branches spelled differently.** This branch said "no holiday" with `null`, the pools' branch with `undefined`, compared with `===`. Merged as they were, every Christmas door would have found its pool empty and given no skin. Found reading the merge. Fixed: a festival holds the pool `drawSkin` takes (`{}` for Christmas), so there is nothing to translate; `calendar.test.ts` and `doctor.test.ts` hold it.
+- **A row one name too long** (`scripts/doctor-fit.mjs`, as it should). "Pumpkin 6 ✓ Great grey owl" was cut on a 667×375 phone in English. Fixed: the row's picture is smaller on a short screen.
+- **Prose that outlived its code** (cold review). [[INVARIANTS]] tied a holiday's last day to `LAST_DAY`, which is Christmas's alone, and the hat to a function nothing called any more; a type's comment said "or null" after null was gone.
+
+To become `[learned]`: a line in CLAUDE.md's Phase 4 that a process is stopped by its pid or its port, never by a pattern.
+- **A guard against zero that ate the negatives.** `Math.max(1e-4, scale)` kept a copy from vanishing and flattened every mirrored one, so each bat had one wing. The test asked only for finite numbers, and two agents looked at the picture and called it right. A test of something drawn asks for its size; a look at a picture counts the parts.
+
 ### 2026-12-26 — one way to win a skin, and a prize card over the world (feat/skin-prizes, PR #285) — a copy handed out before a new way to change the original, and a screen added without asking what its siblings switch off `[not codified]`
 
 - **A copy that a new writer of the original did not reach** (cold review). A druid's visit copies the skins owned as it starts; the new `winSkin`, callable at any moment, changed the game's and not the visit's, so a skin won during a visit could be drawn again by a calendar door, which celebrated it, gave nothing and was spent. Fixed: `winSkin` tells the visit too; `local-authority.test.ts` pins it. Until then only the visit itself could win a skin, so the copy was safe.
@@ -635,6 +645,21 @@ To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sent
 - **Waiting for a queue that refills as it empties** (cold review). The card waited for no badge's note, but the note's queue starts the next in the same call that ends one, so it waited for them all, against its own comment. Fixed: the notes wait for the card.
 
 To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
+
+### 2026-12-26 — treasure chests (feat/treasure-chests, PR #288) — a question asked about a smaller area than the one drawn, and a wait that gave up before its thing had begun `[not codified]`
+
+- **What is asked is not what is drawn** (cold review). The whole map drew chests over all of its canvas, fog and margins included, and asked the server which were opened only inside the charted box, so an opened chest out in the fog looked like one to walk to. Fixed: the map notes the box it draws and the page asks about that one; checked with a real page and a row in the database.
+- **"Not on" read as "off"** (cold review). A claim made as the game started met a socket still connecting, was answered "no server" on the first frame, and gave the prize without asking who was first. The test drove the authority by hand and never ran the part that waits. Fixed: a claim waits its time while the socket is on its way; `chests.test.ts` pins it.
+- **"Each player's own" drawn from numbers two players can share** (self-testing, two real pages). The puzzle's seed was the place and the steps walked; two kids as far walked got one puzzle. Fixed: the name is in it.
+- **A state counted as gone before anything said so** (its own test). `solved` was among the spent marks, so the later change to `opened` changed nothing and sent no event, and the chest stayed on screen. Fixed: a solved chest stands until the word on who was first.
+- **A cap that dropped the entry just written** (cold review). With a list full of marks that may not go, the new one was the only one left to forget. Fixed: never the newest.
+- **A socket taken for the player** (second cold review). The winner was left out of "somebody opened it" by their socket, and an account was told from a guest by which of the two the socket was. Back on a new socket, or with an account made meanwhile, a winner heard they had lost. Fixed: by the player's key, and by the browser's hash beside the account.
+- **A search cut into stretches that called one that was not** (second cold review). `seekChests` stopped every millisecond or two, but looked for the world's spawn in one go, up to a fifth of a second on the server. Its comment said "a few milliseconds". Fixed: the spawn's search stops too, and the comment's number is measured.
+- **A copy of the purse handed back** (second cold review). A druid's visit works on its own copy of the tokens; ten won from a chest meanwhile were lost at the next purchase. The skin beside it had been told to the visit, the tokens not.
+- **A line that asked for a press the game would drop** (self-testing, one failed run chased to its cause). "Press Enter to open the chest" showed at once, while Enter waits a quiet moment, so an early Enter did nothing. Every tent, tree and rock had it too. Fixed: the line and the lit button wait as well. A press that fails once in a run is timed against the guards before it is called a slow machine.
+- **A frame older than what it was to prove** (self-testing). A run was killed before it wrote the row it was testing, and the picture of the run before it looked like the fix failing. Caught by the file's time and the empty table. Delete the old frame before the run.
+
+To become `[learned]`: a line in Phase 2's edge cases that a query for what the screen shows is made from the box the screen drew, and in [[DEVELOPMENT]] § Testing ideology that a part that waits for a connection is tested in every state the connection has, "connecting" first.
 
 ### 2026-12-26 — the druid's quests (feat/druid-quests, PR #286) — a banner placed by one screen size, and one rule read off two clocks `[not codified]`
 

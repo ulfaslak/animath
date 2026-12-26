@@ -97,7 +97,32 @@ const SHIPPED = [
 	'flower-shirt',
 	'rock-jacket',
 	'knight-shield',
-	'parrot'
+	'parrot',
+	// The holidays'.
+	'cat-king-crown',
+	'jester-hat',
+	'eggshell-hat',
+	'easter-bonnet',
+	'pumpkin-hat',
+	'witch-hat',
+	'cat-whiskers',
+	'carnival-mask',
+	'chick-beak',
+	'bunny-nose',
+	'pumpkin-nose',
+	'bat-glasses',
+	'cat-suit',
+	'harlequin-suit',
+	'chick-suit',
+	'painted-egg-shirt',
+	'pumpkin-suit',
+	'skeleton-shirt',
+	'cat-tail',
+	'carnival-twigs',
+	'chick-wings',
+	'egg-basket',
+	'bat-wings',
+	'ghost-buddy'
 ];
 
 describe('the skin library', () => {
@@ -144,12 +169,15 @@ describe('the skin library', () => {
 });
 
 describe('drawSkin', () => {
+	/** The skins of no holiday: all a draw gives unless a holiday asks for its own. */
+	const OWN = SKINS.filter((s) => s.holiday === undefined).map((s) => s.id);
+
 	it('never gives a skin the kid owns, and gives none once every one is owned', () => {
 		const rng = new Rng(7);
 		for (let i = 0; i < 500; i++) {
 			const owned = SKIN_IDS.filter(() => rng.chance(0.7));
 			const won = drawSkin(rng, owned);
-			if (owned.length === SKIN_IDS.length) expect(won).toBeNull();
+			if (OWN.every((id) => owned.includes(id))) expect(won).toBeNull();
 			else {
 				expect(isSkinId(won)).toBe(true);
 				expect(owned).not.toContain(won);
@@ -173,7 +201,7 @@ describe('drawSkin', () => {
 			// Five standard deviations of a share over N draws.
 			const p = RARITY_WEIGHTS[rarity] / 100;
 			expect(Math.abs(share - p), rarity).toBeLessThan(5 * Math.sqrt((p * (1 - p)) / N));
-			const ids = SKINS.filter((s) => s.rarity === rarity).map((s) => s.id);
+			const ids = OWN.filter((id) => getSkin(id)!.rarity === rarity);
 			const each = (p * N) / ids.length;
 			for (const id of ids) {
 				expect(Math.abs((bySkin.get(id) ?? 0) - each), id).toBeLessThan(5 * Math.sqrt(each));
@@ -193,6 +221,31 @@ describe('drawSkin', () => {
 		// Legendary's share among rare, epic and legendary: 8 / 55.
 		const p = RARITY_WEIGHTS.legendary / (100 - RARITY_WEIGHTS.common);
 		expect(Math.abs(legendary / N - p)).toBeLessThan(5 * Math.sqrt((p * (1 - p)) / N));
+	});
+});
+
+describe("a holiday's skins", () => {
+	const HOLIDAYS = ['fastelavn', 'easter', 'halloween'] as const;
+
+	it('are eight each, two a slot, more than one year gives', () => {
+		for (const holiday of HOLIDAYS) {
+			const pool = SKINS.filter((s) => s.holiday === holiday);
+			for (const slot of SKIN_SLOTS) {
+				expect(pool.filter((s) => s.slot === slot).length, `${holiday} ${slot}`).toBe(2);
+			}
+		}
+		expect(SKINS.filter((s) => s.holiday !== undefined).length).toBe(24);
+	});
+
+	it('are drawn only for their own holiday, each of them, and nothing else is', () => {
+		for (const holiday of [...HOLIDAYS, undefined]) {
+			const pool = SKINS.filter((s) => s.holiday === holiday).map((s) => s.id);
+			const won = new Set<string>();
+			for (let i = 0; i < 4000; i++)
+				won.add(drawSkin(new Rng(hashInts(5, i)), [], holiday ? { holiday } : {})!);
+			expect([...won].sort(), String(holiday)).toEqual([...pool].sort());
+			expect(drawSkin(new Rng(1), pool, holiday ? { holiday } : {})).toBeNull();
+		}
 	});
 });
 
@@ -248,7 +301,7 @@ describe('the pools of drawSkin', () => {
 	});
 
 	it('draws for a calendar door the same skins whatever pools there are', () => {
-		// Pinned with the 64 skins the sets brought. A holiday's skin never changes these; a new skin of no holiday may.
+		// Pinned with the 64 year-round skins. A holiday's skin never changes these; a new skin of no holiday may.
 		const won: string[] = [];
 		for (let i = 0; i < 12; i++) won.push(drawSkin(new Rng(hashInts(2026, i)), won)!);
 		expect(won).toEqual([

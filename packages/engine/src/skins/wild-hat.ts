@@ -25,7 +25,9 @@ export function rollWildHat(rng: Rng, owned: readonly string[]): string | null {
 	return drawSkin(rng, owned, { slot: 'hat' });
 }
 
-/** Whether `id` is a hat of this build: what a wild animal can wear. */
+/** Whether `id` is a hat of this build a wild animal can wear: a holiday's is won only at that holiday. */
 export function isHat(id: unknown): id is string {
-	return typeof id === 'string' && getSkin(id)?.slot === 'hat';
+	if (typeof id !== 'string') return false;
+	const skin = getSkin(id);
+	return skin?.slot === 'hat' && skin.holiday === undefined;
 }

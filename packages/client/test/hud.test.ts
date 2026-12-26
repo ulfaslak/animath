@@ -211,6 +211,7 @@ describe('the explore message line', () => {
 			told: [],
 			newGame: true,
 			edits: [],
+			chestsGone: [],
 			badges: [],
 			counts: {},
 			found: 0,
@@ -371,6 +372,7 @@ describe('the explore message line', () => {
 			told: [],
 			newGame: false,
 			edits: [],
+			chestsGone: [],
 			badges: [],
 			counts: {},
 			found: 0,
@@ -409,6 +411,7 @@ describe('the explore message line', () => {
 			told: [],
 			newGame: false,
 			edits: [],
+			chestsGone: [],
 			badges: [],
 			counts: {},
 			found: 0,
@@ -503,6 +506,11 @@ describe('trees and rocks in the way', () => {
 		expect(t2.events.at(-1)).toBe('nothing-to-interact');
 		t2.move(...Array<Direction>(7).fill('right'), 'down');
 		expect(hud.action).toBe('talk');
+		// Offered only while an Enter would be taken.
+		hud.enterReady = false;
+		expect(hud.offers).toBe(false);
+		hud.enterReady = true;
+		expect(hud.offers).toBe(true);
 		t2.pressEnter();
 		expect(t2.events.at(-1)).toBe('doctor-visit-started');
 		expect(t2.authority.snapshot().edits).toEqual([]);

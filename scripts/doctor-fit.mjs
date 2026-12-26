@@ -174,7 +174,13 @@ const told = (speciesId, land, party = TEAM) => ({
 	line: { say: 'told', speciesId, land }
 });
 /** Christmas Eve: every door of the calendar open, its 24 rows on its own card. */
-const DECEMBER = { doorsOpen: 24, todaysDoor: 24 };
+const DECEMBER = {
+	festival: 'christmas',
+	today: '2026-12-24',
+	doorsOpen: 24,
+	todaysDoor: 24,
+	skinDoors: [22, 23, 24]
+};
 /** A Christmas calendar door's puzzle (December), the story over it. */
 const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
 	party: TEAM,
@@ -185,7 +191,7 @@ const door = (n, prompt, answer, kind = 'div', difficulty = 8) => ({
 	puzzle: { ...sum(prompt, answer, kind), difficulty },
 	input: String(answer),
 	find: { kind: 'door', door: n },
-	line: { say: 'doorCount', door: n }
+	line: { say: 'doorCount', festival: 'christmas', door: n }
 });
 /**
  * The animal behind a door just opened (or opened again), with its fact and what the book says;
@@ -199,7 +205,7 @@ const unveiled = (n, speciesId, observed = true, more = {}, skin = null) => ({
 	doorsOpened: [n],
 	unveiled: { door: n, speciesId, observed, skin },
 	find: { kind: 'door', door: n },
-	line: { say: observed ? 'doorOpened' : 'doorAgain', door: n, speciesId },
+	line: { say: observed ? 'doorOpened' : 'doorAgain', festival: 'christmas', door: n, speciesId },
 	...more
 });
 const UP_TO = (n) => Array.from({ length: n }, (_, i) => i + 1);
@@ -207,6 +213,57 @@ const UP_TO = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const hinted = (s) => ({ ...s, hinted: true });
 const right = (s, reward = {}) => ({ ...s, screen: 'busy', judged: { correct: true }, ...reward });
 const wrong = (s, line) => ({ ...s, screen: 'busy', judged: { correct: false }, line });
+
+/** A holiday's states on its main day (`day`) and its first (`start`): `fact` and `other` its longest facts, `skin` its longest name. */
+const holiday = (id, day, start, fact, other, skin) => {
+	const up = { festival: id, today: day, doorsOpen: 7, todaysDoor: 7, skinDoors: [3, 5, 7] };
+	const list = { party: TEAM, tab: 'calendar', ...up, screen: 'list' };
+	const told = ([speciesId, n], more = {}, won = null) => ({
+		...unveiled(n, speciesId, true, { ...up, ...more }, won),
+		line: { say: 'doorOpened', festival: id, door: n, speciesId }
+	});
+	return {
+		[`${id}-list-waiting`]: {
+			...list,
+			doorsOpened: [1, 2],
+			find: { kind: 'door', door: 3 },
+			line: { say: 'calendarIntro', festival: id }
+		},
+		[`${id}-list-later`]: {
+			...list,
+			today: start,
+			doorsOpen: 1,
+			todaysDoor: 1,
+			find: { kind: 'door', door: 7 },
+			line: { say: 'doorNotYet', festival: id, door: 7, today: start }
+		},
+		[`${id}-list-opened`]: {
+			...list,
+			doorsOpened: UP_TO(7),
+			find: { kind: 'door', door: 6 },
+			line: { say: 'calendarDone', festival: id, all: true }
+		},
+		[`${id}-puzzle`]: {
+			...door(7, '1620 ÷ 18 = ?', 90),
+			...up,
+			line: { say: 'doorCount', festival: id, door: 7 }
+		},
+		[`${id}-fact`]: told(fact),
+		[`${id}-fact-other`]: told(other, { land: 'arctic', unlocked: ['nordland', 'arctic'] }),
+		[`${id}-prize`]: {
+			...told(fact, { prize: true }, skin),
+			line: { say: 'doorSkin', festival: id }
+		},
+		[`${id}-button`]: { ...STATES_BUSY(), ...up, doorsOpened: [] }
+	};
+};
+/** The list under the festive button. */
+const STATES_BUSY = () => ({
+	party: TEAM,
+	tab: 'heal',
+	screen: 'list',
+	line: { say: 'hello' }
+});
 
 const STATES = {
 	'heal-list': {
@@ -417,7 +474,7 @@ const STATES = {
 		screen: 'list',
 		doorsOpened: UP_TO(20),
 		find: { kind: 'door', door: 24 },
-		line: { say: 'calendarIntro' }
+		line: { say: 'calendarIntro', festival: 'christmas' }
 	},
 	'calendar-list-waiting': {
 		party: TEAM,
@@ -428,7 +485,7 @@ const STATES = {
 		todaysDoor: 17,
 		doorsOpened: [1, 2],
 		find: { kind: 'door', door: 9 },
-		line: { say: 'calendarIntro' }
+		line: { say: 'calendarIntro', festival: 'christmas' }
 	},
 	'calendar-list-later': {
 		party: TEAM,
@@ -438,7 +495,7 @@ const STATES = {
 		doorsOpen: 3,
 		todaysDoor: 3,
 		find: { kind: 'door', door: 24 },
-		line: { say: 'doorNotYet', door: 24 }
+		line: { say: 'doorNotYet', festival: 'christmas', door: 24, today: '2026-12-03' }
 	},
 	'calendar-list-opened': {
 		party: TEAM,
@@ -447,7 +504,7 @@ const STATES = {
 		screen: 'list',
 		doorsOpened: UP_TO(24),
 		find: { kind: 'door', door: 20 },
-		line: { say: 'calendarDone', all: true }
+		line: { say: 'calendarDone', festival: 'christmas', all: true }
 	},
 	'calendar-puzzle': door(22, '1620 ÷ 18 = ?', 90),
 	'calendar-picture': door(22, 'barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart', 3),
@@ -472,14 +529,14 @@ const STATES = {
 		22,
 		'fox',
 		true,
-		{ prize: true, line: { say: 'doorSkin' } },
+		{ prize: true, line: { say: 'doorSkin', festival: 'christmas' } },
 		'lumberjack-shirt'
 	),
 	'calendar-prize-legendary': unveiled(
 		24,
 		'reindeer',
 		true,
-		{ prize: true, line: { say: 'doorSkin' } },
+		{ prize: true, line: { say: 'doorSkin', festival: 'christmas' } },
 		'golden-armour'
 	),
 	// A set's last piece, the set's name the longest in either language.
@@ -487,6 +544,33 @@ const STATES = {
 		...unveiled(23, 'reindeer', true, { prize: true, line: { say: 'doorSkin' } }, 'royal-cape'),
 		owned: ['crown', 'golden-armour', 'royal-cape']
 	},
+	// Each holiday's card, its scene over the words: a skin door waiting, one whose day has not
+	// come (the most words), all opened, a puzzle, the longest facts, and the skins with the
+	// longest names.
+	...holiday(
+		'fastelavn',
+		'2027-02-07',
+		'2027-02-01',
+		['wood-mouse', 2],
+		['hooded-seal', 6],
+		'carnival-mask'
+	),
+	...holiday(
+		'easter',
+		'2027-03-28',
+		'2027-03-22',
+		['barnacle-goose', 5],
+		['turtle', 4],
+		'painted-egg-shirt'
+	),
+	...holiday(
+		'halloween',
+		'2027-10-31',
+		'2027-10-25',
+		['great-grey-owl', 6],
+		['raven', 4],
+		'bat-glasses'
+	),
 	'shop-list': {
 		party: TEAM,
 		tab: 'shop',
@@ -596,6 +680,9 @@ function show(state) {
 		land: 'nordland',
 		unlocked: ['nordland'],
 		lands: ['arctic'],
+		festival: 'christmas',
+		today: null,
+		skinDoors: [],
 		doorsOpen: 0,
 		todaysDoor: null,
 		doorsOpened: [],
@@ -606,7 +693,14 @@ function show(state) {
 		if (key !== 'find') doctor[key] = structuredClone(value);
 	}
 	if (state.find) {
-		const rows = tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands);
+		const rows = tabRows(
+			doctor.tab,
+			doctor.party,
+			doctor.shop,
+			doctor.lands,
+			doctor.questOffer !== null || doctor.quest !== null,
+			doctor.festival
+		);
 		const at = rows.findIndex((row) => Object.entries(state.find).every(([k, v]) => row[k] === v));
 		doctor.cursor = Math.max(0, at);
 	}
@@ -711,7 +805,7 @@ function measure(safe) {
 	}
 	// Every button whole, in its card and the safe area, and nothing over it.
 	for (const b of card.querySelectorAll(
-		'.back, .hint-button, .pad .key, .tab, .choice, .footer .row, .talk .xmas'
+		'.back, .hint-button, .pad .key, .tab, .choice, .footer .row, .talk .festive-button'
 	)) {
 		if (!shown(b)) continue;
 		const r = rect(b);
@@ -821,7 +915,7 @@ function measure(safe) {
 			: talk.classList.contains('crowded')
 				? 'crowded'
 				: '';
-		for (const other of talk.querySelectorAll('.who, .purse, .xmas .count')) {
+		for (const other of talk.querySelectorAll('.who, .purse, .festive-button .count')) {
 			if (shown(other) && lines.some((r) => over(r, rect(other))))
 				out.push(`the doctor's line runs under ${name(other)}`);
 		}
@@ -829,29 +923,27 @@ function measure(safe) {
 	}
 	// The Christmas button, its bubble and its stars on the screen's safe area; floating, clear
 	// of the card under it, with nothing over its face; docked, its bubble in the talk card.
-	for (const b of document.querySelectorAll('.xmas')) {
+	for (const b of document.querySelectorAll('.festive-button')) {
 		if (!shown(b)) continue;
 		const docked = b.classList.contains('docked');
 		const face = rect(b.querySelector('.face'));
 		for (const el of [b.querySelector('.face'), ...b.querySelectorAll('.count, .sparkle')]) {
 			if (!el || !shown(el)) continue;
 			const r = rect(el);
-			if (!inside(r, area)) out.push(`christmas ${name(el)} off the safe area (${past(r, area)})`);
+			if (!inside(r, area)) out.push(`button ${name(el)} off the safe area (${past(r, area)})`);
 			if (docked && !inside(r, rect(b.closest('.card'))))
-				out.push(
-					`christmas ${name(el)} leaves the talk card (${past(r, rect(b.closest('.card')))})`
-				);
+				out.push(`button ${name(el)} leaves the talk card (${past(r, rect(b.closest('.card')))})`);
 		}
 		if (docked) continue;
 		const top = Math.min(...[...card.children].filter(shown).map((c) => rect(c).top));
 		info.xmas = Math.round(top - face.bottom);
 		if (face.bottom > top - tol)
-			out.push(`christmas button over the card (${(face.bottom - top).toFixed(1)} px)`);
+			out.push(`festive button over the card (${(face.bottom - top).toFixed(1)} px)`);
 		const hit = document.elementFromPoint(
 			(face.left + face.right) / 2,
 			(face.top + face.bottom) / 2
 		);
-		if (!hit || !b.contains(hit)) out.push(`christmas button covered by ${name(hit)}`);
+		if (!hit || !b.contains(hit)) out.push(`festive button covered by ${name(hit)}`);
 	}
 	// The tab strip: the room its tabs take at their narrowest, of the room it has.
 	const strip = card.querySelector('.tabs');

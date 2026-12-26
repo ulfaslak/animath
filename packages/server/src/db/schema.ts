@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
 	bigint,
 	bigserial,
@@ -187,7 +188,8 @@ export const ideas = pgTable(
  * What the players of a land of a world changed in it (`world-changes.ts`):
  * one row a tile and kind (`MARK_KINDS`), at `tile` (`y * 16 + x`) of chunk
  * (`cx`, `cy`). The key says each is made once, whoever is first, on any copy
- * of the server. Nothing says who changed it or when.
+ * of the server. Who made it is kept for one kind alone, an opened treasure
+ * chest (`accountId`, or `guest`, a hash), and when never.
  */
 export const worldChanges = pgTable(
 	'world_changes',
@@ -197,9 +199,14 @@ export const worldChanges = pgTable(
 		cx: integer('cx').notNull(),
 		cy: integer('cy').notNull(),
 		kind: text('kind').notNull(),
-		tile: smallint('tile').notNull()
+		tile: smallint('tile').notNull(),
+		accountId: uuid('account_id').references(() => users.id, { onDelete: 'set null' }),
+		guest: text('guest')
 	},
 	(t) => [
+		index('world_changes_account_id_idx')
+			.on(t.accountId)
+			.where(sql`${t.accountId} is not null`),
 		primaryKey({
 			name: 'world_changes_pkey',
 			columns: [t.land, t.world, t.cx, t.cy, t.kind, t.tile]
