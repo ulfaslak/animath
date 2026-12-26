@@ -370,7 +370,7 @@ export interface LookMessage {
 
 /**
  * Tiles this page's kid cleared, in any land and world, in `WorldEdits`' text
- * form: just now (`fresh`), or at some time before (offline, or from a save).
+ * form: just now, or at some time before (offline, or from a save).
  * Answered with `kept` and the same `n`. One at a time, as `look`.
  */
 export interface ClearMessage {
@@ -379,7 +379,6 @@ export interface ClearMessage {
 	world: number;
 	land: LandId;
 	cells: string[];
-	fresh?: true;
 }
 
 export type ClientMessage =
@@ -676,13 +675,11 @@ export interface MarkedMessage {
 
 /**
  * The `clear` numbered `n` is dealt with: every tile of it that can be
- * cleared is everyone's now. With `wait`, none was taken, since this player
- * has told very many lately: tell it again in that many ms.
+ * cleared is everyone's now.
  */
 export interface KeptMessage {
 	t: 'kept';
 	n: number;
-	wait?: number;
 }
 
 export type ServerMessage =
@@ -989,8 +986,7 @@ const CLIENT_PARSERS: { [K in ClientMessage['t']]: Parser<Extract<ClientMessage,
 					n: o.n,
 					world: o.world,
 					land: o.land,
-					cells,
-					...(o.fresh === true ? { fresh: true as const } : {})
+					cells
 				}
 			: null;
 	},
@@ -1287,10 +1283,7 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 			? { t: 'marked', world: o.world, land: o.land, marks }
 			: null;
 	},
-	kept: (o) =>
-		isWhole(o.n, 0, 2 ** 31) && (o.wait === undefined || isWhole(o.wait, 0, 2 ** 31))
-			? { t: 'kept', n: o.n, ...(o.wait === undefined ? {} : { wait: o.wait }) }
-			: null,
+	kept: (o) => (isWhole(o.n, 0, 2 ** 31) ? { t: 'kept', n: o.n } : null),
 	refresh: (o) => (isWhole(o.v, 0, 2 ** 31) ? { t: 'refresh', v: o.v } : null),
 	peer: (o) => {
 		const spot = readSpot(o);

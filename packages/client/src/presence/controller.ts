@@ -200,12 +200,12 @@ export class PresenceController {
 		this.clock = options.clock ?? (() => performance.now() / 1000);
 		this.terrain = new TerrainSync({
 			send: (m) => this.connection.send(m),
-			apply: (place, cleared, area) =>
+			apply: (place, cleared, live) =>
 				options.authority.dispatch({
 					type: 'share-clearings',
 					...place,
 					cleared,
-					...(area ? { area } : {})
+					live
 				}),
 			now: () => this.clock() * 1000
 		});

@@ -16,7 +16,6 @@ import {
 	applyDoctorIntent,
 	fitCharts,
 	fitShared,
-	inArea,
 	isEditsText,
 	sharedAt,
 	type ChunkRef,
@@ -25,7 +24,6 @@ import {
 	swapCharts,
 	applyPartyIntent,
 	arrivalSpot,
-	opensOutFrom,
 	badgeCounts,
 	battleMoment,
 	bookOf,
@@ -1493,33 +1491,15 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
-	 * `share-clearings`: what others cleared here, as the server says. Whole
-	 * chunks (`area`) take the place of what was known of them, so what an
-	 * operator put back stands again, but never under the player's feet, nor
-	 * where it would shut them in (asked again later, once they have gone on),
-	 * and not while they fly: the reach they took off with stays a place to land.
+	 * `share-clearings`: what others cleared here, as the server says, joined
+	 * with what was known. It only opens the way, so it can come at any moment:
+	 * nobody stands on a tree, and a glide's reach stays a place to land.
 	 */
 	private shareClearings(told: Intent & { type: 'share-clearings' }): void {
 		if (told.land !== this.land || told.world !== this.world) return;
 		if (!isEditsText(told.cleared)) return;
-		const { area } = told;
-		let next = this.shared.union(WorldEdits.decode(told.cleared));
-		if (area && !this.flight) {
-			const stands = this.shared.has(this.pos.x, this.pos.y);
-			next = this.shared
-				.filter((cx, cy) => !inArea(area, cx, cy))
-				.union(WorldEdits.decode(told.cleared));
-			if (stands) next = next.with(this.pos);
-			const grown = this.shared.minus(next);
-			if (
-				grown.size > 0 &&
-				!opensOutFrom(this.seed, this.pos, this.mine.union(next), gearOf({ items: this.items }))
-			) {
-				next = next.union(grown);
-			}
-		}
 		const before = this.edits;
-		this.shared = next.minus(this.mine);
+		this.shared = this.shared.union(WorldEdits.decode(told.cleared)).minus(this.mine);
 		this.joinEdits();
 		const seen = new Map(
 			[...before.chunkRefs(), ...this.edits.chunkRefs()].map((c) => [`${c.cx},${c.cy}`, c])
@@ -1532,7 +1512,7 @@ export class LocalAuthority implements Authority {
 			playerId: this.playerId,
 			chunks,
 			cleared: [...this.edits.filter((cx, cy) => changed.has(`${cx},${cy}`)).encode()],
-			live: area === undefined
+			live: told.live
 		});
 	}
 

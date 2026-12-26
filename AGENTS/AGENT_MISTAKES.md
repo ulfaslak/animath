@@ -625,14 +625,12 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 
 To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
 
-### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — limits tried only one at a time, and state read back after it was cut `[not codified]`
+### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — a list copied for every row, and state read back after it was cut `[not codified]`
 
-All found by the cold review; the author's tests and an hour of play with real pages had passed.
+The first two found by the cold review, the last by CI; the author's own tests and an hour of play with real pages had passed.
 
 - **A list copied once per row**, on the server's one thread: 1 s for 6,000 rows. The tests had a few hundred rows. Fixed: added to in place, with a test over a full area.
-- **One wait for two queues.** The page held back a chop just made while an old save of thousands waited for its allowance, over an hour. The limit and the order of telling were each tested, never together. Fixed: each queue has its own wait, and the server keeps a part of the allowance for new chops.
 - **Read after trimming.** A trip chose the kid's spot with the full copy of what others cleared, then cut the copy to its budget, then read the ground from what was left: the kid stood in a tree. Fixed: read once, before the cut.
-- **An undo judged by one player's rows.** A tile two kids cleared has one row, the first one's, so undoing one kid took the other's away for good, and trees coming back could shut a kid in. Fixed: another player's save clears it again, and trees that would shut a kid in wait.
-- **A property kept as a timer**: "made just now" ran out after 10 s offline. Fixed: it stays with the clearing until it is told.
+- **A test that lists every field, found by CI**: a new save field broke `starters.test.ts`, which the author had not run. Fixed: the field is in the list.
 
-To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a limit is tested with whatever else shares it waiting, and a list the server builds is tested at the most its bounds allow.
+To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a list the server builds is tested at the most its bounds allow.

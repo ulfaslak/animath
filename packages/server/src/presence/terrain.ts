@@ -26,24 +26,11 @@ import type { Peer, PresenceHub } from './hub.js';
  *   read is under way is added to its answer (`tell`).
  * - **`clear`**: the server takes a page's word that its kid had the tool and
  *   stood there, but only for a tile that can be cleared in that land at all
- *   (`canEverClear`), and only so many: each player, and each address, has an
- *   allowance of tiles that fills again slowly, so one bad page clears a
- *   grove, never a world, and an operator can undo it (`admin undo-changes`).
- *   What is over the allowance is not lost: the page tells it again later.
+ *   (`canEverClear`). How many is up to the players: worlds may change
+ *   freely, and there are thousands more.
  * - **Another kind** of change has its own message and rule, and calls
  *   `makeChanges` and then `tell`.
  */
-export interface TerrainOptions {
-	/** Tiles a player may add at once, and how many come back each second. */
-	playerTiles?: number;
-	playerPerSecond?: number;
-	/** The same for everyone at one address together: a classroom, or one machine making up guests. */
-	addressTiles?: number;
-	addressPerSecond?: number;
-	log?: (line: string) => void;
-	now?: () => number;
-}
-
 /** A read under way, and what changed in its area meanwhile. */
 interface Read {
 	place: Place;
@@ -51,47 +38,18 @@ interface Read {
 	since: Map<MarkKind, WorldEdits>;
 }
 
-/** An allowance: `left` tiles as of `at`. */
-interface Allowance {
-	left: number;
-	at: number;
-}
-
-/**
- * The part of an allowance a page telling an old save leaves, so that what its kid clears
- * meanwhile (`fresh`) is shared at once. The rest holds a full message (`MAX_CLEAR_TILES`).
- */
-const RESERVE = 1 / 4;
 /** How long checking tiles may hold up everyone else: making a chunk of the world takes a millisecond or two. */
 const CHECK_MS = 8;
-/** Allowances kept before the full ones are let go of. */
-const MAX_ALLOWANCES = 5_000;
 
 export class Terrain {
 	private readonly reads = new Set<Read>();
 	private readonly looking = new WeakSet<Peer>();
 	private readonly clearing = new WeakSet<Peer>();
-	private readonly allowances = new Map<string, Allowance>();
-	private readonly player: { most: number; perSecond: number };
-	private readonly address: { most: number; perSecond: number };
-	private readonly log: (line: string) => void;
-	private readonly now: () => number;
 
 	constructor(
 		private readonly hub: PresenceHub,
-		options: TerrainOptions = {}
-	) {
-		this.player = {
-			most: options.playerTiles ?? 2_000,
-			perSecond: options.playerPerSecond ?? 1 / 2
-		};
-		this.address = {
-			most: options.addressTiles ?? 6_000,
-			perSecond: options.addressPerSecond ?? 2
-		};
-		this.log = options.log ?? (() => {});
-		this.now = options.now ?? Date.now;
-	}
+		private readonly log: (line: string) => void = () => {}
+	) {}
 
 	/** Answer a `look`. One the database can't answer has none: the page asks again. */
 	async look(peer: Peer, m: LookMessage): Promise<void> {
@@ -122,21 +80,13 @@ export class Terrain {
 	}
 
 	/** Take what a page says its kid cleared, and tell everyone there. No answer when the database is away. */
-	async clear(peer: Peer, address: string, m: ClearMessage): Promise<void> {
-		const maker = this.hub.present(peer)?.key;
-		if (maker === undefined || this.clearing.has(peer)) return;
+	async clear(peer: Peer, m: ClearMessage): Promise<void> {
+		if (!this.hub.present(peer) || this.clearing.has(peer)) return;
 		this.clearing.add(peer);
 		try {
 			const told = WorldEdits.decode(m.cells);
-			const fresh = m.fresh === true;
-			const news = told.minus(await alreadyMade(m, 'cleared', told, maker, fresh));
-			const wait = this.spend(maker, address, news.size, fresh ? 0 : RESERVE);
-			if (wait > 0) {
-				this.log(`terrain: a player told more than their allowance in ${m.land} ${m.world}`);
-				peer.send({ t: 'kept', n: m.n, wait });
-				return;
-			}
-			const made = await makeChanges(m, 'cleared', await this.clearable(m, news), maker, fresh);
+			const news = told.minus(await alreadyMade(m, 'cleared', told));
+			const made = await makeChanges(m, 'cleared', await this.clearable(m, news));
 			this.tell(m, 'cleared', made, peer);
 			peer.send({ t: 'kept', n: m.n });
 		} catch (error) {
@@ -183,39 +133,6 @@ export class Terrain {
 			}
 		}
 		return out;
-	}
-
-	/**
-	 * Take `tiles` off the player's and the address's allowance, or answer how many ms until
-	 * both have them with `reserve` of the whole to spare.
-	 */
-	private spend(maker: string, address: string, tiles: number, reserve: number): number {
-		if (tiles === 0) return 0;
-		const now = this.now();
-		const both = [
-			{ key: maker, ...this.player },
-			{ key: `address:${address}`, ...this.address }
-		].map((a) => {
-			const had = this.allowances.get(a.key) ?? { left: a.most, at: now };
-			const left = Math.min(a.most, had.left + ((now - had.at) / 1000) * a.perSecond);
-			return { ...a, left };
-		});
-		const wait = Math.max(
-			...both.map((a) => ((tiles + reserve * a.most - a.left) / a.perSecond) * 1000)
-		);
-		if (wait > 0) return Math.ceil(wait);
-		for (const a of both) this.allowances.set(a.key, { left: a.left - tiles, at: now });
-		this.trim(now);
-		return 0;
-	}
-
-	/** Let go of the allowances that have filled up again: they are as if never touched. */
-	private trim(now: number): void {
-		if (this.allowances.size <= MAX_ALLOWANCES) return;
-		for (const [key, a] of this.allowances) {
-			const kind = key.startsWith('address:') ? this.address : this.player;
-			if (a.left + ((now - a.at) / 1000) * kind.perSecond >= kind.most) this.allowances.delete(key);
-		}
 	}
 }
 

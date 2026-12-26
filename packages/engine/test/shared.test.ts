@@ -196,16 +196,14 @@ describe('the landscape on the wire', () => {
 	it('reads back each message, through JSON, unchanged', () => {
 		for (const m of [
 			{ t: 'look', ...place, area },
-			{ t: 'clear', n: 3, ...place, cells },
-			{ t: 'clear', n: 3, ...place, cells, fresh: true }
+			{ t: 'clear', n: 3, ...place, cells }
 		])
 			expect(parseClientMessage(JSON.parse(JSON.stringify(m)))).toEqual(m);
 		for (const m of [
 			{ t: 'marks', ...place, area, marks: { cleared: cells } },
 			{ t: 'marks', ...place, area, marks: {} },
 			{ t: 'marked', ...place, marks: { cleared: cells } },
-			{ t: 'kept', n: 3 },
-			{ t: 'kept', n: 3, wait: 500 }
+			{ t: 'kept', n: 3 }
 		])
 			expect(parseServerMessage(JSON.parse(JSON.stringify(m)))).toEqual(m);
 	});

@@ -180,19 +180,18 @@ export type Intent =
 	 */
 	| { type: 'met-player' }
 	/**
-	 * What others cleared in this land and world, as the server says: with
-	 * `area`, everything cleared in those chunks; without, tiles somebody
-	 * cleared just now. In any mode, since the world goes on round a battle.
-	 * For another land or world (one just left) it is nothing. The player's
-	 * own clearings always stay. Answered with `others-cleared` when the world
+	 * What the players cleared in this land and world, as the server says:
+	 * `live`, somebody just now; else at some time before. In any mode, since the world goes on round a battle.
+	 * For another land or world (one just left) it is nothing. It only ever
+	 * clears tiles: none comes back. Answered with `others-cleared` when the world
 	 * changed, else with nothing.
 	 */
 	| {
 			type: 'share-clearings';
 			land: LandId;
 			world: number;
-			area?: ChunkArea;
 			cleared: readonly string[];
+			live: boolean;
 	  }
 	/**
 	 * The day it is on the kid's own calendar, `YYYY-MM-DD`: the host tells
