@@ -40,6 +40,8 @@ interface Job {
 	cx: number;
 	cy: number;
 	glow: boolean;
+	/** Built already, and to be built again: others changed it (`setEdits`, `later`). */
+	again?: true;
 	group?: THREE.Group;
 	steps?: Generator<void>;
 }
@@ -130,11 +132,17 @@ export class ChunkRing {
 		for (let job = this.jobs.shift(), first = true; job; job = this.jobs.shift(), first = false) {
 			const key = `${job.cx},${job.cy}`;
 			// A chunk is the biggest piece: never after another in the same frame.
-			if (!job.glow && !first && !this.chunks.has(key)) {
+			if (!job.glow && !first && (job.again || !this.chunks.has(key))) {
 				this.jobs.unshift(job);
 				return;
 			}
-			if (job.glow) {
+			if (job.again) {
+				const old = this.chunks.get(key);
+				if (old) {
+					this.free(old);
+					this.build(job.cx, job.cy, true);
+				}
+			} else if (job.glow) {
 				const group = this.chunks.get(key);
 				// A chunk built again meanwhile (a tree chopped) was painted whole then.
 				if (group && (!job.group || job.group === group)) {
@@ -166,9 +174,10 @@ export class ChunkRing {
 	 * again, one by one, at once, and so is a chunk next door whose tent's
 	 * campfire reaches into one of them, since its glow is painted on what
 	 * stood there (a tree chopped would leave its glow in the air). Nothing
-	 * else is touched.
+	 * else is touched. With `later` they wait for `work`, one or so a frame,
+	 * and stand as they were until then: a whole area others changed.
 	 */
-	setEdits(edits: WorldEdits, changed: readonly ChunkRef[]): void {
+	setEdits(edits: WorldEdits, changed: readonly ChunkRef[], later = false): void {
 		this.edits = edits;
 		const again = new Map<string, ChunkRef>();
 		for (const ref of changed) {
@@ -182,9 +191,19 @@ export class ChunkRing {
 		for (const { cx, cy } of again.values()) {
 			const old = this.chunks.get(`${cx},${cy}`);
 			if (!old) continue;
+			if (later) {
+				const waits = this.jobs.some((job) => job.again && job.cx === cx && job.cy === cy);
+				if (!waits) this.jobs.push({ cx, cy, glow: false, again: true });
+				continue;
+			}
 			this.free(old);
 			this.build(cx, cy, true);
 		}
+	}
+
+	/** Whether the chunk holding `pos` is built. */
+	holds(pos: GridPos): boolean {
+		return this.chunks.has(`${Math.floor(pos.x / CHUNK_SIZE)},${Math.floor(pos.y / CHUNK_SIZE)}`);
 	}
 
 	/** How many chunks are built right now. */

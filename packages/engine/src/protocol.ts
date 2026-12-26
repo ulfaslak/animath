@@ -14,6 +14,7 @@ import type { PuzzleRecord } from './puzzles/record.js';
 import type { Outfit } from './skins/catalog.js';
 import type { SkinSource } from './skins/give.js';
 import type { ChunkRef } from './world/edits.js';
+import type { ChunkArea } from './world/shared.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
 import type { TravelRejection } from './world/worlds.js';
@@ -188,6 +189,20 @@ export type Intent =
 	 * Answered with `badges-changed` when it earns the badge, else with nothing.
 	 */
 	| { type: 'met-player' }
+	/**
+	 * What the players cleared in this land and world, as the server says:
+	 * `live`, somebody just now; else at some time before. In any mode, since the world goes on round a battle.
+	 * For another land or world (one just left) it is nothing. It only ever
+	 * clears tiles: none comes back. Answered with `others-cleared` when the world
+	 * changed, else with nothing.
+	 */
+	| {
+			type: 'share-clearings';
+			land: LandId;
+			world: number;
+			cleared: readonly string[];
+			live: boolean;
+	  }
 	/**
 	 * The day it is on the kid's own calendar, `YYYY-MM-DD`: the host tells
 	 * it before the game starts and again whenever the date turns, so the
@@ -480,6 +495,18 @@ export type GameEvent =
 			was: ClearableKind;
 			tool: ItemId;
 			regrown: ChunkRef[];
+	  }
+	/**
+	 * Others changed the world the player is in: in each of `chunks`, exactly
+	 * the tiles of `cleared` (`WorldEdits`' text form) are cleared now, the
+	 * player's own among them. `live`: somebody did it this moment.
+	 */
+	| {
+			type: 'others-cleared';
+			playerId: string;
+			chunks: ChunkRef[];
+			cleared: string[];
+			live: boolean;
 	  }
 	/**
 	 * `interact` while facing a tree, a rock or an ice block without the tool

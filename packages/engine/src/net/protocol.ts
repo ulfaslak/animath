@@ -22,7 +22,9 @@ import {
 } from '../puzzles/types.js';
 import { MAX_SAVE_ID_LENGTH } from '../save.js';
 import { readOutfit, type SkinSlot } from '../skins/catalog.js';
-import type { Direction } from '../world/types.js';
+import { CHUNK_SIZE, type Direction } from '../world/types.js';
+import { isEditsText } from '../world/edits.js';
+import { MARK_KINDS, type ChunkArea, type Marks } from '../world/shared.js';
 import { isLandId, type LandId } from '../lands/ids.js';
 import { readFightEvents, readFightView, type FightEvent, type FightView } from './fight.js';
 
@@ -91,8 +93,11 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * with nothing on screen: an older page would open the calendar's skin doors
  * without their skins. One that does anyway (at the druid, or never online)
  * is mended by the save's v7 → v8 upgrade, which closes those doors again.
+ * Version 19: a shared landscape (`look`, `clear`, `marks`, `marked`, `kept`),
+ * which a version 18 server counts as junk, and a version 18 page neither
+ * asks for nor tells about: it reloads into this build.
  */
-export const PROTOCOL_VERSION = 18;
+export const PROTOCOL_VERSION = 19;
 
 /**
  * The most a message may take on the wire, in bytes (the server closes a
@@ -344,7 +349,41 @@ export interface BattleMessage {
 	events: FightEvent[];
 }
 
+/** The most chunks an area on the wire is across, or down. */
+export const MAX_AREA_SIDE = 16;
+
+/** The most tiles one `clear` tells: under what a player may add at once, so one always fits in time. */
+export const MAX_CLEAR_TILES = 1_000;
+
+/**
+ * "What have the players changed here?": the chunks of `area`, in the land
+ * and world the page's last `where` named. Answered with one or more `marks`
+ * that cover it together. One at a time: one asked while another is being
+ * answered is dropped.
+ */
+export interface LookMessage {
+	t: 'look';
+	world: number;
+	land: LandId;
+	area: ChunkArea;
+}
+
+/**
+ * Tiles this page's kid cleared, in any land and world, in `WorldEdits`' text
+ * form: just now, or at some time before (offline, or from a save).
+ * Answered with `kept` and the same `n`. One at a time, as `look`.
+ */
+export interface ClearMessage {
+	t: 'clear';
+	n: number;
+	world: number;
+	land: LandId;
+	cells: string[];
+}
+
 export type ClientMessage =
+	| LookMessage
+	| ClearMessage
 	| HelloMessage
 	| WhereMessage
 	| FindMessage
@@ -613,7 +652,40 @@ export interface FightMessage {
 	events: FightEvent[];
 }
 
+/**
+ * What the players have changed in the chunks of `area`, all of it: a tile
+ * there it does not name is as the seed made it, but for what the page's own
+ * kid cleared.
+ */
+export interface MarksMessage {
+	t: 'marks';
+	world: number;
+	land: LandId;
+	area: ChunkArea;
+	marks: Marks;
+}
+
+/** Someone in this land of this world just changed these tiles. Never sent to the page that told it. */
+export interface MarkedMessage {
+	t: 'marked';
+	world: number;
+	land: LandId;
+	marks: Marks;
+}
+
+/**
+ * The `clear` numbered `n` is dealt with: every tile of it that can be
+ * cleared is everyone's now.
+ */
+export interface KeptMessage {
+	t: 'kept';
+	n: number;
+}
+
 export type ServerMessage =
+	| MarksMessage
+	| MarkedMessage
+	| KeptMessage
 	| HiMessage
 	| RefreshMessage
 	| PeerMessage
@@ -848,6 +920,47 @@ function readPlayIntent(value: unknown): PlayIntent | null {
 	}
 }
 
+/** The chunk coordinates whose every tile is a coordinate on the wire. */
+export const MAX_WIRE_CHUNK = Math.floor(MAX_WIRE_COORD / CHUNK_SIZE) - 1;
+
+function isWireChunk(value: unknown): value is number {
+	return isWhole(value, -MAX_WIRE_CHUNK, MAX_WIRE_CHUNK);
+}
+
+function readArea(value: unknown): ChunkArea | null {
+	if (!isRecord(value)) return null;
+	const { cx, cy, w, h } = value;
+	if (!isWhole(w, 1, MAX_AREA_SIDE) || !isWhole(h, 1, MAX_AREA_SIDE)) return null;
+	if (!isWireChunk(cx) || !isWireChunk(cy)) return null;
+	if (!isWireChunk(cx + w - 1) || !isWireChunk(cy + h - 1)) return null;
+	return { cx, cy, w, h };
+}
+
+/** Marked tiles as text, every one within the wire's coordinates and at most `max` of them. */
+function readCells(value: unknown, max: number): string[] | null {
+	if (!isEditsText(value)) return null;
+	let tiles = 0;
+	for (const entry of value) {
+		const [cx, cy] = entry.slice(0, entry.indexOf(':')).split(',').map(Number);
+		if (!isWireChunk(cx) || !isWireChunk(cy)) return null;
+		tiles += (entry.length - entry.indexOf(':') - 1) / 2;
+	}
+	return tiles <= max ? [...value] : null;
+}
+
+/** Marks by kind. A kind this build does not know (a newer server's) is left out. */
+function readMarks(value: unknown): Marks | null {
+	if (!isRecord(value)) return null;
+	const marks: Marks = {};
+	for (const kind of MARK_KINDS) {
+		if (value[kind] === undefined) continue;
+		const cells = readCells(value[kind], Infinity);
+		if (!cells) return null;
+		marks[kind] = cells;
+	}
+	return marks;
+}
+
 const CLIENT_PARSERS: { [K in ClientMessage['t']]: Parser<Extract<ClientMessage, { t: K }>> } = {
 	hello: (o) =>
 		o.v === PROTOCOL_VERSION && isGuestId(o.guest) && isWireName(o.name)
@@ -857,6 +970,24 @@ const CLIENT_PARSERS: { [K in ClientMessage['t']]: Parser<Extract<ClientMessage,
 		const spot = readSpot(o);
 		return spot && isWireWorld(o.world) && isLandId(o.land)
 			? { t: 'where', world: o.world, land: o.land, ...spot }
+			: null;
+	},
+	look: (o) => {
+		const area = readArea(o.area);
+		return area && isWireWorld(o.world) && isLandId(o.land)
+			? { t: 'look', world: o.world, land: o.land, area }
+			: null;
+	},
+	clear: (o) => {
+		const cells = readCells(o.cells, MAX_CLEAR_TILES);
+		return cells && isWhole(o.n, 0, 2 ** 31) && isWireWorld(o.world) && isLandId(o.land)
+			? {
+					t: 'clear',
+					n: o.n,
+					world: o.world,
+					land: o.land,
+					cells
+				}
 			: null;
 	},
 	find: (o) => (isPid(o.pid) ? { t: 'find', pid: o.pid } : null),
@@ -1139,6 +1270,20 @@ const SERVER_PARSERS: { [K in ServerMessage['t']]: Parser<Extract<ServerMessage,
 				}
 			: null;
 	},
+	marks: (o) => {
+		const area = readArea(o.area);
+		const marks = readMarks(o.marks);
+		return area && marks && isWireWorld(o.world) && isLandId(o.land)
+			? { t: 'marks', world: o.world, land: o.land, area, marks }
+			: null;
+	},
+	marked: (o) => {
+		const marks = readMarks(o.marks);
+		return marks && isWireWorld(o.world) && isLandId(o.land)
+			? { t: 'marked', world: o.world, land: o.land, marks }
+			: null;
+	},
+	kept: (o) => (isWhole(o.n, 0, 2 ** 31) ? { t: 'kept', n: o.n } : null),
 	refresh: (o) => (isWhole(o.v, 0, 2 ** 31) ? { t: 'refresh', v: o.v } : null),
 	peer: (o) => {
 		const spot = readSpot(o);

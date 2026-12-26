@@ -20,6 +20,7 @@ import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { clientAddress, rateKey } from '../request.js';
 import { PresenceHub, type Peer } from './hub.js';
 import { Matches, type MatchOptions } from './matches.js';
+import { Terrain } from './terrain.js';
 
 /**
  * The presence socket: a WebSocket at `/api/ws` on the API's own HTTP
@@ -69,6 +70,8 @@ import { Matches, type MatchOptions } from './matches.js';
  *   the hub passes it on to the players near it: at most `battleRatePerSecond`
  *   a second (a kid plays a step every second or two), so what one page can
  *   make the server send each player near it stays small.
+ * - **The landscape.** What the players change in a world goes over it too
+ *   (`look`, `clear`): `terrain.ts`.
  */
 export const PRESENCE_PATH = '/api/ws';
 
@@ -129,6 +132,7 @@ export interface PresenceOptions {
 export interface Presence {
 	readonly hub: PresenceHub;
 	readonly matches: Matches;
+	readonly terrain: Terrain;
 	/**
 	 * This server is about to stop: every socket is told to come straight back
 	 * (`bye: restart`, closed with its code) and closed, and no new socket is
@@ -185,6 +189,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 		maxPerWorld: options.maxPerWorld
 	});
 	const matches = new Matches(hub, { log, ...options.matches });
+	const terrain = new Terrain(hub, log);
 	const wss = new WebSocketServer({
 		noServer: true,
 		maxPayload: MAX_MESSAGE_BYTES,
@@ -364,6 +369,12 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				case 'find':
 					hub.find(peer, message.pid);
 					return;
+				case 'look':
+					void terrain.look(peer, message);
+					return;
+				case 'clear':
+					void terrain.clear(peer, message);
+					return;
 				case 'challenge':
 				case 'withdraw':
 				case 'accept':
@@ -412,6 +423,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 	return {
 		hub,
 		matches,
+		terrain,
 		restart() {
 			if (stopping) return;
 			stopping = true;

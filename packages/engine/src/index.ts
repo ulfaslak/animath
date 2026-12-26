@@ -387,6 +387,18 @@ export {
 } from './world/edits.js';
 export type { ChunkRef } from './world/edits.js';
 export {
+	MARK_KINDS,
+	MAX_SHARED_PLACES,
+	SHARED_BUDGET,
+	canEverClear,
+	chunkOf,
+	chunksOf,
+	fitShared,
+	inArea,
+	sharedAt
+} from './world/shared.js';
+export type { ChunkArea, MarkKind, Marks, PlaceEdits, Stand } from './world/shared.js';
+export {
 	CHARTS_BUDGET,
 	CHART_CELL,
 	CHART_RADIUS,
@@ -501,6 +513,9 @@ export {
 	MAX_MESSAGE_BYTES,
 	MAX_ROSTER,
 	MAX_SERVER_MESSAGE_BYTES,
+	MAX_AREA_SIDE,
+	MAX_CLEAR_TILES,
+	MAX_WIRE_CHUNK,
 	MAX_WIRE_COORD,
 	MAX_WIRE_NAME,
 	PROTOCOL_VERSION,
@@ -539,6 +554,11 @@ export type {
 	InviteMessage,
 	Look,
 	LostMessage,
+	LookMessage,
+	ClearMessage,
+	MarksMessage,
+	MarkedMessage,
+	KeptMessage,
 	MatchMessage,
 	MatchTimeout,
 	NudgeMessage,
@@ -601,6 +621,7 @@ export {
 	restoreGame,
 	sameProgress,
 	saveDocument,
+	withLeastShared,
 	saveExtras,
 	saveLineage,
 	saveSeq,

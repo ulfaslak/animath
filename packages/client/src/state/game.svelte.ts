@@ -99,8 +99,8 @@ class GameView {
 		return tileRealm(editedTileAt(this.seed, this.edits, this.pos.x, this.pos.y).kind);
 	});
 	/**
-	 * The tiles the player has cleared with a tool: `welcome`'s, then every
-	 * `tile-cleared`. Immutable, so it is replaced, never changed in place.
+	 * The tiles cleared in this world, by the player and by the others:
+	 * `welcome`'s, then every `tile-cleared` and `others-cleared`. Immutable, so it is replaced, never changed in place.
 	 */
 	edits = $state.raw<WorldEdits>(WorldEdits.none);
 	/**
@@ -185,6 +185,11 @@ class GameView {
 			case 'tile-cleared':
 				if (event.playerId === this.playerId) {
 					this.edits = this.edits.with(event.pos).without(event.regrown);
+				}
+				break;
+			case 'others-cleared':
+				if (event.playerId === this.playerId) {
+					this.edits = this.edits.replaced(event.chunks, event.cleared);
 				}
 				break;
 			case 'player-moved':
