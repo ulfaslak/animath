@@ -613,7 +613,7 @@ export function accountSaveServer(session: SessionCheck, base = '/api'): SaveSer
 				method: 'PUT',
 				keepalive,
 				headers: { ...JSON_TYPE, ...naming(session.name) },
-				body: JSON.stringify(doc)
+				body: keepalive ? closingBody(doc) : JSON.stringify(doc)
 			});
 			if (!res) return { kind: 'offline' };
 			const error = errorOf(res.body);
@@ -631,4 +631,18 @@ export function accountSaveServer(session: SessionCheck, base = '/api'): SaveSer
 			return { kind: 'offline' };
 		}
 	};
+}
+
+/** What a browser lets the requests sent as a page closes carry, all together, with some to spare. */
+const CLOSING_BYTES = 63 * 1024;
+
+/**
+ * A save as text for a page that is closing. One too big to go that way goes
+ * without what others cleared (`shared`): a copy of what the server knows,
+ * while the rest is the kid's own game.
+ */
+function closingBody(doc: SaveWrite): string {
+	const whole = JSON.stringify(doc);
+	if (new TextEncoder().encode(whole).length <= CLOSING_BYTES) return whole;
+	return JSON.stringify({ ...doc, shared: undefined });
 }
