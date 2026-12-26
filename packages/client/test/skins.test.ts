@@ -1,12 +1,26 @@
-import { RARITIES, SKINS, SKIN_IDS, SKIN_SLOTS, type Outfit } from '@mathgame/engine';
+import {
+	RARITIES,
+	SKINS,
+	SKIN_IDS,
+	SKIN_SETS,
+	SKIN_SLOTS,
+	putOnSet,
+	type Outfit
+} from '@mathgame/engine';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { COPY, LANGUAGES } from '../src/copy/languages';
 import { flatten } from '../src/copy/translate';
 import { buildPlayerMesh, disposeFigure } from '../src/render/animals';
 import { PLAYER_LOOK } from '../src/render/palette';
+import { BURST_SECONDS, SET_EFFECTS, SetAura } from '../src/render/set-effects';
 import { DRAWN_SKINS, HEAD_HEIGHT, outfitKey, tagHeight } from '../src/render/skins';
-import { wardrobeOrder, wardrobeRows } from '../src/state/wardrobe.svelte';
+import {
+	setPictureKey,
+	wardrobeOrder,
+	wardrobeRows,
+	wardrobeTiles
+} from '../src/state/wardrobe.svelte';
 
 /** The trainer wearing `outfit`, measured, then freed. */
 function measured(outfit: Outfit): { box: THREE.Box3; parts: number } {
@@ -39,7 +53,11 @@ describe('the skins on the trainer', () => {
 			for (const id of SKIN_IDS) need(`skins.names.${id}`);
 			for (const slot of SKIN_SLOTS) need(`skins.slots.${slot}`);
 			for (const rarity of RARITIES) need(`skins.rarity.${rarity}`);
+			for (const set of SKIN_SETS) need(`skins.sets.names.${set.id}`);
 			for (const key of copy.keys()) {
+				const set = /^skins\.sets\.names\.(.+)$/.exec(key)?.[1];
+				if (set !== undefined && !SKIN_SETS.some((s) => s.id === set))
+					missing.push(`${lang}: ${key} has no set`);
 				const id = /^skins\.names\.(.+)$/.exec(key)?.[1];
 				if (id !== undefined && !SKIN_IDS.includes(id)) missing.push(`${lang}: ${key} has no skin`);
 			}
@@ -112,5 +130,92 @@ describe('the Skins page', () => {
 			{ start: 5, length: 1 }
 		]);
 		expect(wardrobeRows([], 4)).toEqual([]);
+	});
+
+	it('lays the sets with a piece won before the skins, in rows of their own, and says nothing of the others', () => {
+		const tiles = wardrobeTiles(['crown', 'jetpack', 'space-suit', 'top-hat']);
+		expect(tiles.map((x) => (x.kind === 'set' ? `${x.set.id}:${x.have}` : x.id))).toEqual([
+			'space:space-suit,jetpack',
+			'royal:crown',
+			'top-hat',
+			'crown',
+			'space-suit',
+			'jetpack'
+		]);
+		// Its picture is drawn again as a piece is won.
+		expect(tiles[0]!.kind === 'set' && setPictureKey(tiles[0]!)).toBe(
+			'set:space:space-suit+jetpack'
+		);
+	});
+});
+
+describe('the effect of a whole set', () => {
+	const matrices = (figure: THREE.Group): number[] | null => {
+		const mesh = figure.children.find((c) => c instanceof THREE.InstancedMesh);
+		return mesh ? Array.from((mesh as THREE.InstancedMesh).instanceMatrix.array) : null;
+	};
+	const dressed = (id: string, fresh = false) => {
+		const outfit = putOnSet(
+			{},
+			SKIN_SETS.find((s) => s.id === id)!
+		);
+		const figure = buildPlayerMesh({ ...PLAYER_LOOK, outfit });
+		const aura = new SetAura(figure);
+		aura.wear(outfit, fresh);
+		return { figure, aura, outfit };
+	};
+
+	it('every set has one, and nothing else does', () => {
+		expect(Object.keys(SET_EFFECTS).sort()).toEqual(SKIN_SETS.map((s) => s.id).sort());
+	});
+
+	it('stays round the trainer, clear of the name over it but for a stray flake, at every moment, walking or not, bursting or not', () => {
+		const at = new THREE.Matrix4();
+		const p = new THREE.Vector3();
+		for (const { id } of SKIN_SETS) {
+			const { figure, aura } = dressed(id, true);
+			for (let k = 0; k < 400; k++) {
+				aura.update(1e5 + k * 0.05, 0.05, k % 80 > 40, 1, false);
+				const mesh = figure.children.at(-1) as THREE.InstancedMesh;
+				expect(mesh.castShadow).toBe(false);
+				for (let i = 0; i < mesh.count; i++) {
+					mesh.getMatrixAt(i, at);
+					expect(at.elements.every(Number.isFinite), id).toBe(true);
+					p.setFromMatrixPosition(at);
+					expect(Math.hypot(p.x, p.z), `${id} ${i}`).toBeLessThan(1.6);
+					expect(p.y, `${id} ${i}`).toBeLessThan(1.6);
+					expect(p.y, `${id} ${i}`).toBeGreaterThan(-0.35);
+				}
+			}
+			aura.dispose();
+			disposeFigure(figure);
+		}
+	});
+
+	it('is there only while every piece is worn, one mesh at most, never the figure’s first child', () => {
+		const { figure, aura, outfit } = dressed('space');
+		const rig = figure.children[0];
+		expect(aura.set).toBe('space');
+		aura.wear({ ...outfit, face: 'sunglasses' }, true);
+		expect([aura.set, figure.children.length]).toEqual(['space', 2]);
+		aura.wear(putOnSet({}, SKIN_SETS[1]!), true);
+		expect([aura.set, figure.children.length]).toEqual(['knight', 2]);
+		aura.wear({ hat: 'space-helmet' }, true);
+		expect([aura.set, matrices(figure), figure.children[0]]).toEqual([null, null, rig]);
+		disposeFigure(figure);
+	});
+
+	it('stands still with reduced motion, with no burst, and is gone with a trainer who has faded', () => {
+		for (const { id } of SKIN_SETS) {
+			const { figure, aura } = dressed(id, true);
+			aura.update(10, 0.016, true, 1, true);
+			const before = matrices(figure);
+			aura.update(10 + BURST_SECONDS / 2, 0.016, true, 1, true);
+			expect(matrices(figure), id).toEqual(before);
+			aura.update(12, 0.016, false, 0, true);
+			expect(figure.children.at(-1)!.visible, id).toBe(false);
+			aura.dispose();
+			disposeFigure(figure);
+		}
 	});
 });

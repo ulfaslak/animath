@@ -4147,7 +4147,7 @@ skins:
       other: Win every piece, and something fun happens!
     putOn: Put on the whole set
     takeOff: Take the set off
-    wearing: You are wearing the whole set!
+    wearing: You are wearing the set!
     # The prize card, when the skin won is a set's last piece.
     done: 'You have the whole set: {name}!'
     names:

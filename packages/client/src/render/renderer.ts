@@ -767,6 +767,12 @@ export class GameRenderer {
 		return this.studio.drawSkin(skinId);
 	}
 
+	/** A picture of the trainer in `outfit` (`PortraitStudio.drawOutfit`), as `skinPortrait` is of one skin. */
+	outfitPortrait(outfit: Outfit): string | null {
+		this.studio ??= new PortraitStudio(this.renderer);
+		return this.studio.drawOutfit(outfit);
+	}
+
 	/**
 	 * Draw `stage` instead of the world (a battle, the starter stage), or
 	 * `null` for the world. The first time a stage is shown, everything in its

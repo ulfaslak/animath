@@ -590,10 +590,7 @@ const LOOKS: Readonly<Record<string, () => SkinParts>> = {
 	}),
 	'fox-jumper': () => ({
 		shirt: { body: C.fox, sleeves: C.fox },
-		body: [
-			ball(0.09, C.fur, [0, 0.34, 0.065], [1.05, 1.4, 0.35]),
-			band(0.03, C.bark, 0.215)
-		],
+		body: [ball(0.09, C.fur, [0, 0.34, 0.065], [1.05, 1.4, 0.35]), band(0.03, C.bark, 0.215)],
 		arm: (s) => [cuff(s, 0.05, C.bark, 0.262)]
 	}),
 	'cloud-jumper': () => ({

@@ -124,11 +124,16 @@ const wing = () =>
 
 /** Each set's effect, by the set's id (`SKIN_SETS`). */
 export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
-	// Two flames under the jetpack, streaming back as they go, and sparks falling off them.
+	// Two flames under the jetpack, streaming back as they go, sparks falling off
+	// them, and smoke rolling out over the ground, which shows from the front too.
 	space: {
-		shape: () => new THREE.OctahedronGeometry(1, 0),
-		count: 10,
-		colours: [0xff7a2e, 0xff7a2e, 0xffe27a, 0xffe27a, 0xffb13d, 0xff7a2e],
+		shape: () => new THREE.IcosahedronGeometry(1, 0),
+		count: 16,
+		colours: [
+			...[0xff7a2e, 0xff7a2e, 0xffe27a, 0xffe27a],
+			...[0xffb13d, 0xff7a2e, 0xffb13d, 0xff7a2e],
+			...[0xfff4e6, 0xe9e2da, 0xfff4e6, 0xe9e2da, 0xfff4e6, 0xe9e2da, 0xfff4e6, 0xe9e2da]
+		],
 		glow: true,
 		turns: true,
 		place(i, t, { go }, out) {
@@ -137,8 +142,8 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 			if (i < 4) {
 				const inner = i >= 2;
 				const flicker = 1 + 0.22 * Math.sin(t * 23 + i * 2.1) + 0.12 * Math.sin(t * 37 + i);
-				const long = (inner ? 0.085 : 0.15) * flicker * (1 + go * 0.7);
-				const wide = inner ? 0.036 : 0.058;
+				const long = (inner ? 0.11 : 0.19) * flicker * (1 + go * 0.7);
+				const wide = inner ? 0.045 : 0.07;
 				// The flame hangs from the nozzle: its middle is half its length down it.
 				put(out, side, 0.2 - Math.cos(lean) * long, -0.17 - Math.sin(lean) * long, 1);
 				turn(out, lean, 0, 0);
@@ -146,14 +151,28 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				out.sy = long;
 				return;
 			}
-			const p = frac(t * 1.5 + i / 6);
+			if (i >= 8) {
+				const p = frac(t * 0.9 + i / 8);
+				const a = i * 2.4;
+				const r = 0.16 + p * 0.34;
+				put(
+					out,
+					Math.cos(a) * r,
+					0.05 + p * 0.1,
+					Math.sin(a) * r * (1 - go * 0.6) - go * (0.2 + p * 0.5),
+					0.1 * swell(p)
+				);
+				turn(out, 0, i, 0);
+				return;
+			}
+			const p = frac(t * 1.5 + i / 4);
 			const far = 0.2 + p * (0.22 + go * 0.4);
 			put(
 				out,
 				side + (dice(i) - 0.5) * 0.16 * p,
 				Math.max(0.02, 0.2 - Math.cos(lean) * far),
 				-0.17 - Math.sin(lean) * far - p * 0.06,
-				0.034 * (1 - p)
+				0.05 * (1 - p)
 			);
 			turn(out, t * 4, i, 0);
 		}
@@ -175,7 +194,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				Math.cos(a) * 0.17 + 0.13,
 				0.3 + dice(n + 3) * 0.55,
 				Math.sin(a) * 0.17 + 0.18,
-				0.15 * Math.max(0, swell(Math.min(1, p * 1.8)))
+				0.2 * Math.max(0, swell(Math.min(1, p * 1.8)))
 			);
 			faceCamera(out, p * 1.2);
 		}
@@ -184,7 +203,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 	hero: {
 		shape: () => new THREE.BoxGeometry(1, 1, 1),
 		count: 10,
-		colours: [0xf5c84a, 0xe0553f, 0x3d7be8],
+		colours: [0xffd75e, 0xff6b4a, 0xffd75e, 0x5fb4ff],
 		glow: true,
 		place(i, t, { go, bx, bz }, out) {
 			const p = frac(t * 1.3 + dice(i));
@@ -192,12 +211,12 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 			const s = swell(p);
 			const across = ((i % 5) - 2) * 0.09;
 			// Standing: a bar of light going up. Running: the same bar laid down behind.
-			const x = Math.cos(a) * 0.34 * (1 - go) + (-bz * across + bx * (0.2 + p * 0.65));
-			const z = Math.sin(a) * 0.34 * (1 - go) + (bx * across + bz * (0.2 + p * 0.65));
+			const x = Math.cos(a) * 0.38 * (1 - go) + (-bz * across + bx * (0.2 + p * 0.65));
+			const z = Math.sin(a) * 0.38 * (1 - go) + (bx * across + bz * (0.2 + p * 0.65));
 			put(out, x, (0.08 + p * 0.75) * (1 - go) + (0.14 + dice(i + 5) * 0.55) * go, z, 1);
 			turn(out, (Math.PI / 2) * go, Math.atan2(bx, bz), 0);
-			out.sx = out.sz = 0.032 * s;
-			out.sy = (0.2 + go * 0.18) * s;
+			out.sx = out.sz = 0.05 * s;
+			out.sy = (0.26 + go * 0.2) * s;
 		}
 	},
 	// A snowfall of their own, with a golden flake or a red one in it.
@@ -214,7 +233,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				Math.cos(a) * r + bx * p * 0.35,
 				1.15 * (1 - p),
 				Math.sin(a) * r + bz * p * 0.35,
-				(0.03 + dice(i + 9) * 0.02) * Math.min(1, swell(p) * 3)
+				(0.042 + dice(i + 9) * 0.022) * Math.min(1, swell(p) * 3)
 			);
 			turn(out, t + i, i, 0);
 		}
@@ -231,17 +250,18 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				[-0.5, -0.2]
 			]),
 		count: 10,
-		colours: [0xe8762b, 0xd63a3a, 0xf5c84a, 0xb8562a, 0xff9f43],
+		colours: [0xf08a3c, 0xe0453f, 0xffd75e, 0xc9652f, 0xffae55],
+		glow: true,
 		place(i, t, { bx, bz }, out) {
 			const p = frac(t * 0.4 + i / 10);
 			const a = t * 2.6 + i * 2.4;
-			const r = 0.26 + p * 0.2;
+			const r = 0.32 + p * 0.2;
 			put(
 				out,
 				Math.cos(a) * r + bx * p * 0.5,
 				0.06 + p * 0.5 + Math.sin(t * 3 + i) * 0.03,
 				Math.sin(a) * r + bz * p * 0.5,
-				0.085 * Math.min(1, swell(p) * 1.8)
+				0.13 * Math.min(1, swell(p) * 1.8)
 			);
 			turn(out, -1.1 + Math.sin(t * 5 + i) * 0.7, -a, t * 2 + i);
 		}
@@ -261,7 +281,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				Math.cos(a) * r + bx * p * 0.45,
 				0.3 + 1.75 * p - 2.05 * p * p,
 				Math.sin(a) * r + bz * p * 0.45,
-				0.07 * Math.min(1, swell(p) * 2.5)
+				0.095 * Math.min(1, swell(p) * 2.5)
 			);
 			turn(out, t * 7 + i, a, 0);
 		}
@@ -279,7 +299,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				Math.cos(a) * 0.44 + bx * 0.1,
 				0.36 + Math.sin(t * 1.8 + i * 1.05) * 0.05,
 				Math.sin(a) * 0.44 + bz * 0.1,
-				big ? 0.07 : 0.04
+				big ? 0.1 : 0.06
 			);
 			out.sy *= 1.35;
 			turn(out, 0, t * 1.6 + i, 0);
@@ -329,7 +349,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				Math.cos(a) * r + bx * late,
 				0.05 + p * 0.95,
 				Math.sin(a) * r + bz * late,
-				0.085 * Math.min(1, swell(p) * 1.8)
+				0.1 * Math.min(1, swell(p) * 1.8)
 			);
 			faceCamera(out, t * 1.5 + i);
 		}
@@ -338,7 +358,8 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 	party: {
 		shape: () => new THREE.BoxGeometry(1, 0.2, 0.6),
 		count: 18,
-		colours: [0xf07fb0, 0xf5c84a, 0x3cb8b0, 0x3d7be8, 0xe0553f, 0x56c271],
+		colours: [0xff8fc0, 0xffd75e, 0x4fd6cd, 0x5a93ff, 0xff6b55, 0x9be36b],
+		glow: true,
 		place(i, t, { bx, bz }, out) {
 			// Two handfuls, thrown in turn.
 			const life = t * 0.5 + (i % 2) * 0.5 + dice(i) * 0.06;
@@ -352,7 +373,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 				Math.cos(a) * r + Math.sin(t * 4 + i) * 0.04 * fall + bx * p * 0.5,
 				0.5 + 0.65 * (1 - (1 - up) * (1 - up)) - 1.12 * fall,
 				Math.sin(a) * r + bz * p * 0.5,
-				0.06 * Math.min(1, swell(p) * 4)
+				0.085 * Math.min(1, swell(p) * 4)
 			);
 			turn(out, t * 5 + i, i * 2, t * 3 + i);
 		}
@@ -366,14 +387,14 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 			const who = Math.floor(i / 2);
 			const way = who % 2 === 0 ? 1 : -1;
 			const a = way * t * (0.8 + who * 0.13) + who * 1.7;
-			const r = 0.4 + Math.sin(t * 1.1 + who * 2) * 0.08;
+			const r = 0.44 + Math.sin(t * 1.1 + who * 2) * 0.08;
 			const flap = 0.25 + 0.85 * Math.abs(Math.sin(t * 9 + who));
 			put(
 				out,
 				Math.cos(a) * r + bx * 0.2,
 				0.35 + who * 0.16 + Math.sin(t * 2.3 + who * 1.9) * 0.08,
 				Math.sin(a) * r + bz * 0.2,
-				0.11
+				0.15
 			);
 			// The other wing is the same one turned about, both beating up.
 			turn(out, 0, -a + (way > 0 ? 0 : Math.PI) + (i % 2) * Math.PI, flap);
@@ -388,13 +409,13 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 		place(i, t, { bx, bz }, out) {
 			const p = frac(t * 0.42 + i / 6);
 			const a = i * 2.2 + 0.4;
-			const r = 0.28 + p * 0.18;
+			const r = 0.34 + p * 0.16;
 			put(
 				out,
 				Math.cos(a) * r + Math.sin(t * 2.4 + i) * 0.05 + bx * p * 0.35,
 				0.25 + p * 0.85,
 				Math.sin(a) * r + bz * p * 0.35,
-				0.105 * Math.min(1, swell(p) * 1.8)
+				0.15 * Math.min(1, swell(p) * 1.8)
 			);
 			faceCamera(out, Math.sin(t * 3.2 + i) * 0.3);
 		}
