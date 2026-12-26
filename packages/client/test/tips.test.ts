@@ -87,7 +87,7 @@ function anyContext(rng: Rng): TipContext {
 		home: rng.int(1, 3),
 		others: rng.int(0, 2),
 		canMakeAccount: rng.chance(0.5),
-		festival: null.chance(0.5)
+		festival: rng.pick([null, 'fastelavn', 'easter', 'halloween', 'christmas'] as const)
 	};
 }
 
