@@ -451,7 +451,13 @@ export type {
 } from './world/flight.js';
 export { TENT_SEARCH_STEPS, canTalkToDoctor, nearestTent } from './world/tents.js';
 export type { TentSpot } from './world/tents.js';
-export { ARRIVAL_RADIUS, ESCAPE_REACH, arrivalRings, arrivalSpot } from './world/arrival.js';
+export {
+	ARRIVAL_RADIUS,
+	ESCAPE_REACH,
+	arrivalRings,
+	arrivalSpot,
+	opensOutFrom
+} from './world/arrival.js';
 export type { Arrival } from './world/arrival.js';
 export type { EncounterEntry, EncounterSite, WildAnimal } from './world/encounters.js';
 export {

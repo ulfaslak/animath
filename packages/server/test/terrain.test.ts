@@ -126,29 +126,39 @@ describe('how much one player may clear', () => {
 		let now = 0;
 		const s = server({ playerTiles: 10, playerPerSecond: 1, now: () => now });
 		const ada = s.join('guest:ada');
-		await ada.clear(text(trees.slice(0, 8)));
-		await ada.clear(text(trees.slice(8, 13)), { n: 2 });
+		await ada.clear(text(trees.slice(0, 8)), { fresh: true });
+		await ada.clear(text(trees.slice(8, 13)), { n: 2, fresh: true });
 		expect(ada.of('kept')).toEqual([
 			{ t: 'kept', n: 1 },
 			{ t: 'kept', n: 2, wait: 3000 }
 		]);
 		expect(WorldEdits.decode(await cleared()).size).toBe(8);
 		now = 3000;
-		await ada.clear(text(trees.slice(8, 13)), { n: 3 });
+		await ada.clear(text(trees.slice(8, 13)), { n: 3, fresh: true });
 		expect(ada.of('kept').at(-1)).toEqual({ t: 'kept', n: 3 });
 		// What is shared already costs nothing: every page tells its whole save as it starts.
 		await ada.clear(text(trees.slice(0, 13)), { n: 4 });
 		expect(ada.of('kept').at(-1)).toEqual({ t: 'kept', n: 4 });
 	});
 
+	it('an old save leaves room for what its kid clears now', async () => {
+		const s = server({ playerTiles: 12, playerPerSecond: 1, now: () => 0 });
+		const ada = s.join('guest:ada');
+		await ada.clear(text(trees.slice(0, 9)));
+		await ada.clear(text(trees.slice(9, 10)), { n: 2 });
+		expect(ada.of('kept').at(-1)).toEqual({ t: 'kept', n: 2, wait: 1000 });
+		await ada.clear(text(trees.slice(10, 13)), { n: 3, fresh: true });
+		expect(ada.of('kept').at(-1)).toEqual({ t: 'kept', n: 3 });
+	});
+
 	it('made-up guests at one address share its allowance', async () => {
 		const s = server({ addressTiles: 10, addressPerSecond: 1, now: () => 0 });
-		await s.join('guest:a').clear(text(trees.slice(0, 8)));
+		await s.join('guest:a').clear(text(trees.slice(0, 7)));
 		const b = s.join('guest:b');
-		await b.clear(text(trees.slice(8, 16)));
+		await b.clear(text(trees.slice(8, 15)));
 		expect(b.of('kept')[0]?.wait).toBeGreaterThan(0);
 		const c = s.join('guest:c');
-		await c.clear(text(trees.slice(8, 16)), {}, 'school');
+		await c.clear(text(trees.slice(8, 15)), {}, 'school');
 		expect(c.of('kept')).toEqual([{ t: 'kept', n: 1 }]);
 	});
 });
@@ -183,13 +193,57 @@ describe('an operator undoing a player', () => {
 		expect(listed).not.toContain('guest:bo ');
 		await undoChanges(guest, { land: 'nordland', world: '42' }, true);
 		expect(await cleared()).toEqual([]);
+	});
+
+	it('leaves what another player cleared too, once their page tells it', async () => {
+		const s = server();
+		const [ada, bo] = [s.join('guest:ada'), s.join('guest:bo')];
+		await ada.clear(text(trees.slice(0, 5)));
+		await bo.clear(text(trees.slice(3, 8)));
+		const listed = await listChanges();
+		const guest = /guest:\S+/.exec(listed.find((l) => l.includes('5 tiles'))!)![0];
+		await undoChanges(guest, {}, true);
+		expect(await cleared()).toEqual(text(trees.slice(5, 8)));
+		await bo.clear(text(trees.slice(3, 8)));
+		await ada.clear(text(trees.slice(0, 5)));
+		expect(await cleared()).toEqual(text(trees.slice(3, 8)));
+	});
+
+	it('reaches the changes of an account deleted since', async () => {
+		await createAccount({
+			name: 'Terrain Bo',
+			nameKey: nameKey('Terrain Bo'),
+			passwordHash: 'x',
+			save: null
+		});
+		const account = await findUser(nameKey('Terrain Bo'));
+		const s = server();
+		await s.join(`account:${account!.id}`).clear(text(trees.slice(0, 5)));
+		await s.join('guest:bo').clear(text(trees.slice(5, 8)));
 		await deleteUser(account!.id);
-		const { rows } = await pool.query('select count(*)::int as n from world_changes');
-		expect(rows[0].n).toBe(8);
+		expect(WorldEdits.decode(await cleared()).size).toBe(8);
+		expect((await listChanges()).join()).toContain('account:deleted');
+		await undoChanges('account:deleted', {}, true);
+		expect(await cleared()).toEqual(text(trees.slice(5, 8)));
 	});
 });
 
 describe('a very busy world', () => {
+	it('an area is read in time that grows with its tiles, not with their square', async () => {
+		await pool.query(
+			`insert into world_changes (land, world, kind, guest, cx, cy, tile)
+			 select 'nordland', 42, 'cleared', 'x', cx, cy, tile
+			   from generate_series(0, 15) cx, generate_series(0, 15) cy, generate_series(0, 255) tile`
+		);
+		// The time on this thread alone: 65,536 rows took 0.4 s
+		// at a load average of 200; copying the list for each took 1 s for 6,000, by its square.
+		const before = process.cpuUsage();
+		const marks = await changesIn(PLACE, { cx: 0, cy: 0, w: 16, h: 16 });
+		const { user, system } = process.cpuUsage(before);
+		expect(WorldEdits.decode(marks.cleared!).size).toBe(65_536);
+		expect((user + system) / 1000).toBeLessThan(10_000);
+	}, 60_000);
+
 	it('is answered in messages a page reads, which cover the area once', () => {
 		const area = { cx: 0, cy: 0, w: 16, h: 16 };
 		const full = chunksOf(area).map(

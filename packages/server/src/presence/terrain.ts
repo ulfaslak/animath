@@ -57,6 +57,11 @@ interface Allowance {
 	at: number;
 }
 
+/**
+ * The part of an allowance a page telling an old save leaves, so that what its kid clears
+ * meanwhile (`fresh`) is shared at once. The rest holds a full message (`MAX_CLEAR_TILES`).
+ */
+const RESERVE = 1 / 4;
 /** How long checking tiles may hold up everyone else: making a chunk of the world takes a millisecond or two. */
 const CHECK_MS = 8;
 /** Allowances kept before the full ones are let go of. */
@@ -77,8 +82,8 @@ export class Terrain {
 		options: TerrainOptions = {}
 	) {
 		this.player = {
-			most: options.playerTiles ?? 1_500,
-			perSecond: options.playerPerSecond ?? 1 / 3
+			most: options.playerTiles ?? 2_000,
+			perSecond: options.playerPerSecond ?? 1 / 2
 		};
 		this.address = {
 			most: options.addressTiles ?? 6_000,
@@ -124,8 +129,8 @@ export class Terrain {
 		try {
 			const told = WorldEdits.decode(m.cells);
 			const fresh = m.fresh === true;
-			const news = told.minus(await alreadyMade(m, 'cleared', told, fresh));
-			const wait = this.spend(maker, address, news.size);
+			const news = told.minus(await alreadyMade(m, 'cleared', told, maker, fresh));
+			const wait = this.spend(maker, address, news.size, fresh ? 0 : RESERVE);
 			if (wait > 0) {
 				this.log(`terrain: a player told more than their allowance in ${m.land} ${m.world}`);
 				peer.send({ t: 'kept', n: m.n, wait });
@@ -180,8 +185,12 @@ export class Terrain {
 		return out;
 	}
 
-	/** Take `tiles` off the player's and the address's allowance, or answer how many ms until both have them. */
-	private spend(maker: string, address: string, tiles: number): number {
+	/**
+	 * Take `tiles` off the player's and the address's allowance, or answer how many ms until
+	 * both have them with `reserve` of the whole to spare.
+	 */
+	private spend(maker: string, address: string, tiles: number, reserve: number): number {
+		if (tiles === 0) return 0;
 		const now = this.now();
 		const both = [
 			{ key: maker, ...this.player },
@@ -191,12 +200,12 @@ export class Terrain {
 			const left = Math.min(a.most, had.left + ((now - had.at) / 1000) * a.perSecond);
 			return { ...a, left };
 		});
-		const wait = Math.max(...both.map((a) => ((tiles - a.left) / a.perSecond) * 1000));
+		const wait = Math.max(
+			...both.map((a) => ((tiles + reserve * a.most - a.left) / a.perSecond) * 1000)
+		);
 		if (wait > 0) return Math.ceil(wait);
-		if (tiles > 0) {
-			for (const a of both) this.allowances.set(a.key, { left: a.left - tiles, at: now });
-			this.trim(now);
-		}
+		for (const a of both) this.allowances.set(a.key, { left: a.left - tiles, at: now });
+		this.trim(now);
 		return 0;
 	}
 

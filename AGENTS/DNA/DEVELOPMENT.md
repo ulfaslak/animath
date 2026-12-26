@@ -375,7 +375,7 @@ pnpm admin changes [--land <land>] [--world <n>]    # who cleared how much of th
 pnpm admin undo-changes <name | guest:<hash>> [--land <land>] [--world <n>] [--since 24h] [--yes]   # puts one player's clearings back; without --yes, only says how many
 ```
 
-`undo-changes` marks the rows and deletes nothing. Pages near the place see the trees back within two minutes or so; the player's own page keeps what its save holds, for itself alone.
+`undo-changes` marks the rows and deletes nothing. Pages near the place see the trees back within two minutes or so; the player's own page keeps what its save holds, for itself alone. `account:deleted` stands for every account deleted since, and what a kid cleared as a guest, before their account, stays listed under the guest.
 
 `import-save` moves a kid's game from one server to another (below).
 

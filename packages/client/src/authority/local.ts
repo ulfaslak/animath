@@ -41,6 +41,7 @@ import {
 	swapCharts,
 	applyPartyIntent,
 	arrivalSpot,
+	opensOutFrom,
 	badgeCounts,
 	battleMoment,
 	bookOf,
@@ -1534,10 +1535,14 @@ export class LocalAuthority implements Authority {
 
 	/** From the world `left` to the one the player is in now, where they cleared `mine` themselves. */
 	private swapEdits(left: { land: LandId; world: number; pos: GridPos }, mine: WorldEdits): void {
-		const places = fitShared({ ...left, edits: this.shared, near: left.pos }, this.sharedElsewhere);
-		this.sharedElsewhere = places;
+		// Read before the copies are cut to their budget, as `travel` read it to stand them there.
+		const there = sharedAt(this.sharedElsewhere, this.land, this.world);
+		this.sharedElsewhere = fitShared(
+			{ ...left, edits: this.shared, near: left.pos },
+			this.sharedElsewhere
+		);
 		this.mine = mine;
-		this.shared = sharedAt(places, this.land, this.world).minus(mine);
+		this.shared = there.minus(mine);
 		this.chestsOpened = new Set();
 		this.joinEdits();
 	}
@@ -1545,8 +1550,9 @@ export class LocalAuthority implements Authority {
 	/**
 	 * `share-clearings`: what others cleared here, as the server says. Whole
 	 * chunks (`area`) take the place of what was known of them, so what an
-	 * operator put back stands again, but never under the player's feet, and
-	 * not while they fly: the reach they took off with stays a place to land.
+	 * operator put back stands again, but never under the player's feet, nor
+	 * where it would shut them in (asked again later, once they have gone on),
+	 * and not while they fly: the reach they took off with stays a place to land.
 	 */
 	private shareClearings(told: Intent & { type: 'share-clearings' }): void {
 		if (told.land !== this.land || told.world !== this.world) return;
@@ -1559,6 +1565,13 @@ export class LocalAuthority implements Authority {
 				.filter((cx, cy) => !inArea(area, cx, cy))
 				.union(WorldEdits.decode(told.cleared));
 			if (stands) next = next.with(this.pos);
+			const grown = this.shared.minus(next);
+			if (
+				grown.size > 0 &&
+				!opensOutFrom(this.seed, this.pos, this.mine.union(next), gearOf({ items: this.items }))
+			) {
+				next = next.union(grown);
+			}
 		}
 		const before = this.edits;
 		this.shared = next.minus(this.mine);

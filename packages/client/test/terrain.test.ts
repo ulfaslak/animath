@@ -4,6 +4,7 @@ import {
 	chunkOf,
 	chunksOf,
 	landSeed,
+	opensOutFrom,
 	newGame,
 	parseClientMessage,
 	spawnPoint,
@@ -62,6 +63,7 @@ function from(over: Partial<SavedGame>) {
 	};
 }
 
+const BACK = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
 const spot = besideTree();
 const around = (p: GridPos) => ({ ...chunkOf(p), w: 1, h: 1 });
 
@@ -131,6 +133,49 @@ describe('what others cleared, in the authority', () => {
 		expect(away).toMatchObject({ type: 'travelled', world: 8, edits: [] });
 		s.authority.dispatch({ type: 'travel', world: WORLD });
 		expect(s.at()).toEqual(spot.tree);
+	});
+
+	it('back from a world that fills the copy’s budget, the kid still stands on ground', () => {
+		const s = from({ pos: spot.stand });
+		s.share(one(spot.tree));
+		s.authority.dispatch({ type: 'move', dir: spot.facing });
+		s.authority.dispatch({ type: 'travel', world: 1 });
+		const full = `:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`;
+		s.authority.dispatch({
+			type: 'share-clearings',
+			land: 'nordland',
+			world: 1,
+			cleared: chunksOf({ cx: 0, cy: 0, w: 6, h: 6 }).map((c) => `${c.cx},${c.cy}${full}`)
+		});
+		s.authority.dispatch({ type: 'travel', world: WORLD });
+		expect(s.at()).toEqual(spot.tree);
+		s.authority.dispatch({ type: 'move', dir: BACK[spot.facing] });
+		expect(s.at()).toEqual(spot.stand);
+	});
+
+	it('trees an operator puts back never shut the kid in: they wait until the kid has gone on', () => {
+		// Deep in the woods, a room of 3 by 3 and a way out that someone else cut.
+		const woods = [...Array(4000).keys()]
+			.map((i) => ({ x: spawn.x + (i % 80) - 40, y: spawn.y + Math.floor(i / 80) - 25 }))
+			.filter((p) => canEverClear(seed, p))
+			.find((p) => !opensOutFrom(seed, p, WorldEdits.none.with(p), { boat: false }));
+		expect(woods).toBeDefined();
+		let path = WorldEdits.none.with(woods!);
+		for (let x = woods!.x - 80; x <= woods!.x + 80; x++)
+			if (canEverClear(seed, { x, y: woods!.y })) path = path.with({ x, y: woods!.y });
+		for (let y = woods!.y - 80; y <= woods!.y + 80; y++)
+			if (canEverClear(seed, { x: woods!.x, y })) path = path.with({ x: woods!.x, y });
+		expect(opensOutFrom(seed, woods!, path, { boat: false })).toBe(true);
+		const s = from({ pos: woods!, shared: [{ ...PLACE, edits: [...path.encode()] }] });
+		expect(s.at()).toEqual(woods);
+		const { cx, cy } = chunkOf(woods!);
+		const area = { cx: cx - 7, cy: cy - 7, w: 15, h: 15 };
+		s.share([], area);
+		expect(s.authority.snapshot().shared[0]!.edits).toEqual([...path.encode()]);
+		// Out in the open the same answer puts them back.
+		const out = from({ pos: spawn, shared: [{ ...PLACE, edits: [...path.encode()] }] });
+		out.share([], area);
+		expect(out.authority.snapshot().shared).toEqual([]);
 	});
 
 	it('a glide taken off with a reach lands within it, whatever is cleared or put back on the way', () => {
@@ -242,6 +287,23 @@ describe('what the page tells the server', () => {
 		s.keep();
 		s.tick(60_000);
 		expect(s.of('clear')).toHaveLength(4);
+	});
+
+	it('a chop is told at once while a big old save waits its turn, and as fresh however late', () => {
+		const s = sync(one({ x: 500, y: 500 }));
+		s.tick();
+		s.keep(3_600_000);
+		s.setOpen(false);
+		s.terrain.cleared({ x: 1, y: 1 }, []);
+		s.tick(60_000);
+		s.setOpen(true);
+		s.tick();
+		expect(s.of('clear').at(-1)).toMatchObject({ cells: one({ x: 1, y: 1 }), fresh: true });
+		s.keep();
+		s.tick(60_000);
+		expect(s.of('clear')).toHaveLength(2);
+		s.tick(3_600_000);
+		expect(s.of('clear').at(-1)).toMatchObject({ cells: one({ x: 500, y: 500 }) });
 	});
 
 	it('a tile past what the wire carries is never sent: it would close the socket as junk', () => {
