@@ -28,6 +28,7 @@ import { game } from '../state/game.svelte';
 import { hud } from '../state/hud.svelte';
 import { pause } from '../state/pause.svelte';
 import { plane } from '../state/plane.svelte';
+import { prize } from '../state/prize.svelte';
 import { title } from '../state/title.svelte';
 import { travel } from '../state/travel.svelte';
 import { presence, type Bar, type Label, type Pop } from '../state/presence.svelte';
@@ -565,7 +566,7 @@ export class PresenceController {
 
 	/**
 	 * Exploring with nothing over it: the explore screen is up. Not under a
-	 * land's starters, an account card or the save card, nor while a trip's
+	 * land's starters, an account card, the save card or a skin's prize card, nor while a trip's
 	 * cover is up, as the page's keys go (`keyScreen` in `main.ts`).
 	 */
 	private exploreOnScreen(): boolean {
@@ -574,6 +575,7 @@ export class PresenceController {
 			!title.open &&
 			account.card === null &&
 			!account.prompt &&
+			prize.shown === null &&
 			!travel.active &&
 			!battle.active &&
 			!doctor.active &&
@@ -613,8 +615,8 @@ function busyNow(): Busy {
 	if (title.open) return 'menu';
 	if (battle.active) return 'battle';
 	if (doctor.active) return 'doctor';
-	// An account card (logging in, the save card) is a break too: nobody asks for a match meanwhile.
-	if (pause.open || account.card !== null || account.prompt) return 'menu';
+	// An account card (logging in, the save card) or a prize's card is a break too: nobody asks for a match meanwhile.
+	if (pause.open || account.card !== null || account.prompt || prize.shown !== null) return 'menu';
 	if (game.flying) return 'flight';
 	return 'explore';
 }

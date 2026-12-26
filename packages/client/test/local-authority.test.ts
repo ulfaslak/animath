@@ -4110,6 +4110,38 @@ describe('LocalAuthority: skins', () => {
 		expect(s.authority.snapshot().outfit).toEqual({ back: 'red-cape' });
 	});
 
+	it('wins a skin once: owned, worn over what the slot wore, and told; owned already or unknown, nothing', () => {
+		const authority = new LocalAuthority({
+			skins: ['santa-hat', 'red-cape'],
+			outfit: { hat: 'santa-hat', back: 'red-cape' },
+			prizes: ['crown', 'red-cape', 'later-skin', 'crown', 'tuxedo']
+		});
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start();
+		const won = events.filter((e) => e.type === 'skin-won' || e.type === 'wardrobe-changed');
+		expect(won).toEqual([
+			{
+				type: 'skin-won',
+				skin: 'crown',
+				from: 'chest',
+				skins: ['santa-hat', 'red-cape', 'crown'],
+				outfit: { hat: 'crown', back: 'red-cape' }
+			},
+			{
+				type: 'skin-won',
+				skin: 'tuxedo',
+				from: 'chest',
+				skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
+				outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
+			}
+		]);
+		expect(authority.snapshot()).toMatchObject({
+			skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
+			outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
+		});
+	});
+
 	it('takes no wear before the game starts', () => {
 		const authority = new LocalAuthority({ skins: ['crown'] });
 		const events: GameEvent[] = [];

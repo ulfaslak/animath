@@ -6,10 +6,13 @@ import {
 	MAX_DIFFICULTY,
 	MIN_DIFFICULTY,
 	PICTURE_KINDS,
+	RARITIES,
+	SKINS,
 	SKIN_IDS,
 	getSkin,
 	isItemId,
 	isLandId,
+	isSkinId,
 	type AnimalInstance,
 	type ItemId,
 	type LandId,
@@ -97,7 +100,13 @@ interface Flags {
 	 */
 	skins: SkinsFlag | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=` or `?skins`: a throwaway game,
+	 * `?prize`: win a skin of each rarity as the game starts, in a throwaway
+	 * game, to look at the prize card over the world; `?prize=crown,tuxedo`:
+	 * win those. Ids the library lacks are left out. `null` without the switch.
+	 */
+	prizes: string[] | null;
+	/**
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins` or `?prize`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -116,6 +125,7 @@ export function readFlags(search: string): Flags {
 	const lands = params.has('lands') || land !== null;
 	const day = parseDay(params.get('day'));
 	const skins = params.has('skins') ? parseSkins(params.get('skins')) : null;
+	const prizes = params.has('prize') ? parsePrizes(params.get('prize')) : null;
 	return {
 		zoo,
 		puzzle: params.has('puzzle') ? parsePuzzlePreview(params.get('puzzle'), params.get('d')) : null,
@@ -130,6 +140,7 @@ export function readFlags(search: string): Flags {
 		land,
 		day,
 		skins,
+		prizes,
 		throwaway:
 			fresh ||
 			party !== null ||
@@ -139,7 +150,8 @@ export function readFlags(search: string): Flags {
 			items !== null ||
 			lands ||
 			day !== null ||
-			skins !== null
+			skins !== null ||
+			prizes !== null
 	};
 }
 
@@ -159,6 +171,7 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		land: flags.land ?? undefined,
 		skins: flags.skins?.owned,
 		outfit: flags.skins?.outfit,
+		prizes: flags.prizes ?? undefined,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
 }
@@ -184,6 +197,14 @@ export function parseSkins(text: string | null): SkinsFlag {
 		outfit[skin.slot] ??= id;
 	}
 	return { owned, outfit };
+}
+
+/** `?prize`: a skin of each rarity, the commonest first; `?prize=crown,tuxedo`: those, ids the library lacks left out. */
+export function parsePrizes(text: string | null): string[] {
+	if (text === null || text.trim() === '') {
+		return RARITIES.flatMap((rarity) => SKINS.find((s) => s.rarity === rarity)?.id ?? []);
+	}
+	return [...new Set(text.split(',').map((s) => s.trim()))].filter(isSkinId);
 }
 
 /** `?day=`: a real date written `YYYY-MM-DD`, or null for anything else. */
