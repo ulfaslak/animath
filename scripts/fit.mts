@@ -120,7 +120,7 @@ function worstSave(): string {
 			solved: 99999,
 			badges: [...BADGE_IDS],
 			// The longest kind's name, and two digits on both sides of the count.
-			quest: { day: '2026-01-01', topic: 'clock', skin: 'crown', need: 15, got: 14, counted: 0 }
+			quest: { day: '2026-01-01', topic: 'missing', skin: 'crown', need: 15, got: 14, counted: 0 }
 		},
 		{ lineage: 'fit', seq: 1 }
 	);

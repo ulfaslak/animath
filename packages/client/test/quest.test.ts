@@ -2,6 +2,7 @@ import {
 	ATTACK_LEVELS,
 	SKIN_IDS,
 	answerText,
+	applyMatchIntent,
 	getAnimal,
 	getSkin,
 	newGame,
@@ -9,6 +10,7 @@ import {
 	readSave,
 	restoreGame,
 	saveDocument,
+	startMatch,
 	type AnimalInstance,
 	type GameEvent,
 	type Puzzle,
@@ -247,6 +249,38 @@ describe('counting for a quest', () => {
 			all += right;
 		}
 		expect(all).toBeGreaterThan(0);
+	});
+
+	it("counts the kid's own right answers in a friendly match, and not the friend's", () => {
+		const party = [full('squirrel', 0)];
+		const s = session({ party, quest: quest({ topic: 'sub' }) });
+		let state = startMatch({ a: party, b: [full('squirrel', 1)] }, 7);
+		const right = { a: 0, b: 0 };
+		for (let i = 0; i < 60 && state.phase.kind !== 'ended'; i++) {
+			const { phase } = state;
+			if (phase.kind === 'choose-animal') break;
+			const solving = phase.kind === 'solving';
+			if (solving && puzzleTopic(phase.puzzle) === 'sub') right[phase.side]++;
+			const step = applyMatchIntent(
+				state,
+				phase.side,
+				solving
+					? { type: 'answer', input: answerText(phase.puzzle) }
+					: { type: 'attack', attackIndex: 1, level: 1 },
+				7
+			);
+			state = step.state;
+			s.authority.dispatch({
+				type: 'match-answers',
+				match: 'match-1',
+				step: state.step,
+				side: 'a',
+				events: [...step.events]
+			});
+		}
+		expect(right.a).toBeGreaterThan(0);
+		expect(right.b).toBeGreaterThan(0);
+		expect(s.saved().quest!.got).toBe(right.a);
 	});
 
 	it('has another skin to win once its own came from a calendar door, the answers kept', () => {

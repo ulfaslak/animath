@@ -177,6 +177,16 @@
 		}
 	}
 	/*
+	 * A tablet: the party's card at its widest and the counts leave 270 px
+	 * between them in explore, too little for a kind's word. The sign is the
+	 * one its attacks wear.
+	 */
+	@media (max-width: 1120px) {
+		.explore .kind {
+			display: none;
+		}
+	}
+	/*
 	 * A phone held sideways: smaller, with no word and no bar. The corners
 	 * leave no room between them there with a long name and big counts, so in
 	 * explore it stands under them: right of the party's cards (320 px, and
