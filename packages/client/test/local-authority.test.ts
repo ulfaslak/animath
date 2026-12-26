@@ -12,6 +12,7 @@ import {
 	ITEM_IDS,
 	MAX_MATCH_EVENTS,
 	Rng,
+	SKIN_IDS,
 	WorldEdits,
 	applyMatchIntent,
 	arrivalSpot,
@@ -4168,6 +4169,33 @@ describe('LocalAuthority: skins', () => {
 			skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
 			outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
 		});
+	});
+
+	it('a skin won while a druid visit is open is one its doors do not draw', () => {
+		// Two skins left to win, one of them won during the visit: the door gives the other, always.
+		const all = SKIN_IDS.filter((id) => id !== 'crown' && id !== 'halo');
+		for (let seed = 1; seed <= 12; seed++) {
+			const authority = new LocalAuthority({ today: '2026-12-24' });
+			const events: GameEvent[] = [];
+			authority.subscribe(rulesOf(events));
+			authority.start({ game: { ...newGame(1, testStarter()), skins: all, steps: seed } });
+			const inside = authority as unknown as {
+				visitDoctor(): void;
+				winSkin(skin: string, from: 'quest'): void;
+			};
+			inside.visitDoctor();
+			inside.winSkin('crown', 'quest');
+			authority.dispatch({ type: 'doctor', intent: { type: 'open-door', door: 24 } });
+			const asked = events.at(-1);
+			if (asked?.type !== 'doctor-visit-updated' || asked.state.phase.kind !== 'opening-door')
+				throw new Error('the door asks no puzzle');
+			const input = answerText(asked.state.phase.puzzle);
+			authority.dispatch({ type: 'doctor', intent: { type: 'answer', input } });
+			expect(events.filter((e) => e.type === 'skin-won').map((e) => [e.skin, e.from])).toEqual([
+				['crown', 'quest'],
+				['halo', 'calendar']
+			]);
+		}
 	});
 
 	it('takes no wear before the game starts', () => {

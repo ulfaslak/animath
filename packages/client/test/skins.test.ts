@@ -123,11 +123,14 @@ describe('the Skins page', () => {
 			'red-cape'
 		]);
 		expect(wardrobeRows(owned, 2)).toEqual([
+			// The four sets these are pieces of (hero, Santa, royal, rock star), then the slots.
 			{ start: 0, length: 2 },
-			{ start: 2, length: 1 },
-			{ start: 3, length: 1 },
-			{ start: 4, length: 1 },
-			{ start: 5, length: 1 }
+			{ start: 2, length: 2 },
+			{ start: 4, length: 2 },
+			{ start: 6, length: 1 },
+			{ start: 7, length: 1 },
+			{ start: 8, length: 1 },
+			{ start: 9, length: 1 }
 		]);
 		expect(wardrobeRows([], 4)).toEqual([]);
 	});
@@ -174,19 +177,23 @@ describe('the effect of a whole set', () => {
 		const p = new THREE.Vector3();
 		for (const { id } of SKIN_SETS) {
 			const { figure, aura } = dressed(id, true);
+			let [out, top, low, solid] = [0, -Infinity, Infinity, true];
 			for (let k = 0; k < 400; k++) {
 				aura.update(1e5 + k * 0.05, 0.05, k % 80 > 40, 1, false);
 				const mesh = figure.children.at(-1) as THREE.InstancedMesh;
-				expect(mesh.castShadow).toBe(false);
+				solid &&= !mesh.castShadow && mesh.instanceMatrix.array.every(Number.isFinite);
 				for (let i = 0; i < mesh.count; i++) {
 					mesh.getMatrixAt(i, at);
-					expect(at.elements.every(Number.isFinite), id).toBe(true);
 					p.setFromMatrixPosition(at);
-					expect(Math.hypot(p.x, p.z), `${id} ${i}`).toBeLessThan(1.6);
-					expect(p.y, `${id} ${i}`).toBeLessThan(1.6);
-					expect(p.y, `${id} ${i}`).toBeGreaterThan(-0.35);
+					out = Math.max(out, Math.hypot(p.x, p.z));
+					top = Math.max(top, p.y);
+					low = Math.min(low, p.y);
 				}
 			}
+			expect(solid, id).toBe(true);
+			expect(out, id).toBeLessThan(1.6);
+			expect(top, id).toBeLessThan(1.6);
+			expect(low, id).toBeGreaterThan(-0.35);
 			aura.dispose();
 			disposeFigure(figure);
 		}
