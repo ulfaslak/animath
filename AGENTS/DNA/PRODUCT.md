@@ -371,7 +371,7 @@ The druid shows the kid one skin and what wins it: so many right answers of one 
 - **Every right answer of the kind counts**, wherever it is given: in a wild battle, at the druid's, in a friendly match, as the puzzle record counts them. Ones given on an old page from before quests count too, once the game is played on a new one.
 - **Where to find them** is on the druid's card, offered or under way: an animal of the team, its attack and the level ("Fox has them: pick Nip on easy!"). When the animal has left the team, one to catch, or the land one lives in.
 - **Won**, the skin is the kid's and on at once (§4 "Skins"). **When the kid wins that very skin somewhere else first**, the quest is for another one as rare (any, when none is left), and the answers given stay. With every skin won there are no quests.
-- **How long it takes**, at 25 s a turn, from simulated kids: about 3 to 11 minutes of battles for a common skin, 6 to 18 for an epic, 8 to 27 for a legendary.
+- **How long it takes**, at 25 s a turn, from simulated kids: about 3 to 10 minutes of battles for a common skin, 5 to 16 for an epic, 8 to 24 for a legendary.
 
 ### The Christmas calendar
 
