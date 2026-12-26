@@ -615,3 +615,12 @@ To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology, or under P
 - **`tsc` run by hand on a root script wrote 88 `.js` files beside the engine's sources**: the scratch config did not load, so `noEmit` was off. `prettier --check` caught them before `git add -A` would have committed them.
 
 To become `[learned]`: a line under Phase 2's "Regardless of what the change is" that when two times of one event come from two systems (a commit's time and GitHub's, the Mac's clock and the database's), the comparison is made on one source or by order, never across both; and in [[DEVELOPMENT]] § Checks and tests, that root scripts (`scripts/*.mts`) are not type-checked by `pnpm check`, with the command that checks one without emitting.
+
+## 2026-12-26: the druid's quests (PR #286)
+
+- **A new thing at the top of the screen was placed by one screen size** (self-testing). The banner covered the party card on small phones and, with the widest names, on a 1024×768 tablet, and the druid's words on a phone. `pnpm fit` found all but the last, once the banner was in its list.
+- **A merge dropped an import** (playing). Git merged `DoctorCard.svelte` with a conflict beside the import, and the card broke. `scripts/merge-lost-lines.sh` said nothing of it, `pnpm check` did, and so did the first play.
+- **Two clocks in one rule** (cold review). The quest was stamped with the day the visit opened on and the next one offered by today's, so a card left open past midnight gave quest after quest.
+- **Progress counted as it happened, not from the record** (cold review). What an older page added to the record while it left the quest unread was lost. The quest now keeps how much of the record it has counted.
+- **A test that filtered by the code it tests** (cold review). The engine's test chose the kinds in reach with `questWay` itself, so a stronger animal taking an easy kind away passed.
+- **Prose that said more than the code** (cold review). "The same quest waits all day" was true of its skin and not of its kind.
