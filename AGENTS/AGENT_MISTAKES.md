@@ -625,6 +625,17 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 
 To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
 
+### 2026-12-26 — the druid's quests (feat/druid-quests, PR #286) — a banner placed by one screen size, and one rule read off two clocks `[not codified]`
+
+- **A new thing at the top of the screen was placed by one screen size** (self-testing). The banner covered the party card on small phones and, with the widest names, on a 1024×768 tablet, and the druid's words on a phone. `pnpm fit` found all but the last, once the banner was in its list.
+- **A merge dropped an import** (playing). The other branch moved the calendar's prize to a component of its own and took the import with it, while the quest had begun to use it: git merged that without a word, and the druid's card broke. `scripts/merge-lost-lines.sh` lists only lines a side added, so it said nothing; `pnpm check` and the first play did.
+- **Two clocks in one rule** (cold review). The quest was stamped with the day the visit opened on and the next one offered by today's, so a card left open past midnight gave quest after quest.
+- **Progress counted as it happened, not from the record** (cold review). What an older page added to the record while it left the quest unread was lost. The quest now keeps how much of the record it has counted.
+- **A test that filtered by the code it tests** (cold review). The engine's test chose the kinds in reach with `questWay` itself, so a stronger animal taking an easy kind away passed.
+- **Prose that said more than the code** (cold review). "The same quest waits all day" was true of its skin and not of its kind.
+
+To become `[learned]`: a line under Phase 2's "Prose is a claim" that a rule about a day, a count or a turn names the one place its value is read from; and in [[DEVELOPMENT]] § Testing ideology, that a test never picks its cases with the function it tests.
+
 ### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — a list copied for every row, and state read back after it was cut `[not codified]`
 
 The first two found by the cold review, the last by CI; the author's own tests and an hour of play with real pages had passed.

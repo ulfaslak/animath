@@ -3,6 +3,7 @@ import { ATTACK_LEVELS, REALMS } from './animals/types.js';
 import { bookOf, recordParty, seeSpecies, type AnimalBook } from './animals/book.js';
 import { EMPTY_TALLY, isTallyDay, type Tally } from './badges/tally.js';
 import { isDoorDate, isSkinDoor } from './doctor/calendar.js';
+import { isQuest, type Quest } from './doctor/quest.js';
 import { ANIMALS, canFightIn, getAnimal } from './animals/catalog.js';
 import type { BattleState } from './battle/types.js';
 import { gearOf } from './items/catalog.js';
@@ -213,6 +214,8 @@ export interface SavedGame {
 	 * this build lacks is kept as it is and draws nothing (`readOutfit`).
 	 */
 	outfit: Record<string, string>;
+	/** The druid's quest (`doctor/quest.ts`), under way or the last one done, or null before the first. */
+	quest: Quest | null;
 	/**
 	 * The map's charts (`world/chart.ts`): what the player has seen of each
 	 * world with that land's map, one chart per land and world, the world
@@ -442,6 +445,15 @@ export interface SaveV8 {
 	 */
 	outfit?: Record<string, string>;
 	/**
+	 * The druid's quest, under way or the last one done. Written only once one
+	 * is taken. No version for it: an older build has no quests, so carrying
+	 * on with it unread loses nothing (it keeps it as an extra, and the right
+	 * answers and the skins won there, which it does write down, are read here
+	 * later: `Quest.counted`, `keepPrize`). A topic or a skin this build lacks
+	 * is kept as it is.
+	 */
+	quest?: Quest;
+	/**
 	 * The map's charts, one per land and world (`ChartStay`): the cells of
 	 * each world the player has seen with that land's map. Written only once
 	 * something is charted. No version for it: an older build has no map, so
@@ -507,6 +519,7 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'doors',
 	'skins',
 	'outfit',
+	'quest',
 	'charts',
 	'shared'
 ]);
@@ -1194,6 +1207,9 @@ function findSaveError(input: Doc): string | null {
 			}
 		}
 	}
+	if (input.quest !== undefined && !isQuest(input.quest, isContentId)) {
+		return 'quest must name a day, a topic and a skin, and count no more answers than it needs';
+	}
 	if (input.tally !== undefined) {
 		const tally = input.tally;
 		if (!isRecord(tally)) return 'tally must be an object';
@@ -1401,6 +1417,7 @@ export function newGame(
 		doors: [],
 		skins: [],
 		outfit: {},
+		quest: null,
 		charts: [],
 		shared: []
 	};
@@ -1534,8 +1551,13 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		doors: [...new Set(save.doors ?? [])],
 		skins: [...new Set(save.skins ?? [])],
 		outfit: { ...(save.outfit ?? {}) },
+<<<<<<< HEAD
 		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
 		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
+=======
+		quest: save.quest ? { ...save.quest } : null,
+		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }))
+>>>>>>> origin/main
 	};
 }
 
@@ -1774,6 +1796,8 @@ export function saveDocument(
 	// Only once a skin is won, and while something is worn.
 	if (game.skins.length > 0) doc.skins = [...game.skins];
 	if (Object.keys(game.outfit).length > 0) doc.outfit = { ...game.outfit };
+	// Only once a quest is taken.
+	if (game.quest) doc.quest = { ...game.quest };
 	// Only once something is charted.
 	const charts = game.charts.filter((c) => c.cells.length > 0);
 	if (charts.length > 0) {
@@ -1908,6 +1932,8 @@ function withProgressDefaults(doc: SaveV8): Doc {
 	// The skins owned compare as a set too; nothing worn is an empty outfit.
 	out.skins = [...new Set(doc.skins ?? [])].sort();
 	if (out.outfit === undefined) out.outfit = {};
+	// A quest never taken is none.
+	out.quest = doc.quest ?? null;
 	out.unlocked = [...unlockLands(doc.unlocked ?? [], book.caught)].sort();
 	return out;
 }

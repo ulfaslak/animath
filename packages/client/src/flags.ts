@@ -1,11 +1,13 @@
 import {
 	ALL_PUZZLE_KINDS,
+	ALL_PUZZLE_TOPICS,
 	ANIMALS,
 	FIRST_WORLD,
 	ITEM_IDS,
 	MAX_DIFFICULTY,
 	MIN_DIFFICULTY,
 	PICTURE_KINDS,
+	QUEST_ANSWERS,
 	RARITIES,
 	SKINS,
 	SKIN_IDS,
@@ -16,7 +18,8 @@ import {
 	type AnimalInstance,
 	type ItemId,
 	type LandId,
-	type PuzzleKind
+	type PuzzleKind,
+	type Quest
 } from '@mathgame/engine';
 import type { LocalAuthorityOptions } from './authority/local';
 
@@ -100,13 +103,20 @@ interface Flags {
 	 */
 	skins: SkinsFlag | null;
 	/**
+	 * `?quest=div:9:crown`: the druid's quest under way from the start, in a
+	 * throwaway game: its kind of puzzle, then how many right answers are given
+	 * (0 when left out) and the skin it wins (the wizard hat when left out).
+	 * Anything the engine does not know ignores the switch.
+	 */
+	quest: Quest | null;
+	/**
 	 * `?prize`: win a skin of each rarity as the game starts, in a throwaway
 	 * game, to look at the prize card over the world; `?prize=crown,tuxedo`:
 	 * win those. Ids the library lacks are left out. `null` without the switch.
 	 */
 	prizes: string[] | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins` or `?prize`: a throwaway game,
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins`, `?quest=` or `?prize`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -125,6 +135,7 @@ export function readFlags(search: string): Flags {
 	const lands = params.has('lands') || land !== null;
 	const day = parseDay(params.get('day'));
 	const skins = params.has('skins') ? parseSkins(params.get('skins')) : null;
+	const quest = parseQuest(params.get('quest'));
 	const prizes = params.has('prize') ? parsePrizes(params.get('prize')) : null;
 	return {
 		zoo,
@@ -140,6 +151,7 @@ export function readFlags(search: string): Flags {
 		land,
 		day,
 		skins,
+		quest,
 		prizes,
 		throwaway:
 			fresh ||
@@ -151,6 +163,7 @@ export function readFlags(search: string): Flags {
 			lands ||
 			day !== null ||
 			skins !== null ||
+			quest !== null ||
 			prizes !== null
 	};
 }
@@ -171,6 +184,7 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		land: flags.land ?? undefined,
 		skins: flags.skins?.owned,
 		outfit: flags.skins?.outfit,
+		quest: flags.quest ?? undefined,
 		prizes: flags.prizes ?? undefined,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
@@ -197,6 +211,17 @@ export function parseSkins(text: string | null): SkinsFlag {
 		outfit[skin.slot] ??= id;
 	}
 	return { owned, outfit };
+}
+
+/** `?quest=<kind>:<right answers>:<skin>`, or null for a kind or a skin this build lacks. */
+export function parseQuest(text: string | null): Quest | null {
+	const [topic, given = '0', skin = 'wizard-hat'] = (text ?? '').split(':');
+	const prize = getSkin(skin);
+	const got = Number(given);
+	if (!ALL_PUZZLE_TOPICS.some((k) => k === topic) || !prize || !Number.isInteger(got)) return null;
+	const need = QUEST_ANSWERS[prize.rarity];
+	if (got < 0 || got >= need) return null;
+	return { day: '2026-01-01', topic: topic!, skin, need, got, counted: 0 };
 }
 
 /** `?prize`: a skin of each rarity, the commonest first; `?prize=crown,tuxedo`: those, ids the library lacks left out. */
