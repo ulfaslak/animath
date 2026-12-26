@@ -625,3 +625,12 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 - **A test that asserted inside its sweep** (self-testing): half a million `expect` calls, past the time limit on a busy machine. Fixed: the sweep keeps the extremes and asserts once a set.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sentence: `pnpm db:migrate` from a linked worktree refuses the database `mathgame` unless told otherwise.
+
+### 2026-12-26 — one way to win a skin, and a prize card over the world (feat/skin-prizes, PR #285) — a copy handed out before a new way to change the original, and a screen added without asking what its siblings switch off `[not codified]`
+
+- **A copy that a new writer of the original did not reach** (cold review). A druid's visit copies the skins owned as it starts; the new `winSkin`, callable at any moment, changed the game's and not the visit's, so a skin won during a visit could be drawn again by a calendar door, which celebrated it, gave nothing and was spent. Fixed: `winSkin` tells the visit too; `local-authority.test.ts` pins it. Until then only the visit itself could win a skin, so the copy was safe.
+- **A screen that takes the keys but left the touch pad up** (cold review). Every other screen that takes the keys unmounts the pad, which lets go of a held arrow; under the new card the arrow stayed lit while the trainer stood still. Fixed: the pad is away under it.
+- **"Calm" copied from a card that no one walks into** (cold review). The gate asked what is on screen, not whether the trainer moves, so a skier coasted on behind the card. Fixed: it waits for `ExploreController.resting`.
+- **Waiting for a queue that refills as it empties** (cold review). The card waited for no badge's note, but the note's queue starts the next in the same call that ends one, so it waited for them all, against its own comment. Fixed: the notes wait for the card.
+
+To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
