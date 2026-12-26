@@ -70,6 +70,7 @@ export const SKINS: readonly Skin[] = [
 	skin('hero-mask', 'face', 'epic'),
 	skin('santa-beard', 'face', 'rare'),
 	skin('monocle', 'face', 'rare'),
+	skin('wizard-beard', 'face', 'common'),
 	// Shirts: each takes the shirt's place, sleeves and all.
 	skin('christmas-jumper', 'shirt', 'rare'),
 	skin('sailor-shirt', 'shirt', 'common'),
@@ -85,6 +86,11 @@ export const SKINS: readonly Skin[] = [
 	skin('penguin-suit', 'shirt', 'rare'),
 	skin('tiger-stripes', 'shirt', 'rare'),
 	skin('overalls', 'shirt', 'common'),
+	skin('fox-jumper', 'shirt', 'common'),
+	skin('cloud-jumper', 'shirt', 'common'),
+	skin('wizard-robe', 'shirt', 'common'),
+	skin('flower-shirt', 'shirt', 'common'),
+	skin('rock-jacket', 'shirt', 'common'),
 	// On the back.
 	skin('red-cape', 'back', 'rare'),
 	skin('royal-cape', 'back', 'legendary'),
@@ -97,7 +103,9 @@ export const SKINS: readonly Skin[] = [
 	skin('fox-tail', 'back', 'common'),
 	skin('scarf', 'back', 'common'),
 	skin('guitar', 'back', 'rare'),
-	skin('balloon', 'back', 'epic')
+	skin('balloon', 'back', 'epic'),
+	skin('knight-shield', 'back', 'common'),
+	skin('parrot', 'back', 'common')
 ];
 
 const BY_ID: ReadonlyMap<string, Skin> = new Map(SKINS.map((s) => [s.id, s]));

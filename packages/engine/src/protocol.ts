@@ -87,6 +87,14 @@ export type Intent =
 	 */
 	| { type: 'wear'; slot: string; skin: string | null }
 	/**
+	 * Put every piece of the skin set `set` on at once (`on`), or take the
+	 * whole set off (the wardrobe, [[PRODUCT]] §4 "Skins"). Only a set of this
+	 * build the kid owns every piece of can be put on, and only one worn whole
+	 * taken off. Answered with one `wardrobe-changed`, or with nothing when
+	 * refused or when it is already so.
+	 */
+	| { type: 'wear-set'; set: string; on: boolean }
+	/**
 	 * Go to world `world`, a world number as the player chose it. Only while
 	 * exploring: in a battle, at the doctor or in the air it does nothing. The engine's
 	 * `travel` checks it and remembers the world left. Answered with

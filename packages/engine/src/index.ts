@@ -217,6 +217,16 @@ export {
 	type Skin,
 	type SkinSlot
 } from './skins/catalog.js';
+export {
+	SKIN_SETS,
+	getSkinSet,
+	ownsSet,
+	putOnSet,
+	setOfSkin,
+	takeOffSet,
+	wornSet,
+	type SkinSet
+} from './skins/sets.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';
