@@ -1,10 +1,13 @@
 import {
+	LAND_IDS,
 	MAX_NAME_LENGTH,
 	MIN_NAME_LENGTH,
 	PASSWORD_MAX_LENGTH,
 	PASSWORD_MIN_LENGTH,
 	checkName,
 	checkPassword,
+	isLandId,
+	parseWorldNumber,
 	nameKey,
 	saveLineage,
 	saveSeq,
@@ -30,6 +33,7 @@ import { describeSave, stamp } from './describe-save.js';
 import { clearHome } from './home.js';
 import { IDEAS_DAYS, ideasSince } from './ideas.js';
 import { createWelcomeAccount } from './welcome.js';
+import { changesByMaker, countChanges, undoneChanges, type ChangesBy } from './world-changes.js';
 
 /**
  * What the admin CLI (`scripts/admin.ts`) does, as functions the tests call.
@@ -257,6 +261,60 @@ export async function listIdeas(days?: string): Promise<string[]> {
 		);
 	}
 	return lines;
+}
+
+/** A land and a world as typed, checked: either may be left out. */
+function placeOf(land?: string, world?: string): { land?: string; world?: number } {
+	if (land !== undefined && !isLandId(land)) {
+		throw new AdminError(`A land is one of: ${LAND_IDS.join(', ')}.`);
+	}
+	const number = world === undefined ? undefined : parseWorldNumber(world);
+	if (number === null) throw new AdminError('A world is a number from 1 to 9999.');
+	return { land, world: number };
+}
+
+/**
+ * Who cleared how much of which land and world, the most first. A guest goes
+ * by the hash of their id, which `undoChanges` takes as it is printed.
+ */
+export async function listChanges(land?: string, world?: string): Promise<string[]> {
+	const place = placeOf(land, world);
+	const makers = await changesByMaker(place.land, place.world);
+	if (makers.length === 0) return ['Nobody has changed anything there.'];
+	return makers.map(
+		(m) =>
+			`${m.land} ${m.world} · ${m.name ?? (m.guest ? `guest:${m.guest}` : '(deleted account)')} · ` +
+			`${plural(m.made, 'tile')}${m.undone > 0 ? `, ${m.undone} undone` : ''} · ` +
+			`${minute(m.first)} to ${minute(m.last)} UTC`
+	);
+}
+
+/**
+ * Put back what one player changed (an account's name, or `guest:<hash>` as
+ * `listChanges` prints it), everywhere or in one land or world, all of it or
+ * since a time. Without `confirmed` it only says how much. Pages there see it
+ * within a few minutes, when they next ask; the player's own page keeps what
+ * its save holds.
+ */
+export async function undoChanges(
+	who: string,
+	options: { land?: string; world?: string; since?: string },
+	confirmed: boolean
+): Promise<string[]> {
+	const since = options.since === undefined ? undefined : sinceWhen(options.since);
+	if (since === null) throw new AdminError('--since takes 90m, 24h, 7d, a date or a time.');
+	const guest = /^guest:([\w-]{16})$/.exec(who)?.[1] ?? null;
+	const by: ChangesBy = {
+		accountId: guest === null ? (await accountCalled(who)).id : null,
+		guest,
+		since,
+		...placeOf(options.land, options.world)
+	};
+	if (!confirmed) {
+		const n = await countChanges(by);
+		return [`This would put back ${plural(n, 'tile')}. Say --yes to do it.`];
+	}
+	return [`Put back ${plural(await undoneChanges(by), 'tile')}.`];
 }
 
 function plural(n: number, word: string): string {

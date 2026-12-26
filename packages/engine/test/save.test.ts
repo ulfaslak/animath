@@ -10,7 +10,7 @@ import { bundled, isBundled } from '../src/party/bundles.js';
 import { leadIndex } from '../src/party/reducer.js';
 import { EMPTY_TALLY } from '../src/badges/tally.js';
 import { Rng, hashInts } from '../src/rng.js';
-import { landSeed } from '../src/lands/ids.js';
+import { landSeed, type LandId } from '../src/lands/ids.js';
 import { getLand } from '../src/lands/lands.js';
 import {
 	MAX_SAVED_NAME_LENGTH,
@@ -1137,6 +1137,7 @@ describe('newGame and restoreGame', () => {
 			skins: [],
 			outfit: {},
 			charts: [],
+			chests: [],
 			shared: []
 		});
 		expect(newGame(1, testStarter(), 'Nini').name).toBe('Nini');
@@ -1214,6 +1215,8 @@ describe('newGame and restoreGame', () => {
 				{ land: 'nordland', world: 4321, cells: ['5,-2:0001'] },
 				{ land: 'jungle', world: 7, cells: ['0,0:8000'] }
 			],
+			// Treasure chests: one tried, one opened, and one of a build to come, kept as it is.
+			chests: ['nordland:42:120,-7:2.mul.6.77', 'arctic:42:1,2:opened', 'jungle:42:1,2:buried'],
 			// What others cleared, a land this build lacks among them.
 			shared: [
 				{ land: 'nordland', world: FIRST_WORLD, edits: ['0,0:0f'] },

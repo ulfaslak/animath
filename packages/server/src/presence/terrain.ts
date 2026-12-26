@@ -76,7 +76,10 @@ export class Terrain {
 		private readonly hub: PresenceHub,
 		options: TerrainOptions = {}
 	) {
-		this.player = { most: options.playerTiles ?? 1_500, perSecond: options.playerPerSecond ?? 1 / 3 };
+		this.player = {
+			most: options.playerTiles ?? 1_500,
+			perSecond: options.playerPerSecond ?? 1 / 3
+		};
 		this.address = {
 			most: options.addressTiles ?? 6_000,
 			perSecond: options.addressPerSecond ?? 2
@@ -96,7 +99,11 @@ export class Terrain {
 			// The player may have gone to another world meanwhile, which has its own changes.
 			if (!this.isIn(peer, m)) return;
 			for (const [kind, tiles] of read.since) {
-				marks[kind] = [...WorldEdits.decode(marks[kind] ?? []).union(tiles).encode()];
+				marks[kind] = [
+					...WorldEdits.decode(marks[kind] ?? [])
+						.union(tiles)
+						.encode()
+				];
 			}
 			for (const part of split(m.area, marks)) {
 				peer.send({ t: 'marks', world: m.world, land: m.land, ...part });

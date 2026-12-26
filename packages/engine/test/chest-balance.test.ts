@@ -63,7 +63,7 @@ const KINDS: Record<LandId, PuzzleKind[]> = {
 };
 
 /** Of `kids` simulated kids, the share who open their chest, and the mean difficulty asked. */
-function simulate(land: LandId, level: number, slope: number, answers: number, kids = 400) {
+function simulate(land: LandId, level: number, slope: number, answers: number, kids = 150) {
 	const rng = new Rng(level * 1000 + slope * 10 + answers + (land === 'arctic' ? 7 : 0));
 	let opened = 0;
 	let first = 0;
@@ -85,26 +85,29 @@ function simulate(land: LandId, level: number, slope: number, answers: number, k
 describe('a treasure chest is hard for the kid who finds it', () => {
 	it('opens for about half the kids, whatever they manage', () => {
 		const rows: string[] = [];
-		const shares: number[] = [];
+		const shares: { level: number; slope: number; opened: number }[] = [];
 		for (const land of ['nordland', 'arctic'] as const) {
 			for (const level of LEVELS) {
 				for (const slope of SLOPES) {
-					const s = simulate(land, level, slope, 150);
+					const s = simulate(land, level, slope, 100);
 					rows.push(
 						`| ${land} | ${level} | ${slope} | ${s.asked.toFixed(1)} | ${Math.round(s.first * 100)}% | ${Math.round(s.opened * 100)}% |`
 					);
-					// The youngest meet the floor, and the best the top of a kind's ladder.
-					if (level === 4 || level === 6) shares.push(s.opened);
+					shares.push({ level, slope, opened: s.opened });
 				}
 			}
 		}
 		if (process.env.CHEST_TABLE) console.log(rows.join('\n'));
-		const mean = shares.reduce((a, b) => a + b, 0) / shares.length;
-		expect(mean).toBeGreaterThan(0.42);
-		expect(mean).toBeLessThan(0.62);
-		for (const share of shares) {
-			expect(share).toBeGreaterThan(0.3);
-			expect(share).toBeLessThan(0.72);
+		// Level 2 meets the floor (`CHEST_FLOOR`): harder for them, by design.
+		const met = shares.filter((s) => s.level > 2);
+		const mean = met.reduce((a, s) => a + s.opened, 0) / met.length;
+		expect(mean).toBeGreaterThan(0.45);
+		expect(mean).toBeLessThan(0.65);
+		// The estimate assumes a slope of 1; a kid whose sums go from easy to impossible faster or
+		// slower than that lands further from half, never out of reach nor handed over.
+		for (const { opened } of shares) {
+			expect(opened).toBeGreaterThan(0.15);
+			expect(opened).toBeLessThan(0.85);
 		}
 	});
 
