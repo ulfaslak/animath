@@ -1555,12 +1555,6 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 	};
 }
 
-/** Everything a save knows to be cleared in the world it is in, by its kid and by the others. */
-export function savedEdits(save: SaveV8): WorldEdits {
-	const own = save.edits ? WorldEdits.decode(save.edits) : WorldEdits.none;
-	return own.union(sharedAt(save.shared ?? [], save.land ?? FIRST_LAND, save.world));
-}
-
 /**
  * A land left behind as a save holds it, made whole as `restoreGame` makes
  * the land the player is in: nicknames cleaned, every HP within its

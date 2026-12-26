@@ -869,7 +869,7 @@ export class OtherPlayers {
 
 	/**
 	 * Out on the water, as the one standing there sees it: a tile they could
-	 * only stand on once they cleared it themselves (a broken ice block afloat)
+	 * only stand on once it was cleared (a broken ice block afloat)
 	 * is what clearing leaves, as the friendly-match rule reads it.
 	 */
 	private waterAt(p: GridPos): boolean {

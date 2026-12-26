@@ -831,7 +831,7 @@ function frame(now: number) {
 		!account.prompt &&
 		action === 'play';
 	prizeCard.update(dt, forPrize);
-	if (badges.tick(dt, calmWorld && prize.shown === null, prizeCard.waiting)) sfx.play('badge');
+	if (badges.tick(dt, calmWorld && prize.shown === null)) sfx.play('badge');
 	days.tick(dt);
 	noteScreen();
 	requestAnimationFrame(frame);

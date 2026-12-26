@@ -57,14 +57,14 @@ class BadgesView {
 	 * over it. A note stays its time, then the next waiting comes. Says true
 	 * the frame a badge's note starts (for its sound), never for `found`.
 	 */
-	tick(dt: number, showing: boolean, held = false): boolean {
+	tick(dt: number, showing: boolean): boolean {
 		if (this.note) {
 			// Its time runs only while it can be seen: a battle that covers it keeps it for after.
 			if (showing) this.left -= dt;
 			if (this.left > 0) return false;
 			this.note = null;
 		}
-		const next = showing && !held ? this.due.shift() : undefined;
+		const next = showing ? this.due.shift() : undefined;
 		if (!next) return false;
 		this.note = next;
 		this.left = BADGE_NOTE_SECONDS;
