@@ -76,6 +76,7 @@ export const SKINS: readonly Skin[] = [
 	skin('hero-mask', 'face', 'epic'),
 	skin('santa-beard', 'face', 'rare'),
 	skin('monocle', 'face', 'rare'),
+	skin('wizard-beard', 'face', 'common'),
 	// Shirts: each takes the shirt's place, sleeves and all.
 	skin('christmas-jumper', 'shirt', 'rare'),
 	skin('sailor-shirt', 'shirt', 'common'),
@@ -91,6 +92,11 @@ export const SKINS: readonly Skin[] = [
 	skin('penguin-suit', 'shirt', 'rare'),
 	skin('tiger-stripes', 'shirt', 'rare'),
 	skin('overalls', 'shirt', 'common'),
+	skin('fox-jumper', 'shirt', 'common'),
+	skin('cloud-jumper', 'shirt', 'common'),
+	skin('wizard-robe', 'shirt', 'common'),
+	skin('flower-shirt', 'shirt', 'common'),
+	skin('rock-jacket', 'shirt', 'common'),
 	// On the back.
 	skin('red-cape', 'back', 'rare'),
 	skin('royal-cape', 'back', 'legendary'),
@@ -103,7 +109,9 @@ export const SKINS: readonly Skin[] = [
 	skin('fox-tail', 'back', 'common'),
 	skin('scarf', 'back', 'common'),
 	skin('guitar', 'back', 'rare'),
-	skin('balloon', 'back', 'epic')
+	skin('balloon', 'back', 'epic'),
+	skin('knight-shield', 'back', 'common'),
+	skin('parrot', 'back', 'common')
 ];
 
 const BY_ID: ReadonlyMap<string, Skin> = new Map(SKINS.map((s) => [s.id, s]));
@@ -210,28 +218,4 @@ export function drawSkin(rng: Rng, owned: readonly string[], pool: SkinPool = {}
 		}
 	}
 	return rng.pick(left.get(rarity)!);
-}
-
-/** Where a skin was won: behind a calendar door, or from a source away from the druid's calendar. */
-export type SkinSource = 'calendar' | 'chest' | 'quest' | 'animal' | 'holiday';
-
-/** What a kid owns (`skins`, in the order won) and what the trainer wears (`outfit`, by slot). */
-export interface Wardrobe {
-	readonly skins: readonly string[];
-	readonly outfit: Outfit;
-}
-
-/**
- * Give skin `id`: the kid owns it from now on, last in the order won, and the
- * trainer puts it on at once, in its slot. The one way a skin is given,
- * whatever gave it. Null, and nothing changes, when the kid owns it already
- * or this build has no such skin. `wardrobe` is never changed.
- */
-export function giveSkin(
-	wardrobe: Wardrobe,
-	id: string
-): { skins: string[]; outfit: Record<string, string> } | null {
-	const won = getSkin(id);
-	if (won === undefined || wardrobe.skins.includes(id)) return null;
-	return { skins: [...wardrobe.skins, id], outfit: { ...wardrobe.outfit, [won.slot]: id } };
 }

@@ -11,7 +11,8 @@ import type { LandId } from './lands/ids.js';
 import type { MatchEvent, MatchSide } from './match/types.js';
 import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
-import type { Outfit, SkinSource } from './skins/catalog.js';
+import type { Outfit } from './skins/catalog.js';
+import type { SkinSource } from './skins/give.js';
 import type { ChunkRef } from './world/edits.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
@@ -87,6 +88,14 @@ export type Intent =
 	 * refused or when the slot already wears it.
 	 */
 	| { type: 'wear'; slot: string; skin: string | null }
+	/**
+	 * Put every piece of the skin set `set` on at once (`on`), or take the
+	 * whole set off (the wardrobe, [[PRODUCT]] §4 "Skins"). Only a set of this
+	 * build the kid owns every piece of can be put on, and only one worn whole
+	 * taken off. Answered with one `wardrobe-changed`, or with nothing when
+	 * refused or when it is already so.
+	 */
+	| { type: 'wear-set'; set: string; on: boolean }
 	/**
 	 * Go to world `world`, a world number as the player chose it. Only while
 	 * exploring: in a battle, at the doctor or in the air it does nothing. The engine's
@@ -366,7 +375,7 @@ export type GameEvent =
 	| { type: 'belongings-changed'; tokens: number; items: string[] }
 	/**
 	 * The kid won skin `skin` (`giveSkin`): theirs for good, and the trainer
-	 * wears it now. `from` says what gave it. `skins` (every skin owned, in the
+	 * wears it now, and with a set's last piece the whole set. `from` says what gave it. `skins` (every skin owned, in the
 	 * order won) and `outfit` (what the trainer wears, by slot) are both whole,
 	 * after it; no `wardrobe-changed` comes beside it. Never sent for a skin
 	 * owned already. A client celebrates it on a card of its own, but for one

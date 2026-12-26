@@ -532,3 +532,34 @@ describe('a friend and the plane between lands', () => {
 		expect(shapesInUse().has('plane')).toBe(false);
 	});
 });
+
+describe('a friend in a whole skin set', () => {
+	it('shows its effect, which never casts a shadow, not even as they fade in or change, and takes it with them', () => {
+		const { others, scene, centre } = setup();
+		const look = { hat: 'space-helmet', shirt: 'space-suit', back: 'jetpack' };
+		const effects = () => {
+			const found: THREE.InstancedMesh[] = [];
+			scene.traverse((o) => {
+				if (o instanceof THREE.InstancedMesh && o.name.startsWith('set:')) found.push(o);
+			});
+			return found;
+		};
+		others.seen(peer('ada', centre, { look }));
+		for (let k = 1; k <= 90; k++) {
+			others.update(k / 60, 1 / 60);
+			expect(
+				effects().map((e) => [e.name, e.castShadow]),
+				`frame ${k}`
+			).toEqual([['set:space', false]]);
+		}
+		others.seen(
+			peer('ada', centre, {
+				look: { ...look, face: 'hero-mask', shirt: 'hero-suit', back: 'red-cape' }
+			})
+		);
+		others.update(2, 1 / 60);
+		expect(effects().map((e) => [e.name, e.castShadow])).toEqual([['set:hero', false]]);
+		others.clear();
+		expect(effects()).toEqual([]);
+	});
+});
