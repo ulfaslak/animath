@@ -52,7 +52,7 @@ describe('the calendar', () => {
 		expect(doorsOpen('2027-01-01')).toBe(0);
 		expect(doorsOpen('2026-12')).toBe(0);
 		expect(festivalUp('2026-12-01')?.id).toBe('christmas');
-		expect(festivalUp('2026-11-01')).toBeNull();
+		expect(festivalUp('2026-11-01')?.id).toBe('halloween');
 		expect(todaysDoor('2026-12-07')).toBe(7);
 		expect(todaysDoor('2026-12-24')).toBe(24);
 		expect(todaysDoor('2026-12-25')).toBe(null);
