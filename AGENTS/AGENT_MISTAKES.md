@@ -615,3 +615,15 @@ To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology, or under P
 - **`tsc` run by hand on a root script wrote 88 `.js` files beside the engine's sources**: the scratch config did not load, so `noEmit` was off. `prettier --check` caught them before `git add -A` would have committed them.
 
 To become `[learned]`: a line under Phase 2's "Regardless of what the change is" that when two times of one event come from two systems (a commit's time and GitHub's, the Mac's clock and the database's), the comparison is made on one source or by order, never across both; and in [[DEVELOPMENT]] § Checks and tests, that root scripts (`scripts/*.mts`) are not type-checked by `pnpm check`, with the command that checks one without emitting.
+
+### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — limits tried only one at a time, and state read back after it was cut `[not codified]`
+
+All found by the cold review; the author's tests and an hour of play with real pages had passed.
+
+- **A list copied once per row**, on the server's one thread: 1 s for 6,000 rows. The tests had a few hundred rows. Fixed: added to in place, with a test over a full area.
+- **One wait for two queues.** The page held back a chop just made while an old save of thousands waited for its allowance, over an hour. The limit and the order of telling were each tested, never together. Fixed: each queue has its own wait, and the server keeps a part of the allowance for new chops.
+- **Read after trimming.** A trip chose the kid's spot with the full copy of what others cleared, then cut the copy to its budget, then read the ground from what was left: the kid stood in a tree. Fixed: read once, before the cut.
+- **An undo judged by one player's rows.** A tile two kids cleared has one row, the first one's, so undoing one kid took the other's away for good, and trees coming back could shut a kid in. Fixed: another player's save clears it again, and trees that would shut a kid in wait.
+- **A property kept as a timer**: "made just now" ran out after 10 s offline. Fixed: it stays with the clearing until it is told.
+
+To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a limit is tested with whatever else shares it waiting, and a list the server builds is tested at the most its bounds allow.
