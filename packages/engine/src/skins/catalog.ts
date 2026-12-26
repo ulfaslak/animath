@@ -25,13 +25,19 @@ export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 /** The rarities, commonest first. */
 export const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 
+/** A holiday with skins of its own, won only from its own pool (`SkinPool`). The engine reads no clock: what draws from it says when it is on. */
+export type Holiday = 'fastelavn' | 'easter' | 'halloween';
+
 export interface Skin {
 	readonly id: string;
 	readonly slot: SkinSlot;
 	readonly rarity: Rarity;
+	/** The holiday the skin belongs to: only a draw from that holiday's pool gives it. */
+	readonly holiday?: Holiday;
 }
 
-const skin = (id: string, slot: SkinSlot, rarity: Rarity): Skin => ({ id, slot, rarity });
+const skin = (id: string, slot: SkinSlot, rarity: Rarity, holiday?: Holiday): Skin =>
+	holiday === undefined ? { id, slot, rarity } : { id, slot, rarity, holiday };
 
 /**
  * The skin library, slot by slot. New skins join the end of their slot's
@@ -154,17 +160,39 @@ export const RARITY_WEIGHTS: Readonly<Record<Rarity, number>> = {
 	legendary: 8
 };
 
+/** Which skins a prize is drawn from: every one that belongs to no holiday, unless it says otherwise. */
+export interface SkinPool {
+	/** This holiday's skins alone. */
+	readonly holiday?: Holiday;
+	/** The skins of this slot alone. */
+	readonly slot?: SkinSlot;
+}
+
 /**
- * A prize: a random skin the kid does not own yet (`owned`), its rarity drawn
- * by `RARITY_WEIGHTS` among the rarities with a skin left to win, then a skin
- * of that rarity, each as likely. Null when the kid owns every skin. Draws
- * from `rng` only, so the same stream gives the same prize.
+ * The skins of `pool` a kid who owns `owned` can still win, in the library's
+ * order. Empty when `drawSkin` would give none: a source asks before it
+ * promises a skin.
  */
-export function drawSkin(rng: Rng, owned: readonly string[]): string | null {
+export function skinsLeft(owned: readonly string[], pool: SkinPool = {}): Skin[] {
 	const have = new Set(owned);
+	return SKINS.filter(
+		(s) =>
+			!have.has(s.id) &&
+			s.holiday === pool.holiday &&
+			(pool.slot === undefined || s.slot === pool.slot)
+	);
+}
+
+/**
+ * A prize: a random skin of `pool` the kid does not own yet (`owned`), its
+ * rarity drawn by `RARITY_WEIGHTS` among the rarities with a skin left to
+ * win, then a skin of that rarity, each as likely. Null when the kid owns
+ * every skin of the pool. Draws from `rng` only, so the same stream gives the
+ * same prize.
+ */
+export function drawSkin(rng: Rng, owned: readonly string[], pool: SkinPool = {}): string | null {
 	const left = new Map<Rarity, string[]>();
-	for (const s of SKINS) {
-		if (have.has(s.id)) continue;
+	for (const s of skinsLeft(owned, pool)) {
 		const list = left.get(s.rarity) ?? [];
 		list.push(s.id);
 		left.set(s.rarity, list);
@@ -182,4 +210,28 @@ export function drawSkin(rng: Rng, owned: readonly string[]): string | null {
 		}
 	}
 	return rng.pick(left.get(rarity)!);
+}
+
+/** Where a skin was won: behind a calendar door, or from a source away from the druid's calendar. */
+export type SkinSource = 'calendar' | 'chest' | 'quest' | 'animal' | 'holiday';
+
+/** What a kid owns (`skins`, in the order won) and what the trainer wears (`outfit`, by slot). */
+export interface Wardrobe {
+	readonly skins: readonly string[];
+	readonly outfit: Outfit;
+}
+
+/**
+ * Give skin `id`: the kid owns it from now on, last in the order won, and the
+ * trainer puts it on at once, in its slot. The one way a skin is given,
+ * whatever gave it. Null, and nothing changes, when the kid owns it already
+ * or this build has no such skin. `wardrobe` is never changed.
+ */
+export function giveSkin(
+	wardrobe: Wardrobe,
+	id: string
+): { skins: string[]; outfit: Record<string, string> } | null {
+	const won = getSkin(id);
+	if (won === undefined || wardrobe.skins.includes(id)) return null;
+	return { skins: [...wardrobe.skins, id], outfit: { ...wardrobe.outfit, [won.slot]: id } };
 }

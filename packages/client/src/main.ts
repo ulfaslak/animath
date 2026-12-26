@@ -19,6 +19,7 @@ import { BattleController } from './battle/controller';
 import { DoctorController } from './doctor/controller';
 import { ExploreController } from './explore/controller';
 import { DoctorWay } from './explore/doctor-way';
+import { PrizeCard } from './explore/prize-card';
 import { tipCardKey, watchTip } from './explore/tip-card';
 import { errorReports } from './error-reports';
 import { authorityOptions, flags } from './flags';
@@ -61,6 +62,7 @@ import { surprise } from './state/surprise.svelte';
 import { badges } from './state/badges.svelte';
 import { DayTeller } from './badges/day';
 import { plane } from './state/plane.svelte';
+import { prize } from './state/prize.svelte';
 import { title } from './state/title.svelte';
 import { travel } from './state/travel.svelte';
 import { TitleController } from './title/controller';
@@ -110,6 +112,8 @@ const doctorController = new DoctorController(authority, { devFly: flags.lands }
 // While the team is tired, the way to the nearest doctor's tent: an arrow at the screen's edge,
 // clear of every piece of the HUD but its own marker.
 const doctorWay = new DoctorWay(renderer, () => clearBoxes(document, '.doctor-arrow'));
+// A skin won away from the druid's calendar: its card, once the world is calm.
+const prizeCard = new PrizeCard();
 // A trip to another world plays its transition, and sends `travel` under its cover.
 const travelController = new TravelController(authority, renderer);
 // `?zoo` lines up one of every species by the spawn tile (a check for the meshes),
@@ -370,6 +374,7 @@ const titleController = new TitleController(authority, new TitleScenery(renderer
 		!matchController.onScreen &&
 		account.card === null &&
 		!account.prompt &&
+		prize.shown === null &&
 		autosave.behind === null
 });
 
@@ -379,6 +384,7 @@ function deliver(event: GameEvent): void {
 	surprise.apply(event);
 	game.apply(event);
 	badges.apply(event);
+	prizeCard.handle(event);
 	hud.apply(event);
 	explore.handle(event);
 	battleController.handle(event);
@@ -420,12 +426,13 @@ authority.subscribe((event) => {
  * screen (asking, starting, the match on the battle's screen, its result, the
  * update card), else the battle while it is up, else the doctor's card while
  * it is open, else the pause menu while it is open (the idea card is one of
- * its screens), else explore (Escape there
+ * its screens), else a skin's prize card while it is up, else explore (Escape there
  * opens the pause menu; an invite's card over it takes Enter and Escape
  * first, and a tip on screen Escape, `explore/tip-card.ts`). None while the
  * page loads, nor while a trip to another world covers the screen.
  */
-type KeyScreen = 'account' | 'title' | 'match' | 'battle' | 'doctor' | 'pause' | 'explore';
+type KeyScreen =
+	'account' | 'title' | 'match' | 'battle' | 'doctor' | 'pause' | 'prize' | 'explore';
 function keyScreen(): KeyScreen | null {
 	// The account card, over the title, the pause menu or the game, and the save card.
 	if (account.card !== null || account.prompt) return 'account';
@@ -436,6 +443,7 @@ function keyScreen(): KeyScreen | null {
 	if (battle.active) return 'battle';
 	if (doctor.active) return 'doctor';
 	if (pause.open) return 'pause';
+	if (prize.shown !== null) return 'prize';
 	return game.mode === 'explore' ? 'explore' : null;
 }
 
@@ -496,7 +504,9 @@ function noteScreen(): void {
 											? `doctor:${doctor.screen}:${doctor.tab}`
 											: pause.open
 												? `pause:${pause.screen}:${pause.species ?? ''}:${pause.picked ?? ''}`
-												: game.mode;
+												: prize.shown !== null
+													? `prize:${prize.serial}`
+													: game.mode;
 	if (now !== screenSeen) {
 		screenSeen = now;
 		screenCount++;
@@ -558,6 +568,7 @@ window.addEventListener('keydown', (e) => {
 	else if (screen === 'battle') battleController.onKey(e);
 	else if (screen === 'doctor') doctorController.onKey(e);
 	else if (screen === 'pause') pauseController.onKey(e);
+	else if (screen === 'prize') prizeCard.onKey(e);
 	else if (screen === 'explore' && !matchController.exploreKey(e) && !tipCardKey(e)) {
 		keyboard.keydown(e);
 		// Up in the air Escape does nothing: a flight is over in three seconds.
@@ -677,6 +688,7 @@ function offerAccount(): void {
 		!title.open &&
 		!travel.active &&
 		!plane.active &&
+		prize.shown === null &&
 		match.stage === 'none';
 	if (!exploring || account.prompt || account.card !== null || autosave.behind !== null) return;
 	if (saveNudge.due(lineage, authority.stepsTaken)) accountController.openPrompt();
@@ -765,7 +777,7 @@ function frame(now: number) {
 			planeController.update(dt);
 			// The message line's clock runs only while the explore HUD is on screen; a line
 			// already read there goes when a battle or a match takes the screen.
-			if (!battle.active && !doctor.active && !pause.open) hud.tick(dt);
+			if (!battle.active && !doctor.active && !pause.open && prize.shown === null) hud.tick(dt);
 			else if (battle.active) hud.covered();
 			offerAccount();
 		}
@@ -774,6 +786,7 @@ function frame(now: number) {
 		if (doctor.active && doctor.unveiled !== null) drawPortrait([doctor.unveiled.speciesId]);
 		if (pause.open && pause.screen === 'skins') drawSkinPicture(game.skins);
 		if (doctor.active && doctor.unveiled?.skin) drawSkinPicture([doctor.unveiled.skin]);
+		if (prize.shown !== null) drawSkinPicture([prize.shown]);
 		renderer.render();
 	}
 	// The tip on the explore screen goes for good when anything else takes the screen.
@@ -785,13 +798,25 @@ function frame(now: number) {
 	presenceController.overlay();
 	doctorWay.overlay();
 	// The catch that opened a land: its party once the kid is back in the world (`surprise`).
-	if (surprise.tick(dt, doctorWay.showing() && !plane.show && !travel.active)) {
+	const inWorld = doctorWay.showing() && !plane.show && !travel.active;
+	if (surprise.tick(dt, inWorld && prize.shown === null)) {
 		sfx.play('caught');
 		hud.surprise();
 	}
 	// A badge earned: its note once the kid is back in the world, after any surprise party.
-	const calmWorld = doctorWay.showing() && !plane.show && !travel.active && !surprise.party;
-	if (badges.tick(dt, calmWorld && !matchController.onScreen)) sfx.play('badge');
+	const calmWorld = inWorld && !surprise.party && !matchController.onScreen;
+	// A skin won: its card, before any badge's note (one on screen waits under it), once the trainer
+	// stands still, never under an account card or an invite, nor on a page behind the save.
+	const forPrize =
+		calmWorld &&
+		explore.resting &&
+		!plane.active &&
+		match.stage === 'none' &&
+		account.card === null &&
+		!account.prompt &&
+		action === 'play';
+	prizeCard.update(dt, forPrize);
+	if (badges.tick(dt, calmWorld && prize.shown === null)) sfx.play('badge');
 	days.tick(dt);
 	noteScreen();
 	requestAnimationFrame(frame);

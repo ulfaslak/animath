@@ -38,6 +38,7 @@ import { game } from '../src/state/game.svelte';
 import { hud } from '../src/state/hud.svelte';
 import { pause } from '../src/state/pause.svelte';
 import { plane } from '../src/state/plane.svelte';
+import { prize } from '../src/state/prize.svelte';
 import { title } from '../src/state/title.svelte';
 import { presence } from '../src/state/presence.svelte';
 import { travel } from '../src/state/travel.svelte';
@@ -774,7 +775,7 @@ describe('presence on the page', () => {
 		expect(forgetful.reloads()).toBe(0);
 	});
 
-	it('never reloads for a newer version under the save card, an account card or a trip’s cover', () => {
+	it('never reloads for a newer version under the save card, a prize, an account card or a trip’s cover', () => {
 		const s = setup();
 		s.start();
 		s.connect();
@@ -783,6 +784,7 @@ describe('presence on the page', () => {
 		s.socket().onclose?.({});
 		const covers: [string, () => void][] = [
 			['the save card', () => (account.prompt = true)],
+			['a skin’s prize card', () => (prize.shown = 'crown')],
 			// A password half typed on the card the save card opened.
 			['an account card', () => (account.card = 'register')],
 			['a trip', () => (travel.cover = { closing: true, p: 0.5, x: 0, y: 0, calm: false })]
@@ -792,6 +794,7 @@ describe('presence on the page', () => {
 			s.frame();
 			expect([what, s.reloads()]).toEqual([what, 0]);
 			account.prompt = false;
+			prize.shown = null;
 			account.card = null;
 			travel.reset();
 		}
