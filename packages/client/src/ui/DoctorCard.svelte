@@ -4,6 +4,9 @@
 		doorAnimal,
 		getAnimal,
 		getLand,
+		getSkin,
+		questWay,
+		type PuzzleTopic,
 		homeTokens,
 		isPictureKind,
 		keepsATeam,
@@ -18,6 +21,8 @@
 	import { tick } from 'svelte';
 	import { t } from '../copy';
 	import { doorDay, festivalWords } from '../doctor/festival';
+	import { badgeGoalOf } from '../badges/words';
+	import { questHow } from '../quest';
 	import { doctorWords, NAMES_LISTED, namesOf } from '../doctor/lines';
 	import { fit } from '../fit';
 	import { optionKey, rowKey, tabKey, unfocusable } from '../input/press';
@@ -27,6 +32,7 @@
 	import { animalWords, nameOf, speciesName } from '../names';
 	import { book } from '../state/book.svelte';
 	import { game } from '../state/game.svelte';
+	import { skinPictures } from '../state/wardrobe.svelte';
 	import {
 		calendarButton,
 		doctor,
@@ -67,14 +73,24 @@
 	 * has the card's height for rows a finger tall.
 	 */
 	const rows = $derived(
-		tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, doctor.festival)
+		tabRows(
+			doctor.tab,
+			doctor.party,
+			doctor.shop,
+			doctor.lands,
+			doctor.questOffer !== null || doctor.quest !== null,
+			doctor.festival
+		)
 	);
+	/** The quest on the card, offered or under way: its skin, its kind of puzzle and how many. */
+	const quest = $derived(doctor.questOffer ?? doctor.quest);
 	/**
 	 * The rows that scroll: the animals (and on set free each bundle's row)
 	 * or the items. Set free's button and Bye stay put under them.
 	 */
 	const listed = $derived(
 		rows.flatMap((row, k) =>
+			row.kind === 'quest' ||
 			row.kind === 'animal' ||
 			row.kind === 'bundle' ||
 			row.kind === 'item' ||
@@ -115,7 +131,9 @@
 		new Set(hurt.map((i) => doctor.party[i]!.speciesId).filter((s) => s !== patientSpecies)).size
 	);
 	/** The confirm or the surprise trip is up: the list and the tabs wait under it. */
-	const asking = $derived(doctor.screen === 'confirm' || doctor.screen === 'offer');
+	const asking = $derived(
+		doctor.screen === 'confirm' || doctor.screen === 'offer' || doctor.screen === 'quest'
+	);
 	/** A right answer's reward is playing (the heal, the goodbye, the coins): the puzzle on screen is done. */
 	const rewarding = $derived(
 		doctor.healed !== null ||
@@ -408,6 +426,33 @@
 	});
 </script>
 
+{#snippet questCard()}
+	{#if quest}
+		<!-- The skin the quest wins, on its rarity's disc, what wins it, and where such puzzles are. -->
+		{@const rarity = getSkin(quest.skin)?.rarity ?? 'common'}
+		{@const picture = skinPictures.pictures[quest.skin]}
+		{@const how = questHow(
+			questWay(doctor.party, doctor.land, quest.topic as PuzzleTopic),
+			doctor.land
+		)}
+		<div class="ware quest-prize {rarity}">
+			<span class="prize-picture">
+				{#if picture}<img src={picture} alt="" draggable="false" />{/if}
+			</span>
+			<div class="where">
+				<div class="detail strong">{badgeGoalOf(quest.topic, quest.need)}</div>
+				<div class="detail">{t('doctor.quest.win')}</div>
+				<div class="prize-line">
+					<span class="ware-name">{t(`skins.names.${quest.skin}`)}</span>
+					<span class="rarity">{t(`skins.rarity.${rarity}`)}</span>
+				</div>
+				{#if how}<div class="detail">{how}</div>{/if}
+				<div class="detail counts">{t('doctor.quest.counts')}</div>
+			</div>
+		</div>
+	{/if}
+{/snippet}
+
 <div class="doctor" class:solo={solo || telling} class:pictured={(solo && pictured) || telling}>
 	<!-- The tokens come before the line, so that a crowded line's first line has them beside it. -->
 	<div class="card talk" class:crowded class:small bind:this={talk}>
@@ -460,7 +505,30 @@
 			onscroll={measure}
 		>
 			{#each listed as { row, k } (rowId(row))}
-				{#if row.kind === 'bundle'}
+				{#if row.kind === 'quest'}
+					<!-- The druid's quest: the one he offers, or how far the one under way is. -->
+					<button
+						type="button"
+						class="row quest"
+						class:selected={doctor.cursor === k}
+						data-press={rowKey(k)}
+						{@attach unfocusable}
+					>
+						<span class="caret">▸</span>
+						<GiftIcon size={22} />
+						<span class="label"
+							>{t(doctor.questOffer ? 'doctor.quest.offered' : 'doctor.quest.yours')}</span
+						>
+						{#if doctor.quest && !doctor.questOffer}
+							<span class="worth"
+								>{t('doctor.quest.progress', {
+									got: doctor.quest.got,
+									need: doctor.quest.need
+								})}</span
+							>
+						{/if}
+					</button>
+				{:else if row.kind === 'bundle'}
 					<!-- Several of one kind, as their card reads in the HUD: a pick here picks them all. -->
 					{@const kind = kindOf(row.speciesId)}
 					{@const picked = kindPicked(row.speciesId, doctor)}
@@ -776,6 +844,29 @@
 				</button>
 			</div>
 			{#if !touch.on}<div class="keys">{t('doctor.surprise.keys')}</div>{/if}
+		{:else if doctor.screen === 'quest'}
+			{@render questCard()}
+			<div class="choices">
+				<button
+					type="button"
+					class="choice"
+					class:lit={doctor.confirm === 0}
+					data-press={optionKey(0)}
+					{@attach unfocusable}
+				>
+					{t('doctor.quest.notNow')}
+				</button>
+				<button
+					type="button"
+					class="choice yes"
+					class:lit={doctor.confirm === 1}
+					data-press={optionKey(1)}
+					{@attach unfocusable}
+				>
+					{t('doctor.quest.yes')}
+				</button>
+			</div>
+			{#if !touch.on}<div class="keys">{t('doctor.quest.keys')}</div>{/if}
 		{:else if doctor.screen === 'confirm'}
 			<div class="question">{sureTitle}</div>
 			<div class="detail">{t('doctor.home.sureDetail', { amount: reward, money: money() })}</div>
@@ -1028,6 +1119,9 @@
 				<div class="detail">{t('doctor.byeDetail')}</div>
 			{/if}
 			<div class="keys">{touch.on ? t('doctor.fly.touch') : t('doctor.fly.keys')}</div>
+		{:else if highlighted?.kind === 'quest'}
+			{@render questCard()}
+			<div class="keys">{touch.on ? t('doctor.listTouch') : t('doctor.listKeys')}</div>
 		{:else if hurt.length === 0}
 			<div class="soft">{t('doctor.allFit')}</div>
 			<div class="keys">{touch.on ? t('doctor.allFitTouch') : t('doctor.allFitKeys')}</div>
@@ -1415,6 +1509,10 @@
 	.list.tab-calendar .row {
 		grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr);
 	}
+	/* The quest's row: the gift, what it is and how far, in columns of its own. */
+	.list .row.quest {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
 	/*
 	 * In half the card (a phone held sideways, a screen held upright) the
 	 * name gives way first: the HP column keeps "tired" and its numbers whole,
@@ -1732,6 +1830,7 @@
 	 * they hint at stays; of an animal told about, what it is like goes too, and who to put first stays.
 	 */
 	.puzzle:global([data-fit~='bare']) .about,
+	.puzzle:global([data-fit~='bare']) .counts,
 	.puzzle:global([data-fit~='bare']) .keys,
 	.puzzle:global([data-fit~='bare']) :global(.keys),
 	.puzzle:global([data-fit~='bare']) :global(.hint-button kbd) {
@@ -1789,6 +1888,52 @@
 	}
 	.detail.strong {
 		font-weight: 800;
+	}
+	/* The skin a quest wins, on its rarity's disc (the colours of the Skins page and `SkinPrize`). */
+	.quest-prize {
+		--rarity: #56c271;
+	}
+	.quest-prize.rare {
+		--rarity: #3d7be8;
+	}
+	.quest-prize.epic {
+		--rarity: #9b6bd6;
+	}
+	.quest-prize.legendary {
+		--rarity: #f5b83d;
+	}
+	.prize-picture {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		background: #eef3f8;
+		box-shadow: inset 0 0 0 4px var(--rarity);
+		overflow: hidden;
+	}
+	.prize-picture img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.prize-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 10px;
+	}
+	.rarity {
+		padding: 1px 10px;
+		border-radius: 999px;
+		background: var(--rarity);
+		color: white;
+		font-weight: 800;
+		font-size: 16px;
+	}
+	.legendary .rarity {
+		color: #5a3d00;
 	}
 	/* The running total of a hand-over: what the animals picked bring, before the sum. */
 	.tally {

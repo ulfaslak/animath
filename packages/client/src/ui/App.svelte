@@ -24,6 +24,7 @@
 	import MatchCard from './MatchCard.svelte';
 	import Others from './Others.svelte';
 	import PauseMenu from './PauseMenu.svelte';
+	import QuestBanner from './QuestBanner.svelte';
 	import PresenceNote from './PresenceNote.svelte';
 	import PrizeCard from './PrizeCard.svelte';
 	import SavePrompt from './SavePrompt.svelte';
@@ -45,9 +46,13 @@
 	<!-- Not under the behind card (a newer build's save found at start): the card says it all. -->
 	{#if !behind.shown}<div class="loading">{t('app.loading')}</div>{/if}
 {:else if battle.active}
-	{#if !battle.entering}<BattlePanel />{/if}
+	{#if !battle.entering}
+		<BattlePanel />
+		<QuestBanner where="battle" />
+	{/if}
 {:else if doctor.active}
 	<DoctorCard />
+	<QuestBanner where="druid" />
 	<!-- While a festival is up (Christmas, a holiday): its button, in the middle of the world over the card. -->
 	{#if calendarButton(doctor)}<FestiveButton />{/if}
 {:else if pause.open && pause.screen === 'idea'}
@@ -65,6 +70,7 @@
 	<Others />
 	<DoctorArrow />
 	<Hud />
+	<QuestBanner where="explore" />
 	<!-- The druid's surprise, over the HUD: the catch that opened a land. -->
 	<SurpriseParty />
 	<!-- A new badge, over the HUD under the top middle (on a short screen the HUD's own, over

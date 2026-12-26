@@ -13,8 +13,13 @@ import { animalWords, nameOf } from '../names';
  * animal travels as itself, so its name is worded at display time too.
  */
 export type DoctorLine =
-	| { say: 'hello' }
-	| { say: 'helloAllFit' }
+	/** The card opens, with someone hurt or nobody; `quest`: he has a quest for the kid too. */
+	| { say: 'hello' | 'helloAllFit'; quest?: true }
+	/** The quest he offers is on the card: does the kid want it? */
+	| { say: 'questAsk' }
+	| { say: 'questTaken' }
+	/** The quest under way picked: `left` right answers to go. */
+	| { say: 'questOn'; left: number }
 	/** A healing puzzle for `animal`, which heals `others` more of its species too. */
 	| { say: 'letsHelp'; animal: AnimalInstance; others: number }
 	/** A healing puzzle missed: another one comes. */
@@ -72,9 +77,15 @@ export type DoctorLine =
 export function doctorWords(line: DoctorLine): string {
 	switch (line.say) {
 		case 'hello':
-			return t('doctor.hello');
+			return t(line.quest ? 'doctor.helloQuest' : 'doctor.hello');
 		case 'helloAllFit':
-			return t('doctor.helloAllFit');
+			return t(line.quest ? 'doctor.helloAllFitQuest' : 'doctor.helloAllFit');
+		case 'questAsk':
+			return t('doctor.quest.ask');
+		case 'questTaken':
+			return t('doctor.quest.taken');
+		case 'questOn':
+			return t('doctor.quest.left', { count: line.left });
 		case 'letsHelp':
 			return line.others > 0
 				? t('doctor.letsHelpMore', { animal: animalWords(line.animal), others: line.others })

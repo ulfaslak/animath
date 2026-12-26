@@ -134,6 +134,7 @@ describe('newGame with a starter', () => {
 			tally: { catches: 0, wins: 0, matches: 0, cleared: 0, days: 0 },
 			doors: [],
 			skins: [],
+			quest: null,
 			outfit: {},
 			charts: []
 		});

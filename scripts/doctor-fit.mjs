@@ -686,7 +686,14 @@ function show(state) {
 		if (key !== 'find') doctor[key] = structuredClone(value);
 	}
 	if (state.find) {
-		const rows = tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands);
+		const rows = tabRows(
+			doctor.tab,
+			doctor.party,
+			doctor.shop,
+			doctor.lands,
+			doctor.questOffer !== null || doctor.quest !== null,
+			doctor.festival
+		);
 		const at = rows.findIndex((row) => Object.entries(state.find).every(([k, v]) => row[k] === v));
 		doctor.cursor = Math.max(0, at);
 	}

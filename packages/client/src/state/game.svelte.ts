@@ -11,7 +11,8 @@ import {
 	type PuzzleRecord,
 	type Realm,
 	type LandId,
-	type Outfit
+	type Outfit,
+	type Quest
 } from '@mathgame/engine';
 
 /**
@@ -70,6 +71,8 @@ class GameView {
 	skins = $state<string[]>([]);
 	/** What the trainer wears, a skin id by slot: `welcome`'s, then every `skin-won` and `wardrobe-changed`. */
 	outfit = $state.raw<Outfit>({});
+	/** The druid's quest, under way or the last one done: `welcome`'s, then every `quest-changed`. */
+	quest = $state.raw<Quest | null>(null);
 	/** The puzzles the player has solved: `welcome`'s, then every `solved-changed`. */
 	solved = $state(0);
 	/** The puzzle record, every topic's answers ("My puzzles"): `welcome`'s, then every `puzzles-changed`. */
@@ -132,6 +135,7 @@ class GameView {
 				this.items = event.items;
 				this.skins = event.skins;
 				this.outfit = event.outfit;
+				this.quest = event.quest;
 				this.solved = event.solved;
 				this.puzzles = event.puzzles;
 				this.seen = event.seen;
@@ -219,6 +223,9 @@ class GameView {
 			case 'wardrobe-changed':
 				this.skins = event.skins;
 				this.outfit = event.outfit;
+				break;
+			case 'quest-changed':
+				this.quest = event.quest;
 				break;
 			case 'solved-changed':
 				this.solved = event.solved;

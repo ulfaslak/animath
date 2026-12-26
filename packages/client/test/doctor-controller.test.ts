@@ -1510,7 +1510,7 @@ describe('the Christmas calendar at the druid', () => {
 		expect([doctor.tab, doctor.active, doctor.line]).toEqual([
 			'heal',
 			true,
-			{ say: 'helloAllFit' }
+			{ say: 'helloAllFit', quest: true }
 		]);
 		t.press(tabKey('ask'), 'j');
 		expect(doctor.tab).toBe('calendar');
@@ -1823,7 +1823,7 @@ describe('the Christmas calendar at the druid', () => {
 				expect([doctor.festival, doctor.doorsOpen, calendarButton(doctor)]).toEqual([id, 7, true]);
 				t.press('c');
 				expect(doctor.line).toEqual({ say: 'calendarIntro', festival: id });
-				expect(tabRows('calendar', [], [], [], doctor.festival).map((r) => r.kind)).toEqual([
+				expect(tabRows('calendar', [], [], [], false, doctor.festival).map((r) => r.kind)).toEqual([
 					...Array<string>(7).fill('door'),
 					'back'
 				]);

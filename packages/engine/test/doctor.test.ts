@@ -225,6 +225,8 @@ describe('startDoctorVisit', () => {
 			today: null,
 			doors: [],
 			skins: [],
+			quest: null,
+			offer: null,
 			phase: { kind: 'choose-patient' }
 		});
 		expect(state.party[0]).not.toBe(party[0]);
@@ -257,9 +259,11 @@ describe('startDoctorVisit', () => {
 			'doors',
 			'items',
 			'land',
+			'offer',
 			'open',
 			'party',
 			'phase',
+			'quest',
 			'shop',
 			'skins',
 			'step',
@@ -1233,6 +1237,8 @@ describe('replay', () => {
 			today: null,
 			doors: [],
 			skins: [],
+			quest: null,
+			offer: null,
 			phase: { kind: 'ended' }
 		});
 	});

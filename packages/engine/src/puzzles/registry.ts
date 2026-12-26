@@ -103,6 +103,24 @@ export function puzzleTopics(kinds: readonly PuzzleKind[], difficulty: number): 
 	return [...new Set(choice.kinds.flatMap((k) => GENERATORS[k].topics(choice.difficulty)))];
 }
 
+/**
+ * How many of `generatePuzzle(rng, difficulty, kinds)`'s puzzles are of
+ * `topic`, 0 to 1: each kind as likely, and each topic of a kind taken as
+ * likely as its others.
+ */
+export function topicShare(
+	kinds: readonly PuzzleKind[],
+	difficulty: number,
+	topic: PuzzleTopic
+): number {
+	const choice = choices(kinds, difficulty);
+	const shares = choice.kinds.map((k) => {
+		const topics = GENERATORS[k].topics(choice.difficulty);
+		return topics.includes(topic) ? 1 / topics.length : 0;
+	});
+	return shares.reduce((a, b) => a + b, 0) / shares.length;
+}
+
 /** How a kind's answer is typed: a number, or a time of day (`clock`). */
 export function answerForm(kind: PuzzleKind): AnswerForm {
 	return GENERATORS[kind].answerForm ?? 'number';

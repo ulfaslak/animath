@@ -31,7 +31,13 @@ import {
 	chooseStarter,
 	clearTile,
 	coast,
+	countQuest,
 	countSolved,
+	keepPrize,
+	beginQuest,
+	questActive,
+	questOffer,
+	questWay,
 	recordAnswers,
 	topicBonus,
 	type PuzzleRecord,
@@ -98,6 +104,8 @@ import {
 	type ChartStay,
 	type LandId,
 	type LandStay,
+	type Quest,
+	type QuestOffer,
 	type AnimalInstance,
 	type Authority,
 	type BattleEvent,
@@ -147,6 +155,7 @@ const ENCOUNTER_SALT = hashString('encounter');
 const SKY_SALT = hashString('sky');
 const BATTLE_SALT = hashString('battle');
 const DOCTOR_SALT = hashString('doctor');
+const QUEST_SALT = hashString('quest');
 const FISHING_SALT = hashString('fishing');
 
 /** The closing line of a battle won, and of one run from, by where it was fought. */
@@ -211,6 +220,8 @@ export interface LocalAuthorityOptions {
 	skins?: readonly string[];
 	/** Start wearing these, a skin id by slot (`?skins=crown,tuxedo`). Only in a game that is saved nowhere. */
 	outfit?: Readonly<Record<string, string>>;
+	/** Start with this quest under way (`?quest=`). Only in a game that is saved nowhere. */
+	quest?: Quest | null;
 	/**
 	 * Win these skins, one after the other, as a new game starts: the `?prize`
 	 * URL switch, for looking at the prize card over the world. Only in a game
@@ -416,6 +427,8 @@ export class LocalAuthority implements Authority {
 	private skins: readonly string[] = [];
 	/** What the trainer wears, a skin id by slot, a later build's slots kept as they are. Saved with the game. */
 	private outfit: Readonly<Record<string, string>> = {};
+	/** The druid's quest (`doctor/quest.ts`), under way or the last one done. Saved with the game. */
+	private quest: Quest | null = null;
 	/**
 	 * The firsts that happened during the intent being applied
 	 * (`badges/moments.ts`), handed to `earnBadges` at its end (`award`).
@@ -492,6 +505,8 @@ export class LocalAuthority implements Authority {
 		this.doors = [...game.doors];
 		this.skins = [...game.skins];
 		this.outfit = { ...game.outfit };
+		// Its skin may have been won on an older build, which knows no quests.
+		this.quest = keepPrize(game.quest, this.skins, this.luck());
 		this.moments = [];
 		// A game picked up is given every badge it already holds, quietly, and a battle it is in
 		// was begun: a new game's come after its welcome, celebrated (`award`).
@@ -527,6 +542,7 @@ export class LocalAuthority implements Authority {
 			found: quiet.fresh.length,
 			skins: [...this.skins],
 			outfit: { ...this.outfit },
+			quest: this.quest,
 			chart: [...this.chart.encode()]
 		});
 		if (game.battle) {
@@ -603,6 +619,7 @@ export class LocalAuthority implements Authority {
 			doors: [...this.doors],
 			skins: [...this.skins],
 			outfit: { ...this.outfit },
+			quest: this.quest,
 			// Coming down from a flight, the map has charted round the landing tile too.
 			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart)
 		};
@@ -735,6 +752,7 @@ export class LocalAuthority implements Authority {
 			items: [...(this.options.items ?? [])],
 			skins: [...(this.options.skins ?? [])],
 			outfit: { ...this.options.outfit },
+			quest: this.options.quest ?? null,
 			unlocked: this.options.lands || land !== FIRST_LAND ? [...LAND_IDS] : [FIRST_LAND]
 		};
 		// A `?party=` brings only the animals of the land the game starts in, as every land's
@@ -758,6 +776,7 @@ export class LocalAuthority implements Authority {
 		this.moments = [];
 		this.apply(intent);
 		if (!this.started) return;
+		this.keepQuest();
 		this.award();
 	}
 
@@ -1495,7 +1514,9 @@ export class LocalAuthority implements Authority {
 			// (`SaveV8.doors`), which the visit would refuse, and they stay in the save as they are.
 			today: this.today,
 			doors: this.doors.filter(isDoorDate),
-			skins: this.skins
+			skins: this.skins,
+			quest: this.quest,
+			offer: this.offer()
 		});
 		// A fresh seed per visit, keyed like everything else here so a session
 		// replays; the visit count keeps a second visit from asking the same
@@ -1578,6 +1599,11 @@ export class LocalAuthority implements Authority {
 			if (e.type === 'door-opened' && e.skin !== null) {
 				this.winSkin(e.skin, e.festival === 'christmas' ? 'calendar' : 'holiday');
 			}
+		}
+		for (const e of events) {
+			if (e.type !== 'quest-taken') continue;
+			this.quest = beginQuest(e.quest, this.puzzles);
+			this.emit({ type: 'quest-changed', quest: this.quest, answered: false });
 		}
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;
@@ -1818,6 +1844,69 @@ export class LocalAuthority implements Authority {
 			told: [...book.told]
 		});
 		this.unlock();
+	}
+
+	/** The quests' own dice (`questOffer`): this game's, the same for good. */
+	private luck(): number {
+		return hashInts(this.home, QUEST_SALT);
+	}
+
+	/**
+	 * The quest the druid offers as the game stands (`questOffer`). A visit keeps the day it opened
+	 * on, the day a quest taken in it gets, so a card left open past midnight offers no second one.
+	 */
+	private offer(): QuestOffer | null {
+		return questOffer({
+			party: this.party,
+			record: this.puzzles,
+			skins: this.skins,
+			quest: this.quest,
+			today: this.doctor ? this.doctor.state.today : this.today,
+			luck: this.luck()
+		});
+	}
+
+	/**
+	 * The end of an intent, whatever it was: the quest's skin is one still to
+	 * win (`keepPrize`; a calendar door may have given it with this very
+	 * answer), the right answers the intent gave count for it (`countQuest`),
+	 * and, done, the skin is the kid's and on.
+	 */
+	private keepQuest(): void {
+		const kept = keepPrize(this.quest, this.skins, this.luck());
+		const quest = countQuest(kept, this.puzzles);
+		if (quest !== this.quest) {
+			this.quest = quest;
+			this.emit({ type: 'quest-changed', quest, answered: quest !== kept });
+			if (quest && quest !== kept && !questActive(quest)) this.winSkin(quest.skin, 'quest');
+		}
+		this.tellVisit();
+	}
+
+	/**
+	 * A visit under way reads the quest as it is now, and offers a new one when the one offered cannot stand: its skin won, its
+	 * kind asked by nobody left in the team, or the quest before it just done.
+	 * Otherwise what the druid offers stays the same for the visit.
+	 */
+	private tellVisit(): void {
+		if (!this.doctor) return;
+		const { state } = this.doctor;
+		const offered = state.offer;
+		const gone =
+			offered !== null &&
+			(this.skins.includes(offered.skin) || !questWay(this.party, this.land, offered.topic)?.mine);
+		if (state.quest === this.quest && !gone) return;
+		this.doctor.state = {
+			...state,
+			quest: this.quest,
+			offer: this.offer()
+		};
+		this.emit({
+			type: 'doctor-visit-updated',
+			visit: this.doctor.visit,
+			state: this.doctor.state,
+			events: []
+		});
 	}
 
 	/** The game as the badges read it (`badgesHeld`). */
