@@ -72,6 +72,7 @@ import {
 	recordObserved,
 	isDoorDate,
 	getSkin,
+	giveSkin,
 	isSkinSlot,
 	recordTold,
 	recordWentHome,
@@ -120,6 +121,7 @@ import {
 	type PlayerActivity,
 	type Realm,
 	type SavedGame,
+	type SkinSource,
 	type Ski,
 	type SkiMoved,
 	type Tally,
@@ -209,6 +211,12 @@ export interface LocalAuthorityOptions {
 	skins?: readonly string[];
 	/** Start wearing these, a skin id by slot (`?skins=crown,tuxedo`). Only in a game that is saved nowhere. */
 	outfit?: Readonly<Record<string, string>>;
+	/**
+	 * Win these skins, one after the other, as a new game starts: the `?prize`
+	 * URL switch, for looking at the prize card over the world. Only in a game
+	 * that is saved nowhere.
+	 */
+	prizes?: readonly string[];
 	/**
 	 * The day it is at the start, `YYYY-MM-DD`, as a `day` intent would tell
 	 * it: what the badges count the days played by (`tallyDay`). The host
@@ -530,7 +538,10 @@ export class LocalAuthority implements Authority {
 			this.emit({ type: 'battle-started', state: game.battle });
 		}
 		this.askStarter();
-		if (isNew) this.award();
+		if (isNew) {
+			this.award();
+			for (const skin of this.options.prizes ?? []) this.winSkin(skin, 'chest');
+		}
 	}
 
 	/**
@@ -1517,6 +1528,25 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
+	 * The kid won skin `skin` from `from`: owned and worn at once (`giveSkin`),
+	 * and told (`skin-won`). One owned already gives nothing and says nothing.
+	 * Every source of skins gives them here.
+	 */
+	private winSkin(skin: string, from: SkinSource): void {
+		const won = giveSkin({ skins: this.skins, outfit: this.outfit }, skin);
+		if (won === null) return;
+		this.skins = won.skins;
+		this.outfit = won.outfit;
+		this.emit({
+			type: 'skin-won',
+			skin,
+			from,
+			skins: [...won.skins],
+			outfit: { ...won.outfit }
+		});
+	}
+
+	/**
 	 * Apply one doctor intent. What it did is written back at once — a heal,
 	 * animals gone home, tokens given, an item bought, a puzzle solved: the
 	 * kid earned it, whatever happens to the visit after. Leaving ends the
@@ -1542,13 +1572,8 @@ export class LocalAuthority implements Authority {
 			const kept = new Set(this.doors);
 			this.doors = [...this.doors, ...state.doors.filter((day) => !kept.has(day))];
 		}
-		// A skin won behind a calendar door is the kid's for good, and the trainer puts it on at once.
 		for (const e of events) {
-			if (e.type !== 'door-opened' || e.skin === null || this.skins.includes(e.skin)) continue;
-			const slot = getSkin(e.skin)?.slot;
-			this.skins = [...this.skins, e.skin];
-			if (slot !== undefined) this.outfit = { ...this.outfit, [slot]: e.skin };
-			this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
+			if (e.type === 'door-opened' && e.skin !== null) this.winSkin(e.skin, 'calendar');
 		}
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;
