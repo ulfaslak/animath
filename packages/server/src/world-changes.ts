@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { WorldEdits, type ChunkArea, type LandId, type MarkKind, type Marks } from '@mathgame/engine';
+import {
+	WorldEdits,
+	type ChunkArea,
+	type LandId,
+	type MarkKind,
+	type Marks
+} from '@mathgame/engine';
 import { pool } from './db/index.js';
 
 /**
@@ -109,4 +115,71 @@ export async function makeChanges(
 		[place.land, place.world, kind, accountId, guest, ...columns(tiles), anew]
 	);
 	return WorldEdits.decode(rows.map(entry));
+}
+
+/** Which changes an operator means: one maker's (as `makerColumns` keeps them), in one place or all, since a time. */
+export interface ChangesBy {
+	accountId: string | null;
+	guest: string | null;
+	land?: string;
+	world?: number;
+	since?: Date;
+}
+
+const BY = `(account_id = $1::uuid or guest = $2) and undone_at is null
+	and ($3::text is null or land = $3) and ($4::int is null or world = $4)
+	and ($5::timestamptz is null or created_at >= $5)`;
+
+const valuesOf = (by: ChangesBy) => [
+	by.accountId,
+	by.guest,
+	by.land ?? null,
+	by.world ?? null,
+	by.since ?? null
+];
+
+/** How many standing changes `by` names. */
+export async function countChanges(by: ChangesBy): Promise<number> {
+	const { rows } = await pool.query<{ n: number }>(
+		`select count(*)::int as n from world_changes where ${BY}`,
+		valuesOf(by)
+	);
+	return rows[0]!.n;
+}
+
+/** Undo them: the rows stay, marked. Answers how many. */
+export async function undoneChanges(by: ChangesBy): Promise<number> {
+	const { rowCount } = await pool.query(
+		`update world_changes set undone_at = now() where ${BY}`,
+		valuesOf(by)
+	);
+	return rowCount ?? 0;
+}
+
+export interface MakerSummary {
+	land: string;
+	world: number;
+	/** The account's name now; null for a guest, or an account deleted since. */
+	name: string | null;
+	guest: string | null;
+	made: number;
+	undone: number;
+	first: Date;
+	last: Date;
+}
+
+/** Who changed how much where, the most first, in one land or world when named. */
+export async function changesByMaker(land?: string, world?: number): Promise<MakerSummary[]> {
+	const { rows } = await pool.query<MakerSummary>(
+		`select c.land, c.world, u.name, c.guest,
+		        (count(*) filter (where c.undone_at is null))::int as made,
+		        (count(*) filter (where c.undone_at is not null))::int as undone,
+		        min(c.created_at) as first, max(c.created_at) as last
+		   from world_changes c left join users u on u.id = c.account_id
+		  where ($1::text is null or c.land = $1) and ($2::int is null or c.world = $2)
+		  group by c.land, c.world, c.account_id, u.name, c.guest
+		  order by made desc, last desc limit 100`,
+		[land ?? null, world ?? null]
+	);
+	return rows;
 }

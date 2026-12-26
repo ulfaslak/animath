@@ -305,7 +305,10 @@ export class PresenceController {
 				pause.screen === 'map' && pause.open ? game.chart.chunkRefs() : []
 			);
 		}
-		if (this.going && (this.terrain.knows(this.going.near) || now - this.going.since > LOOK_SECONDS))
+		if (
+			this.going &&
+			(this.terrain.knows(this.going.near) || now - this.going.since > LOOK_SECONDS)
+		)
 			this.go(this.going);
 		if (this.connection.status === 'outdated' && this.calm()) this.reloadOnce();
 		if (this.finding && now - this.finding.since > FIND_SECONDS) {

@@ -203,9 +203,7 @@ export class ChunkRing {
 
 	/** Whether the chunk holding `pos` is built. */
 	holds(pos: GridPos): boolean {
-		return this.chunks.has(
-			`${Math.floor(pos.x / CHUNK_SIZE)},${Math.floor(pos.y / CHUNK_SIZE)}`
-		);
+		return this.chunks.has(`${Math.floor(pos.x / CHUNK_SIZE)},${Math.floor(pos.y / CHUNK_SIZE)}`);
 	}
 
 	/** How many chunks are built right now. */

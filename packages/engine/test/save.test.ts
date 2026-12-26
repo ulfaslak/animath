@@ -10,7 +10,7 @@ import { bundled, isBundled } from '../src/party/bundles.js';
 import { leadIndex } from '../src/party/reducer.js';
 import { EMPTY_TALLY } from '../src/badges/tally.js';
 import { Rng, hashInts } from '../src/rng.js';
-import { landSeed } from '../src/lands/ids.js';
+import { landSeed, type LandId } from '../src/lands/ids.js';
 import { getLand } from '../src/lands/lands.js';
 import {
 	MAX_SAVED_NAME_LENGTH,

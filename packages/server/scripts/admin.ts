@@ -4,9 +4,11 @@ import {
 	deleteAccount,
 	importSave,
 	listAll,
+	listChanges,
 	listErrors,
 	listIdeas,
-	resetPassword
+	resetPassword,
+	undoChanges
 } from '../src/admin.js';
 import { pool } from '../src/db/index.js';
 import { SAVE_MAX_BYTES } from '../src/save.js';
@@ -21,6 +23,9 @@ import { SAVE_MAX_BYTES } from '../src/save.js';
 //   admin import-save [--name <name>] [--origin <address>] < save.json
 //   admin errors [--since 7d|24h|90m|<date>|<time>] [--new] [--json]
 //   admin ideas [--days 14]
+//   admin changes [--land <land>] [--world <n>]     (who cleared how much of the landscape, where)
+//   admin undo-changes <name | guest:<hash>> [--land <land>] [--world <n>] [--since 24h] [--yes]
+//                                                    (puts a player's back; says how many without --yes)
 //
 // A name is matched as the game matches it: case and how a letter is typed do not matter.
 // Moving a kid's game to production, import-save: DEVELOPMENT.md § Moving a kid's game to
@@ -37,7 +42,9 @@ const USAGE = [
 	'  admin clear-home <name>',
 	'  admin import-save [--name <name>] [--origin <address>] < save.json',
 	'  admin errors [--since 7d|24h|90m|<date>|<time>] [--new] [--json]',
-	'  admin ideas [--days 14]'
+	'  admin ideas [--days 14]',
+	'  admin changes [--land <land>] [--world <n>]',
+	'  admin undo-changes <name | guest:<hash>> [--land <land>] [--world <n>] [--since 24h] [--yes]'
 ].join('\n');
 
 /** The flags each command takes: `true` for a switch, `false` for one followed by its value. */
@@ -48,7 +55,9 @@ const FLAGS: Record<string, Record<string, boolean>> = {
 	'clear-home': {},
 	'import-save': { '--name': false, '--origin': false },
 	errors: { '--since': false, '--new': true, '--json': true },
-	ideas: { '--days': false }
+	ideas: { '--days': false },
+	changes: { '--land': false, '--world': false },
+	'undo-changes': { '--land': false, '--world': false, '--since': false, '--yes': true }
 };
 
 interface Parsed {
@@ -149,6 +158,16 @@ async function run(args: string[]): Promise<string[]> {
 		case 'ideas':
 			if (words.length !== 0) break;
 			return listIdeas(value('--days'));
+		case 'changes':
+			if (words.length !== 0) break;
+			return listChanges(value('--land'), value('--world'));
+		case 'undo-changes':
+			if (words.length !== 1) break;
+			return undoChanges(
+				words[0]!,
+				{ land: value('--land'), world: value('--world'), since: value('--since') },
+				flags.has('--yes')
+			);
 	}
 	throw new AdminError(USAGE);
 }
