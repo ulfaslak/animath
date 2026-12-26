@@ -1551,13 +1551,9 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		doors: [...new Set(save.doors ?? [])],
 		skins: [...new Set(save.skins ?? [])],
 		outfit: { ...(save.outfit ?? {}) },
-<<<<<<< HEAD
+		quest: save.quest ? { ...save.quest } : null,
 		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
 		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
-=======
-		quest: save.quest ? { ...save.quest } : null,
-		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }))
->>>>>>> origin/main
 	};
 }
 
