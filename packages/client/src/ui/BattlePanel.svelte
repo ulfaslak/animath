@@ -1231,7 +1231,7 @@
 			top: auto;
 			bottom: calc(var(--battle-panel) + 8px);
 			right: calc(248px + var(--safe-right));
-			max-width: 176px;
+			max-width: 194px;
 			padding: 4px 10px;
 			line-height: 1.2;
 		}
