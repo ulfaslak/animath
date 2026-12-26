@@ -219,6 +219,12 @@ export interface LocalAuthorityOptions {
 	 */
 	wildHat?: string;
 	/**
+	 * Win these skins, one after the other, as a new game starts: the `?prize`
+	 * URL switch, for looking at the prize card over the world. Only in a game
+	 * that is saved nowhere.
+	 */
+	prizes?: readonly string[];
+	/**
 	 * The day it is at the start, `YYYY-MM-DD`, as a `day` intent would tell
 	 * it: what the badges count the days played by (`tallyDay`). The host
 	 * tells it with `day` intents (`badges/day.ts`); tests pin it here.
@@ -539,7 +545,10 @@ export class LocalAuthority implements Authority {
 			this.emit({ type: 'battle-started', state: game.battle });
 		}
 		this.askStarter();
-		if (isNew) this.award();
+		if (isNew) {
+			this.award();
+			for (const skin of this.options.prizes ?? []) this.winSkin(skin, 'chest');
+		}
 	}
 
 	/**
