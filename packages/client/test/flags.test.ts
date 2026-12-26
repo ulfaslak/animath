@@ -1,8 +1,10 @@
 import {
 	FIRST_WORLD,
 	ITEM_IDS,
+	RARITIES,
 	SKIN_IDS,
 	getAnimal,
+	getSkin,
 	landSeed,
 	spawnPoint,
 	type GameEvent
@@ -38,6 +40,7 @@ describe('URL switches', () => {
 			land: null,
 			day: null,
 			skins: null,
+			prizes: null,
 			throwaway: false
 		});
 		expect(readFlags('?zoo&debug&steps=20&party=fox&new&tokens=40&shop&items=harness')).toEqual({
@@ -54,6 +57,7 @@ describe('URL switches', () => {
 			land: null,
 			day: null,
 			skins: null,
+			prizes: null,
 			throwaway: true
 		});
 		// `?skins`: every skin won, none worn; `?skins=` a list: those won, the first of each
@@ -71,6 +75,15 @@ describe('URL switches', () => {
 			outfit: { shirt: 'tuxedo' }
 		});
 		expect(authorityOptions(readFlags('')).skins).toBeUndefined();
+		// `?prize`: a skin of each rarity won at the start; `?prize=` a list: those.
+		const prizes = readFlags('?prize').prizes!;
+		expect(prizes.map((id) => getSkin(id)!.rarity)).toEqual([...RARITIES]);
+		expect(readFlags('?prize=crown,later,crown,tuxedo')).toMatchObject({
+			prizes: ['crown', 'tuxedo'],
+			throwaway: true
+		});
+		expect(authorityOptions(readFlags('?prize=crown'))).toMatchObject({ prizes: ['crown'] });
+		expect(authorityOptions(readFlags('')).prizes).toBeUndefined();
 		// `?lands`: every land open and unlocked, in a throwaway game.
 		expect(readFlags('?lands')).toMatchObject({ lands: true, throwaway: true });
 		expect(authorityOptions(readFlags('?lands')).lands).toBe(true);

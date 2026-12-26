@@ -12,6 +12,7 @@ import {
 	ITEM_IDS,
 	MAX_MATCH_EVENTS,
 	Rng,
+	SKIN_IDS,
 	WorldEdits,
 	applyMatchIntent,
 	arrivalSpot,
@@ -4108,6 +4109,65 @@ describe('LocalAuthority: skins', () => {
 		wear('hat', null);
 		expect(changes(s).at(-1)).toMatchObject({ outfit: { back: 'red-cape' } });
 		expect(s.authority.snapshot().outfit).toEqual({ back: 'red-cape' });
+	});
+
+	it('wins a skin once: owned, worn over what the slot wore, and told; owned already or unknown, nothing', () => {
+		const authority = new LocalAuthority({
+			skins: ['santa-hat', 'red-cape'],
+			outfit: { hat: 'santa-hat', back: 'red-cape' },
+			prizes: ['crown', 'red-cape', 'later-skin', 'crown', 'tuxedo']
+		});
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start();
+		const won = events.filter((e) => e.type === 'skin-won' || e.type === 'wardrobe-changed');
+		expect(won).toEqual([
+			{
+				type: 'skin-won',
+				skin: 'crown',
+				from: 'chest',
+				skins: ['santa-hat', 'red-cape', 'crown'],
+				outfit: { hat: 'crown', back: 'red-cape' }
+			},
+			{
+				type: 'skin-won',
+				skin: 'tuxedo',
+				from: 'chest',
+				skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
+				outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
+			}
+		]);
+		expect(authority.snapshot()).toMatchObject({
+			skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
+			outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
+		});
+	});
+
+	it('a skin won while a druid visit is open is one its doors do not draw', () => {
+		// Two skins left to win, one of them won during the visit: the door gives the other, always.
+		const all = SKIN_IDS.filter((id) => id !== 'crown' && id !== 'halo');
+		for (let seed = 1; seed <= 12; seed++) {
+			const authority = new LocalAuthority({ today: '2026-12-24' });
+			const events: GameEvent[] = [];
+			authority.subscribe(rulesOf(events));
+			authority.start({ game: { ...newGame(1, testStarter()), skins: all, steps: seed } });
+			const inside = authority as unknown as {
+				visitDoctor(): void;
+				winSkin(skin: string, from: 'quest'): void;
+			};
+			inside.visitDoctor();
+			inside.winSkin('crown', 'quest');
+			authority.dispatch({ type: 'doctor', intent: { type: 'open-door', door: 24 } });
+			const asked = events.at(-1);
+			if (asked?.type !== 'doctor-visit-updated' || asked.state.phase.kind !== 'opening-door')
+				throw new Error('the door asks no puzzle');
+			const input = answerText(asked.state.phase.puzzle);
+			authority.dispatch({ type: 'doctor', intent: { type: 'answer', input } });
+			expect(events.filter((e) => e.type === 'skin-won').map((e) => [e.skin, e.from])).toEqual([
+				['crown', 'quest'],
+				['halo', 'calendar']
+			]);
+		}
 	});
 
 	it('takes no wear before the game starts', () => {

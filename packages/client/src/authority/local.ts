@@ -222,6 +222,12 @@ export interface LocalAuthorityOptions {
 	/** Start with this quest under way (`?quest=`). Only in a game that is saved nowhere. */
 	quest?: Quest | null;
 	/**
+	 * Win these skins, one after the other, as a new game starts: the `?prize`
+	 * URL switch, for looking at the prize card over the world. Only in a game
+	 * that is saved nowhere.
+	 */
+	prizes?: readonly string[];
+	/**
 	 * The day it is at the start, `YYYY-MM-DD`, as a `day` intent would tell
 	 * it: what the badges count the days played by (`tallyDay`). The host
 	 * tells it with `day` intents (`badges/day.ts`); tests pin it here.
@@ -550,7 +556,10 @@ export class LocalAuthority implements Authority {
 			this.emit({ type: 'battle-started', state: game.battle });
 		}
 		this.askStarter();
-		if (isNew) this.award();
+		if (isNew) {
+			this.award();
+			for (const skin of this.options.prizes ?? []) this.winSkin(skin, 'chest');
+		}
 	}
 
 	/**
@@ -1551,6 +1560,8 @@ export class LocalAuthority implements Authority {
 		if (won === null) return;
 		this.skins = won.skins;
 		this.outfit = won.outfit;
+		// A visit under way knows it too, so a calendar door never draws a skin won since it began.
+		if (this.doctor) this.doctor.state = { ...this.doctor.state, skins: [...won.skins] };
 		this.emit({
 			type: 'skin-won',
 			skin,
@@ -1871,7 +1882,7 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
-	 * A visit under way reads the quest and the skins as they are now, and
+	 * A visit under way reads the quest as it is now, and
 	 * offers a new quest when the one offered cannot stand: its skin won, its
 	 * kind asked by nobody left in the team, or the quest before it just done.
 	 * Otherwise what the druid offers stays the same for the visit.
@@ -1879,14 +1890,14 @@ export class LocalAuthority implements Authority {
 	private tellVisit(): void {
 		if (!this.doctor) return;
 		const { state } = this.doctor;
-		const changed = state.quest !== this.quest || state.skins.length !== this.skins.length;
 		const offered = state.offer;
-		const gone = offered !== null && !questWay(this.party, this.land, offered.topic)?.mine;
-		if (!changed && !gone) return;
+		const gone =
+			offered !== null &&
+			(this.skins.includes(offered.skin) || !questWay(this.party, this.land, offered.topic)?.mine);
+		if (state.quest === this.quest && !gone) return;
 		this.doctor.state = {
 			...state,
 			quest: this.quest,
-			skins: [...this.skins],
 			offer: this.offer()
 		};
 		this.emit({

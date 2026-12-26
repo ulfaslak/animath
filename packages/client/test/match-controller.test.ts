@@ -33,6 +33,7 @@ import { battle } from '../src/state/battle.svelte';
 import { game } from '../src/state/game.svelte';
 import { hud } from '../src/state/hud.svelte';
 import { match } from '../src/state/match.svelte';
+import { prize } from '../src/state/prize.svelte';
 import { testStarter } from './minted';
 
 /**
@@ -409,6 +410,15 @@ describe('the invite', () => {
 		u.exploreKey('Escape');
 		expect(u.sentOf('decline')).toEqual([{ t: 'decline', pid: pidOf('Bo') }]);
 		expect(match.stage).toBe('none');
+	});
+
+	it('says No for a kid who reads a skin’s prize card', () => {
+		const t = setup();
+		prize.shown = 'crown';
+		t.controller.receive({ t: 'invite', pid: pidOf('Bo'), name: 'Bo', ms: 20_000 });
+		prize.shown = null;
+		expect(match.stage).toBe('none');
+		expect(t.sentOf('decline')).toHaveLength(1);
 	});
 
 	it('shows the time left, and lets go when nobody says anything', () => {
