@@ -112,7 +112,7 @@ An opened chest is a mark, `opened`, on its tile among the world's changes, and 
 
 ### A treasure chest gives one puzzle and three chances, whatever the kid does
 
-The puzzle and the chances left are in the save from the moment the puzzle shows (`chests` in the save, `chests/marks.ts`), and a chest tried before is asked from there. A save keeps `MAX_CHEST_MARKS` (60); past that the opened ones are forgotten first (the server knows them), then the oldest gone, then the oldest tried, never the newest nor one the server is still to hear of. #286's review: 60 chests left half tried once made the next one lost come back at once with three new chances.
+The puzzle and the chances left are in the save from the moment the puzzle shows (`chests` in the save, `chests/marks.ts`), and a chest tried before is asked from there. A save keeps `MAX_CHEST_MARKS` (60); past that the opened ones are forgotten first (the server knows them), then the oldest gone, then the oldest tried, never the newest nor one the server is still to hear of. #288's review: 60 chests left half tried once made the next one lost come back at once with three new chances.
 
 ### A treasure chest stays where it is, and the seeded world does not know it
 
