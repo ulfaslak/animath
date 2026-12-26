@@ -1594,9 +1594,9 @@ doctor:
     progress: '{got} / {need}'
     ask: Se, hvad jeg har! Vil du vinde den?
     win: 'så vinder du:'
-    how: '{animal.the} kan give dem: {attack} på {level}.'
-    howCatch: 'Fang {animal.a}! Så kan du få dem: {attack} på {level}.'
-    howFar: 'I {land} bor {animal.a}. Så kan du få dem: {attack} på {level}.'
+    how: '{animal.the} har dem: vælg {attack} på {level}!'
+    howCatch: 'Fang {animal.a}! Det dyr har dem: vælg {attack} på {level}.'
+    howFar: 'I {land} bor {animal.a}. Det dyr har dem: vælg {attack} på {level}.'
     counts: Hvert rigtigt svar tæller. Tag dig bare god tid!
     notNow: Ikke nu
     'yes': Ja, det vil jeg!

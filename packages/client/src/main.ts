@@ -58,6 +58,7 @@ import { hud } from './state/hud.svelte';
 import { match } from './state/match.svelte';
 import { pause } from './state/pause.svelte';
 import { surprise } from './state/surprise.svelte';
+import { SHORT_SCREEN } from './short-screen';
 import { badges } from './state/badges.svelte';
 import { questBanner } from './state/quest.svelte';
 import { DayTeller } from './badges/day';
@@ -772,7 +773,7 @@ function frame(now: number) {
 				battle.active
 					? { correct: battle.judged?.correct ?? null }
 					: doctor.active
-						? { correct: doctor.judged?.correct ?? null }
+						? { correct: doctor.judged?.correct ?? null, hidden: innerHeight <= SHORT_SCREEN }
 						: null
 			);
 			if (!battle.active && !doctor.active && !pause.open) hud.tick(dt);

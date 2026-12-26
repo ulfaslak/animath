@@ -3,7 +3,7 @@
  * the game, "Long names"; [[AGENT_MISTAKES]] § Patterns, "A layout sized with
  * ordinary content"). One seeded save holds the widest of everything at once —
  * a player's name of sixteen W's, six animals named with twelve W's, Æ's and
- * M's, some tired and one a bear, four-digit tokens and puzzles, every badge, every tool —
+ * M's, some tired and one a bear, four-digit tokens and puzzles, every badge, every tool, a quest nearly done —
  * and each screen it reaches is measured at every size a kid plays on, with a
  * keyboard and with a finger, in English and Danish. It prints every piece of
  * text that is cut short, off the screen, or scrolled sideways, and a page
@@ -118,7 +118,9 @@ function worstSave(): string {
 			items: shopFor('nordland'),
 			tokens: 9999,
 			solved: 99999,
-			badges: [...BADGE_IDS]
+			badges: [...BADGE_IDS],
+			// The longest kind's name, and two digits on both sides of the count.
+			quest: { day: '2026-01-01', topic: 'clock', skin: 'crown', need: 15, got: 14 }
 		},
 		{ lineage: 'fit', seq: 1 }
 	);
@@ -137,6 +139,7 @@ const OVERLAPS = `(() => {
 		['.belongings .tool', 'tool'],
 		['.belongings .world', 'world'],
 		['.minimap', 'round map'],
+		['.banner', 'quest banner'],
 		['.coords', 'coordinates'],
 		['.corner .ask', 'the light bulb and ?'],
 		['.dpad .arrow, .dpad .hub', 'D-pad'],

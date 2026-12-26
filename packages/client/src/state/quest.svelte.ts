@@ -56,8 +56,13 @@ class QuestBanner {
 		}
 	}
 
-	/** `judging`: a screen that judges answers is up, and what it shows: right, wrong, or nothing yet. */
-	update(dt: number, judging: { correct: boolean | null } | null): void {
+	/**
+	 * `judging`: a screen that judges answers is up, and what it shows: right,
+	 * wrong, or nothing yet; `hidden`: one that leaves the banner no room (the
+	 * druid's card on a phone held sideways), so it counts and dances after it.
+	 */
+	update(dt: number, judging: { correct: boolean | null; hidden?: boolean } | null): void {
+		if (judging?.hidden) return;
 		if (this.waiting) {
 			this.waited += dt;
 			if (judging === null || judging.correct === true || this.waited > PATIENCE) {

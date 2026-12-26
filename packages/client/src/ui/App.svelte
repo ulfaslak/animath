@@ -50,7 +50,7 @@
 	{/if}
 {:else if doctor.active}
 	<DoctorCard />
-	<QuestBanner where="explore" />
+	<QuestBanner where="druid" />
 	<!-- 1 to 27 December: the Christmas calendar's button, in the middle of the world over the card. -->
 	{#if calendarButton(doctor)}<ChristmasButton />{/if}
 {:else if pause.open && pause.screen === 'idea'}

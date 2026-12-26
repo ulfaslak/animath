@@ -503,7 +503,7 @@
 					<!-- The druid's quest: the one he offers, or how far the one under way is. -->
 					<button
 						type="button"
-						class="row land"
+						class="row quest"
 						class:selected={doctor.cursor === k}
 						data-press={rowKey(k)}
 						{@attach unfocusable}
@@ -1482,6 +1482,10 @@
 	.list.tab-ask .row,
 	.list.tab-calendar .row {
 		grid-template-columns: minmax(0, max-content) minmax(max-content, 1fr);
+	}
+	/* The quest's row: the gift, what it is and how far, in columns of its own. */
+	.list .row.quest {
+		grid-template-columns: auto minmax(0, 1fr) auto;
 	}
 	/*
 	 * In half the card (a phone held sideways, a screen held upright) the

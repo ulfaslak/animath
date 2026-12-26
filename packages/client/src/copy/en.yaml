@@ -1781,12 +1781,12 @@ doctor:
     ask: Look what I have! Do you want to win it?
     # Between what to solve and the skin's name.
     win: 'and you win this:'
-    # Under the skin: which animal of the kid's own asks for such puzzles, with which
+    # Under the skin: which animal of the kid's own has such puzzles, with which
     # attack, on which level (battle.level).
-    how: '{animal.name} can ask for them: {attack} on {level}.'
+    how: '{animal.name} has them: pick {attack} on {level}!'
     # The same, when no animal on the team does: one to catch, here or in another land.
-    howCatch: 'Catch {animal.a}! It can ask for them: {attack} on {level}.'
-    howFar: 'In {land} lives {animal.a}. It can ask for them: {attack} on {level}.'
+    howCatch: 'Catch {animal.a}! It has them: pick {attack} on {level}.'
+    howFar: 'In {land} lives {animal.a}. It has them: pick {attack} on {level}.'
     # A right answer counts anywhere, and a wrong one takes nothing away.
     counts: Every right answer counts. Take all the time you like!
     notNow: Not now

@@ -2,6 +2,7 @@
 	import { getSkin, type PuzzleTopic } from '@mathgame/engine';
 	import { badgeGoalOf } from '../badges/words';
 	import { t } from '../copy';
+	import { kindWord } from '../kinds';
 	import { questBanner } from '../state/quest.svelte';
 	import { skinPictures } from '../state/wardrobe.svelte';
 	import TopicChips from './TopicChips.svelte';
@@ -13,13 +14,14 @@
 	 * (`state/quest.svelte.ts`); with reduced motion it only lights up. It
 	 * takes no tap.
 	 *
-	 * Where (`where`): `explore`, at the top middle between the corners, over
-	 * the druid's card too, the notes that share the place moving down
-	 * (`--quest-room`); `battle`, in the top right corner, which a battle
-	 * leaves free, and on a short screen (a phone held sideways), where the
+	 * Where (`where`): `explore`, at the top middle between the corners (on a
+	 * short screen, a phone held sideways, right under them), the notes that
+	 * share the place moving down (`--quest-room`); `druid`, there too, over
+	 * his card, but not on a short screen, which his card fills; `battle`, in the top right corner, which a battle
+	 * leaves free, and on a short screen, where the
 	 * narration has that corner, under the other animal's box.
 	 */
-	let { where }: { where: 'explore' | 'battle' } = $props();
+	let { where }: { where: 'explore' | 'druid' | 'battle' } = $props();
 	const quest = $derived(questBanner.shown);
 	const picture = $derived(quest ? skinPictures.pictures[quest.skin] : undefined);
 
@@ -33,7 +35,7 @@
 
 {#if quest}
 	<div
-		class="banner {where}"
+		class="banner {where === 'druid' ? 'explore over-card' : where}"
 		class:lit={questBanner.lit}
 		role="img"
 		aria-label={t('doctor.quest.banner', {
@@ -49,6 +51,7 @@
 					{#if picture}<img src={picture} alt="" draggable="false" />{/if}
 				</span>
 				<TopicChips topics={[quest.topic as PuzzleTopic]} />
+				<span class="kind">{kindWord(quest.topic as PuzzleTopic)}</span>
 				<span class="count">{t('doctor.quest.progress', { got: quest.got, need: quest.need })}</span
 				>
 				<span class="bar"><i style="width: {(100 * quest.got) / quest.need}%"></i></span>
@@ -114,8 +117,13 @@
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
+	.kind {
+		font-size: 17px;
+		font-weight: 800;
+		white-space: nowrap;
+	}
 	.bar {
-		width: 96px;
+		width: 64px;
 		height: 12px;
 		border-radius: 6px;
 		overflow: hidden;
@@ -164,10 +172,21 @@
 			transition: none;
 		}
 	}
-	/* A phone held sideways: smaller, no bar, in the gap between the corners. */
+	/*
+	 * A phone held sideways: smaller, with no word and no bar. The corners
+	 * leave no room between them there with a long name and big counts, so in
+	 * explore it stands under them: right of the party's cards (320 px, and
+	 * the deck's 8), under the world's pill, over the trainer's head.
+	 */
 	@media (max-height: 560px) {
 		.explore {
-			top: calc(14px + var(--safe-top));
+			top: calc(118px + var(--safe-top));
+			left: calc(348px + var(--safe-left));
+			transform: none;
+		}
+		/* The druid's card fills the screen there, with the quest's own row on it. */
+		.explore.over-card {
+			display: none;
 		}
 		.battle {
 			top: calc(76px + var(--safe-top));
@@ -176,19 +195,20 @@
 		}
 		.body {
 			gap: 6px;
-			padding: 3px 12px 3px 4px;
+			padding: 1px 10px 1px 2px;
 		}
 		.disc {
-			width: 32px;
-			height: 32px;
-		}
-		.disc img {
 			width: 28px;
 			height: 28px;
+		}
+		.disc img {
+			width: 24px;
+			height: 24px;
 		}
 		.count {
 			font-size: 17px;
 		}
+		.kind,
 		.bar {
 			display: none;
 		}
