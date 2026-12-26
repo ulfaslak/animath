@@ -242,3 +242,11 @@ A browser whose storage has no room for a second copy of the game cannot follow 
 **Why deferred**: the certificate has not yet renewed by itself (issued 2026-09-27, the first renewal due around 2026-11-26). If renewal fails while HSTS is long, a browser shows no "continue anyway" for as long as HSTS lasts.
 
 **Trigger**: the certificate's start date is later than 2026-09-27 (`echo | openssl s_client -connect animath.xyz:443 -servername animath.xyz 2>/dev/null | openssl x509 -noout -startdate`). Then `max-age=31536000` (the ramp in the template's comment; `includeSubDomains` only once no subdomain but `www` could ever serve plain HTTP; never `preload`).
+
+### The save keeps every festival door ever opened
+
+**What**: `doors` in the save only grows: 24 dates each December and 21 across the three holidays, about 585 bytes a year. The page and the druid need this year's alone.
+
+**Why deferred**: only a save full in every other way comes near the 64 KiB a browser lets the save sent as the page closes carry. The fullest save a test makes (`account.test.ts`, one year of doors and a quest) is under the page's own limit of 64,512 (`CLOSING_BYTES`) by about 250; a second December's doors would take it over. Dropping dates loses the kid's record of them, and an older page open beside a new one would write them back.
+
+**Trigger**: the fullest-save test in `account.test.ts` fails on its size, or 2027-12-01, before the second December adds to a year of holidays. Then keep the last twelve months' doors when a save is written.

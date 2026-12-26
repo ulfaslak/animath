@@ -3425,7 +3425,7 @@ describe('the calendar doors in a save', () => {
 		expect(saveDocument(game, { lineage: 'L', seq: 1 })).not.toHaveProperty('doors');
 	});
 
-	it("keeps the holidays' doors beside Christmas's, page to server and back, and each festival counts its own alone", () => {
+	it("keeps the holidays' doors beside Christmas's when checked, read and restored, and each festival counts its own alone", () => {
 		// 7 February 2027 is Fastelavn Sunday, 28 March Easter Sunday.
 		const doors = ['2026-12-24', '2027-02-07', '2027-02-01', '2027-03-28', '2027-10-31'];
 		const sent = saveDocument({ ...restoreGame(base, mint), doors }, { lineage: 'L', seq: 1 });

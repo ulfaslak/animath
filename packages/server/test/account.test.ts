@@ -1062,6 +1062,14 @@ describe('the account save', () => {
 			outfit: Object.fromEntries(
 				SKIN_SLOTS.map((slot) => [slot, SKINS.find((k) => k.slot === slot)!.id])
 			),
+			quest: {
+				day: '2026-12-21',
+				topic: ALL_PUZZLE_TOPICS.reduce((a, b) => (b.length > a.length ? b : a)),
+				skin: SKIN_IDS.reduce((a, b) => (b.length > a.length ? b : a)),
+				need: 12,
+				got: 11,
+				counted: 99_999
+			},
 			seen: species,
 			caught: species,
 			freed: species,

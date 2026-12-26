@@ -466,7 +466,7 @@ export const SET_EFFECTS: Readonly<Record<string, SetEffect>> = {
 			const p = frac(t * 0.45 + i / 8);
 			const side = i % 2 === 0 ? 0.07 : -0.07;
 			// Laid one by one, a step apart: where the cat was when it made this one.
-			const a = -(t * 0.45 - p + i / 8) * TAU * 0.6 + i * 0.35;
+			const a = -(Math.round(t * 0.45 - p + i / 8) * 8 - i) * 0.35;
 			const r = 0.42 + side;
 			const late = 0.22 + p * 0.95;
 			put(
@@ -627,6 +627,9 @@ const SUNLIT = new THREE.MeshLambertMaterial({ flatShading: true, side: THREE.Do
 const GLOWING = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
 const shapes = new Map<string, THREE.BufferGeometry>();
 
+/** A scale never flat to nothing, as a copy of no size has no way up; below nought it is mirrored, and stays so. */
+const thick = (s: number) => (s < 0 ? Math.min(-1e-4, s) : Math.max(1e-4, s));
+
 /** Everything an effect draws stays inside this, however it bursts: what culls it. */
 const REACH = new THREE.Sphere(new THREE.Vector3(0, 0.6, 0), 2.4);
 
@@ -750,12 +753,7 @@ export class SetAura {
 			effect.place(i, now, air, spot);
 			node.position.set(spot.x * (1 + 0.9 * b), spot.y * (1 + 0.25 * b), spot.z * (1 + 0.9 * b));
 			node.rotation.set(spot.rx, spot.ry, spot.rz);
-			// Never flat to nothing: a copy of no size has no way up.
-			node.scale.set(
-				Math.max(1e-4, spot.sx * size),
-				Math.max(1e-4, spot.sy * size),
-				Math.max(1e-4, spot.sz * size)
-			);
+			node.scale.set(thick(spot.sx * size), thick(spot.sy * size), thick(spot.sz * size));
 			node.updateMatrix();
 			mesh.setMatrixAt(i, node.matrix);
 		}
