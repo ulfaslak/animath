@@ -608,7 +608,7 @@ describe('the wire protocol', () => {
 		expect(
 			{ version: PROTOCOL_VERSION, species: ANIMALS.length, kinds: ALL_PUZZLE_KINDS.length },
 			'a new species or puzzle kind bumps PROTOCOL_VERSION'
-		).toEqual({ version: 18, species: 100, kinds: 18 });
+		).toEqual({ version: 19, species: 100, kinds: 18 });
 	});
 
 	it('bounds worlds, coordinates, names and rosters', () => {
