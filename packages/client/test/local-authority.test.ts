@@ -2130,6 +2130,7 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: spawnPoint(worldSeed(42)),
 				facing: 'down',
 				edits: [],
+				chestsGone: [],
 				firstVisit: true,
 				chart: []
 			}
@@ -2196,6 +2197,7 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: tree.stand,
 				facing: tree.facing,
 				edits: cleared,
+				chestsGone: [],
 				firstVisit: false,
 				chart: []
 			}
