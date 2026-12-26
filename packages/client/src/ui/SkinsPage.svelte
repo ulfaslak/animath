@@ -311,11 +311,12 @@
 		background: #66707c;
 		color: white;
 		font-weight: 800;
-		font-size: 15px;
+		font-size: 16px;
+		line-height: 1.25;
 	}
 	.count.whole {
 		background: var(--accent);
-		color: var(--ink, #3a2a1c);
+		color: #3a2a1c;
 	}
 	/* A set's pieces on its card, one still to win a question mark. */
 	.pieces {
@@ -453,7 +454,6 @@
 			top: 0;
 			right: 0;
 			padding: 0 4px;
-			font-size: 12px;
 		}
 		.disc.piece {
 			width: 38px;
