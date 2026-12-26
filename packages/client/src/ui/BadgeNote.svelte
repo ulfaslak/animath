@@ -61,7 +61,7 @@
 	/* Under the presence note's row at the top middle, above the kid, between the corners. */
 	.top {
 		position: absolute;
-		top: calc(72px + var(--safe-top));
+		top: calc(72px + var(--safe-top) + var(--quest-room));
 		left: 50%;
 		transform: translateX(-50%);
 		max-width: min(440px, calc(100vw - 2 * 300px));

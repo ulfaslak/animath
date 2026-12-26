@@ -11,7 +11,8 @@ import {
 	type PuzzleRecord,
 	type Realm,
 	type LandId,
-	type Outfit
+	type Outfit,
+	type Quest
 } from '@mathgame/engine';
 
 /**

@@ -213,6 +213,8 @@ describe('startDoctorVisit', () => {
 			today: null,
 			doors: [],
 			skins: [],
+			quest: null,
+			offer: null,
 			phase: { kind: 'choose-patient' }
 		});
 		expect(state.party[0]).not.toBe(party[0]);
@@ -1221,6 +1223,8 @@ describe('replay', () => {
 			today: null,
 			doors: [],
 			skins: [],
+			quest: null,
+			offer: null,
 			phase: { kind: 'ended' }
 		});
 	});

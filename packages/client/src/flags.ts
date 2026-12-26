@@ -1,11 +1,13 @@
 import {
 	ALL_PUZZLE_KINDS,
+	ALL_PUZZLE_TOPICS,
 	ANIMALS,
 	FIRST_WORLD,
 	ITEM_IDS,
 	MAX_DIFFICULTY,
 	MIN_DIFFICULTY,
 	PICTURE_KINDS,
+	QUEST_ANSWERS,
 	SKIN_IDS,
 	getSkin,
 	isItemId,
@@ -13,7 +15,8 @@ import {
 	type AnimalInstance,
 	type ItemId,
 	type LandId,
-	type PuzzleKind
+	type PuzzleKind,
+	type Quest
 } from '@mathgame/engine';
 import type { LocalAuthorityOptions } from './authority/local';
 
@@ -97,7 +100,14 @@ interface Flags {
 	 */
 	skins: SkinsFlag | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=` or `?skins`: a throwaway game,
+	 * `?quest=div:9:crown`: the druid's quest under way from the start, in a
+	 * throwaway game: its kind of puzzle, then how many right answers are given
+	 * (0 when left out) and the skin it wins (the wizard hat when left out).
+	 * Anything the engine does not know ignores the switch.
+	 */
+	quest: Quest | null;
+	/**
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins` or `?quest=`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -116,6 +126,7 @@ export function readFlags(search: string): Flags {
 	const lands = params.has('lands') || land !== null;
 	const day = parseDay(params.get('day'));
 	const skins = params.has('skins') ? parseSkins(params.get('skins')) : null;
+	const quest = parseQuest(params.get('quest'));
 	return {
 		zoo,
 		puzzle: params.has('puzzle') ? parsePuzzlePreview(params.get('puzzle'), params.get('d')) : null,
@@ -130,6 +141,7 @@ export function readFlags(search: string): Flags {
 		land,
 		day,
 		skins,
+		quest,
 		throwaway:
 			fresh ||
 			party !== null ||
@@ -139,7 +151,8 @@ export function readFlags(search: string): Flags {
 			items !== null ||
 			lands ||
 			day !== null ||
-			skins !== null
+			skins !== null ||
+			quest !== null
 	};
 }
 
@@ -159,6 +172,7 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		land: flags.land ?? undefined,
 		skins: flags.skins?.owned,
 		outfit: flags.skins?.outfit,
+		quest: flags.quest ?? undefined,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
 }
@@ -184,6 +198,17 @@ export function parseSkins(text: string | null): SkinsFlag {
 		outfit[skin.slot] ??= id;
 	}
 	return { owned, outfit };
+}
+
+/** `?quest=<kind>:<right answers>:<skin>`, or null for a kind or a skin this build lacks. */
+export function parseQuest(text: string | null): Quest | null {
+	const [topic, given = '0', skin = 'wizard-hat'] = (text ?? '').split(':');
+	const prize = getSkin(skin);
+	const got = Number(given);
+	if (!ALL_PUZZLE_TOPICS.some((k) => k === topic) || !prize || !Number.isInteger(got)) return null;
+	const need = QUEST_ANSWERS[prize.rarity];
+	if (got < 0 || got >= need) return null;
+	return { day: '2026-01-01', topic: topic!, skin, need, got };
 }
 
 /** `?day=`: a real date written `YYYY-MM-DD`, or null for anything else. */

@@ -60,6 +60,8 @@ const FIRST_LEVEL = 2;
 /** A kind asked this often with less than this right is one the kid finds hard, not one they avoid. */
 const HARD_TRIED = 10;
 const HARD_RIGHT = 0.4;
+/** A kind that comes up less often than this in the best attack for it makes a quest of waiting. */
+const OFTEN = 0.3;
 
 /** An attack that asks a kind of puzzle, and how easily. */
 export interface QuestWay {
@@ -139,7 +141,8 @@ export function managedLevel(record: PuzzleRecord): number {
 		const steps = record[topic]?.byDifficulty ?? {};
 		for (const kind of ALL_PUZZLE_KINDS as readonly PuzzleKind[]) {
 			(steps[kind] ?? []).forEach(([tried, right], i) => {
-				if (tried >= MANAGED_TRIED && right >= MANAGED_RIGHT * tried) level = Math.max(level, i + 1);
+				if (tried >= MANAGED_TRIED && right >= MANAGED_RIGHT * tried)
+					level = Math.max(level, i + 1);
 			});
 		}
 	}
@@ -151,7 +154,8 @@ export function managedLevel(record: PuzzleRecord): number {
  * team asks on land, at most one step harder than they manage
  * (`managedLevel`), the one they have tried least, right or wrong. A kind
  * tried a lot and mostly missed is hard, not avoided, and is left alone, and
- * the last quest's kind waits a turn. Kinds tried as little are drawn from
+ * the last quest's kind waits a turn. One its best attack asks only now and
+ * then (`OFTEN`) is passed over while another fits. Kinds tried as little are drawn from
  * `rng`. When nothing is that easy, the easiest the team asks. Null when the
  * team asks nothing on land.
  */
@@ -167,11 +171,13 @@ export function questTopic(
 		const way = bestWay(species, topic);
 		const { tried, right } = record[topic] ?? { tried: 0, right: 0 };
 		const hard = tried >= HARD_TRIED && right < HARD_RIGHT * tried;
-		return way ? [{ topic, tried, hard, difficulty: way.difficulty }] : [];
+		return way ? [{ topic, tried, hard, difficulty: way.difficulty, share: way.share }] : [];
 	});
 	if (met.length === 0) return null;
 	const level = managedLevel(record);
-	const fits = met.filter((m) => !m.hard && m.difficulty <= level + 1);
+	const near = met.filter((m) => !m.hard && m.difficulty <= level + 1);
+	const often = near.filter((m) => m.share >= OFTEN);
+	const fits = often.length > 0 ? often : near;
 	if (fits.length === 0) {
 		return met.reduce((a, b) => (b.difficulty < a.difficulty ? b : a)).topic;
 	}
@@ -256,7 +262,11 @@ export function countQuest(
  * rare (any, when none is left), with the answers given kept. Null when
  * every skin is won: there is nothing left to win with it.
  */
-export function keepPrize(quest: Quest | null, owned: readonly string[], luck: number): Quest | null {
+export function keepPrize(
+	quest: Quest | null,
+	owned: readonly string[],
+	luck: number
+): Quest | null {
 	if (quest === null || !questActive(quest) || !owned.includes(quest.skin)) return quest;
 	const skin = questSkin(dayRng(luck, quest.day, 2), owned, getSkin(quest.skin)?.rarity);
 	return skin === null ? null : { ...quest, skin };

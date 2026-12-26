@@ -1586,6 +1586,26 @@ doctor:
   came: En druide kom forbi og passede godt på dine dyr. Nu har alle det godt igen!
   hello: Hej! Hvem skal jeg hjælpe i dag?
   helloAllFit: Hej! Alle dine dyr er friske og glade.
+  helloQuest: Hej! Hvem skal jeg hjælpe i dag? Jeg har også en mission til dig!
+  helloAllFitQuest: Hej! Alle dine dyr er friske og glade. Og jeg har en mission til dig!
+  quest:
+    offered: En mission til dig!
+    yours: Din mission
+    progress: '{got} / {need}'
+    ask: Se, hvad jeg har! Vil du vinde den?
+    win: 'så vinder du:'
+    how: '{animal.the} kan give dem: {attack} på {level}.'
+    howCatch: 'Fang {animal.a}! Så kan du få dem: {attack} på {level}.'
+    howFar: 'I {land} bor {animal.a}. Så kan du få dem: {attack} på {level}.'
+    counts: Hvert rigtigt svar tæller. Tag dig bare god tid!
+    notNow: Ikke nu
+    'yes': Ja, det vil jeg!
+    keys: ← → flyt · Enter vælg · Esc ikke nu
+    taken: Hurra! Hvert rigtigt svar bringer dig tættere på.
+    left:
+      one: Kun {count} mere, så er den din!
+      other: Godt klaret indtil nu! {count} mere, så er den din!
+    banner: '{task}: {got} af {need}'
   letsHelp: Lad os hjælpe {animal.the}! Kan du løse den her?
   letsHelpMore: Lad os hjælpe {animal.the} og {others} til! Kan du løse den her?
   notQuite: Ikke helt! Lad os prøve en anden.

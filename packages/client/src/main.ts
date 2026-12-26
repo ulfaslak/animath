@@ -59,6 +59,7 @@ import { match } from './state/match.svelte';
 import { pause } from './state/pause.svelte';
 import { surprise } from './state/surprise.svelte';
 import { badges } from './state/badges.svelte';
+import { questBanner } from './state/quest.svelte';
 import { DayTeller } from './badges/day';
 import { plane } from './state/plane.svelte';
 import { title } from './state/title.svelte';
@@ -379,6 +380,7 @@ function deliver(event: GameEvent): void {
 	surprise.apply(event);
 	game.apply(event);
 	badges.apply(event);
+	questBanner.apply(event);
 	hud.apply(event);
 	explore.handle(event);
 	battleController.handle(event);
@@ -765,6 +767,14 @@ function frame(now: number) {
 			planeController.update(dt);
 			// The message line's clock runs only while the explore HUD is on screen; a line
 			// already read there goes when a battle or a match takes the screen.
+			questBanner.update(
+				dt,
+				battle.active
+					? { correct: battle.judged?.correct ?? null }
+					: doctor.active
+						? { correct: doctor.judged?.correct ?? null }
+						: null
+			);
 			if (!battle.active && !doctor.active && !pause.open) hud.tick(dt);
 			else if (battle.active) hud.covered();
 			offerAccount();
@@ -774,6 +784,8 @@ function frame(now: number) {
 		if (doctor.active && doctor.unveiled !== null) drawPortrait([doctor.unveiled.speciesId]);
 		if (pause.open && pause.screen === 'skins') drawSkinPicture(game.skins);
 		if (doctor.active && doctor.unveiled?.skin) drawSkinPicture([doctor.unveiled.skin]);
+		if (doctor.active && doctor.questOffer) drawSkinPicture([doctor.questOffer.skin]);
+		if (questBanner.shown) drawSkinPicture([questBanner.shown.skin]);
 		renderer.render();
 	}
 	// The tip on the explore screen goes for good when anything else takes the screen.

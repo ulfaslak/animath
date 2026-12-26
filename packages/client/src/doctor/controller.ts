@@ -11,6 +11,7 @@ import {
 	FIRST_LAND,
 	kindGoingHome,
 	needsHealing,
+	questActive,
 	revealChoices,
 	todaysDoor,
 	unlockProgress,
@@ -188,6 +189,7 @@ export class DoctorController {
 				break;
 			case 'confirm':
 			case 'offer':
+			case 'quest':
 				handled = this.confirmKey(key, fresh);
 				break;
 			case 'told':
@@ -230,6 +232,7 @@ export class DoctorController {
 			this.said = { say: 'surprise', from: state.phase.from };
 			doctor.confirm = 1;
 		}
+		this.showQuest(state);
 		doctor.cursor = this.firstStop(doctor.tab);
 		sfx.play('confirm');
 		this.settle();
@@ -251,6 +254,7 @@ export class DoctorController {
 		doctor.door = null;
 		doctor.doorsOpened = doorsOpened(state.doors, state.today);
 		doctor.offer = null;
+		this.showQuest(state);
 		doctor.line = this.said;
 		doctor.input = '';
 		doctor.judged = null;
@@ -357,6 +361,21 @@ export class DoctorController {
 		if (!same) doctor.hinted = false;
 	}
 
+	/** The quest's row: the one offered, or the one under way. A row that comes or goes keeps the cursor on its animal. */
+	private showQuest(state: DoctorState): void {
+		const had = this.hasQuest();
+		doctor.questOffer = state.offer;
+		doctor.quest = questActive(state.quest) ? state.quest : null;
+		const has = this.hasQuest();
+		if (doctor.tab === 'heal' && had !== has) {
+			doctor.cursor = Math.max(0, doctor.cursor + (has ? 1 : -1));
+		}
+	}
+
+	private hasQuest(): boolean {
+		return doctor.questOffer !== null || doctor.quest !== null;
+	}
+
 	private close(): void {
 		doctor.reset();
 		this.visit = null;
@@ -376,6 +395,7 @@ export class DoctorController {
 	private escape(): void {
 		switch (doctor.screen) {
 			case 'confirm':
+			case 'quest':
 				sfx.play('move');
 				this.backToList();
 				break;
@@ -579,6 +599,22 @@ export class DoctorController {
 				}
 				return;
 			}
+			case 'quest':
+				// Under way: how it goes is beside the row, and the druid cheers the kid on.
+				if (doctor.questOffer === null) {
+					if (doctor.quest === null) return;
+					sfx.play('move');
+					this.said = { say: 'questOn', left: doctor.quest.need - doctor.quest.got };
+					doctor.line = this.said;
+					return;
+				}
+				sfx.play('confirm');
+				doctor.confirm = 1;
+				doctor.screen = 'quest';
+				this.said = { say: 'questAsk' };
+				doctor.line = this.said;
+				this.guard.show();
+				return;
 			case 'bundle':
 				this.toggleKind(row.speciesId);
 				return;
@@ -726,6 +762,7 @@ export class DoctorController {
 				if (doctor.screen === 'offer')
 					this.send(doctor.confirm === 0 ? { type: 'back' } : { type: 'accept-offer' });
 				else if (doctor.confirm === 0) this.backToList();
+				else if (doctor.screen === 'quest') this.send({ type: 'take-quest' });
 				else this.send({ type: 'hand-over', ids: [...doctor.marked] });
 				return true;
 		}
@@ -801,7 +838,7 @@ export class DoctorController {
 	// --- rows ----------------------------------------------------------------
 
 	private rows(): DoctorRow[] {
-		return tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands);
+		return tabRows(doctor.tab, doctor.party, doctor.shop, doctor.lands, this.hasQuest());
 	}
 
 	/** The row of the animal at `partyIndex` on the tab on screen. */
@@ -811,13 +848,13 @@ export class DoctorController {
 
 	/**
 	 * Where the cursor starts on a tab: the first animal who needs the doctor
-	 * (or Bye, when nobody does); the first row, a kind's own row when the
+	 * (`healStop`); the first row, a kind's own row when the
 	 * team starts with a kind of several; the first item (or Bye, when the
 	 * shop has nothing); on the calendar, the first door that waits to be
 	 * opened, or today's door when none waits (the last, from Christmas Day).
 	 */
 	private firstStop(tab: DoctorTab): number {
-		const rows = tabRows(tab, doctor.party, doctor.shop, doctor.lands);
+		const rows = tabRows(tab, doctor.party, doctor.shop, doctor.lands, this.hasQuest());
 		if (tab === 'calendar') {
 			const state = this.latest;
 			const waiting = state ? doorsWaiting(state.doors, state.today)[0] : undefined;
@@ -828,6 +865,7 @@ export class DoctorController {
 			);
 		}
 		const stops = rowStops(rows, { tab, party: doctor.party, marked: doctor.marked });
+		if (tab === 'heal') return this.healStop(rows, stops);
 		return stops[0] ?? rows.length - 1;
 	}
 
@@ -840,14 +878,25 @@ export class DoctorController {
 		const rows = this.rows();
 		const stops = rowStops(rows, doctor);
 		if (stops.includes(doctor.cursor)) return;
-		const bye = rows.length - 1;
-		const before = stops.filter((s) => s !== bye);
 		doctor.cursor =
-			before.find((s) => s > doctor.cursor) ??
-			(doctor.tab === 'heal' ? before[0] : undefined) ??
-			stops.find((s) => s > doctor.cursor) ??
-			stops[0] ??
-			bye;
+			doctor.tab === 'heal'
+				? this.healStop(rows, stops, doctor.cursor)
+				: (stops.find((s) => s > doctor.cursor) ?? stops[0] ?? rows.length - 1);
+	}
+
+	/**
+	 * The heal tab's own stop: the first animal who needs the doctor after row
+	 * `after`, round the list; with nobody hurt, the quest the druid offers;
+	 * else Bye. A quest under way is never lit by itself: there is nothing to do there.
+	 */
+	private healStop(rows: readonly DoctorRow[], stops: readonly number[], after = -1): number {
+		const hurt = stops.filter((s) => rows[s]!.kind === 'animal');
+		return (
+			hurt.find((s) => s > after) ??
+			hurt[0] ??
+			(doctor.questOffer !== null ? stops.find((s) => rows[s]!.kind === 'quest') : undefined) ??
+			rows.length - 1
+		);
 	}
 
 	/** The party index of the first hurt animal of each species that needs the doctor, in list order. */
@@ -872,7 +921,10 @@ export class DoctorController {
 	private tabLine(tab: DoctorTab, state: DoctorState | null = this.latest): DoctorLine {
 		switch (tab) {
 			case 'heal':
-				return { say: state?.party.some(needsHealing) ? 'hello' : 'helloAllFit' };
+				return {
+					say: state?.party.some(needsHealing) ? 'hello' : 'helloAllFit',
+					...(state?.offer ? { quest: true as const } : {})
+				};
 			case 'home':
 				return { say: 'homeIntro' };
 			case 'shop':
@@ -966,6 +1018,18 @@ export class DoctorController {
 								observed: e.observed,
 								skin: e.skin
 							};
+							doctor.line = line;
+							sfx.play('heal');
+						},
+						hold: TOLD_HOLD
+					});
+					break;
+				}
+				case 'quest-taken': {
+					const line: DoctorLine = { say: 'questTaken' };
+					this.said = line;
+					beats.push({
+						run: () => {
 							doctor.line = line;
 							sfx.play('heal');
 						},
