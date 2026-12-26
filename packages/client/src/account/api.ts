@@ -4,7 +4,8 @@ import {
 	nameKey,
 	type NameRejection,
 	type PasswordRefusal,
-	type SaveWrite
+	type SaveWrite,
+	withLeastShared
 } from '@mathgame/engine';
 import {
 	errorOf,
@@ -638,11 +639,11 @@ const CLOSING_BYTES = 63 * 1024;
 
 /**
  * A save as text for a page that is closing. One too big to go that way goes
- * without what others cleared (`shared`): a copy of what the server knows,
- * while the rest is the kid's own game.
+ * with only the tiles the kid stands on of what others cleared
+ * (`withLeastShared`): the rest is a copy of what the server knows.
  */
 function closingBody(doc: SaveWrite): string {
 	const whole = JSON.stringify(doc);
 	if (new TextEncoder().encode(whole).length <= CLOSING_BYTES) return whole;
-	return JSON.stringify({ ...doc, shared: undefined });
+	return JSON.stringify(withLeastShared(doc));
 }

@@ -16,7 +16,7 @@ import {
 } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
 import { LocalAuthority } from '../src/authority/local';
-import { ANSWER_MS, STALE_MS, TerrainSync } from '../src/presence/terrain';
+import { ANSWER_MS, STALE_MS, TELL_GAP_MS, TerrainSync } from '../src/presence/terrain';
 import { testStarter } from './minted';
 
 // The shared landscape on the page: what the authority does with what others
@@ -142,6 +142,41 @@ describe('what others cleared, in the authority', () => {
 		expect(WorldEdits.decode(here.edits).has(spot.tree.x, spot.tree.y)).toBe(true);
 	});
 
+	it('back in a world whose copy was cut from the save, the kid stands where they stood', () => {
+		const full = `:${[...Array(256).keys()].map((i) => i.toString(16).padStart(2, '0')).join('')}`;
+		const start = from({ pos: spot.stand });
+		start.share([...one(spot.tree), `90,90${full}`]);
+		start.authority.dispatch({ type: 'move', dir: spot.facing });
+		start.authority.dispatch({ type: 'travel', world: 1 });
+		start.authority.dispatch({
+			type: 'share-clearings',
+			land: 'nordland',
+			world: 1,
+			cleared: chunksOf({ cx: 0, cy: 0, w: 6, h: 6 }).map((c) => `${c.cx},${c.cy}${full}`),
+			live: false
+		});
+		const saved = start.authority.snapshot();
+		expect(saved.shared.at(-1)).toEqual({ ...PLACE, edits: one(spot.tree) });
+		// After a reload, and by way of a third world.
+		const again = from(saved);
+		again.authority.dispatch({ type: 'travel', world: WORLD });
+		expect(again.at()).toEqual(spot.tree);
+		start.authority.dispatch({ type: 'travel', world: 2 });
+		start.authority.dispatch({ type: 'travel', world: WORLD });
+		expect(start.at()).toEqual(spot.tree);
+	});
+
+	it('the copy in a save follows every change, though it is cut anew only then', () => {
+		const s = from({ pos: spot.stand });
+		s.share(one(spot.tree));
+		const first = s.authority.snapshot().shared;
+		expect(first).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
+		(first[0]!.edits as string[]).length = 0;
+		expect(s.authority.snapshot().shared).toEqual([{ ...PLACE, edits: one(spot.tree) }]);
+		s.share(one({ x: 500, y: 500 }));
+		expect(s.authority.snapshot().shared[0]!.edits).toHaveLength(2);
+	});
+
 	it('a glide taken off with a reach lands within it, whatever is cleared on the way', () => {
 		for (const dir of ['up', 'down', 'left', 'right'] as const) {
 			const s = from({ pos: spawn, facing: dir, items: ['glider', 'axe'] });
@@ -208,8 +243,7 @@ describe('what the page tells the server', () => {
 		const s = sync([...e.encode()]);
 		let got = WorldEdits.none;
 		for (let i = 0; i < 100; i++) {
-			s.tick(16);
-			s.tick(16);
+			s.tick(TELL_GAP_MS);
 			expect(s.of('clear').length).toBeLessThanOrEqual(i + 1);
 			if (s.of('clear').length <= i) break;
 			got = got.union(WorldEdits.decode(s.of('clear').at(-1)!.cells));
@@ -226,7 +260,9 @@ describe('what the page tells the server', () => {
 		s.tick();
 		expect(s.of('clear')).toHaveLength(1);
 		s.terrain.connected();
-		s.tick();
+		s.tick(TELL_GAP_MS - 1);
+		expect(s.of('clear')).toHaveLength(1);
+		s.tick(1);
 		expect(s.of('clear')).toHaveLength(2);
 		s.tick(ANSWER_MS + 1);
 		expect(s.of('clear')).toHaveLength(3);

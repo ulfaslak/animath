@@ -15,11 +15,13 @@ import {
 	applyBattleIntent,
 	applyDoctorIntent,
 	fitCharts,
+	chunkOf,
 	fitShared,
 	isEditsText,
 	sharedAt,
 	type ChunkRef,
 	type PlaceEdits,
+	type Stand,
 	isChartText,
 	swapCharts,
 	applyPartyIntent,
@@ -339,6 +341,8 @@ export class LocalAuthority implements Authority {
 	private shared = WorldEdits.none;
 	/** What others cleared in the worlds left lately (`fitShared`). Saved with the game. */
 	private sharedElsewhere: readonly PlaceEdits[] = [];
+	/** `savedShared`'s last answer, and what it was made from. */
+	private fittedShared: { from: readonly unknown[]; places: PlaceEdits[] } | null = null;
 	/**
 	 * The worlds the player has been to and left, the one left most recently
 	 * first: where they stood and what they cleared in each (`travel`). Saved
@@ -639,10 +643,7 @@ export class LocalAuthority implements Authority {
 			quest: this.quest,
 			// Coming down from a flight, the map has charted round the landing tile too.
 			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart),
-			shared: fitShared(
-				{ land: this.land, world: this.world, edits: this.shared, near: landing?.pos ?? this.pos },
-				this.sharedElsewhere
-			)
+			shared: this.savedShared(landing?.pos ?? this.pos)
 		};
 	}
 
@@ -1168,8 +1169,8 @@ export class LocalAuthority implements Authority {
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { x: here.pos.x, y: here.pos.y };
 		this.facing = here.facing;
-		this.swapEdits(left, here.edits);
 		this.worlds = here.worlds.map(copyStay);
+		this.swapEdits(left, here.edits);
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
@@ -1496,13 +1497,36 @@ export class LocalAuthority implements Authority {
 		this.edits = this.mine.union(this.shared);
 	}
 
+	/** Where the player stood in every world they left. */
+	private stands(): Stand[] {
+		const of = (land: LandId, worlds: readonly WorldStay[]) =>
+			worlds.map((w) => ({ land, world: w.world, pos: w.pos }));
+		return [...of(this.land, this.worlds), ...this.lands.flatMap((l) => of(l.land, l.worlds))];
+	}
+
+	/**
+	 * What others cleared, as a save holds it with the player at `near`. Every
+	 * step saves, and in a busy world cutting the copy to its budget takes many
+	 * milliseconds, so it is done again only when something it reads changed.
+	 */
+	private savedShared(near: GridPos): PlaceEdits[] {
+		const { cx, cy } = chunkOf(near);
+		const from = [this.shared, this.sharedElsewhere, this.worlds, this.lands, cx, cy];
+		if (!this.fittedShared || from.some((v, i) => v !== this.fittedShared!.from[i])) {
+			const here = { land: this.land, world: this.world, edits: this.shared, near };
+			this.fittedShared = { from, places: fitShared(here, this.sharedElsewhere, this.stands()) };
+		}
+		return this.fittedShared.places.map((p) => ({ ...p, edits: [...p.edits] }));
+	}
+
 	/** From the world `left` to the one the player is in now, where they cleared `mine` themselves. */
 	private swapEdits(left: { land: LandId; world: number; pos: GridPos }, mine: WorldEdits): void {
 		// Read before the copies are cut to their budget, as `travel` read it to stand them there.
 		const there = sharedAt(this.sharedElsewhere, this.land, this.world);
 		this.sharedElsewhere = fitShared(
 			{ ...left, edits: this.shared, near: left.pos },
-			this.sharedElsewhere
+			this.sharedElsewhere,
+			this.stands()
 		);
 		this.mine = mine;
 		this.shared = there.minus(mine);
@@ -1754,12 +1778,12 @@ export class LocalAuthority implements Authority {
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { ...here.pos };
 		this.facing = here.facing;
-		this.swapEdits(left, here.edits);
 		this.worlds = here.worlds.map(copyStay);
 		this.party = here.party.map((a) => ({ ...a }));
 		this.tokens = here.tokens;
 		this.items = [...here.items];
 		this.lands = here.lands.map(copyLand);
+		this.swapEdits(left, here.edits);
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',

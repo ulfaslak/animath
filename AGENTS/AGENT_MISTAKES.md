@@ -638,10 +638,11 @@ To become `[learned]`: a line under Phase 2's "Prose is a claim" that a rule abo
 
 ### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — a list copied for every row, and state read back after it was cut `[not codified]`
 
-The first two found by the cold review, the last by CI; the author's own tests and an hour of play with real pages had passed.
+The first two found by the cold review, the third by a second one, the last by CI; the author's own tests and an hour of play with real pages had passed.
 
 - **A list copied once per row**, on the server's one thread: 1 s for 6,000 rows. The tests had a few hundred rows. Fixed: added to in place, with a test over a full area.
 - **Read after trimming.** A trip chose the kid's spot with the full copy of what others cleared, then cut the copy to its budget, then read the ground from what was left: the kid stood in a tree. Fixed: read once, before the cut.
+- **A copy cut without asking who stands on it** (second cold review). The copy of a world the kid had left was dropped from a full save, so the spot they stood on read as a tree and they came back at the spawn. The test for the finding above went there and straight back, the one way it could not happen. Fixed: no cut takes the tile underfoot.
 - **A test that lists every field, found by CI**: a new save field broke `starters.test.ts`, which the author had not run. Fixed: the field is in the list.
 
 To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a list the server builds is tested at the most its bounds allow.

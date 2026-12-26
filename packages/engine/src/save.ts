@@ -25,7 +25,13 @@ import {
 	type TopicRecord
 } from './puzzles/record.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
-import { MAX_SHARED_PLACES, sharedAt, type PlaceEdits } from './world/shared.js';
+import {
+	MAX_SHARED_LISTED,
+	sharedAt,
+	underfoot,
+	type PlaceEdits,
+	type Stand
+} from './world/shared.js';
 import { MAX_CHARTS, isChartText, type ChartStay } from './world/chart.js';
 import { WorldEdits, editedTileAt, isEditsText } from './world/edits.js';
 import { spawnPoint } from './world/spawn.js';
@@ -1085,8 +1091,8 @@ function validateCharts(charts: unknown): string | null {
 /** What others cleared (`PlaceEdits`): the error, or null. Each land and world once. */
 function validateShared(shared: unknown): string | null {
 	if (!Array.isArray(shared)) return 'shared must be a list';
-	if (shared.length > MAX_SHARED_PLACES) {
-		return `shared must hold at most ${MAX_SHARED_PLACES} worlds`;
+	if (shared.length > MAX_SHARED_LISTED) {
+		return `shared must hold at most ${MAX_SHARED_LISTED} worlds`;
 	}
 	const seen = new Set<string>();
 	for (let i = 0; i < shared.length; i++) {
@@ -1555,6 +1561,23 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
 		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
 	};
+}
+
+/**
+ * The save with the least of what others cleared that still stands the player
+ * where they are, and where they left each world: for a save too big to go
+ * whole. The rest is the server's to say again.
+ */
+export function withLeastShared(save: SaveWrite): SaveWrite {
+	const land = save.land ?? FIRST_LAND;
+	const stands: Stand[] = [
+		{ land, world: save.world, pos: save.pos },
+		...(save.worlds ?? []).map((w) => ({ land, world: w.world, pos: w.pos })),
+		...(save.lands ?? []).flatMap((l) =>
+			(l.worlds ?? []).map((w) => ({ land: l.land, world: w.world, pos: w.pos }))
+		)
+	];
+	return { ...save, shared: underfoot(save.shared ?? [], stands) };
 }
 
 /**

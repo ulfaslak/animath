@@ -39,6 +39,8 @@ export const NEAR = 3;
 export const STALE_MS = 120_000;
 /** An answer that takes longer is not coming (a database that is away): asked or told again. */
 export const ANSWER_MS = 10_000;
+/** A `clear` waits this long after the last: a save with many worlds leaves room for what else the page says. */
+export const TELL_GAP_MS = 300;
 /** The most characters of tiles in one `clear`: with the rest of it, under `MAX_MESSAGE_BYTES`. */
 const MAX_CELLS_LENGTH = 3_500;
 
@@ -68,6 +70,7 @@ export class TerrainSync {
 	/** What the kid cleared that the server has not confirmed, by place. */
 	private untold = new Map<string, { place: Place; edits: WorldEdits }>();
 	private telling: { n: number; key: string; edits: WorldEdits; at: number } | null = null;
+	private toldAt = -Infinity;
 	private n = 0;
 
 	constructor(private readonly deps: TerrainDeps) {}
@@ -176,6 +179,7 @@ export class TerrainSync {
 	private tell(now: number): void {
 		if (this.telling && now - this.telling.at > ANSWER_MS) this.telling = null;
 		if (this.telling || this.untold.size === 0 || !this.place) return;
+		if (now - this.toldAt < TELL_GAP_MS) return;
 		// The place the kid is in goes first: a friend may be watching.
 		const from = this.untold.get(placeKey(this.place)) ?? [...this.untold.values()][0]!;
 		const edits = firstOf(from.edits);
@@ -183,6 +187,7 @@ export class TerrainSync {
 		const cells = [...edits.encode()];
 		if (this.deps.send({ t: 'clear', n, ...from.place, cells })) {
 			this.telling = { n, key: placeKey(from.place), edits, at: now };
+			this.toldAt = now;
 		}
 	}
 

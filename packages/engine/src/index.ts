@@ -612,6 +612,7 @@ export {
 	restoreGame,
 	sameProgress,
 	saveDocument,
+	withLeastShared,
 	saveExtras,
 	saveLineage,
 	saveSeq,
