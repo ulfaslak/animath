@@ -1880,6 +1880,16 @@
 	.thing {
 		margin-right: 8px;
 	}
+	/* A phone held sideways: room for "Pumpkin 6 ✓ Great grey owl" on one line. */
+	@media (max-height: 560px) {
+		.label .thing {
+			margin-right: 5px;
+		}
+		.label .thing :global(svg) {
+			width: 20px;
+			height: 20px;
+		}
+	}
 	/* The present on each of a festival's skin doors, a skin behind it, till it is open. */
 	.gift {
 		margin-left: 6px;
