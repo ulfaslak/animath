@@ -1,5 +1,12 @@
 import './styles.css';
-import { calendarUp, getSkin, isHat, isSkinId, type GameEvent, type SavedGame } from '@mathgame/engine';
+import {
+	calendarUp,
+	getSkin,
+	isHat,
+	isSkinId,
+	type GameEvent,
+	type SavedGame
+} from '@mathgame/engine';
 import { flushSync, mount } from 'svelte';
 import {
 	SessionCheck,
