@@ -58,6 +58,7 @@ describe('URL switches', () => {
 			land: null,
 			day: null,
 			skins: null,
+			hat: null,
 			prizes: null,
 			throwaway: true
 		});

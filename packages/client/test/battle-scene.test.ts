@@ -385,20 +385,30 @@ async function everyThrow(s: number, check: (seen: Throw) => string | null): Pro
 	return [...new Set(bad)];
 }
 
-/** The hats that stand tallest on a head, each species in each: a hop may leave the picture, standing may not. */
+/** The hats that stand tallest, on every species: a hop may leave the picture, standing may not. */
 it('a wild animal in the tallest hats stands inside the picture, as big as it is bare', () => {
 	const bad: string[] = [];
+	const vertex = new THREE.Vector3();
 	scene.resize(1024, 768);
 	for (const { id, realms } of ANIMALS) {
 		const atSea = !realms.includes('land');
 		for (const hat of ['space-helmet', 'knight-helmet', 'wizard-hat', 'reindeer-antlers', 'halo']) {
 			scene.begin(atSea ? 'sea' : 'meadow', atSea ? 'otter' : 'squirrel', id, hat);
-			scene.update(0);
+			// It has popped in and stands there.
+			for (let t = 0; t <= 3; t += 0.1) scene.update(t);
 			const figure = scene.scene.children.find((o) => o.name === id)!;
 			figure.updateMatrixWorld(true);
-			const top = new THREE.Box3().setFromObject(figure, true).max.y;
-			const at = onCanvas(new THREE.Vector3(figure.position.x, top, figure.position.z), SIZES[0]);
-			if (at.y < 0) bad.push(`${id} in ${hat}: ${(-at.y).toFixed(0)} px over the top`);
+			scene.camera.updateMatrixWorld(); // drawing a frame does this; nothing is drawn here
+			// Every point as the camera sees it: a hat leans towards it, so its top is higher than it stands.
+			let top = Infinity;
+			figure.traverse((o) => {
+				if (!(o instanceof THREE.Mesh)) return;
+				for (let i = 0; i < o.geometry.getAttribute('position').count; i++) {
+					o.getVertexPosition(i, vertex).applyMatrix4(o.matrixWorld);
+					top = Math.min(top, onCanvas(vertex, SIZES[0]).y);
+				}
+			});
+			if (top < 0) bad.push(`${id} in ${hat}: ${(-top).toFixed(0)} px over the top`);
 		}
 	}
 	scene.end();
