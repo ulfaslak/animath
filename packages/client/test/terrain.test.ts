@@ -63,7 +63,6 @@ function from(over: Partial<SavedGame>) {
 	};
 }
 
-const BACK = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
 const spot = besideTree();
 const around = (p: GridPos) => ({ ...chunkOf(p), w: 1, h: 1 });
 
@@ -157,8 +156,9 @@ describe('what others cleared, in the authority', () => {
 		});
 		s.authority.dispatch({ type: 'travel', world: WORLD });
 		expect(s.at()).toEqual(spot.tree);
-		s.authority.dispatch({ type: 'move', dir: BACK[spot.facing] });
-		expect(s.at()).toEqual(spot.stand);
+		const here = s.authority.snapshot().shared[0]!;
+		expect(here).toMatchObject(PLACE);
+		expect(WorldEdits.decode(here.edits).has(spot.tree.x, spot.tree.y)).toBe(true);
 	});
 
 	it('trees an operator puts back never shut the kid in: they wait until the kid has gone on', () => {
