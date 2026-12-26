@@ -27,6 +27,7 @@ import {
 } from './calendar.js';
 import { drawSkin } from '../skins/catalog.js';
 import { canGoHome, needsHealing, validateParty } from './party.js';
+import type { Quest, QuestOffer } from './quest.js';
 import { revealChoices } from './reveal.js';
 import { homeTokens, tokenPuzzle } from './tokens.js';
 import type {
@@ -79,6 +80,8 @@ import type {
  *   door is open: he tells about the animal, and a kind the kid had not seen
  *   is seen (the book keeps it, `recordObserved`). Wrong, and a different
  *   puzzle asks for the same door.
+ * - Take the quest offered (`quest.ts`): it is the kid's from then on, with
+ *   nothing counted yet. No puzzle is asked; one that is open is put away.
  * - Backing out of any puzzle, picking something else, or leaving is always
  *   allowed, and nothing happens that was not answered.
  *
@@ -131,6 +134,10 @@ export interface DoctorVisitOptions {
 	doors?: readonly string[];
 	/** The skins the kid owns, by id: a skin door gives one not among them. Default none. */
 	skins?: readonly string[];
+	/** The kid's quest, under way or the last one done. Default none. */
+	quest?: Quest | null;
+	/** The quest the druid offers in this visit (`questOffer`). Default none. */
+	offer?: QuestOffer | null;
 }
 
 /**
@@ -189,6 +196,8 @@ export function startDoctorVisit(
 		today: options.today ?? null,
 		doors: [...doors],
 		skins: [...skins],
+		quest: options.quest ?? null,
+		offer: options.offer ?? null,
 		phase: offer ? { kind: 'offering', ...offer } : { kind: 'choose-patient' }
 	};
 }
@@ -231,6 +240,8 @@ export function applyDoctorIntent(
 			return openDoor(state, seed, intent.door);
 		case 'answer':
 			return answer(state, seed, intent.input);
+		case 'take-quest':
+			return takeQuest(state);
 		case 'accept-offer':
 			if (state.phase.kind !== 'offering') return reject(state, 'no-offer');
 			return accept(state, { kind: 'ended' }, [
@@ -406,6 +417,20 @@ function openDoor(state: DoctorState, seed: number, door: number): DoctorStep {
 	return accept(state, { kind: 'opening-door', door, puzzle }, [
 		{ type: 'door-shown', door, puzzle }
 	]);
+}
+
+/**
+ * The quest the druid offers becomes the kid's. Only with the day known, as
+ * an offer always is (`questOffer`): the quest keeps the day it was taken.
+ */
+function takeQuest(state: DoctorState): DoctorStep {
+	const { offer, today } = state;
+	if (offer === null || today === null) return reject(state, 'no-quest');
+	const quest: Quest = { day: today, ...offer, got: 0 };
+	return accept(state, { kind: 'choose-patient' }, [{ type: 'quest-taken', quest }], {
+		quest,
+		offer: null
+	});
 }
 
 /**
@@ -597,7 +622,7 @@ function accept(
 	phase: DoctorPhase,
 	events: DoctorEvent[],
 	changes: Partial<
-		Pick<DoctorState, 'party' | 'tokens' | 'items' | 'book' | 'doors' | 'skins'>
+		Pick<DoctorState, 'party' | 'tokens' | 'items' | 'book' | 'doors' | 'skins' | 'quest' | 'offer'>
 	> = {}
 ): DoctorStep {
 	return { state: { ...state, ...changes, step: state.step + 1, phase }, events };
