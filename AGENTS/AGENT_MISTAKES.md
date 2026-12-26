@@ -635,6 +635,7 @@ To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sent
 - **Prose that outlived its code** (cold review). [[INVARIANTS]] tied a holiday's last day to `LAST_DAY`, which is Christmas's alone, and the hat to a function nothing called any more; a type's comment said "or null" after null was gone.
 
 To become `[learned]`: a line in CLAUDE.md's Phase 4 that a process is stopped by its pid or its port, never by a pattern.
+- **A guard against zero that ate the negatives.** `Math.max(1e-4, scale)` kept a copy from vanishing and flattened every mirrored one, so each bat had one wing. The test asked only for finite numbers, and two agents looked at the picture and called it right. A test of something drawn asks for its size; a look at a picture counts the parts.
 
 ### 2026-12-26 — one way to win a skin, and a prize card over the world (feat/skin-prizes, PR #285) — a copy handed out before a new way to change the original, and a screen added without asking what its siblings switch off `[not codified]`
 
