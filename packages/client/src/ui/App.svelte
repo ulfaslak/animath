@@ -75,7 +75,8 @@
 	     the message line); the game goes on under it. -->
 	<BadgeNote where="top" />
 	<!-- Not under a trip's cover, which takes no key: a thumb that lands there presses nothing. -->
-	{#if touch.on && !travel.active}<TouchControls />{/if}
+	<!-- Nor under a prize card: the pad lets go of an arrow held as the card comes up. -->
+	{#if touch.on && !travel.active && prize.shown === null}<TouchControls />{/if}
 	<PresenceNote where="top" />
 	<!-- A friendly match's invite over the world (its Challenge button is the HUD's). -->
 	<MatchCard />

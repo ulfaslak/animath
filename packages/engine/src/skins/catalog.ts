@@ -25,7 +25,7 @@ export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 /** The rarities, commonest first. */
 export const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'legendary'];
 
-/** A holiday with skins of its own, won only while it is on (`SkinPool`). */
+/** A holiday with skins of its own, won only from its own pool (`SkinPool`). The engine reads no clock: what draws from it says when it is on. */
 export type Holiday = 'fastelavn' | 'easter' | 'halloween';
 
 export interface Skin {

@@ -386,6 +386,15 @@ export class ExploreController {
 	}
 
 	/**
+	 * The trainer stands still on a tile: no step, slide, run on skis, flight
+	 * or cast is under way, nor a coast to come. A card that takes the keys
+	 * waits for it, so nothing moves on behind it.
+	 */
+	get resting(): boolean {
+		return this.progress >= 1 && this.ahead.length === 0 && !this.coastable && !this.landing;
+	}
+
+	/**
 	 * Whether the world is still bringing the kid down from a flight: the
 	 * glider on its way down, or a bird that followed it swooping in. A battle
 	 * in the air waits for it before its circle closes.
