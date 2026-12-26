@@ -1537,6 +1537,8 @@ export class LocalAuthority implements Authority {
 		if (won === null) return;
 		this.skins = won.skins;
 		this.outfit = won.outfit;
+		// A visit under way knows it too, so a calendar door never draws a skin won since it began.
+		if (this.doctor) this.doctor.state = { ...this.doctor.state, skins: [...won.skins] };
 		this.emit({
 			type: 'skin-won',
 			skin,

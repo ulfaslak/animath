@@ -112,9 +112,9 @@ const doctorController = new DoctorController(authority, { devFly: flags.lands }
 // While the team is tired, the way to the nearest doctor's tent: an arrow at the screen's edge,
 // clear of every piece of the HUD but its own marker.
 const doctorWay = new DoctorWay(renderer, () => clearBoxes(document, '.doctor-arrow'));
-// A trip to another world plays its transition, and sends `travel` under its cover.
-/** A skin won away from the druid's calendar: its card, once the world is calm. */
+// A skin won away from the druid's calendar: its card, once the world is calm.
 const prizeCard = new PrizeCard();
+// A trip to another world plays its transition, and sends `travel` under its cover.
 const travelController = new TravelController(authority, renderer);
 // `?zoo` lines up one of every species by the spawn tile (a check for the meshes),
 // once for the page; `?zoo=tired` lays them down to rest.
@@ -805,12 +805,11 @@ function frame(now: number) {
 	}
 	// A badge earned: its note once the kid is back in the world, after any surprise party.
 	const calmWorld = inWorld && !surprise.party && !matchController.onScreen;
-	// A skin won: its card, before any badge's note, and never up in the air, under an account card
-	// or an invite, nor on a page behind the save.
+	// A skin won: its card, before any badge's note (one on screen waits under it), once the trainer
+	// stands still, never under an account card or an invite, nor on a page behind the save.
 	const forPrize =
 		calmWorld &&
-		badges.note === null &&
-		!explore.flying &&
+		explore.resting &&
 		!plane.active &&
 		match.stage === 'none' &&
 		account.card === null &&
