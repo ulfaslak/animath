@@ -390,6 +390,13 @@ class HudView {
 						? ACTIONS[this.ahead.kind]
 						: null
 	);
+	/** An Enter pressed now would be taken (`Keyboard.talkReady`), as `main.ts` last told it. */
+	enterReady = $state(false);
+	/**
+	 * Enter does something here, and would do it now: the prompt shows and the touch
+	 * controls' button is lit only then, never for a press the quiet moment drops.
+	 */
+	offers = $derived(this.action !== null && this.enterReady);
 	/**
 	 * The latest thing said while it is fresh, worded now, else ''. "Walk up to
 	 * a tent" is over once the player faces one: the prompt below says what next.

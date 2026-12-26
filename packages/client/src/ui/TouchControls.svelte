@@ -176,11 +176,11 @@
 	{t('hud.menu')}
 </button>
 
-<!-- Enter: named for what it does in front of the player, and lit when it does something. -->
+<!-- Enter: named for what it does in front of the player, and lit when a press now would do it. -->
 <button
 	type="button"
 	class="round talk-button"
-	class:ready={hud.action !== null}
+	class:ready={hud.offers}
 	data-press="Enter"
 	data-keep-clear
 	{@attach unfocusable}

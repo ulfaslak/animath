@@ -492,6 +492,7 @@ const exploreInput = () => keyScreen() === 'explore' && autosave.behind === null
 let screenSeen = '';
 let screenCount = 0;
 function noteScreen(): void {
+	hud.enterReady = keyboard.talkReady;
 	const now =
 		autosave.behind !== null
 			? 'behind'
