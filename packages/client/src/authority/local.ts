@@ -77,6 +77,7 @@ import {
 	recordObserved,
 	isDoorDate,
 	getSkin,
+	giveSkin,
 	isSkinSlot,
 	recordTold,
 	recordWentHome,
@@ -127,6 +128,7 @@ import {
 	type PlayerActivity,
 	type Realm,
 	type SavedGame,
+	type SkinSource,
 	type Ski,
 	type SkiMoved,
 	type Tally,
@@ -1520,15 +1522,6 @@ export class LocalAuthority implements Authority {
 		this.emit({ type: 'doctor-visit-started', visit: this.visits, state });
 	}
 
-	/** Skin `skin` is the kid's for good, and the trainer puts it on at once. One owned already changes nothing. */
-	private winSkin(skin: string): void {
-		if (this.skins.includes(skin)) return;
-		const slot = getSkin(skin)?.slot;
-		this.skins = [...this.skins, skin];
-		if (slot !== undefined) this.outfit = { ...this.outfit, [slot]: skin };
-		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
-	}
-
 	/**
 	 * Put on skin `skin` in slot `slot`, or with null take off what the slot
 	 * wears (`wear`): only a slot of this build, and a skin the kid owns of
@@ -1546,6 +1539,25 @@ export class LocalAuthority implements Authority {
 			this.outfit = { ...this.outfit, [slot]: skin };
 		}
 		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
+	}
+
+	/**
+	 * The kid won skin `skin` from `from`: owned and worn at once (`giveSkin`),
+	 * and told (`skin-won`). One owned already gives nothing and says nothing.
+	 * Every source of skins gives them here.
+	 */
+	private winSkin(skin: string, from: SkinSource): void {
+		const won = giveSkin({ skins: this.skins, outfit: this.outfit }, skin);
+		if (won === null) return;
+		this.skins = won.skins;
+		this.outfit = won.outfit;
+		this.emit({
+			type: 'skin-won',
+			skin,
+			from,
+			skins: [...won.skins],
+			outfit: { ...won.outfit }
+		});
 	}
 
 	/**
@@ -1574,10 +1586,8 @@ export class LocalAuthority implements Authority {
 			const kept = new Set(this.doors);
 			this.doors = [...this.doors, ...state.doors.filter((day) => !kept.has(day))];
 		}
-		// A skin won behind a calendar door is the kid's for good, and the trainer puts it on at once.
 		for (const e of events) {
-			if (e.type !== 'door-opened' || e.skin === null || this.skins.includes(e.skin)) continue;
-			this.winSkin(e.skin);
+			if (e.type === 'door-opened' && e.skin !== null) this.winSkin(e.skin, 'calendar');
 		}
 		for (const e of events) {
 			if (e.type !== 'quest-taken') continue;
@@ -1855,7 +1865,7 @@ export class LocalAuthority implements Authority {
 		if (quest !== this.quest) {
 			this.quest = quest;
 			this.emit({ type: 'quest-changed', quest, answered: quest !== kept });
-			if (quest && quest !== kept && !questActive(quest)) this.winSkin(quest.skin);
+			if (quest && quest !== kept && !questActive(quest)) this.winSkin(quest.skin, 'quest');
 		}
 		this.tellVisit();
 	}

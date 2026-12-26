@@ -13,7 +13,7 @@ import {
 	type PuzzleTopic
 } from '../puzzles/types.js';
 import { Rng, hashInts } from '../rng.js';
-import { drawSkin, getSkin, type Rarity } from '../skins/catalog.js';
+import { drawSkin, getSkin, isSkinId, type Rarity } from '../skins/catalog.js';
 
 /**
  * The druid's quests ([[PRODUCT]] §4 "The druid's quests"): he shows the kid
@@ -243,7 +243,8 @@ export function countQuest(
 ): Quest | null {
 	if (quest === null || !questActive(quest)) return quest;
 	const topic = quest.topic as PuzzleTopic;
-	if (!ALL_PUZZLE_TOPICS.includes(topic)) return quest;
+	// One a later build made waits for that build: this one could not give its skin.
+	if (!ALL_PUZZLE_TOPICS.includes(topic) || !isSkinId(quest.skin)) return quest;
 	const more = (after[topic]?.right ?? 0) - (before[topic]?.right ?? 0);
 	if (more <= 0) return quest;
 	return { ...quest, got: Math.min(quest.need, quest.got + more) };

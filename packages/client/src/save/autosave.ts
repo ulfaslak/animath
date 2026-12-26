@@ -481,6 +481,7 @@ export class Autosave {
 			case 'travelled':
 			case 'name-chosen':
 			// A skin won, or one put on or taken off: the kid chose it, as a name.
+			case 'skin-won':
 			case 'wardrobe-changed':
 				this.changed(true);
 				break;
@@ -522,6 +523,8 @@ export class Autosave {
 			// A badge earned, or a number counted for one: in a friendly match, or on meeting
 			// another player, where nothing else changes, this is what writes it.
 			case 'badges-changed':
+			// The druid's quest taken, a right answer counted for it, or its skin another one now.
+			case 'quest-changed':
 				this.changed(false);
 				break;
 			// A game picked up writes nothing at its start, but for the badges it was given (`begin`).
