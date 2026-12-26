@@ -1,6 +1,13 @@
 import type { TileBox } from '@mathgame/engine';
 
 /**
+ * The tiles the map drawn last shows, fog and all: the page asks the server
+ * which of the chests in it are opened (`presence/controller.ts`), so a kid is
+ * never sent to one that is gone.
+ */
+export const mapShown: { box: TileBox | null } = { box: null };
+
+/**
  * The most tiles from its middle a map looks for treasure chests. A map
  * wider than this (two patches charted very far apart) shows a tile as a
  * speck, and holds more chests than anyone could tell apart.

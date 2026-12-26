@@ -35,7 +35,7 @@ export const SPAWN_DOCTOR_STEPS = 12;
 export const SPAWN_ROOM = 1000;
 
 /** How far out from the origin a spawn is looked for: tents this far out, in square rings. */
-const SEARCH_RADIUS = 256;
+export const SEARCH_RADIUS = 256;
 /** Spawns worked out lately, by seed. A cache, not state: a spawn is a pure function of the seed. */
 const CACHE_LIMIT = 64;
 const cache = new Map<number, GridPos>();

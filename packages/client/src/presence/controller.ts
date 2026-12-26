@@ -32,7 +32,7 @@ import { account } from '../state/account.svelte';
 import { battle } from '../state/battle.svelte';
 import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
-import { mapChestBox } from '../map/chests';
+import { mapShown } from '../map/chests';
 import { game } from '../state/game.svelte';
 import { hud } from '../state/hud.svelte';
 import { pause } from '../state/pause.svelte';
@@ -226,6 +226,7 @@ export class PresenceController {
 		});
 		this.chests = new ChestClaims({
 			online: () => this.connection.status === 'on',
+			coming: () => this.connection.status === 'connecting' || this.connection.status === 'waiting',
 			send: (m) => this.connection.send(m),
 			tell: (word) => options.authority.dispatch(word),
 			owed: () => options.owedChests?.() ?? [],
@@ -512,8 +513,8 @@ export class PresenceController {
 
 	/** The chunks the whole map shows: every charted one, and those of the treasure chests on it. */
 	private mapChunks(): ChunkRef[] {
-		const box = game.chart.bounds();
-		const chests = box ? game.edits.chestsIn(game.seed, mapChestBox(box), true) : [];
+		const { box } = mapShown;
+		const chests = box ? game.edits.chestsIn(game.seed, box, true) : [];
 		return [...game.chart.chunkRefs(), ...chests.map(chunkOf)];
 	}
 

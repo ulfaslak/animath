@@ -170,7 +170,7 @@ function sync(own: string[] = []) {
 			sent.push(m);
 			return true;
 		},
-		apply: (_, cleared, area) => applied.push({ cleared, area }),
+		apply: (_, { cleared = [] }, area) => applied.push({ cleared, area }),
 		now: () => now
 	});
 	terrain.begin(PLACE, own.length ? [{ ...PLACE, edits: own }] : []);

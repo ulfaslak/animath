@@ -1716,13 +1716,19 @@ export class LocalAuthority implements Authority {
 				!area || !inArea(area, cx, cy) || this.flight || key === chestKey(this.pos.x, this.pos.y);
 			if (stays) keys.add(key);
 		}
-		this.chestsNow(this.chests, keys);
+		// One the kid had tried is lost to them, whether they are at it or not.
 		const at = this.chest;
+		let marks = this.chests;
+		for (const { x, y } of opened.tiles()) {
+			const chest = { land: this.land, world: this.world, x, y };
+			const tried = chestFate(marks, chest)?.state === 'trying';
+			if (tried) marks = markChest(marks, chest, { state: 'opened' });
+		}
+		this.chestsNow(marks, keys);
 		if (!at || at.state.phase !== 'solving') return;
 		const { chest } = at.state;
 		if (!opened.has(chest.x, chest.y)) return;
 		this.chest = null;
-		this.chests = markChest(this.chests, chest, { state: 'opened' });
 		this.endTaken(at.visit, told.by);
 	}
 

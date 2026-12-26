@@ -3,7 +3,7 @@ import { Rng, hashInts, hashString } from '../rng.js';
 import { travelKindAt } from './generate.js';
 import { TENT_LATTICE, mod } from './lattice.js';
 import type { TileBox } from './chart.js';
-import { spawnPoint } from './spawn.js';
+import { SEARCH_RADIUS, spawnPoint } from './spawn.js';
 import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } from './types.js';
 
 /**
@@ -168,6 +168,9 @@ function* findChest(seed: number, i: number, j: number): Search {
  * all eight sides, none of it ice, so it can be reached from any side, never
  * shuts a way and never ends a slide; and clear of tents and of the spawn.
  */
+/** No spawn is further from (0, 0) than this, its clearing included (each land looks from within a few tiles of it). */
+const SPAWN_REACH = SEARCH_RADIUS + 40 + SPAWN_CLEAR;
+
 function standsClear(seed: number, at: GridPos): boolean {
 	if (!isPlainGround(travelKindAt(seed, at.x, at.y))) return false;
 	for (let dy = -1; dy <= 1; dy++) {
@@ -181,6 +184,8 @@ function standsClear(seed: number, at: GridPos): boolean {
 			if (travelKindAt(seed, at.x + dx, at.y + dy) === 'tent') return false;
 		}
 	}
+	// Far out no spawn is near, and looking for one takes long in a world not seen before.
+	if (Math.max(Math.abs(at.x), Math.abs(at.y)) > SPAWN_REACH) return true;
 	const spawn = spawnPoint(seed);
 	if (Math.max(Math.abs(at.x - spawn.x), Math.abs(at.y - spawn.y)) < SPAWN_CLEAR) return false;
 	return true;

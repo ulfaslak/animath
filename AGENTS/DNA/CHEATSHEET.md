@@ -198,6 +198,7 @@ Everything below is a click with a mouse or a tap with a finger, and each is the
 - **Opening it**: walk up to it, face it, Enter (**Open** on touch). One puzzle, three chances; **?** brings its hint where it has one, Escape puts it away for later with the chances left.
 - **It is a race**: the first right answer of anyone in that land and world wins it, for good.
 - **Exploit: a page off the network** opens a chest without asking who was first, so two kids can both win from one chest.
+- **Exploit: miss on purpose.** A chest's puzzle is measured from the puzzle record, misses at the druid's included, so a kid who gives many wrong answers there first is asked an easier one (never under difficulty 3).
 
 ## The boat
 

@@ -28,8 +28,8 @@ import {
  * where a miss at the druid's or in a friendly match costs nothing,
  * so a kid could miss there on purpose to make a topic look hard.
  * It also counts each topic's answers by the kind of puzzle and its
- * difficulty (`byDifficulty`), for the human tuning the puzzle ladders:
- * nothing in the game reads them.
+ * difficulty (`byDifficulty`), for the human tuning the puzzle ladders,
+ * and for how hard a treasure chest's puzzle is (`chests/puzzle.ts`).
  */
 
 /** How many of a topic's latest answers `recent` keeps: the window the bonus reads. */

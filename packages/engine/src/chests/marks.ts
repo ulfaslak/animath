@@ -52,7 +52,8 @@ export const CHEST_CHANCES = 3;
 /**
  * The most marks a save keeps: past it the oldest opened chests are
  * forgotten first (the server remembers those), then the oldest gone ones.
- * One still being tried, or not yet told to the server, is never forgotten.
+ * With none of those left, the oldest still being tried. Never one the
+ * server is still to hear of or answer, nor the newest.
  */
 export const MAX_CHEST_MARKS = 60;
 
@@ -126,12 +127,13 @@ export function markChest(entries: readonly string[], ref: ChestRef, fate: Chest
 	return fitChests([...others, chestEntry({ ref, fate })]);
 }
 
-/** `entries` within `MAX_CHEST_MARKS`: the oldest opened forgotten first, then the oldest gone. */
+/** `entries` within `MAX_CHEST_MARKS`, the ones to forget first as it says. */
 export function fitChests(entries: readonly string[]): string[] {
 	let out = [...entries];
-	for (const spent of [':opened', ':gone']) {
-		for (let i = 0; out.length > MAX_CHEST_MARKS && i < out.length;) {
-			if (out[i]!.endsWith(spent)) out = [...out.slice(0, i), ...out.slice(i + 1)];
+	for (const state of ['opened', 'gone', 'trying'] as const) {
+		for (let i = 0; out.length > MAX_CHEST_MARKS && i < out.length - 1;) {
+			if (readChestMark(out[i]!)?.fate.state === state)
+				out = [...out.slice(0, i), ...out.slice(i + 1)];
 			else i++;
 		}
 	}

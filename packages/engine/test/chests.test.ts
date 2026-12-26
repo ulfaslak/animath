@@ -222,7 +222,7 @@ describe('what a save remembers of the chests', () => {
 		expect(chestsAwaiting(marks)).toEqual([{ ...ref, world: 44 }]);
 	});
 
-	it('past the most marks, forgets opened ones first, and never one tried or owed', () => {
+	it('past the most marks, forgets opened ones first', () => {
 		let marks = markChest([], ref, fates[0]!);
 		marks = markChest(marks, { ...ref, x: 1 }, { state: 'gone' });
 		marks = markChest(marks, { ...ref, x: 2 }, { state: 'owed' });
@@ -233,6 +233,25 @@ describe('what a save remembers of the chests', () => {
 		expect(chestFate(marks, ref)).toEqual(fates[0]);
 		expect(chestFate(marks, { ...ref, x: 1 })).toEqual({ state: 'gone' });
 		expect(chestFate(marks, { ...ref, x: 2 })).toEqual({ state: 'owed' });
+	});
+});
+
+describe('a save full of marks', () => {
+	const at = (x: number): ChestRef => ({ land: 'nordland', world: 1, x, y: 0 });
+	const trying: ChestFate = {
+		state: 'trying',
+		left: 1,
+		puzzle: { kind: 'mul', difficulty: 3, seed: 1 }
+	};
+
+	it('never forgets the newest, nor one the server is still to hear of', () => {
+		let marks = markChest([], at(-1), { state: 'owed' });
+		for (let i = 0; i < MAX_CHEST_MARKS + 5; i++) marks = markChest(marks, at(i), trying);
+		marks = markChest(marks, at(999), { state: 'gone' });
+		expect(marks).toHaveLength(MAX_CHEST_MARKS);
+		expect(chestFate(marks, at(999))).toEqual({ state: 'gone' });
+		expect(chestFate(marks, at(-1))).toEqual({ state: 'owed' });
+		expect(chestFate(marks, at(0))).toBeNull();
 	});
 });
 

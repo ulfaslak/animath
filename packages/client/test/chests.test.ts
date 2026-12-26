@@ -5,6 +5,7 @@ import {
 	chestPuzzle,
 	chestsInBox,
 	newGame,
+	type ChestFate,
 	type ChestMessage,
 	type ChestRef,
 	type ClientMessage,
@@ -127,6 +128,15 @@ describe('a treasure chest in the game', () => {
 			return s.of('chest-visit-started')[0]!.state.drawn.seed;
 		});
 		expect(new Set(prompts).size).toBe(4);
+	});
+
+	it('tried, left, and opened by another meanwhile: the mark is settled', () => {
+		const s = play();
+		s.enter();
+		s.leave();
+		s.others('Bo');
+		expect(s.fate()).toEqual({ state: 'opened' });
+		expect(s.of('chests-changed').at(-1)!.gone).toEqual([`${AT.x},${AT.y}`]);
 	});
 
 	it('three wrong answers: gone for this kid, with nothing told to the server', () => {
@@ -263,7 +273,7 @@ describe('the chest’s card', () => {
 		press(s, 'Escape');
 		expect(card.active).toBe(false);
 		expect(s.fate()).toMatchObject({ state: 'trying', left: 3 });
-		expect(chestPuzzle((s.fate() as { puzzle: never }).puzzle)).toEqual(
+		expect(chestPuzzle((s.fate() as Extract<ChestFate, { state: 'trying' }>).puzzle)).toEqual(
 			s.of('chest-visit-started')[0]!.state.puzzle
 		);
 	});
@@ -273,9 +283,10 @@ describe('asking the server who was first', () => {
 	function claims() {
 		const sent: ClientMessage[] = [];
 		const told: unknown[] = [];
-		const state = { now: 0, online: true, owed: [] as ChestRef[] };
+		const state = { now: 0, online: true, coming: false, owed: [] as ChestRef[] };
 		const c = new ChestClaims({
 			online: () => state.online,
+			coming: () => state.coming,
 			send: (m) => (sent.push(m), true),
 			tell: (w) => {
 				told.push(w.by === undefined ? w.word : [w.word, w.by]);
@@ -313,6 +324,25 @@ describe('asking the server who was first', () => {
 		silent.state.now = WORD_SECONDS + 0.1;
 		silent.c.update();
 		expect(silent.told).toEqual(['none']);
+	});
+
+	it('on its way back to the server, after a reload or a drop: the kid waits, and the word counts', () => {
+		const s = claims();
+		Object.assign(s.state, { online: false, coming: true });
+		s.c.claim(REF);
+		s.c.update();
+		expect(s.told).toEqual([]);
+		s.state.online = true;
+		s.c.connected();
+		s.c.update();
+		s.say('taken', { name: 'Bo' });
+		expect(s.told).toEqual([['taken', 'Bo']]);
+		const never = claims();
+		Object.assign(never.state, { online: false, coming: true });
+		never.c.claim(REF);
+		never.state.now = WORD_SECONDS + 0.1;
+		never.c.update();
+		expect(never.told).toEqual(['none']);
 	});
 
 	it('back online, tells what was opened meanwhile, one at a time, and waits when told to', () => {

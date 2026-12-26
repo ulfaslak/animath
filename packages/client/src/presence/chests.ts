@@ -26,6 +26,8 @@ type Word = Intent & { type: 'chest-word' };
 export interface ChestClaimsDeps {
 	/** The socket can carry a message now. */
 	online(): boolean;
+	/** Not now, but the page is on its way back to the server: a claim waits its time out for it. */
+	coming(): boolean;
 	send(message: ClientMessage): boolean;
 	/** The word on a chest, to the authority. */
 	tell(word: Word): void;
@@ -89,7 +91,7 @@ export class ChestClaims {
 		const now = this.deps.now();
 		const online = this.deps.online();
 		for (const c of [...this.claims]) {
-			if (!online || now > c.until || !onWire(c.chest)) {
+			if ((!online && !this.deps.coming()) || now > c.until || !onWire(c.chest)) {
 				this.claims = this.claims.filter((other) => other !== c);
 				this.deps.tell({ type: 'chest-word', chest: c.chest, word: 'none' });
 			}

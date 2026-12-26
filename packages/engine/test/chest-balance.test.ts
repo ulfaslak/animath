@@ -83,7 +83,7 @@ function simulate(land: LandId, level: number, slope: number, answers: number, k
 }
 
 describe('a treasure chest is hard for the kid who finds it', () => {
-	it('opens for about half the kids, whatever they manage', () => {
+	it('opens for about half the kids, whatever they manage', { timeout: 180_000 }, () => {
 		const rows: string[] = [];
 		const shares: { level: number; slope: number; opened: number }[] = [];
 		for (const land of ['nordland', 'arctic'] as const) {

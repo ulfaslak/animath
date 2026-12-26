@@ -50,7 +50,7 @@ export class Chests {
 	) {
 		// A kid finds one in many minutes; a page that was offline for long tells several at once.
 		this.player = { most: options.playerChests ?? 20, seconds: options.playerSeconds ?? 60 };
-		this.address = { most: options.addressChests ?? 100, seconds: options.addressSeconds ?? 10 };
+		this.address = { most: options.addressChests ?? 40, seconds: options.addressSeconds ?? 10 };
 		this.log = options.log ?? (() => {});
 		this.now = options.now ?? Date.now;
 	}

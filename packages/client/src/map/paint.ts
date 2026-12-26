@@ -14,7 +14,7 @@ import {
 import { ARCTIC_COLORS, COLORS, PROP_COLORS } from '../render/palette';
 import { CAMERA_YAW } from '../render/renderer';
 import { PEAK_HEIGHT, groundColor } from '../render/tiles';
-import { mapChestBox } from './chests';
+import { mapChestBox, mapShown } from './chests';
 
 /**
  * The map's pictures ([[UI_SPEC]] § Explore mode, "The map"): the round map
@@ -397,6 +397,7 @@ export function drawMap(
 		x1: Math.ceil(view.center.x + half),
 		y1: Math.ceil(view.center.y + half)
 	});
+	mapShown.box = shown;
 	pictures.seek(view.seed, shown);
 	for (const chest of view.edits.chestsIn(view.seed, shown, true)) {
 		const { px, py } = onCanvas(chest.x + 0.5, chest.y + 0.5);
