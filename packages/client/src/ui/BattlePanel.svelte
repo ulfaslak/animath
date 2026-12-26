@@ -681,14 +681,15 @@
 
 	/*
 	 * How to win the hat the wild animal wears, up as long as it can be won:
-	 * in the corner beside the animal, which nothing else uses. Under its
-	 * status box the leash flies (`WILD_STATUS_BOX`), and has no room to spare.
-	 * Narrow enough to stay off a moose's antlers at 1024 px.
+	 * under the animal, 12 px left of the player's box and level with its foot,
+	 * on ground no animal reaches. The top right corner is the quest banner's
+	 * (`QuestBanner`), and under the animal's own status box the leash flies
+	 * (`WILD_STATUS_BOX`), with no room to spare.
 	 */
 	.hat-label {
 		position: absolute;
-		top: calc(16px + var(--safe-top));
-		right: calc(16px + var(--safe-right));
+		bottom: calc(var(--battle-panel) + 72px);
+		right: calc(308px + var(--safe-right));
 		width: max-content;
 		max-width: 220px;
 		box-sizing: border-box;
@@ -701,6 +702,19 @@
 		line-height: 1.25;
 		text-align: center;
 		text-wrap: balance;
+	}
+	/*
+	 * A low window: that ground is where the wild animal stands, so the label is
+	 * at the top, between the animal's status box and the quest's banner (up to
+	 * 396 px wide, its glow 26 px more).
+	 */
+	@media (max-height: 680px) and (min-width: 1000px) {
+		.hat-label {
+			top: calc(16px + var(--safe-top));
+			bottom: auto;
+			left: calc(308px + var(--safe-left));
+			right: auto;
+		}
 	}
 
 	.battle-line {
@@ -1229,6 +1243,7 @@
 		 */
 		.hat-label {
 			top: auto;
+			left: auto;
 			bottom: calc(var(--battle-panel) + 8px);
 			right: calc(248px + var(--safe-right));
 			max-width: 194px;
