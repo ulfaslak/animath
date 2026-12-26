@@ -86,7 +86,7 @@ const DELTA: Readonly<Record<Direction, readonly [number, number]>> = {
 /**
  * Whether a kid who owns `gear` can come down on a tile of this kind in the
  * world of `seed`: ground always, water with the boat, a tree with the land's
- * axe, a rock with the pickaxe; a tent, an ice block and a fishing hole never.
+ * axe, a rock with the pickaxe; a tent, a treasure chest, an ice block and a fishing hole never.
  */
 export function isLandable(seed: number, kind: TileKind, gear: FlightGear): boolean {
 	if (isWalkable(kind)) return true;
@@ -116,6 +116,7 @@ function landableAt(
 	gear: FlightGear
 ): boolean {
 	const { x, y } = flightTile(from, dir, n);
+	if (edits.hasChest(seed, x, y)) return false;
 	const kind = edits.has(x, y) ? editedTileAt(seed, edits, x, y).kind : travelKindAt(seed, x, y);
 	return isLandable(seed, kind, gear);
 }
