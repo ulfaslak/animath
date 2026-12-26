@@ -619,7 +619,7 @@ To become `[learned]`: a line under Phase 2's "Regardless of what the change is"
 ## 2026-12-26: the druid's quests (PR #286)
 
 - **A new thing at the top of the screen was placed by one screen size** (self-testing). The banner covered the party card on small phones and, with the widest names, on a 1024×768 tablet, and the druid's words on a phone. `pnpm fit` found all but the last, once the banner was in its list.
-- **A merge dropped an import** (playing). Git merged `DoctorCard.svelte` with a conflict beside the import, and the card broke. `scripts/merge-lost-lines.sh` said nothing of it, `pnpm check` did, and so did the first play.
+- **A merge dropped an import** (playing). The other branch moved the calendar's prize to a component of its own and took the import with it, while the quest had begun to use it: git merged that without a word, and the druid's card broke. `scripts/merge-lost-lines.sh` lists only lines a side added, so it said nothing; `pnpm check` and the first play did.
 - **Two clocks in one rule** (cold review). The quest was stamped with the day the visit opened on and the next one offered by today's, so a card left open past midnight gave quest after quest.
 - **Progress counted as it happened, not from the record** (cold review). What an older page added to the record while it left the quest unread was lost. The quest now keeps how much of the record it has counted.
 - **A test that filtered by the code it tests** (cold review). The engine's test chose the kinds in reach with `questWay` itself, so a stronger animal taking an easy kind away passed.
