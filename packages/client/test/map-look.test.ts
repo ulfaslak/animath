@@ -123,8 +123,8 @@ describe("the whole map's look", () => {
 			// The narrowest frame is a phone's, held sideways.
 			for (const width of [610, 800, 956]) {
 				const look = openingLook(BIG, { width, height: 300 }, { x: 0, y: 0 });
-				expect(marksAt(seed, look.scale).chests, `${land} ${width}`).toBe(true);
-				if (width > 720) expect(marksAt(seed, look.scale).tents, `${land} ${width}`).toBe(true);
+				expect(marksAt(seed, look.scale).chests, `${land} ${width}`).toBeGreaterThan(0);
+				expect(marksAt(seed, look.scale).tents, `${land} ${width}`).toBeGreaterThan(0);
 			}
 		}
 	});

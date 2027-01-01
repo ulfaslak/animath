@@ -9,7 +9,7 @@
 	import { t } from '../copy';
 	import { flags } from '../flags';
 	import { MAP_KEY, unfocusable } from '../input/press';
-	import { ROUND_SHOWN as SHOWN } from '../map/look';
+	import { ROUND_SHOWN as SHOWN, SPOT_MARK } from '../map/look';
 	import { drawMap, mapPictures } from '../map/paint';
 	import { game } from '../state/game.svelte';
 
@@ -53,8 +53,8 @@
 				player: pos,
 				facing: game.facing,
 				mark: 5 * dpr,
-				tents: true,
-				chests: true
+				tents: 5 * SPOT_MARK * dpr,
+				chests: 5 * SPOT_MARK * dpr
 			},
 			mapPictures
 		);

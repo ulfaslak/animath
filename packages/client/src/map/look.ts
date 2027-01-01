@@ -20,10 +20,20 @@ const MARGIN = 0.06;
 export const ZOOM_STEP = 1.5;
 /** One press of an arrow, in CSS pixels. */
 export const PAN_STEP = 60;
-/** The trainer's mark's radius on the whole map, in CSS pixels; a tent's or a chest's mark is about three across. */
+/** The trainer's mark's radius on the whole map, in CSS pixels. */
 export const MARK = 7;
-/** Marks standing closer together than this on average, in CSS pixels, hide the map: they are not drawn. */
-const MARKS_APART = 36;
+/** A tent's or a chest's mark's radius where there is room for it, as many times the trainer's. */
+export const SPOT_MARK = 1.6;
+/** A tent's is never more than this share of the way to the next tent, on average. */
+const TENT_SHARE = 0.16;
+/** Tents standing closer together than this on average, in CSS pixels, would hide the map: none is drawn. */
+const TENTS_APART = 30;
+/**
+ * The same for the chests, which are drawn over fog too: they go before the
+ * frame is wider than the part of the world they are looked for in
+ * (`mapChestBox`), so the map never shows them in a patch of it.
+ */
+const CHESTS_APART = 72;
 /** A land's chests are this many times as rare as its tents ([[PRODUCT]] §4 "Treasure chests"). */
 const TENTS_A_CHEST = 20;
 
@@ -143,14 +153,18 @@ export function seenBox(look: Look, box: TileBox, frame: Frame): TileBox {
 }
 
 /**
- * Which marks are drawn with tiles `scale` CSS pixels big: each kind until
- * its marks would crowd out the map. The chests, rarer, stay on longer than
- * the tents. By how many the land has, so each land has its own thresholds.
+ * How big the tents' and the chests' marks are drawn with tiles `scale` CSS
+ * pixels big: their radius in CSS pixels, 0 for not at all. The tents get
+ * smaller as they crowd together, and go before they hide the map; the
+ * chests, rarer, go later. By how many the land has, so
+ * each land has its own thresholds.
  */
-export function marksAt(seed: number, scale: number): { tents: boolean; chests: boolean } {
+export function marksAt(seed: number, scale: number): { tents: number; chests: number } {
+	const full = MARK * SPOT_MARK;
 	const chestsApart = chestCell(seed) * scale;
+	const tentsApart = chestsApart / Math.sqrt(TENTS_A_CHEST);
 	return {
-		tents: chestsApart / Math.sqrt(TENTS_A_CHEST) >= MARKS_APART,
-		chests: chestsApart >= MARKS_APART
+		tents: tentsApart < TENTS_APART ? 0 : Math.min(full, tentsApart * TENT_SHARE),
+		chests: chestsApart < CHESTS_APART ? 0 : full
 	};
 }

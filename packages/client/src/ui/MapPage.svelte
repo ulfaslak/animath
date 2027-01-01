@@ -72,7 +72,8 @@
 				player: game.pos,
 				facing: game.facing,
 				mark: MARK * dpr,
-				...marks
+				tents: marks.tents * dpr,
+				chests: marks.chests * dpr
 			},
 			mapPictures
 		);
