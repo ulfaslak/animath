@@ -13,6 +13,7 @@ import {
 	readShown,
 	remember,
 	tipKey,
+	tipParams,
 	type TipContext
 } from '../src/tips';
 
@@ -129,7 +130,10 @@ describe('the tips', () => {
 						problems.push(`${lang}.yaml lacks ${key}`);
 						continue;
 					}
-					if (paramsOf(message).size > 0) problems.push(`${lang}.yaml ${key} reads params`);
+					// Only what the card hands it: the kinds the next land asks for.
+					const params = tipParams(key);
+					for (const param of paramsOf(message).keys())
+						if (!(param in params)) problems.push(`${lang}.yaml ${key} reads ${param}`);
 					for (const text of textsOf(message)) {
 						if ([...text].length > MAX_TIP_LENGTH)
 							problems.push(`${lang}.yaml ${key} is ${[...text].length} long`);
@@ -138,6 +142,20 @@ describe('the tips', () => {
 			}
 		}
 		expect(problems).toEqual([]);
+	});
+
+	it('a tip towards the next land tells how many animals its rule asks for, or one of every where it is all of them', () => {
+		for (const land of LANDS.filter((l) => l !== 'nordland')) {
+			const before = LANDS[LANDS.indexOf(land) - 1]!;
+			const lacking = at({ land: before, unlocked: [], open: [...LANDS] });
+			const tip = fitting(lacking).find((id) => id === land)!;
+			const key = tipKey(tip, false);
+			const { opensAt } = getLand(land);
+			if (opensAt !== 'all') expect(tipParams(key)).toEqual({ of: opensAt });
+			for (const copy of messages.values())
+				expect(paramsOf(copy.get(key)!).has('of'), key).toBe(opensAt !== 'all');
+		}
+		expect(tipParams('tips.list.druid')).toEqual({});
 	});
 
 	it('every tip in the copy files is one of TIPS, worded once or for both controls', () => {

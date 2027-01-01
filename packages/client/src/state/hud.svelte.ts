@@ -560,6 +560,11 @@ class HudView {
 				this.bumps.clear();
 				this.picking = null;
 				break;
+			case 'travelled':
+				// Flown off without picking: no first animal there to say anything about. A first
+				// arrival asks for its own after this.
+				this.picking = null;
+				break;
 			case 'starter-wanted':
 				this.picking = event.land;
 				break;
@@ -630,7 +635,9 @@ class HudView {
 				if (this.picking !== null && event.party.length > 0) {
 					const how = ARRIVAL_HOW[this.picking];
 					this.picking = null;
-					if (how !== null) this.say({ explore: how });
+					// Bought before the pick, from the druid beside the starters: how to use it instead.
+					const owned = how === 'desertHow' && game.items.includes('sandboard');
+					if (how !== null) this.say({ explore: owned ? 'boardHow' : how });
 				}
 				break;
 		}
