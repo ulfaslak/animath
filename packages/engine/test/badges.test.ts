@@ -57,8 +57,8 @@ const fresh = (): SavedGame => newGame(7, starter());
 const ladders = BADGE_FAMILIES.flatMap((f) => (f.kind === 'ladder' ? [f] : []));
 
 describe('the catalogue', () => {
-	it('holds the 329 badges, each id once, each a family and a name joined by a dot', () => {
-		expect(BADGE_IDS).toHaveLength(329);
+	it('holds the 335 badges, each id once, each a family and a name joined by a dot', () => {
+		expect(BADGE_IDS).toHaveLength(335);
 		expect(new Set(BADGE_IDS).size).toBe(BADGE_IDS.length);
 		const bad = BADGE_FAMILIES.flatMap((f) =>
 			f.badges
@@ -113,6 +113,204 @@ describe('the catalogue', () => {
 			}
 		}
 		expect(bad).toEqual([]);
+	});
+
+	it('asks no more of a collection than when it came out: a new land brings its own', () => {
+		// Each list as kids got it, before the Desert: written out here and never added to, so
+		// that a kid who had all but one still needs that one.
+		const AS_RELEASED: Record<string, readonly string[]> = {
+			amphibian: ['frog', 'common-toad'],
+			'sole-walker': ['bear', 'polar-bear'],
+			antlers: ['deer', 'roe-deer', 'moose', 'reindeer'],
+			'dog-family': ['fox', 'wolf', 'arctic-fox', 'arctic-wolf'],
+			'parliament-of-owls': ['tawny-owl', 'eagle-owl', 'snowy-owl', 'great-grey-owl'],
+			raptor: ['buzzard', 'golden-eagle', 'white-tailed-eagle', 'gyrfalcon'],
+			'weasel-family': ['otter', 'badger', 'pine-marten', 'stoat', 'wolverine'],
+			rodent: ['squirrel', 'wood-mouse', 'brown-rat', 'beaver', 'arctic-lemming'],
+			herpetologist: ['frog', 'common-toad', 'common-lizard', 'adder', 'turtle'],
+			waddle: ['adelie-penguin', 'gentoo-penguin', 'chinstrap', 'king-penguin', 'emperor-penguin'],
+			nocturnal: [
+				'hedgehog',
+				'badger',
+				'tawny-owl',
+				'eagle-owl',
+				'raccoon',
+				'common-toad',
+				'pine-marten'
+			],
+			'salt-gland': [
+				'puffin',
+				'snow-petrel',
+				'glaucous-gull',
+				'giant-petrel',
+				'albatross',
+				'arctic-tern',
+				'king-eider'
+			],
+			gills: [
+				'plaice',
+				'polar-cod',
+				'arctic-char',
+				'lumpsucker',
+				'icefish',
+				'wolffish',
+				'toothfish',
+				'greenland-shark'
+			],
+			blowhole: [
+				'dolphin',
+				'harbour-porpoise',
+				'whale',
+				'orca',
+				'beluga',
+				'minke-whale',
+				'bowhead-whale',
+				'narwhal',
+				'blue-whale'
+			],
+			'fin-feet': [
+				'harbour-seal',
+				'grey-seal',
+				'ringed-seal',
+				'harp-seal',
+				'weddell-seal',
+				'hooded-seal',
+				'crabeater-seal',
+				'elephant-seal',
+				'leopard-seal',
+				'walrus'
+			],
+			'no-backbone': [
+				'stag-beetle',
+				'crab',
+				'starfish',
+				'octopus',
+				'moon-jellyfish',
+				'lions-mane-jellyfish',
+				'lobster',
+				'sea-angel',
+				'antarctic-krill',
+				'snow-crab'
+			],
+			'apex-predator': [
+				'wolf',
+				'lynx',
+				'bear',
+				'golden-eagle',
+				'white-tailed-eagle',
+				'orca',
+				'polar-bear',
+				'arctic-wolf',
+				'gyrfalcon',
+				'leopard-seal',
+				'greenland-shark'
+			],
+			ornithologist: [
+				'robin',
+				'grey-heron',
+				'tawny-owl',
+				'buzzard',
+				'mute-swan',
+				'eagle-owl',
+				'golden-eagle',
+				'white-tailed-eagle',
+				'puffin',
+				'snow-bunting',
+				'rock-ptarmigan',
+				'waxwing',
+				'adelie-penguin',
+				'snow-petrel',
+				'arctic-tern',
+				'king-eider',
+				'raven',
+				'barnacle-goose',
+				'gentoo-penguin',
+				'chinstrap',
+				'snowy-owl',
+				'great-grey-owl',
+				'glaucous-gull',
+				'giant-petrel',
+				'king-penguin',
+				'gyrfalcon',
+				'emperor-penguin',
+				'albatross'
+			],
+			megafauna: [
+				'bear',
+				'moose',
+				'european-bison',
+				'whale',
+				'orca',
+				'polar-bear',
+				'musk-ox',
+				'walrus',
+				'bowhead-whale',
+				'greenland-shark',
+				'narwhal',
+				'elephant-seal',
+				'blue-whale',
+				'leopard-seal'
+			],
+			'marine-biologist': [
+				'crab',
+				'starfish',
+				'turtle',
+				'dolphin',
+				'octopus',
+				'whale',
+				'moon-jellyfish',
+				'plaice',
+				'lions-mane-jellyfish',
+				'lobster',
+				'harbour-seal',
+				'harbour-porpoise',
+				'grey-seal',
+				'orca',
+				'sea-angel',
+				'polar-cod',
+				'antarctic-krill',
+				'arctic-char',
+				'lumpsucker',
+				'ringed-seal',
+				'icefish',
+				'harp-seal',
+				'wolffish',
+				'snow-crab',
+				'weddell-seal',
+				'beluga',
+				'hooded-seal',
+				'minke-whale',
+				'toothfish',
+				'crabeater-seal',
+				'walrus',
+				'bowhead-whale',
+				'greenland-shark',
+				'narwhal',
+				'elephant-seal',
+				'blue-whale',
+				'leopard-seal'
+			]
+		};
+		const collections = BADGE_FAMILIES.flatMap((f) => (f.kind === 'collection' ? f.badges : []));
+		for (const [name, ids] of Object.entries(AS_RELEASED)) {
+			const badge = collections.find((b) => b.id === `collections.${name}`)!;
+			const asked = groupKinds(badge.group);
+			expect(
+				asked.every((any) => any.length === 1),
+				name
+			).toBe(true);
+			expect(asked.flat().sort(), name).toEqual([...ids].sort());
+		}
+		// Every other collection that asks for an animal of the Desert asks for nothing else.
+		const desert = new Set(getLand('desert').species);
+		for (const { id, group } of collections) {
+			const ids = groupKinds(group).flat();
+			if (ids.some((i) => desert.has(i)))
+				expect(
+					ids.every((i) => desert.has(i)),
+					id
+				).toBe(true);
+		}
 	});
 
 	it('has a first for every moment, and every moment a first', () => {
