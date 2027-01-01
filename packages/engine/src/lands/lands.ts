@@ -144,7 +144,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		available: false,
 		species: speciesOf('desert'),
 		starters: ['fennec-fox', 'thorny-devil', 'budgie'],
-		// In opals, the same Fibonacci ladder. The ones not built yet wait in the catalog (`available`).
+		// In opals, the same Fibonacci ladder.
 		shop: { sandboard: 8, gloves: 8, shovel: 13, map: 13, buggy: 21, saddle: 34, glider: 55 },
 		// The sandboard at once, and the sum 10 − 8 is the first one of the land.
 		arrivalMoney: 10,
