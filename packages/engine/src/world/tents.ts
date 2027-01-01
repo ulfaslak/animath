@@ -1,11 +1,9 @@
 import { editedTileAt, WorldEdits } from './edits.js';
 import { generateChunk, tileAtWorld, travelKindAt } from './generate.js';
-import { MAX_SLIDE } from './slide.js';
+import { DELTA, MAX_SLIDE, travel } from './travel.js';
 import {
 	CHUNK_SIZE,
 	NO_GEAR,
-	isIce,
-	isPassable,
 	isWalkable,
 	step,
 	type Direction,
@@ -200,21 +198,20 @@ export function nearestTent(
 
 	const start = { x: from.x, y: from.y };
 	// A move from a place a kid can stop on: a step, or onto the ice the whole slide (as
-	// `moveFrom` slides): the place it ends and its tiles, every one a step; null where the
+	// `travel` says): the place it ends and its tiles, every one a step; null where the
 	// tile that way can't be stepped onto. So the way never stops on the ice where a slide
 	// goes on, and never steers across a lake a kid slides past the far end of.
-	const passable = (p: GridPos) => isPassable(kindAt(p), gear);
+	const at = { x: 0, y: 0 };
+	const kindAtXY = (x: number, y: number) => {
+		at.x = x;
+		at.y = y;
+		return kindAt(at);
+	};
 	const move = (pos: GridPos, dir: Direction): { to: GridPos; tiles: number } | null => {
-		let at = step(pos, dir);
-		if (!passable(at)) return null;
-		let tiles = 1;
-		while (isIce(kindAt(at)) && tiles < MAX_SLIDE) {
-			const next = step(at, dir);
-			if (!passable(next)) break;
-			at = next;
-			tiles++;
-		}
-		return { to: at, tiles };
+		const tiles = travel(kindAtXY, pos.x, pos.y, dir, gear);
+		if (tiles === 0) return null;
+		const d = DELTA[dir];
+		return { to: { x: pos.x + d.x * tiles, y: pos.y + d.y * tiles }, tiles };
 	};
 	// The places reached, by the fewest steps there, a bucket of them for each number of
 	// steps: a slide of n tiles lands n buckets on. A place is taken from the bucket of its
