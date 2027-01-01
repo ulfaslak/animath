@@ -486,6 +486,18 @@ The Arctic's worlds are its own (how it looks: [[DESIGN]] § Palette; how to get
 - **The spawn** of every Arctic world is (5, 9) on the engine's grid: snow on the band's north shore, two steps below the tent at (5, 7), where the tundra meets the bird cliffs (`spawnPoint` looks from there, by the same rule as Nordland's, with snow as the plain ground).
 - **The look.** [[DESIGN]] § Palette, "The Arctic": snow a shade per biome, deep snow heaped with drifts, glassy ice; the druid's tent as in Nordland. The trainer and every other player wear a warm hat there (the land's `warm-hat` look). No butterflies.
 
+### The Desert's map
+
+The Desert's worlds are its own. The land is not open yet.
+
+- **Six biomes**: pale `dunes` and the red `outback` are the most of it, then the `canyon` of high rock walls, the dark `lava-field`, the bare white `salt-pan`, and an `oasis` round every pool. Near the spawn it is dunes to the left and outback to the right in every world.
+- **Tiles.** Bare ground is the plain ground and **scrub** the land's tall grass. Cacti, trees, rocks and lava stop a walk. Quicksand and ground with something buried in it are walked on; no quicksand lies within 16 tiles of the spawn.
+- **Dunes** are 3 to 8 levels high. A kid walks up from behind and from the sides, a level a tile. The **steep side** always faces down the screen: a step onto it slides them to its foot, one move, and it can't be climbed.
+- **Geysers** stand in pairs, 6 to 10 tiles apart across the screen or up it, a lake of lava between. A step onto one throws the kid over the other to the ground behind it, and the step back throws them back. One with no partner in line, or no ground behind the partner, can't be stepped onto.
+- **Mirages** lie on the salt pan, something buried in the middle of each.
+- **Tents and the trail.** A druid's tent on every spot of the tents' lattice, each in a 5×5 clearing, and a winding trail of bare ground from each to the next one along, and from every second one to the one below.
+- **The spawn** of every Desert world is (5, 9), two steps below the tent at (5, 7). In sight of it in every world: a pool, scrub, a cactus, something buried, and straight below it a dune of 5 levels to slide down.
+
 ### The Arctic's shop
 
 The Arctic's druid sells its own tools, priced in **ice dollars** (Danish **iskroner**), the land's money. Ice dollars are earned as tokens are, the same **2, 6, 12, 20, 30** for an animal of tier 1 to 5 set free, and every one that changes hands is a sum, as with tokens. On screen they are their own coin ([[DESIGN]] § Palette) and word, on the HUD, on the druid's card and in every sum ("You have 40 ice dollars. The arctic axe costs 8. How many will you have left?").
