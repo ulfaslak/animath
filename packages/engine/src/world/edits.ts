@@ -1,8 +1,15 @@
-import { BIOME_POLE } from '../animals/types.js';
+import { biomeLand } from './biomes.js';
 import type { TileBox } from './chart.js';
 import { chestsInBox, isChestSpot, knownChestsInBox } from './chests.js';
 import { generateChunk, tileAtWorld } from './generate.js';
-import { CHUNK_SIZE, type Chunk, type ClearableKind, type GridPos, type Tile } from './types.js';
+import {
+	CHUNK_SIZE,
+	PLAIN_GROUND,
+	type Chunk,
+	type ClearableKind,
+	type GridPos,
+	type Tile
+} from './types.js';
 
 /**
  * World edits: tiles cleared with a tool, trees chopped down with the axe
@@ -387,9 +394,9 @@ export class WorldEdits {
 }
 
 /**
- * A tile as a cleared tile is: plain ground where a tree or a rock stood (snow
- * in a biome of The Arctic's, grass in Nordland's), the same biome and
- * height, and `cleared` saying what stood there. Where an ice block stood,
+ * A tile as a cleared tile is: its land's plain ground where a tree or a rock
+ * stood (`PLAIN_GROUND`: grass in Nordland, snow in The Arctic), the same biome
+ * and height, and `cleared` saying what stood there. Where an ice block stood,
  * what it stood on (`under`): snow on land, a fishing hole on the ice (#191:
  * the ice pick never leaves plain ice, so no slide ever stops on the ice),
  * the shallows out on the water. Any other tile comes back as it is: an edit
@@ -404,7 +411,7 @@ export function clearedTile(tile: Tile): Tile {
 	}
 	if (tile.kind !== 'tree' && tile.kind !== 'rock') return tile;
 	const was: ClearableKind = tile.kind;
-	const kind = BIOME_POLE[tile.biome] === null ? 'grass' : 'snow';
+	const kind = PLAIN_GROUND[biomeLand(tile.biome)];
 	return { kind, biome: tile.biome, height: tile.height, cleared: was };
 }
 

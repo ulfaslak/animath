@@ -27,6 +27,41 @@ const LANDS: Record<Biome, LandId> = {
 	'southern-ocean': 'arctic'
 };
 
+/** Where in a biome wild animals are met. A biome can have any of them, or several. */
+export interface BiomeWilds {
+	/** On land, on its encounter tiles: tall grass (the river's reeds too) or deep snow. */
+	grass: boolean;
+	/** From the boat, on deep water. */
+	sea: boolean;
+	/** Through a fishing hole in its ice, where the animals of the water alone under it bite. */
+	holes: boolean;
+}
+
+const GRASS: BiomeWilds = { grass: true, sea: false, holes: false };
+const SEA: BiomeWilds = { grass: false, sea: true, holes: false };
+const SEA_ICE: BiomeWilds = { grass: true, sea: false, holes: true };
+
+/** Where in each biome wild animals are met: what the druid's tips name (`meetingPlaces`). */
+export const BIOME_WILDS: Readonly<Record<Biome, BiomeWilds>> = {
+	meadow: GRASS,
+	forest: GRASS,
+	river: GRASS,
+	mountain: GRASS,
+	sea: SEA,
+	tundra: GRASS,
+	taiga: GRASS,
+	fell: GRASS,
+	'bird-cliffs': GRASS,
+	// No encounter tile on a frozen lake: its drifts are plain snow.
+	'frozen-lake': { grass: false, sea: false, holes: true },
+	'arctic-ice': SEA_ICE,
+	'arctic-ocean': SEA,
+	'ice-sheet': GRASS,
+	rookery: GRASS,
+	'antarctic-ice': SEA_ICE,
+	'southern-ocean': SEA
+};
+
 /** The land `biome` is in. */
 export function biomeLand(biome: Biome): LandId {
 	return LANDS[biome];

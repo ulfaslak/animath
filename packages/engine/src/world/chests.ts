@@ -171,7 +171,7 @@ function* findChest(seed: number, i: number, j: number): Search {
  * shuts a way and never ends a slide; and clear of tents.
  */
 function standsClear(seed: number, at: GridPos): boolean {
-	if (!isPlainGround(travelKindAt(seed, at.x, at.y))) return false;
+	if (!isPlainGround(landOfSeed(seed), travelKindAt(seed, at.x, at.y))) return false;
 	for (let dy = -1; dy <= 1; dy++) {
 		for (let dx = -1; dx <= 1; dx++) {
 			const kind = travelKindAt(seed, at.x + dx, at.y + dy);

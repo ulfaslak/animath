@@ -1,6 +1,6 @@
 import type { Biome } from '../animals/types.js';
 import { Rng, hashInts } from '../rng.js';
-import { landOfSeed } from '../lands/ids.js';
+import { landOfSeed, type LandId } from '../lands/ids.js';
 import { arcticTileAt, generateArcticChunk } from './arctic.js';
 import { TENT_LATTICE, onTentLattice } from './lattice.js';
 import { valueNoise } from './noise.js';
@@ -28,9 +28,9 @@ export { DEEP_WATER_MARGIN, TENT_LATTICE, onTentLattice };
  * shaping are the real work, tracked as issues.
  *
  * That is Nordland's world. A land's generator is chosen by the seed
- * (`landOfSeed`): a seed of The Arctic's is made by `arctic.ts`, so every
- * function here keeps its signature, and every Nordland seed gives exactly
- * the world it gave before lands.
+ * (`landOfSeed`) from `GENERATORS`: a seed of The Arctic's is made by
+ * `arctic.ts`, so every function here keeps its signature, and every Nordland
+ * seed gives exactly the world it gave before lands.
  */
 
 /** Below this elevation a tile is water. */
@@ -148,8 +148,7 @@ function hasWaterNearby(seed: number, x: number, y: number): boolean {
 	return false;
 }
 
-export function generateChunk(seed: number, cx: number, cy: number): Chunk {
-	if (landOfSeed(seed) === 'arctic') return generateArcticChunk(seed, cx, cy);
+function generateNordlandChunk(seed: number, cx: number, cy: number): Chunk {
 	const tiles: Tile[] = new Array(CHUNK_SIZE * CHUNK_SIZE);
 	const x0 = cx * CHUNK_SIZE;
 	const y0 = cy * CHUNK_SIZE;
@@ -174,10 +173,33 @@ export function generateChunk(seed: number, cx: number, cy: number): Chunk {
 	return { cx, cy, tiles };
 }
 
+/** How a land's worlds are made, each a pure function of the seed and the place. */
+interface LandGenerator {
+	chunk(seed: number, cx: number, cy: number): Chunk;
+	/**
+	 * One tile, the same as its chunk's. Without `depth` deep water may read as
+	 * `water` (`travelKindAt`), where telling them apart costs more.
+	 */
+	tile(seed: number, x: number, y: number, depth: boolean): Tile;
+}
+
+/** Each land's generator. Once a land has opened, what its generator gives never changes: kids' saves stand on it. */
+const GENERATORS: Readonly<Record<LandId, LandGenerator>> = {
+	nordland: {
+		chunk: generateNordlandChunk,
+		tile: (seed, x, y, depth) => tileAt(seed, x, y, undefined, depth)
+	},
+	arctic: { chunk: generateArcticChunk, tile: arcticTileAt }
+};
+
+/** Chunk (cx, cy) of the world of `seed`, by its land's generator. */
+export function generateChunk(seed: number, cx: number, cy: number): Chunk {
+	return GENERATORS[landOfSeed(seed)].chunk(seed, cx, cy);
+}
+
 /** Convenience for callers that think in world coordinates. */
 export function tileAtWorld(seed: number, x: number, y: number): Tile {
-	if (landOfSeed(seed) === 'arctic') return arcticTileAt(seed, x, y);
-	return tileAt(seed, x, y);
+	return GENERATORS[landOfSeed(seed)].tile(seed, x, y, true);
 }
 
 /**
@@ -187,6 +209,5 @@ export function tileAtWorld(seed: number, x: number, y: number): Tile {
  * over many tiles (`nearestTent`) reads this instead.
  */
 export function travelKindAt(seed: number, x: number, y: number): TileKind {
-	if (landOfSeed(seed) === 'arctic') return arcticTileAt(seed, x, y, false).kind;
-	return tileAt(seed, x, y, undefined, false).kind;
+	return GENERATORS[landOfSeed(seed)].tile(seed, x, y, false).kind;
 }

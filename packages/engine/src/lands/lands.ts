@@ -1,3 +1,4 @@
+import { LAND_ANIMALS } from '../animals/catalog.js';
 import { ITEMS, type ItemId } from '../items/catalog.js';
 import { STARTERS } from '../party/starters.js';
 import { generatePuzzle } from '../puzzles/registry.js';
@@ -61,125 +62,8 @@ export interface LandSpec {
 	look: TrainerLook;
 }
 
-/**
- * Nordland's 50 species, by id, in the catalog's order: every species there
- * was before lands (#89's three waves). Written out rather than read from the
- * catalog, so a later land's species joining the catalog never joins
- * Nordland, and the count a kid works towards (50) never moves under them.
- */
-const NORDLAND_SPECIES: readonly string[] = [
-	'squirrel',
-	'rabbit',
-	'frog',
-	'fox',
-	'otter',
-	'deer',
-	'wolf',
-	'bear',
-	'shrew',
-	'wood-mouse',
-	'brown-rat',
-	'hedgehog',
-	'mole',
-	'common-lizard',
-	'common-toad',
-	'robin',
-	'stag-beetle',
-	'roe-deer',
-	'badger',
-	'pine-marten',
-	'stoat',
-	'adder',
-	'grey-heron',
-	'tawny-owl',
-	'raccoon',
-	'beaver',
-	'buzzard',
-	'wild-boar',
-	'mute-swan',
-	'eagle-owl',
-	'lynx',
-	'wolverine',
-	'golden-eagle',
-	'white-tailed-eagle',
-	'moose',
-	'european-bison',
-	'crab',
-	'starfish',
-	'turtle',
-	'dolphin',
-	'octopus',
-	'whale',
-	'moon-jellyfish',
-	'plaice',
-	'lions-mane-jellyfish',
-	'lobster',
-	'harbour-seal',
-	'harbour-porpoise',
-	'grey-seal',
-	'orca'
-];
-
-/**
- * The Arctic's species, by id, in catalog order (#192): its 50 arrive in
- * three waves, as Nordland's did, and this list grows with each, the
- * starters first. Wave 1: the small land animals, tiers 1 and 2. Wave 2: the
- * big land animals and birds, tiers 3 to 5. Wave 3: the sea and fishing-hole
- * animals.
- */
-const ARCTIC_SPECIES: readonly string[] = [
-	'arctic-fox',
-	'arctic-hare',
-	'puffin',
-	'arctic-lemming',
-	'snow-bunting',
-	'rock-ptarmigan',
-	'waxwing',
-	'adelie-penguin',
-	'snow-petrel',
-	'arctic-tern',
-	'king-eider',
-	'raven',
-	'barnacle-goose',
-	'gentoo-penguin',
-	'chinstrap',
-	'reindeer',
-	'snowy-owl',
-	'great-grey-owl',
-	'glaucous-gull',
-	'giant-petrel',
-	'king-penguin',
-	'arctic-wolf',
-	'gyrfalcon',
-	'emperor-penguin',
-	'albatross',
-	'polar-bear',
-	'musk-ox',
-	// Wave 3: the sea and fishing-hole animals.
-	'sea-angel',
-	'polar-cod',
-	'antarctic-krill',
-	'arctic-char',
-	'lumpsucker',
-	'ringed-seal',
-	'icefish',
-	'harp-seal',
-	'wolffish',
-	'snow-crab',
-	'weddell-seal',
-	'beluga',
-	'hooded-seal',
-	'minke-whale',
-	'toothfish',
-	'crabeater-seal',
-	'walrus',
-	'bowhead-whale',
-	'greenland-shark',
-	'narwhal',
-	'elephant-seal',
-	'blue-whale',
-	'leopard-seal'
-];
+/** Land `id`'s species, by id, in the catalog's order. */
+const speciesOf = (id: LandId): readonly string[] => LAND_ANIMALS[id].map((a) => a.id);
 
 /**
  * The registry, in unlock order. The Arctic opened with #191 step 7, its map,
@@ -190,7 +74,7 @@ export const LANDS: readonly LandSpec[] = [
 		id: 'nordland',
 		order: 0,
 		available: true,
-		species: NORDLAND_SPECIES,
+		species: speciesOf('nordland'),
 		starters: STARTERS,
 		// The prices run on as Fibonacci numbers: 8, 13, 21, 34, and the harness costs what the
 		// paraglider does, the human's call. How long each takes to reach in ordinary play is
@@ -205,7 +89,7 @@ export const LANDS: readonly LandSpec[] = [
 		id: 'arctic',
 		order: 1,
 		available: true,
-		species: ARCTIC_SPECIES,
+		species: speciesOf('arctic'),
 		// One of each ground, as Nordland's three are (#192): open, rocks and water.
 		starters: ['arctic-fox', 'arctic-hare', 'puffin'],
 		// In ice dollars, the same Fibonacci ladder from the start, since a kid arrives with none

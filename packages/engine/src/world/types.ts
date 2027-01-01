@@ -1,4 +1,5 @@
 import type { Biome, Realm } from '../animals/types.js';
+import type { LandId } from '../lands/ids.js';
 
 export const CHUNK_SIZE = 16;
 
@@ -96,12 +97,20 @@ export function isWalkable(kind: TileKind): boolean {
 }
 
 /**
- * A land's plain ground, nothing growing on it: Nordland's grass and The
- * Arctic's snow. What a spawn stands on, and what a tool leaves where it
- * cleared a tile (`clearedTile`).
+ * Each land's plain ground, nothing growing on it: Nordland's grass and The
+ * Arctic's snow. What a spawn and a chest stand on, and what a tool leaves
+ * where it cleared a tree or a rock (`clearedTile`). Land by land, since one
+ * land's plain ground may be another's river bank (Nordland's `sand`), and a
+ * kind added to Nordland's would move its spawns and chests.
  */
-export function isPlainGround(kind: TileKind): boolean {
-	return kind === 'grass' || kind === 'snow';
+export const PLAIN_GROUND: Readonly<Record<LandId, TileKind>> = {
+	nordland: 'grass',
+	arctic: 'snow'
+};
+
+/** Whether a tile of this kind is the plain ground of `land`. */
+export function isPlainGround(land: LandId, kind: TileKind): boolean {
+	return kind === PLAIN_GROUND[land];
 }
 
 /** Ice a step slides on: a frozen lake or the sea ice (`world/slide.ts`). */
