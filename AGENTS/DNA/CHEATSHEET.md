@@ -295,7 +295,7 @@ Everything below is a click with a mouse or a tap with a finger, and each is the
 
 - **Cactus**: walk into the one at (11, 6) from (11, 7). The active animal loses 5% of its HP, once until you take a step, never its last. With the gloves: Enter (Touch: Pull up) pulls it up.
 - **Quicksand**: nearest at (3, −9). Three tugs any way and the next press walks out; holding the arrow does it all. With a dromedary or an elephant active, one tug.
-- **Dig** (the shovel): Enter (Touch: Dig) facing something buried, or standing on it. (9, 8) is an animal in every world; (5, −1) is an opal.
+- **Dig** (the shovel): Enter (Touch: Dig) facing something buried, or standing on it with no cactus, tree or rock in front. (9, 8) is an animal in every world; (5, −1) is an opal.
 - **Mirage**: walk up from (54, 21). It is gone 4 tiles off, and 2 opals lie where it stood, at (54, 12).
 - **Saddle**: make a big animal active and you ride it, uphill at the pace of the flat.
 - **Dunes**: from the spawn hold Down: 6 steps up, and the 7th slides down the steep side. With `sandboard` it runs on past the foot.

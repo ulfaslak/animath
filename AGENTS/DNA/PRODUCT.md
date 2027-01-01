@@ -56,270 +56,272 @@ Two modes only, borrowed from the Game Boy games: **Explore** and **Battle**. Fi
 
   The table holds every animal of the land and the air, the prototype's eight (squirrel, rabbit, frog, fox, otter, red deer, wolf, bear) first in their tiers.
 
-  | animal | tier | HP | catch rate | lives in | attacks, power: what they ask |
-  | --- | --- | --- | --- | --- | --- |
-  | squirrel | 1 | 20 | 0.9 | meadow, forest | Nut Toss 4: adding, taking away · Scurry Kick 6: adding, taking away, missing numbers |
-  | rabbit | 1 | 22 | 0.85 | meadow | Hop 4: adding, number lines · Thump 6: taking away, missing numbers · Burrow Bite 8: patterns |
-  | frog (swims) | 1 | 21 | 0.8 | river | Croak 4: patterns · Tongue Flick 5: doubling, halving, times tables · Big Splash 7: doubling, halving, times tables, patterns |
-  | shrew | 1 | 18 | 0.9 | meadow, forest | Squeak 5: patterns · Hungry Bite 8: adding, taking away |
-  | wood mouse | 1 | 19 | 0.9 | forest, meadow | Scamper 4: adding · Seed Stash 6: adding, missing numbers · Long Jump 8: patterns, number lines |
-  | brown rat | 1 | 22 | 0.85 | river, meadow | Gnaw 4: taking away · Rat Race 6: adding, taking away, number lines · Tail Swish 8: patterns, missing numbers |
-  | hedgehog | 1 | 26 | 0.85 | meadow, forest | Sniff 3: adding · Curl Up 5: patterns · Spike Roll 7: adding, taking away |
-  | mole | 1 | 22 | 0.85 | meadow | Dig 4: adding, taking away · Molehill 8: missing numbers, doubling, halving, times tables |
-  | common lizard | 1 | 19 | 0.9 | meadow, mountains | Sun Dash 4: adding, number lines · Tail Trick 6: patterns · Quick Snap 8: adding, taking away |
-  | common toad (swims) | 1 | 23 | 0.8 | river, forest | Puff Up 4: patterns · Sticky Tongue 5: adding, doubling, halving, times tables · Big Hop 7: doubling, halving, times tables, patterns, number lines |
-  | robin (flies) | 1 | 19 | 0.9 | forest, meadow | Song 5: patterns · Peck 6: adding, taking away · Red Chest 8: adding, missing numbers |
-  | stag beetle | 1 | 24 | 0.8 | forest | Jaw Snap 4: adding, taking away · Wrestle 7: missing numbers, patterns |
-  | fox | 2 | 35 | 0.6 | meadow, forest | Nip 6: taking away, missing numbers · Pounce 9: doubling, halving, times tables, number lines · Trick 12: patterns |
-  | otter (swims) | 2 | 32 | 0.65 | river | Splash 5: adding, taking away · Tail Whip 9: doubling, halving, times tables, missing numbers |
-  | roe deer | 2 | 31 | 0.65 | meadow, forest | Bark 6: adding, taking away · Spring 9: doubling, halving, times tables, number lines · White Flash 11: patterns, missing numbers |
-  | badger | 2 | 35 | 0.6 | forest, meadow | Snuffle 6: adding, taking away · Dig In 9: doubling, halving, times tables · Stripe Charge 11: missing numbers, patterns |
-  | pine marten | 2 | 32 | 0.65 | forest | Tree Leap 6: adding, taking away, number lines · Quick Paws 9: doubling, halving, times tables · Marten Bite 12: patterns |
-  | stoat | 2 | 30 | 0.7 | meadow, mountains | Stoat Dance 7: patterns, number lines · Quick Bite 10: doubling, halving, times tables, missing numbers |
-  | adder | 2 | 30 | 0.65 | meadow, mountains | Hiss 6: taking away, missing numbers · Zigzag 8: patterns, number lines · Strike 11: doubling, halving, times tables |
-  | grey heron (flies) | 2 | 33 | 0.65 | river | Wade 6: adding, taking away · Spear Beak 10: doubling, halving, times tables, missing numbers |
-  | tawny owl (flies) | 2 | 32 | 0.65 | forest | Hoot 5: patterns · Silent Swoop 8: doubling, halving, times tables · Talon Grab 11: doubling, halving, times tables, missing numbers |
-  | raccoon | 2 | 34 | 0.65 | forest, river | Wash Up 5: adding, taking away · Clever Paws 8: missing numbers, doubling, halving, times tables · Bandit Mask 11: patterns |
-  | beaver (swims) | 2 | 36 | 0.6 | river | Tail Slap 5: adding, taking away · Tree Gnaw 9: doubling, halving, times tables, missing numbers |
-  | buzzard (flies) | 2 | 33 | 0.65 | meadow | Mew 6: adding, taking away · Sky Circles 9: patterns · Talon Drop 11: doubling, halving, times tables, missing numbers |
-  | red deer | 3 | 50 | 0.5 | forest, meadow | Kick 8: times tables · Antler Charge 12: sharing, times tables, number lines |
-  | wild boar | 3 | 56 | 0.45 | forest | Snout Dig 8: times tables · Tusk Charge 13: sharing, times tables |
-  | mute swan (swims, flies) | 3 | 48 | 0.5 | river | Big Hiss 8: times tables · Wing Beat 12: sharing, times tables |
-  | eagle-owl (flies) | 3 | 46 | 0.5 | mountains, forest | Orange Eyes 9: patterns, times tables, number lines · Night Strike 13: sharing, square roots |
-  | wolf | 4 | 70 | 0.35 | forest, mountains | Bite 10: times tables · Howl 14: patterns · Lunge 18: sharing, square roots |
-  | lynx | 4 | 66 | 0.35 | forest, mountains | Stalk 11: times tables · Snow Paws 15: patterns · Great Pounce 19: sharing, square roots |
-  | wolverine | 4 | 72 | 0.3 | mountains | Growl 10: times tables · Snow Dig 14: patterns · Never Give Up 18: sharing, square roots |
-  | golden eagle (flies) | 4 | 66 | 0.35 | mountains | Soar 10: times tables · Sky Dive 15: patterns, times tables · Golden Talons 19: sharing, square roots |
-  | sea eagle (flies) | 4 | 68 | 0.35 | river | Glide 10: times tables · Fish Grab 14: patterns · Huge Wings 18: sharing, square roots |
-  | bear | 5 | 100 | 0.2 | mountains, forest | Swipe 12: times tables · Roar 16: patterns · Maul 22: sharing, square roots · Crush 28: square roots, patterns |
-  | moose | 5 | 110 | 0.2 | forest, river | Munch 12: times tables · Lake Dip 17: patterns · Antler Shove 24: sharing, square roots |
-  | European bison | 5 | 105 | 0.2 | forest | Stamp 12: times tables · Dust Bath 16: patterns · Head Butt 22: sharing, square roots · Stampede 27: square roots, patterns |
+  | animal                   | tier | HP  | catch rate | lives in          | attacks, power: what they ask                                                                                                                       |
+  | ------------------------ | ---- | --- | ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | squirrel                 | 1    | 20  | 0.9        | meadow, forest    | Nut Toss 4: adding, taking away · Scurry Kick 6: adding, taking away, missing numbers                                                               |
+  | rabbit                   | 1    | 22  | 0.85       | meadow            | Hop 4: adding, number lines · Thump 6: taking away, missing numbers · Burrow Bite 8: patterns                                                       |
+  | frog (swims)             | 1    | 21  | 0.8        | river             | Croak 4: patterns · Tongue Flick 5: doubling, halving, times tables · Big Splash 7: doubling, halving, times tables, patterns                       |
+  | shrew                    | 1    | 18  | 0.9        | meadow, forest    | Squeak 5: patterns · Hungry Bite 8: adding, taking away                                                                                             |
+  | wood mouse               | 1    | 19  | 0.9        | forest, meadow    | Scamper 4: adding · Seed Stash 6: adding, missing numbers · Long Jump 8: patterns, number lines                                                     |
+  | brown rat                | 1    | 22  | 0.85       | river, meadow     | Gnaw 4: taking away · Rat Race 6: adding, taking away, number lines · Tail Swish 8: patterns, missing numbers                                       |
+  | hedgehog                 | 1    | 26  | 0.85       | meadow, forest    | Sniff 3: adding · Curl Up 5: patterns · Spike Roll 7: adding, taking away                                                                           |
+  | mole                     | 1    | 22  | 0.85       | meadow            | Dig 4: adding, taking away · Molehill 8: missing numbers, doubling, halving, times tables                                                           |
+  | common lizard            | 1    | 19  | 0.9        | meadow, mountains | Sun Dash 4: adding, number lines · Tail Trick 6: patterns · Quick Snap 8: adding, taking away                                                       |
+  | common toad (swims)      | 1    | 23  | 0.8        | river, forest     | Puff Up 4: patterns · Sticky Tongue 5: adding, doubling, halving, times tables · Big Hop 7: doubling, halving, times tables, patterns, number lines |
+  | robin (flies)            | 1    | 19  | 0.9        | forest, meadow    | Song 5: patterns · Peck 6: adding, taking away · Red Chest 8: adding, missing numbers                                                               |
+  | stag beetle              | 1    | 24  | 0.8        | forest            | Jaw Snap 4: adding, taking away · Wrestle 7: missing numbers, patterns                                                                              |
+  | fox                      | 2    | 35  | 0.6        | meadow, forest    | Nip 6: taking away, missing numbers · Pounce 9: doubling, halving, times tables, number lines · Trick 12: patterns                                  |
+  | otter (swims)            | 2    | 32  | 0.65       | river             | Splash 5: adding, taking away · Tail Whip 9: doubling, halving, times tables, missing numbers                                                       |
+  | roe deer                 | 2    | 31  | 0.65       | meadow, forest    | Bark 6: adding, taking away · Spring 9: doubling, halving, times tables, number lines · White Flash 11: patterns, missing numbers                   |
+  | badger                   | 2    | 35  | 0.6        | forest, meadow    | Snuffle 6: adding, taking away · Dig In 9: doubling, halving, times tables · Stripe Charge 11: missing numbers, patterns                            |
+  | pine marten              | 2    | 32  | 0.65       | forest            | Tree Leap 6: adding, taking away, number lines · Quick Paws 9: doubling, halving, times tables · Marten Bite 12: patterns                           |
+  | stoat                    | 2    | 30  | 0.7        | meadow, mountains | Stoat Dance 7: patterns, number lines · Quick Bite 10: doubling, halving, times tables, missing numbers                                             |
+  | adder                    | 2    | 30  | 0.65       | meadow, mountains | Hiss 6: taking away, missing numbers · Zigzag 8: patterns, number lines · Strike 11: doubling, halving, times tables                                |
+  | grey heron (flies)       | 2    | 33  | 0.65       | river             | Wade 6: adding, taking away · Spear Beak 10: doubling, halving, times tables, missing numbers                                                       |
+  | tawny owl (flies)        | 2    | 32  | 0.65       | forest            | Hoot 5: patterns · Silent Swoop 8: doubling, halving, times tables · Talon Grab 11: doubling, halving, times tables, missing numbers                |
+  | raccoon                  | 2    | 34  | 0.65       | forest, river     | Wash Up 5: adding, taking away · Clever Paws 8: missing numbers, doubling, halving, times tables · Bandit Mask 11: patterns                         |
+  | beaver (swims)           | 2    | 36  | 0.6        | river             | Tail Slap 5: adding, taking away · Tree Gnaw 9: doubling, halving, times tables, missing numbers                                                    |
+  | buzzard (flies)          | 2    | 33  | 0.65       | meadow            | Mew 6: adding, taking away · Sky Circles 9: patterns · Talon Drop 11: doubling, halving, times tables, missing numbers                              |
+  | red deer                 | 3    | 50  | 0.5        | forest, meadow    | Kick 8: times tables · Antler Charge 12: sharing, times tables, number lines                                                                        |
+  | wild boar                | 3    | 56  | 0.45       | forest            | Snout Dig 8: times tables · Tusk Charge 13: sharing, times tables                                                                                   |
+  | mute swan (swims, flies) | 3    | 48  | 0.5        | river             | Big Hiss 8: times tables · Wing Beat 12: sharing, times tables                                                                                      |
+  | eagle-owl (flies)        | 3    | 46  | 0.5        | mountains, forest | Orange Eyes 9: patterns, times tables, number lines · Night Strike 13: sharing, square roots                                                        |
+  | wolf                     | 4    | 70  | 0.35       | forest, mountains | Bite 10: times tables · Howl 14: patterns · Lunge 18: sharing, square roots                                                                         |
+  | lynx                     | 4    | 66  | 0.35       | forest, mountains | Stalk 11: times tables · Snow Paws 15: patterns · Great Pounce 19: sharing, square roots                                                            |
+  | wolverine                | 4    | 72  | 0.3        | mountains         | Growl 10: times tables · Snow Dig 14: patterns · Never Give Up 18: sharing, square roots                                                            |
+  | golden eagle (flies)     | 4    | 66  | 0.35       | mountains         | Soar 10: times tables · Sky Dive 15: patterns, times tables · Golden Talons 19: sharing, square roots                                               |
+  | sea eagle (flies)        | 4    | 68  | 0.35       | river             | Glide 10: times tables · Fish Grab 14: patterns · Huge Wings 18: sharing, square roots                                                              |
+  | bear                     | 5    | 100 | 0.2        | mountains, forest | Swipe 12: times tables · Roar 16: patterns · Maul 22: sharing, square roots · Crush 28: square roots, patterns                                      |
+  | moose                    | 5    | 110 | 0.2        | forest, river     | Munch 12: times tables · Lake Dip 17: patterns · Antler Shove 24: sharing, square roots                                                             |
+  | European bison           | 5    | 105 | 0.2        | forest            | Stamp 12: times tables · Dust Bath 16: patterns · Head Butt 22: sharing, square roots · Stampede 27: square roots, patterns                         |
 
   The red deer's id is `deer`, and the sea eagle's `white-tailed-eagle` (their names: [[DESIGN]] § Danish). The European bison lives in the forest, where it lives in nature, not the meadow, which has no tier-4 animal: there it would be much of what a tier-4 lead meets.
+
 - Each animal has its own mix of puzzles. The squirrel and the rabbit ask sums (adding, taking away, missing numbers, which on their second attack at hard can hide a times-table factor, "Puzzles" below; the rabbit's strongest attack a number pattern, and its weakest number lines too). The frog counts in hops: its weakest attack asks number patterns, the other two doubling, halving and times tables (the strongest patterns too). Doubling and halving are a step before the times tables: every tier-1 and tier-2 attack of Nordland's that asks times tables asks them too, the sea's included, and no other attack does. The number line goes with the attacks that move along a line or measure one, beside what each asked before: a hop, a jump, a race, a dash, a walk, a drift, a leap, a pounce, a spring, a dance, a zigzag, a charge, long strands, a flip backwards, sharp eyes, and a dolphin's click and a porpoise's echo, which tell how far things are: 18 attacks of Nordland's tiers 1 to 3, land and sea. The frog lives in the river reeds and sits between the squirrel and the rabbit (the table above).
 - **The sea animals** are each the twin in numbers of a land animal of its tier, the table's "twin": the same HP, catch rate, and number and powers of attacks. So a battle at sea is exactly as hard as one on land of its size (§4 "Battle"); only what their puzzles ask is their own. The small ones ask sums, number patterns and number lines, never a times-table sum (a pattern may double, 1, 2, 4, 8, as the rabbit's and the frog's strongest attacks do on medium and hard, the crab's Crab Walk too). The seals go only in the water, as every sea animal does: in nature they rest on sandbanks, but an animal of the sea that also went on land would be a kind of animal the rules don't have.
 
-  | animal | tier | twin | HP | catch rate | attacks, power: what they ask |
-  | --- | --- | --- | --- | --- | --- |
-  | crab | 1 | rabbit | 22 | 0.85 | Pinch 4: adding · Claw Clap 6: adding, taking away · Crab Walk 8: patterns, number lines |
-  | starfish | 1 | frog | 21 | 0.8 | Spin 4: patterns · Arm Slap 5 and Star Slam 7: adding, taking away |
-  | moon jellyfish | 1 | wood mouse | 19 | 0.9 | Drift 4: adding, number lines · Pulse 6: patterns · Wobble 8: adding, taking away |
-  | plaice | 1 | mole | 22 | 0.85 | Sand Hide 4: adding, taking away · Flat Flip 8: adding, patterns |
-  | turtle | 2 | otter | 32 | 0.65 | Flipper Flap 5: adding, taking away · Shell Bump 9: patterns, missing numbers |
-  | lion's mane | 2 | adder | 30 | 0.65 | Long Strands 6: taking away, missing numbers, number lines · Sting 8: patterns · Fire Mane 11: doubling, halving, times tables |
-  | lobster | 2 | badger | 35 | 0.6 | Feeler Tap 6: adding, taking away · Crusher Claw 9: doubling, halving, times tables · Tail Flip 11: missing numbers, patterns, number lines |
-  | dolphin | 3 | red deer | 50 | 0.5 | Click 8: patterns, adding, number lines · Leap 12: sharing, times tables |
-  | harbour seal | 3 | wild boar | 56 | 0.45 | Whiskers 8: times tables · Belly Flop 13: sharing, times tables |
-  | porpoise | 3 | mute swan | 48 | 0.5 | Echo 8: times tables, patterns, number lines · Puff and Dive 12: sharing, times tables |
-  | octopus | 4 | wolf | 70 | 0.35 | Wiggle 10: times tables · Ink Puff 14: patterns · Octo Hug 18: sharing, square roots |
-  | grey seal | 4 | wolverine | 72 | 0.3 | Seal Song 10: times tables · Rock Flop 14: patterns · Big Bite 18: sharing, square roots |
-  | humpback whale | 5 | bear | 100 | 0.2 | Bubbles 12: times tables · Whale Song 16: patterns · Spout 22: sharing, square roots · Big Wave 28: square roots, patterns |
-  | orca | 5 | European bison | 105 | 0.2 | Whistle 12: times tables · Pod Hunt 16: patterns · Tail Slap 22: sharing, square roots · Wave Wash 27: square roots, patterns |
+  | animal         | tier | twin           | HP  | catch rate | attacks, power: what they ask                                                                                                               |
+  | -------------- | ---- | -------------- | --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+  | crab           | 1    | rabbit         | 22  | 0.85       | Pinch 4: adding · Claw Clap 6: adding, taking away · Crab Walk 8: patterns, number lines                                                    |
+  | starfish       | 1    | frog           | 21  | 0.8        | Spin 4: patterns · Arm Slap 5 and Star Slam 7: adding, taking away                                                                          |
+  | moon jellyfish | 1    | wood mouse     | 19  | 0.9        | Drift 4: adding, number lines · Pulse 6: patterns · Wobble 8: adding, taking away                                                           |
+  | plaice         | 1    | mole           | 22  | 0.85       | Sand Hide 4: adding, taking away · Flat Flip 8: adding, patterns                                                                            |
+  | turtle         | 2    | otter          | 32  | 0.65       | Flipper Flap 5: adding, taking away · Shell Bump 9: patterns, missing numbers                                                               |
+  | lion's mane    | 2    | adder          | 30  | 0.65       | Long Strands 6: taking away, missing numbers, number lines · Sting 8: patterns · Fire Mane 11: doubling, halving, times tables              |
+  | lobster        | 2    | badger         | 35  | 0.6        | Feeler Tap 6: adding, taking away · Crusher Claw 9: doubling, halving, times tables · Tail Flip 11: missing numbers, patterns, number lines |
+  | dolphin        | 3    | red deer       | 50  | 0.5        | Click 8: patterns, adding, number lines · Leap 12: sharing, times tables                                                                    |
+  | harbour seal   | 3    | wild boar      | 56  | 0.45       | Whiskers 8: times tables · Belly Flop 13: sharing, times tables                                                                             |
+  | porpoise       | 3    | mute swan      | 48  | 0.5        | Echo 8: times tables, patterns, number lines · Puff and Dive 12: sharing, times tables                                                      |
+  | octopus        | 4    | wolf           | 70  | 0.35       | Wiggle 10: times tables · Ink Puff 14: patterns · Octo Hug 18: sharing, square roots                                                        |
+  | grey seal      | 4    | wolverine      | 72  | 0.3        | Seal Song 10: times tables · Rock Flop 14: patterns · Big Bite 18: sharing, square roots                                                    |
+  | humpback whale | 5    | bear           | 100 | 0.2        | Bubbles 12: times tables · Whale Song 16: patterns · Spout 22: sharing, square roots · Big Wave 28: square roots, patterns                  |
+  | orca           | 5    | European bison | 105 | 0.2        | Whistle 12: times tables · Pod Hunt 16: patterns · Tail Slap 22: sharing, square roots · Wave Wash 27: square roots, patterns               |
 
   The humpback whale's id is `whale` (the sea animals' names: [[DESIGN]] § Danish).
-- **The Arctic's animals** (#192; Danish *Arktis*): 50 species of the Arctic and the Antarctic, each a real species by its everyday name, placed where it lives in nature and **on the right pole**. Every species lives in one land only: no Nordland animal is met in The Arctic, nor an arctic one in Nordland, and a Nordland kid's book has no page of The Arctic's until they unlock it (§4 "The animal book"). The north and the south are kept apart by the biomes each species lives in: no penguin in the north, no polar bear in the south; only the **Arctic tern** lives on both, as it does in nature (it nests in the Arctic and spends the southern summer on the Antarctic's sea ice). Their HP and attack powers are about twice a Nordland animal's of their tier (on average 1.9 to 2.3 times, tier by tier; all 50, the sea's included: tier 1: 44–54 HP, attacks of power 7–17; tier 2: 70–80 HP, 12–27; tier 3: 98–113 HP, 16–27; tier 4: 138–152 HP, 21–40; tier 5: 192–210 HP, 23–53), so a fight takes as many hits as one in Nordland; the catch rates are Nordland's (0.8–0.9, 0.6–0.7, 0.45–0.5, 0.3–0.35, 0.2). The challenge is in the puzzles: each animal's weakest attack asks a plain sum (adding or taking away), and its stronger ones the Arctic's own kinds (§4 "Puzzles"), never a times table, sharing, a pattern, a missing number, a square root, doubling or halving, or a number line. The three **starters** are the Arctic fox, the Arctic hare and the puffin, one of each ground (open snow, rocks, water) as Nordland's three are.
 
-  | animal | pole | tier | HP | catch rate | lives in | attacks, power: what they ask |
-  | --- | --- | --- | --- | --- | --- | --- |
-  | Arctic fox (starter) | north | 1 | 48 | 0.85 | tundra, bird cliffs, sea ice | Snow Sniff 8: adding, taking away · Fluffy Tail 12: thermometer · Snow Dive 16: clock |
-  | Arctic hare (starter) | north | 1 | 50 | 0.85 | tundra, fell | Hop 8: adding · Big Feet 11: floors and fences · Zigzag Dash 15: bar chart |
-  | puffin (starter; swims, flies) | north | 1 | 46 | 0.9 | bird cliffs (flies out over the open sea) | Waddle 8: adding, taking away · Beakful 11: kroner · Wing Dive 15: fractions |
-  | Arctic lemming | north | 1 | 44 | 0.9 | tundra | Nibble 9: adding · Tunnel Dash 17: balance |
-  | snow bunting (flies) | north | 1 | 45 | 0.9 | tundra, fell, bird cliffs | Chirp 8: adding · Snow Flurry 10: clock · Wing Flash 14: bar chart |
-  | rock ptarmigan (flies) | north | 1 | 52 | 0.85 | tundra, fell | Peck 8: taking away · White Coat 11: thermometer · Snow Burrow 14: floors and fences |
-  | waxwing (flies) | north | 1 | 46 | 0.9 | taiga | Trill 8: adding · Berry Feast 11: fractions · Crest Pop 15: kroner |
-  | Adélie penguin (swims) | south | 1 | 54 | 0.8 | rookery, sea ice | Waddle 7: adding, taking away · Pebble Gift 11: kroner · Belly Slide 15: clock |
-  | snow petrel (flies) | south | 1 | 46 | 0.9 | inland ice, rookery (flies out over the sea ice) | Glide 8: taking away · Oil Spit 12: balance · Blizzard 15: fractions |
-  | Arctic tern (flies) | both | 2 | 70 | 0.7 | bird cliffs, tundra, the sea ice of both poles (flies over both open seas) | Plunge 13: adding, taking away · Head Peck 18: fractions · Long Trip 25: units |
-  | king eider (swims, flies) | north | 2 | 74 | 0.65 | bird cliffs, tundra (flies out over the open sea) | Paddle 12: adding · Deep Dive 18: units · Orange Crown 24: floors and fences |
-  | raven (flies) | north | 2 | 72 | 0.65 | tundra, taiga, fell (flies over the frozen lakes and the sea ice too) | Croak 13: taking away · Clever Trick 18: balance · Food Stash 25: kroner |
-  | barnacle goose (swims, flies) | north | 2 | 76 | 0.65 | bird cliffs, tundra | Honk 12: adding, taking away · Cliff Jump 19: ice blocks · Flock Flight 24: bar chart |
-  | gentoo penguin (swims) | south | 2 | 76 | 0.65 | rookery | Peck 13: adding, taking away · Fast Swim 20: clock · Pebble Pile 24: bar chart |
-  | chinstrap (swims) | south | 2 | 72 | 0.7 | rookery | Squawk 14: taking away · Flipper Slap 19: kroner · Rock Hop 26: fractions |
-  | reindeer (could pull a sled) | north | 3 | 113 | 0.45 | tundra, taiga, fell | Hoof Scrape 16: adding, taking away · Clicky Knees 22: clock · Antler Push 27: fractions |
-  | snowy owl (flies) | north | 3 | 107 | 0.5 | tundra | Yellow Stare 17: adding, taking away · Lemming Hunt 23: bar chart · Snow Swoop 27: floors and fences |
-  | great grey owl (flies) | north | 3 | 109 | 0.5 | taiga | Big Face 17: adding · Snow Plunge 23: fractions · Silent Wings 27: bar chart |
-  | glaucous gull (flies) | north | 3 | 107 | 0.5 | bird cliffs, sea ice (flies out over the open sea) | Screech 16: adding, taking away · Egg Snatch 22: ice blocks · Sky Bully 27: clock |
-  | giant petrel (flies) | south | 3 | 113 | 0.45 | rookery, sea ice (flies out over the open sea) | Beak Clack 17: adding, taking away · Stinky Spit 24: balance · Storm Ride 27: thermometer |
-  | king penguin (swims) | south | 3 | 111 | 0.5 | rookery | Trumpet 17: adding, taking away · Orange Ears 23: kroner · Deep Dive 27: units |
-  | Arctic wolf (could pull a sled) | north | 4 | 145 | 0.35 | tundra, fell | Snow Trot 22: adding, taking away · Pack Hunt 30: ice blocks · White Lunge 38: balance |
-  | gyrfalcon (flies) | north | 4 | 138 | 0.35 | fell, bird cliffs, sea ice (flies over the tundra too) | Sky Watch 21: adding, taking away · Fast Dive 31: units · Talon Strike 40: fractions |
-  | emperor penguin (swims) | south | 4 | 152 | 0.3 | sea ice | Huddle 21: adding, taking away · Toboggan 29: clock · Egg Guard 36: ice blocks |
-  | albatross (flies) | south | 4 | 140 | 0.35 | rookery (flies out over the open sea) | Glide 22: adding · Sky Dance 31: bar chart · Wide Wings 39: fractions |
-  | polar bear (swims) | north | 5 | 205 | 0.2 | sea ice, tundra | Ice Sniff 24: adding, taking away · Seal Wait 33: balance · Snow Swipe 44: fractions · Ice Pounce 53: ice blocks |
-  | musk ox | north | 5 | 210 | 0.2 | tundra | Shaggy Shake 23: adding · Ring Wall 32: floors and fences · Horn Crash 44: thermometer |
+- **The Arctic's animals** (#192; Danish _Arktis_): 50 species of the Arctic and the Antarctic, each a real species by its everyday name, placed where it lives in nature and **on the right pole**. Every species lives in one land only: no Nordland animal is met in The Arctic, nor an arctic one in Nordland, and a Nordland kid's book has no page of The Arctic's until they unlock it (§4 "The animal book"). The north and the south are kept apart by the biomes each species lives in: no penguin in the north, no polar bear in the south; only the **Arctic tern** lives on both, as it does in nature (it nests in the Arctic and spends the southern summer on the Antarctic's sea ice). Their HP and attack powers are about twice a Nordland animal's of their tier (on average 1.9 to 2.3 times, tier by tier; all 50, the sea's included: tier 1: 44–54 HP, attacks of power 7–17; tier 2: 70–80 HP, 12–27; tier 3: 98–113 HP, 16–27; tier 4: 138–152 HP, 21–40; tier 5: 192–210 HP, 23–53), so a fight takes as many hits as one in Nordland; the catch rates are Nordland's (0.8–0.9, 0.6–0.7, 0.45–0.5, 0.3–0.35, 0.2). The challenge is in the puzzles: each animal's weakest attack asks a plain sum (adding or taking away), and its stronger ones the Arctic's own kinds (§4 "Puzzles"), never a times table, sharing, a pattern, a missing number, a square root, doubling or halving, or a number line. The three **starters** are the Arctic fox, the Arctic hare and the puffin, one of each ground (open snow, rocks, water) as Nordland's three are.
 
-  The chinstrap is the chinstrap penguin by its short name, and the Arctic lemming the northern collared lemming, named in Danish for the collar of its summer coat (*halsbåndlemming*); its figure wears that coat, where the Arctic fox, the Arctic hare and the rock ptarmigan wear their white winter ones. Every Arctic kind is asked by at least two animals of every tier, the sea's counted, but units, which start at difficulty 3, from tier 2 (`lands.test.ts`; on land alone the polar bear and the musk ox ask no kroner, bar chart, clock or units; the walrus, the bowhead whale, the elephant seal and the blue whale do). The **Arctic wolf** is the wolf of the High Arctic, the same species as Nordland's wolf in its white northern coat, kept as an animal of its own because it is the wild animal sled dogs come from; it is called a wolf, never a species of its own. The **king penguin** and the **albatross** (the wandering albatross, Danish *vandrealbatros*, by its short name) nest on the islands round Antarctica, not on its ice: the rookery coast stands in for that ring of islands. The **giant petrel** is the southern giant petrel by its short name. In nature the **gyrfalcon** spends weeks of the winter out on the sea ice, hunting seabirds at the open water, and the **Arctic tern** fishes along the ice's edge at both poles; they live on the sea ice here, as the reindeer lives on the fells, so wherever a big animal lives in The Arctic every size between it and the smallest lives too (§4 "Wild encounters"). The **reindeer** and the **Arctic wolf** are the animals that could pull The Arctic's dog sled: Sámi herders drive reindeer, and sled dogs come from wolves.
+  | animal                          | pole  | tier | HP  | catch rate | lives in                                                                   | attacks, power: what they ask                                                                                    |
+  | ------------------------------- | ----- | ---- | --- | ---------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+  | Arctic fox (starter)            | north | 1    | 48  | 0.85       | tundra, bird cliffs, sea ice                                               | Snow Sniff 8: adding, taking away · Fluffy Tail 12: thermometer · Snow Dive 16: clock                            |
+  | Arctic hare (starter)           | north | 1    | 50  | 0.85       | tundra, fell                                                               | Hop 8: adding · Big Feet 11: floors and fences · Zigzag Dash 15: bar chart                                       |
+  | puffin (starter; swims, flies)  | north | 1    | 46  | 0.9        | bird cliffs (flies out over the open sea)                                  | Waddle 8: adding, taking away · Beakful 11: kroner · Wing Dive 15: fractions                                     |
+  | Arctic lemming                  | north | 1    | 44  | 0.9        | tundra                                                                     | Nibble 9: adding · Tunnel Dash 17: balance                                                                       |
+  | snow bunting (flies)            | north | 1    | 45  | 0.9        | tundra, fell, bird cliffs                                                  | Chirp 8: adding · Snow Flurry 10: clock · Wing Flash 14: bar chart                                               |
+  | rock ptarmigan (flies)          | north | 1    | 52  | 0.85       | tundra, fell                                                               | Peck 8: taking away · White Coat 11: thermometer · Snow Burrow 14: floors and fences                             |
+  | waxwing (flies)                 | north | 1    | 46  | 0.9        | taiga                                                                      | Trill 8: adding · Berry Feast 11: fractions · Crest Pop 15: kroner                                               |
+  | Adélie penguin (swims)          | south | 1    | 54  | 0.8        | rookery, sea ice                                                           | Waddle 7: adding, taking away · Pebble Gift 11: kroner · Belly Slide 15: clock                                   |
+  | snow petrel (flies)             | south | 1    | 46  | 0.9        | inland ice, rookery (flies out over the sea ice)                           | Glide 8: taking away · Oil Spit 12: balance · Blizzard 15: fractions                                             |
+  | Arctic tern (flies)             | both  | 2    | 70  | 0.7        | bird cliffs, tundra, the sea ice of both poles (flies over both open seas) | Plunge 13: adding, taking away · Head Peck 18: fractions · Long Trip 25: units                                   |
+  | king eider (swims, flies)       | north | 2    | 74  | 0.65       | bird cliffs, tundra (flies out over the open sea)                          | Paddle 12: adding · Deep Dive 18: units · Orange Crown 24: floors and fences                                     |
+  | raven (flies)                   | north | 2    | 72  | 0.65       | tundra, taiga, fell (flies over the frozen lakes and the sea ice too)      | Croak 13: taking away · Clever Trick 18: balance · Food Stash 25: kroner                                         |
+  | barnacle goose (swims, flies)   | north | 2    | 76  | 0.65       | bird cliffs, tundra                                                        | Honk 12: adding, taking away · Cliff Jump 19: ice blocks · Flock Flight 24: bar chart                            |
+  | gentoo penguin (swims)          | south | 2    | 76  | 0.65       | rookery                                                                    | Peck 13: adding, taking away · Fast Swim 20: clock · Pebble Pile 24: bar chart                                   |
+  | chinstrap (swims)               | south | 2    | 72  | 0.7        | rookery                                                                    | Squawk 14: taking away · Flipper Slap 19: kroner · Rock Hop 26: fractions                                        |
+  | reindeer (could pull a sled)    | north | 3    | 113 | 0.45       | tundra, taiga, fell                                                        | Hoof Scrape 16: adding, taking away · Clicky Knees 22: clock · Antler Push 27: fractions                         |
+  | snowy owl (flies)               | north | 3    | 107 | 0.5        | tundra                                                                     | Yellow Stare 17: adding, taking away · Lemming Hunt 23: bar chart · Snow Swoop 27: floors and fences             |
+  | great grey owl (flies)          | north | 3    | 109 | 0.5        | taiga                                                                      | Big Face 17: adding · Snow Plunge 23: fractions · Silent Wings 27: bar chart                                     |
+  | glaucous gull (flies)           | north | 3    | 107 | 0.5        | bird cliffs, sea ice (flies out over the open sea)                         | Screech 16: adding, taking away · Egg Snatch 22: ice blocks · Sky Bully 27: clock                                |
+  | giant petrel (flies)            | south | 3    | 113 | 0.45       | rookery, sea ice (flies out over the open sea)                             | Beak Clack 17: adding, taking away · Stinky Spit 24: balance · Storm Ride 27: thermometer                        |
+  | king penguin (swims)            | south | 3    | 111 | 0.5        | rookery                                                                    | Trumpet 17: adding, taking away · Orange Ears 23: kroner · Deep Dive 27: units                                   |
+  | Arctic wolf (could pull a sled) | north | 4    | 145 | 0.35       | tundra, fell                                                               | Snow Trot 22: adding, taking away · Pack Hunt 30: ice blocks · White Lunge 38: balance                           |
+  | gyrfalcon (flies)               | north | 4    | 138 | 0.35       | fell, bird cliffs, sea ice (flies over the tundra too)                     | Sky Watch 21: adding, taking away · Fast Dive 31: units · Talon Strike 40: fractions                             |
+  | emperor penguin (swims)         | south | 4    | 152 | 0.3        | sea ice                                                                    | Huddle 21: adding, taking away · Toboggan 29: clock · Egg Guard 36: ice blocks                                   |
+  | albatross (flies)               | south | 4    | 140 | 0.35       | rookery (flies out over the open sea)                                      | Glide 22: adding · Sky Dance 31: bar chart · Wide Wings 39: fractions                                            |
+  | polar bear (swims)              | north | 5    | 205 | 0.2        | sea ice, tundra                                                            | Ice Sniff 24: adding, taking away · Seal Wait 33: balance · Snow Swipe 44: fractions · Ice Pounce 53: ice blocks |
+  | musk ox                         | north | 5    | 210 | 0.2        | tundra                                                                     | Shaggy Shake 23: adding · Ring Wall 32: floors and fences · Horn Crash 44: thermometer                           |
+
+  The chinstrap is the chinstrap penguin by its short name, and the Arctic lemming the northern collared lemming, named in Danish for the collar of its summer coat (_halsbåndlemming_); its figure wears that coat, where the Arctic fox, the Arctic hare and the rock ptarmigan wear their white winter ones. Every Arctic kind is asked by at least two animals of every tier, the sea's counted, but units, which start at difficulty 3, from tier 2 (`lands.test.ts`; on land alone the polar bear and the musk ox ask no kroner, bar chart, clock or units; the walrus, the bowhead whale, the elephant seal and the blue whale do). The **Arctic wolf** is the wolf of the High Arctic, the same species as Nordland's wolf in its white northern coat, kept as an animal of its own because it is the wild animal sled dogs come from; it is called a wolf, never a species of its own. The **king penguin** and the **albatross** (the wandering albatross, Danish _vandrealbatros_, by its short name) nest on the islands round Antarctica, not on its ice: the rookery coast stands in for that ring of islands. The **giant petrel** is the southern giant petrel by its short name. In nature the **gyrfalcon** spends weeks of the winter out on the sea ice, hunting seabirds at the open water, and the **Arctic tern** fishes along the ice's edge at both poles; they live on the sea ice here, as the reindeer lives on the fells, so wherever a big animal lives in The Arctic every size between it and the smallest lives too (§4 "Wild encounters"). The **reindeer** and the **Arctic wolf** are the animals that could pull The Arctic's dog sled: Sámi herders drive reindeer, and sled dogs come from wolves.
 
   **The sea and fishing-hole animals**: the twenty-three that live in the water only, as Nordland's sea animals do: no starter, met out on the open sea's deep water from the boat with a lead that swims, and fought there by swimmers only. Unlike Nordland's sea animals they are no land animal's twin: their numbers are in The Arctic's bands (tier 3: 98–112 HP, catch 0.45–0.5; tier 4: 142–150 HP, 0.3–0.35; tier 5: 192–210 HP, 0.2), so a fight there lasts as many hits as one on The Arctic's land. The **north's** live in the `arctic-ocean`, the band's north half; the **south's** in the `southern-ocean`, its south half, so the seals and whales of the two poles never meet: the walrus, the narwhal, the beluga and the bowhead whale are the Arctic's; the leopard, Weddell, crabeater and elephant seals the Antarctic's. The blue whale is the Antarctic blue whale, which comes to the Southern Ocean every summer to eat krill, so it is met only in the south. Fifteen of them also live under the ice, to be hooked through a **fishing hole** with the fishing rod (§4 "The Arctic's shop"): under a **frozen lake** the Arctic char; under the **Arctic's sea ice** the polar cod, the ringed seal, the harp seal, the beluga, the hooded seal, the walrus, the Greenland shark and the narwhal; under the **Antarctic's sea ice** the krill, the icefish, the Weddell seal, the toothfish, the crabeater seal and the leopard seal. A hole's animals are exactly the animals of the water alone living in the ice it is in, sized to the lead by the bell shared among them alone, with no visitors, so a hole holds only the sizes living under its ice: a frozen lake has the Arctic char alone, so a kid fishing there always hooks a char, whoever leads. Under each sea ice every size lives, so a big swimmer hooks more than one animal there (the human: "it's like the only animal you meet when you go fishing is the greenland shark", when only it was bigger than tier 2 under the Arctic's ice): with a lead of tier 3 or more no one animal bites more than 3 times in 5. A tier-5 swimmer under the Arctic's sea ice hooks the walrus, the Greenland shark and the narwhal 19% of the time each, the beluga and the hooded seal 17% each, the harp seal 8%; under the Antarctic's the leopard seal 57%, the crabeater seal and the toothfish 17% each, the Weddell seal 8%. Each of them also swims in its pole's open sea, so the boat meets them all.
 
-  | animal | pole | tier | HP | catch rate | lives in | attacks, power: what they ask |
-  | --- | --- | --- | --- | --- | --- | --- |
-  | sea angel | north | 1 | 44 | 0.9 | Arctic Ocean | Flutter 9: adding · Angel Wings 12: ice blocks · Hook Grab 16: balance |
-  | polar cod | north | 1 | 46 | 0.85 | Arctic Ocean, under the sea ice | Tail Flick 9: adding, taking away · Ice Hide 12: thermometer · Big School 16: ice blocks |
-  | Antarctic krill | south | 1 | 44 | 0.9 | Southern Ocean, under the sea ice | Tiny Kick 9: adding · Glow 12: bar chart · Big Swarm 16: floors and fences |
-  | Arctic char | north | 2 | 72 | 0.65 | under the frozen lakes, Arctic Ocean | Fin Flick 13: adding, taking away · Red Belly 20: thermometer · Sea Trip 25: clock |
-  | lumpsucker | north | 2 | 80 | 0.6 | Arctic Ocean | Wobble 12: adding · Suction Cup 17: floors and fences · Rock Hold 22: balance |
-  | ringed seal | north | 2 | 74 | 0.65 | under the sea ice, Arctic Ocean | Breath Hole 13: adding, taking away · Claw Scrape 18: floors and fences · Snow Den 25: ice blocks |
-  | icefish | south | 2 | 70 | 0.7 | under the sea ice, Southern Ocean | Ghost Swim 13: adding · Frost Shield 19: thermometer · Croc Snap 27: balance |
-  | harp seal | north | 3 | 108 | 0.45 | Arctic Ocean, under the sea ice | Flipper Wave 16: adding · White Pup 21: thermometer · Harp Splash 26: balance |
-  | wolffish | north | 3 | 104 | 0.5 | Arctic Ocean | Grumpy Face 17: taking away · Shell Crunch 25: kroner |
-  | snow crab | north | 3 | 98 | 0.5 | Arctic Ocean | Pinch 17: adding, taking away · Long Legs 22: units · Shell Shove 26: ice blocks |
-  | Weddell seal | south | 3 | 112 | 0.45 | under the sea ice, Southern Ocean | Trill 16: adding · Ice Saw 22: floors and fences · Long Dive 27: units |
-  | beluga | north | 4 | 148 | 0.35 | Arctic Ocean, under the sea ice | Chirp Song 22: adding · Melon Bump 30: floors and fences · Bubble Ring 37: kroner |
-  | hooded seal | north | 4 | 150 | 0.3 | Arctic Ocean, under the sea ice | Grumble 22: taking away · Red Balloon 30: thermometer · Hood Puff 38: balance |
-  | minke whale | north | 4 | 146 | 0.35 | Arctic Ocean | Spout 22: adding · Big Gulp 30: units · Tail Splash 38: bar chart |
-  | toothfish | south | 4 | 144 | 0.35 | under the sea ice, Southern Ocean | Cold Swim 22: adding, taking away · Antifreeze 30: thermometer · Tooth Snap 38: kroner |
-  | crabeater seal | south | 4 | 142 | 0.35 | Southern Ocean, under the sea ice | Krill Sieve 21: adding · Snake Wiggle 30: clock · Ice Dash 38: floors and fences |
-  | walrus | north | 5 | 208 | 0.2 | Arctic Ocean, under the sea ice | Whiskers 24: adding, taking away · Tusk Hook 34: kroner · Big Flop 45: clock |
-  | bowhead whale | north | 5 | 200 | 0.2 | Arctic Ocean | Ice Break 25: adding · Long Song 35: bar chart · Hundred Years 48: units |
-  | Greenland shark | north | 5 | 195 | 0.2 | under the sea ice, Arctic Ocean | Slow Swim 24: adding, taking away · Sleepy Stare 34: thermometer · Old Jaws 45: fractions |
-  | narwhal | north | 5 | 198 | 0.2 | Arctic Ocean, under the sea ice | Tusk Wave 23: adding · Unicorn Dive 33: floors and fences · Tusk Joust 44: balance |
-  | elephant seal | south | 5 | 210 | 0.2 | Southern Ocean | Snort 24: taking away · Trunk Roar 34: kroner · Belly Slam 45: units |
-  | blue whale | south | 5 | 205 | 0.2 | Southern Ocean | Krill Gulp 25: adding, taking away · Deep Rumble 36: units · Giant Spout 46: bar chart · Big Blue 53: clock |
-  | leopard seal | south | 5 | 192 | 0.2 | Southern Ocean, under the sea ice | Spotty Sneak 25: adding, taking away · Wide Jaws 35: kroner · Ice-Edge Lunge 46: ice blocks |
+  | animal          | pole  | tier | HP  | catch rate | lives in                             | attacks, power: what they ask                                                                               |
+  | --------------- | ----- | ---- | --- | ---------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+  | sea angel       | north | 1    | 44  | 0.9        | Arctic Ocean                         | Flutter 9: adding · Angel Wings 12: ice blocks · Hook Grab 16: balance                                      |
+  | polar cod       | north | 1    | 46  | 0.85       | Arctic Ocean, under the sea ice      | Tail Flick 9: adding, taking away · Ice Hide 12: thermometer · Big School 16: ice blocks                    |
+  | Antarctic krill | south | 1    | 44  | 0.9        | Southern Ocean, under the sea ice    | Tiny Kick 9: adding · Glow 12: bar chart · Big Swarm 16: floors and fences                                  |
+  | Arctic char     | north | 2    | 72  | 0.65       | under the frozen lakes, Arctic Ocean | Fin Flick 13: adding, taking away · Red Belly 20: thermometer · Sea Trip 25: clock                          |
+  | lumpsucker      | north | 2    | 80  | 0.6        | Arctic Ocean                         | Wobble 12: adding · Suction Cup 17: floors and fences · Rock Hold 22: balance                               |
+  | ringed seal     | north | 2    | 74  | 0.65       | under the sea ice, Arctic Ocean      | Breath Hole 13: adding, taking away · Claw Scrape 18: floors and fences · Snow Den 25: ice blocks           |
+  | icefish         | south | 2    | 70  | 0.7        | under the sea ice, Southern Ocean    | Ghost Swim 13: adding · Frost Shield 19: thermometer · Croc Snap 27: balance                                |
+  | harp seal       | north | 3    | 108 | 0.45       | Arctic Ocean, under the sea ice      | Flipper Wave 16: adding · White Pup 21: thermometer · Harp Splash 26: balance                               |
+  | wolffish        | north | 3    | 104 | 0.5        | Arctic Ocean                         | Grumpy Face 17: taking away · Shell Crunch 25: kroner                                                       |
+  | snow crab       | north | 3    | 98  | 0.5        | Arctic Ocean                         | Pinch 17: adding, taking away · Long Legs 22: units · Shell Shove 26: ice blocks                            |
+  | Weddell seal    | south | 3    | 112 | 0.45       | under the sea ice, Southern Ocean    | Trill 16: adding · Ice Saw 22: floors and fences · Long Dive 27: units                                      |
+  | beluga          | north | 4    | 148 | 0.35       | Arctic Ocean, under the sea ice      | Chirp Song 22: adding · Melon Bump 30: floors and fences · Bubble Ring 37: kroner                           |
+  | hooded seal     | north | 4    | 150 | 0.3        | Arctic Ocean, under the sea ice      | Grumble 22: taking away · Red Balloon 30: thermometer · Hood Puff 38: balance                               |
+  | minke whale     | north | 4    | 146 | 0.35       | Arctic Ocean                         | Spout 22: adding · Big Gulp 30: units · Tail Splash 38: bar chart                                           |
+  | toothfish       | south | 4    | 144 | 0.35       | under the sea ice, Southern Ocean    | Cold Swim 22: adding, taking away · Antifreeze 30: thermometer · Tooth Snap 38: kroner                      |
+  | crabeater seal  | south | 4    | 142 | 0.35       | Southern Ocean, under the sea ice    | Krill Sieve 21: adding · Snake Wiggle 30: clock · Ice Dash 38: floors and fences                            |
+  | walrus          | north | 5    | 208 | 0.2        | Arctic Ocean, under the sea ice      | Whiskers 24: adding, taking away · Tusk Hook 34: kroner · Big Flop 45: clock                                |
+  | bowhead whale   | north | 5    | 200 | 0.2        | Arctic Ocean                         | Ice Break 25: adding · Long Song 35: bar chart · Hundred Years 48: units                                    |
+  | Greenland shark | north | 5    | 195 | 0.2        | under the sea ice, Arctic Ocean      | Slow Swim 24: adding, taking away · Sleepy Stare 34: thermometer · Old Jaws 45: fractions                   |
+  | narwhal         | north | 5    | 198 | 0.2        | Arctic Ocean, under the sea ice      | Tusk Wave 23: adding · Unicorn Dive 33: floors and fences · Tusk Joust 44: balance                          |
+  | elephant seal   | south | 5    | 210 | 0.2        | Southern Ocean                       | Snort 24: taking away · Trunk Roar 34: kroner · Belly Slam 45: units                                        |
+  | blue whale      | south | 5    | 205 | 0.2        | Southern Ocean                       | Krill Gulp 25: adding, taking away · Deep Rumble 36: units · Giant Spout 46: bar chart · Big Blue 53: clock |
+  | leopard seal    | south | 5    | 192 | 0.2        | Southern Ocean, under the sea ice    | Spotty Sneak 25: adding, taking away · Wide Jaws 35: kroner · Ice-Edge Lunge 46: ice blocks                 |
 
-  Some are a group's or a short name: the sea angel is *Clione limacina*, the icefish the crocodile icefish, the toothfish the Antarctic toothfish, the elephant seal the southern elephant seal, and the minke whale the common minke (the Antarctic minke is a species of its own). In Danish the sea angel is a *vingesnegl*, the group it belongs to: *havengel* is the angel shark in Danish. Every one favours the water.
+  Some are a group's or a short name: the sea angel is _Clione limacina_, the icefish the crocodile icefish, the toothfish the Antarctic toothfish, the elephant seal the southern elephant seal, and the minke whale the common minke (the Antarctic minke is a species of its own). In Danish the sea angel is a _vingesnegl_, the group it belongs to: _havengel_ is the angel shark in Danish. Every one favours the water.
 
-  | animal | favours | because |
-  | --- | --- | --- |
-  | Arctic fox | open | it hunts lemmings across the open snow, and dives head first into it after them |
-  | Arctic hare | rocks | it shelters from the wind among the rocks |
-  | puffin | water | it nests in burrows on the sea cliffs and fishes out at sea |
-  | Arctic lemming | open | it lives in tunnels under the snow of the open tundra |
-  | snow bunting | rocks | it nests in cracks between the rocks |
-  | rock ptarmigan | rocks | it lives on the stony fells, as its name says |
-  | waxwing | trees | it eats the berries in the trees at the forest's edge |
-  | Adélie penguin | rocks | it builds its nest of pebbles on the rocky shore |
-  | snow petrel | rocks | it nests in cracks in the mountains that stand up out of the ice |
-  | Arctic tern | water | it dives into the sea for little fish |
-  | king eider | water | it is a sea duck, and dives for its food |
-  | raven | rocks | it nests on the cliffs |
-  | barnacle goose | open | it grazes on the open tundra |
-  | gentoo penguin | open | it nests on flat open ground by the shore |
-  | chinstrap | rocks | it nests high up on the rocky slopes |
-  | reindeer | open | it grazes lichen on the open tundra, digging it out of the snow |
-  | snowy owl | open | it sits on the open tundra, watching for lemmings |
-  | great grey owl | trees | it hunts from the trees at the forest's edge |
-  | glaucous gull | rocks | it nests on the cliffs and robs the other birds' nests |
-  | giant petrel | open | it nests on open ground by the shore |
-  | king penguin | open | it stands in big colonies on flat open beaches |
-  | Arctic wolf | rocks | it dens among the rocks of the fells |
-  | gyrfalcon | rocks | it nests on cliff ledges |
-  | emperor penguin | open | it huddles on the flat open sea ice |
-  | albatross | open | it nests on open slopes where the wind lets it take off |
-  | polar bear | water | it hunts seals at the edge of the water |
-  | musk ox | open | it grazes the open tundra in herds |
+  | animal          | favours | because                                                                         |
+  | --------------- | ------- | ------------------------------------------------------------------------------- |
+  | Arctic fox      | open    | it hunts lemmings across the open snow, and dives head first into it after them |
+  | Arctic hare     | rocks   | it shelters from the wind among the rocks                                       |
+  | puffin          | water   | it nests in burrows on the sea cliffs and fishes out at sea                     |
+  | Arctic lemming  | open    | it lives in tunnels under the snow of the open tundra                           |
+  | snow bunting    | rocks   | it nests in cracks between the rocks                                            |
+  | rock ptarmigan  | rocks   | it lives on the stony fells, as its name says                                   |
+  | waxwing         | trees   | it eats the berries in the trees at the forest's edge                           |
+  | Adélie penguin  | rocks   | it builds its nest of pebbles on the rocky shore                                |
+  | snow petrel     | rocks   | it nests in cracks in the mountains that stand up out of the ice                |
+  | Arctic tern     | water   | it dives into the sea for little fish                                           |
+  | king eider      | water   | it is a sea duck, and dives for its food                                        |
+  | raven           | rocks   | it nests on the cliffs                                                          |
+  | barnacle goose  | open    | it grazes on the open tundra                                                    |
+  | gentoo penguin  | open    | it nests on flat open ground by the shore                                       |
+  | chinstrap       | rocks   | it nests high up on the rocky slopes                                            |
+  | reindeer        | open    | it grazes lichen on the open tundra, digging it out of the snow                 |
+  | snowy owl       | open    | it sits on the open tundra, watching for lemmings                               |
+  | great grey owl  | trees   | it hunts from the trees at the forest's edge                                    |
+  | glaucous gull   | rocks   | it nests on the cliffs and robs the other birds' nests                          |
+  | giant petrel    | open    | it nests on open ground by the shore                                            |
+  | king penguin    | open    | it stands in big colonies on flat open beaches                                  |
+  | Arctic wolf     | rocks   | it dens among the rocks of the fells                                            |
+  | gyrfalcon       | rocks   | it nests on cliff ledges                                                        |
+  | emperor penguin | open    | it huddles on the flat open sea ice                                             |
+  | albatross       | open    | it nests on open slopes where the wind lets it take off                         |
+  | polar bear      | water   | it hunts seals at the edge of the water                                         |
+  | musk ox         | open    | it grazes the open tundra in herds                                              |
 
 - **The Desert's animals**: 50 species of the world's deserts, each a real species by its everyday name: 31 from the deserts of Africa and Asia, 19 from Australia, placed in the biome nearest to where it lives in nature. The dunes, the salt pan, the lava field and the canyon mix what a real map keeps apart (a lion and a kangaroo meet here), because a land has room for one desert. Every species walks on land; the tree frog, the bullfrog, the pelican, the Nile monitor and the crocodile swim too, and the budgie, the sandgrouse, the flamingo, the pelican and the wedge-tailed eagle fly. None lives in the water alone: a kid meets them all without a boat. The emu and the ostrich are birds that run and never fly. Their HP are about three times a Nordland animal's of their tier, one and a half times an Arctic one's, and their powers rise with them (tier 1: 66–78 HP, attacks of power 11–26; tier 2: 105–120 HP, 18–42; tier 3: 150–168 HP, 24–49; tier 4: 212–230 HP, 32–64; tier 5: 300–315 HP, 38–79), so a fight takes as many hits as in the other lands; the catch rates are Nordland's (0.8–0.9, 0.6–0.7, 0.45–0.5, 0.3–0.35, 0.2). Every animal asks at least one of the Desert's seven kinds (§4 "Puzzles"), always in an attack of its own, and its other attacks ask kinds from the lands before; half of them ask a desert kind first. Each desert kind is asked by at least two animals of every tier, percent and chance from tier 3 (`lands.test.ts`). The three **starters** are the fennec fox, the thorny devil and the budgie: a mammal, a reptile and a bird, from both ends of the world.
 
-  | animal | tier | HP | catch rate | lives in | attacks, power: what they ask |
-  | --- | --- | --- | --- | --- | --- |
-  | fennec fox (starter) | 1 | 72 | 0.9 | dunes | Ear Twitch 12: Egyptian numbers · Sand Dig 17: adding, taking away · Night Pounce 24: places on a grid |
-  | thorny devil (starter) | 1 | 72 | 0.85 | outback, dunes | Ant Snack 12: the shortest way · Wobble Walk 17: adding, number lines · Spike Bump 23: number pyramids |
-  | budgie (starter; flies) | 1 | 67 | 0.9 | outback, oasis (flies out over the canyon) | Chatter 13: number pyramids · Seed Crack 18: adding, taking away · Flock Swirl 25: mirror patterns |
-  | jerboa | 1 | 66 | 0.9 | dunes, lava field | Tail Balance 13: adding, doubling, halving · Big Hop 25: the shortest way |
-  | meerkat | 1 | 72 | 0.85 | salt pan, outback, canyon | Lookout 12: adding, taking away · Quick Dig 17: places on a grid · Gang Rush 24: number pyramids |
-  | bilby | 1 | 70 | 0.85 | outback | Nose Poke 12: the shortest way · Burrow Spin 24: taking away, doubling, halving |
-  | scarab | 1 | 78 | 0.85 | dunes, oasis | Ball Roll 11: Egyptian numbers · Head Shovel 16: adding, missing numbers · Dung Bowl 22: the shortest way |
-  | desert locust | 1 | 67 | 0.9 | dunes, oasis | Leaf Munch 13: taking away, doubling, halving · Spring Kick 18: places on a grid · Swarm Buzz 25: Egyptian numbers |
-  | peacock spider | 1 | 66 | 0.9 | salt pan, outback | Leg Wave 13: adding, doubling, halving · Big Leap 19: places on a grid · Rainbow Dance 26: mirror patterns |
-  | marsupial mole | 1 | 74 | 0.8 | dunes, outback | Sand Swim 12: adding, number lines · Shovel Paw 16: the shortest way · Pop Up 23: places on a grid |
-  | tree frog (swims) | 1 | 70 | 0.85 | oasis, outback | Throat Puff 12: number pyramids · Toe Stick 17: taking away, number lines · Puddle Plop 24: mirror patterns |
-  | rock hyrax | 1 | 78 | 0.85 | canyon, lava field | Sunbathe 11: mirror patterns · Rock Hop 16: adding, number lines · Loud Trill 22: number pyramids |
-  | naked mole-rat | 1 | 66 | 0.9 | lava field | Tooth Dig 13: places on a grid · Back Up 18: taking away, missing numbers · Tunnel Train 25: the shortest way |
-  | sand cat | 2 | 108 | 0.65 | dunes, lava field | Silent Step 20: adding, taking away · Ear Tune 29: places on a grid · Night Jump 41: the shortest way |
-  | echidna | 2 | 120 | 0.6 | outback, canyon | Tongue Zip 18: the shortest way · Spiky Ball 27: times tables, missing numbers · Ground Sink 37: places on a grid |
-  | wombat | 2 | 120 | 0.6 | outback | Cube Drop 18: number pyramids · Belly Slide 26: taking away, number lines · Bum Block 36: mirror patterns |
-  | bearded dragon | 2 | 111 | 0.65 | outback, canyon | Sun Soak 19: adding, patterns · Beard Puff 28: number pyramids · Tail Whip 39: mirror patterns |
-  | horned viper | 2 | 105 | 0.65 | dunes, oasis | Sand Hide 20: Egyptian numbers · Sidewind 30: taking away, patterns · Scale Rasp 42: mirror patterns |
-  | woma python | 2 | 111 | 0.65 | outback, dunes | Tail Wiggle 19: times tables, patterns · Hot Step 28: the shortest way · Big Squeeze 39: number pyramids |
-  | sandgrouse (flies) | 2 | 105 | 0.7 | salt pan, oasis, dunes (flies out over the canyon, lava field, outback) | Pebble Peck 21: number pyramids · Wing Clap 30: adding, doubling, halving · Water Drop 42: the shortest way |
-  | rock wallaby | 2 | 108 | 0.65 | canyon | Cliff Hop 20: adding, number lines · Tail Swing 29: mirror patterns · Cave Dash 40: places on a grid |
-  | scorpion | 2 | 114 | 0.6 | lava field, canyon, dunes | Claw Snap 19: mirror patterns · Moon Glow 28: times tables, sharing · Tail Tap 38: Egyptian numbers |
-  | chameleon | 2 | 108 | 0.65 | dunes, salt pan | Eye Roll 20: places on a grid · Colour Swap 29: doubling, halving, missing numbers · Tongue Shot 41: mirror patterns |
-  | bullfrog (swims) | 2 | 120 | 0.6 | oasis | Big Gulp 18: Egyptian numbers · Belly Flop 26: times tables, sharing · Deep Croak 36: number pyramids |
-  | Dorcas gazelle | 2 | 108 | 0.65 | lava field, salt pan, oasis | Tail Twitch 20: the shortest way · Zigzag Run 29: taking away, number lines · Bouncy Leap 40: Egyptian numbers |
-  | emu | 3 | 168 | 0.45 | outback, oasis | Stone Swallow 24: taking away, sharing · Drum Call 37: percent · Long Stride 47: places on a grid |
-  | flamingo (flies) | 3 | 159 | 0.5 | salt pan, oasis (flies out over the lava field) | One-Leg Stand 25: mirror patterns · Pink Parade 39: times tables, patterns · Beak Sweep 49: percent |
-  | pelican (swims, flies) | 3 | 162 | 0.5 | oasis (flies out over the salt pan, outback, dunes, canyon) | Pouch Scoop 25: adding, bar chart · Wide Glide 38: the shortest way · Splash Down 48: places on a grid |
-  | dingo | 3 | 162 | 0.5 | outback, dunes, canyon | Paw Twist 25: chance · Pack Run 38: times tables, sharing · Long Howl 48: number pyramids |
-  | caracal | 3 | 159 | 0.5 | canyon, lava field | Ear Flick 25: times tables, missing numbers · Rock Stalk 39: places on a grid · Sky Leap 49: chance |
-  | honey badger | 3 | 165 | 0.45 | dunes, canyon, salt pan | Honey Raid 24: percent · Skin Twist 38: adding, floors and fences · Brave Charge 48: the shortest way |
-  | aardvark | 3 | 168 | 0.45 | outback | Snout Sniff 24: the shortest way · Sticky Lick 37: times tables, sharing · Power Dig 47: Egyptian numbers |
-  | baboon | 3 | 165 | 0.45 | lava field, canyon | Big Yawn 24: times tables, patterns · Cliff Climb 38: number pyramids · Troop Shout 47: Egyptian numbers |
-  | inland taipan | 3 | 150 | 0.5 | outback | Shy Slide 26: taking away, number lines · Coat Change 39: mirror patterns · Lightning Nip 49: chance |
-  | tortoise | 3 | 168 | 0.45 | oasis, dunes | Shell Tuck 24: number pyramids · Slow Push 36: times tables, floors and fences · Bulldozer 46: percent |
-  | cheetah | 4 | 212 | 0.35 | salt pan, lava field, dunes | Tail Steer 33: times tables, sharing · Bird Chirp 48: chance · Top Speed 64: the shortest way |
-  | perentie | 4 | 227 | 0.3 | canyon, outback | Tongue Taste 32: missing numbers, square roots · Stand Tall 46: number pyramids · Tail Lash 61: places on a grid |
-  | wedge-tailed eagle (flies) | 4 | 215 | 0.35 | outback, canyon (flies out over the dunes) | High Circle 33: places on a grid · Wind Ride 47: times tables, number lines · Wedge Dive 63: percent |
-  | scimitar oryx | 4 | 224 | 0.3 | dunes, oasis | Hoof Scrape 32: times tables, taking away · White Dash 47: mirror patterns · Horn Sweep 62: Egyptian numbers |
-  | Barbary sheep | 4 | 230 | 0.3 | canyon, lava field | Beard Shake 32: number pyramids · Cliff Jump 46: sharing, missing numbers · Horn Clash 60: mirror patterns |
-  | wild donkey | 4 | 227 | 0.3 | lava field, salt pan | Loud Bray 32: times tables, kroner · Stone Trot 46: the shortest way · Back Kick 61: chance |
-  | Egyptian cobra | 4 | 215 | 0.35 | oasis | Slow Sway 33: Egyptian numbers · Loud Hiss 47: patterns, doubling, halving · Hood Strike 63: percent |
-  | Nile monitor (swims) | 4 | 218 | 0.35 | oasis | River Glide 33: sharing, square roots · Claw Climb 47: Egyptian numbers · Tail Crack 63: chance |
-  | dromedary | 5 | 315 | 0.2 | dunes, salt pan, outback | Lip Flap 38: times tables, kroner · Sand Stomp 50: number pyramids · Hump Bump 66: percent · Desert March 77: the shortest way |
-  | red kangaroo | 5 | 300 | 0.2 | outback | Forearm Lick 40: chance · Boxing Jab 53: times tables, doubling, halving · Giant Leap 70: places on a grid |
-  | ostrich | 5 | 300 | 0.2 | salt pan, dunes | Big Blink 40: patterns, square roots · Feather Dance 53: mirror patterns · Sprint Kick 71: the shortest way |
-  | desert elephant | 5 | 315 | 0.2 | dunes, canyon, oasis | Dust Bath 38: sharing, bar chart · Well Dig 49: places on a grid · Trunk Swing 65: percent · Earth Shake 76: number pyramids |
-  | lion | 5 | 303 | 0.2 | salt pan, dunes | Lazy Stretch 39: missing numbers, floors and fences · Mane Shake 52: mirror patterns · Pride Run 67: chance · Mighty Roar 79: Egyptian numbers |
-  | crocodile (swims) | 5 | 312 | 0.2 | oasis | Still Float 38: sharing, number lines · Cave Wait 50: Egyptian numbers · Jaw Snap 67: chance |
-  | black rhino | 5 | 315 | 0.2 | lava field, canyon | Mud Roll 38: times tables, square roots · Lip Grab 49: percent · Horn Push 65: mirror patterns · Rhino Rush 76: the shortest way |
+  | animal                     | tier | HP  | catch rate | lives in                                                                | attacks, power: what they ask                                                                                                                  |
+  | -------------------------- | ---- | --- | ---------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+  | fennec fox (starter)       | 1    | 72  | 0.9        | dunes                                                                   | Ear Twitch 12: Egyptian numbers · Sand Dig 17: adding, taking away · Night Pounce 24: places on a grid                                         |
+  | thorny devil (starter)     | 1    | 72  | 0.85       | outback, dunes                                                          | Ant Snack 12: the shortest way · Wobble Walk 17: adding, number lines · Spike Bump 23: number pyramids                                         |
+  | budgie (starter; flies)    | 1    | 67  | 0.9        | outback, oasis (flies out over the canyon)                              | Chatter 13: number pyramids · Seed Crack 18: adding, taking away · Flock Swirl 25: mirror patterns                                             |
+  | jerboa                     | 1    | 66  | 0.9        | dunes, lava field                                                       | Tail Balance 13: adding, doubling, halving · Big Hop 25: the shortest way                                                                      |
+  | meerkat                    | 1    | 72  | 0.85       | salt pan, outback, canyon                                               | Lookout 12: adding, taking away · Quick Dig 17: places on a grid · Gang Rush 24: number pyramids                                               |
+  | bilby                      | 1    | 70  | 0.85       | outback                                                                 | Nose Poke 12: the shortest way · Burrow Spin 24: taking away, doubling, halving                                                                |
+  | scarab                     | 1    | 78  | 0.85       | dunes, oasis                                                            | Ball Roll 11: Egyptian numbers · Head Shovel 16: adding, missing numbers · Dung Bowl 22: the shortest way                                      |
+  | desert locust              | 1    | 67  | 0.9        | dunes, oasis                                                            | Leaf Munch 13: taking away, doubling, halving · Spring Kick 18: places on a grid · Swarm Buzz 25: Egyptian numbers                             |
+  | peacock spider             | 1    | 66  | 0.9        | salt pan, outback                                                       | Leg Wave 13: adding, doubling, halving · Big Leap 19: places on a grid · Rainbow Dance 26: mirror patterns                                     |
+  | marsupial mole             | 1    | 74  | 0.8        | dunes, outback                                                          | Sand Swim 12: adding, number lines · Shovel Paw 16: the shortest way · Pop Up 23: places on a grid                                             |
+  | tree frog (swims)          | 1    | 70  | 0.85       | oasis, outback                                                          | Throat Puff 12: number pyramids · Toe Stick 17: taking away, number lines · Puddle Plop 24: mirror patterns                                    |
+  | rock hyrax                 | 1    | 78  | 0.85       | canyon, lava field                                                      | Sunbathe 11: mirror patterns · Rock Hop 16: adding, number lines · Loud Trill 22: number pyramids                                              |
+  | naked mole-rat             | 1    | 66  | 0.9        | lava field                                                              | Tooth Dig 13: places on a grid · Back Up 18: taking away, missing numbers · Tunnel Train 25: the shortest way                                  |
+  | sand cat                   | 2    | 108 | 0.65       | dunes, lava field                                                       | Silent Step 20: adding, taking away · Ear Tune 29: places on a grid · Night Jump 41: the shortest way                                          |
+  | echidna                    | 2    | 120 | 0.6        | outback, canyon                                                         | Tongue Zip 18: the shortest way · Spiky Ball 27: times tables, missing numbers · Ground Sink 37: places on a grid                              |
+  | wombat                     | 2    | 120 | 0.6        | outback                                                                 | Cube Drop 18: number pyramids · Belly Slide 26: taking away, number lines · Bum Block 36: mirror patterns                                      |
+  | bearded dragon             | 2    | 111 | 0.65       | outback, canyon                                                         | Sun Soak 19: adding, patterns · Beard Puff 28: number pyramids · Tail Whip 39: mirror patterns                                                 |
+  | horned viper               | 2    | 105 | 0.65       | dunes, oasis                                                            | Sand Hide 20: Egyptian numbers · Sidewind 30: taking away, patterns · Scale Rasp 42: mirror patterns                                           |
+  | woma python                | 2    | 111 | 0.65       | outback, dunes                                                          | Tail Wiggle 19: times tables, patterns · Hot Step 28: the shortest way · Big Squeeze 39: number pyramids                                       |
+  | sandgrouse (flies)         | 2    | 105 | 0.7        | salt pan, oasis, dunes (flies out over the canyon, lava field, outback) | Pebble Peck 21: number pyramids · Wing Clap 30: adding, doubling, halving · Water Drop 42: the shortest way                                    |
+  | rock wallaby               | 2    | 108 | 0.65       | canyon                                                                  | Cliff Hop 20: adding, number lines · Tail Swing 29: mirror patterns · Cave Dash 40: places on a grid                                           |
+  | scorpion                   | 2    | 114 | 0.6        | lava field, canyon, dunes                                               | Claw Snap 19: mirror patterns · Moon Glow 28: times tables, sharing · Tail Tap 38: Egyptian numbers                                            |
+  | chameleon                  | 2    | 108 | 0.65       | dunes, salt pan                                                         | Eye Roll 20: places on a grid · Colour Swap 29: doubling, halving, missing numbers · Tongue Shot 41: mirror patterns                           |
+  | bullfrog (swims)           | 2    | 120 | 0.6        | oasis                                                                   | Big Gulp 18: Egyptian numbers · Belly Flop 26: times tables, sharing · Deep Croak 36: number pyramids                                          |
+  | Dorcas gazelle             | 2    | 108 | 0.65       | lava field, salt pan, oasis                                             | Tail Twitch 20: the shortest way · Zigzag Run 29: taking away, number lines · Bouncy Leap 40: Egyptian numbers                                 |
+  | emu                        | 3    | 168 | 0.45       | outback, oasis                                                          | Stone Swallow 24: taking away, sharing · Drum Call 37: percent · Long Stride 47: places on a grid                                              |
+  | flamingo (flies)           | 3    | 159 | 0.5        | salt pan, oasis (flies out over the lava field)                         | One-Leg Stand 25: mirror patterns · Pink Parade 39: times tables, patterns · Beak Sweep 49: percent                                            |
+  | pelican (swims, flies)     | 3    | 162 | 0.5        | oasis (flies out over the salt pan, outback, dunes, canyon)             | Pouch Scoop 25: adding, bar chart · Wide Glide 38: the shortest way · Splash Down 48: places on a grid                                         |
+  | dingo                      | 3    | 162 | 0.5        | outback, dunes, canyon                                                  | Paw Twist 25: chance · Pack Run 38: times tables, sharing · Long Howl 48: number pyramids                                                      |
+  | caracal                    | 3    | 159 | 0.5        | canyon, lava field                                                      | Ear Flick 25: times tables, missing numbers · Rock Stalk 39: places on a grid · Sky Leap 49: chance                                            |
+  | honey badger               | 3    | 165 | 0.45       | dunes, canyon, salt pan                                                 | Honey Raid 24: percent · Skin Twist 38: adding, floors and fences · Brave Charge 48: the shortest way                                          |
+  | aardvark                   | 3    | 168 | 0.45       | outback                                                                 | Snout Sniff 24: the shortest way · Sticky Lick 37: times tables, sharing · Power Dig 47: Egyptian numbers                                      |
+  | baboon                     | 3    | 165 | 0.45       | lava field, canyon                                                      | Big Yawn 24: times tables, patterns · Cliff Climb 38: number pyramids · Troop Shout 47: Egyptian numbers                                       |
+  | inland taipan              | 3    | 150 | 0.5        | outback                                                                 | Shy Slide 26: taking away, number lines · Coat Change 39: mirror patterns · Lightning Nip 49: chance                                           |
+  | tortoise                   | 3    | 168 | 0.45       | oasis, dunes                                                            | Shell Tuck 24: number pyramids · Slow Push 36: times tables, floors and fences · Bulldozer 46: percent                                         |
+  | cheetah                    | 4    | 212 | 0.35       | salt pan, lava field, dunes                                             | Tail Steer 33: times tables, sharing · Bird Chirp 48: chance · Top Speed 64: the shortest way                                                  |
+  | perentie                   | 4    | 227 | 0.3        | canyon, outback                                                         | Tongue Taste 32: missing numbers, square roots · Stand Tall 46: number pyramids · Tail Lash 61: places on a grid                               |
+  | wedge-tailed eagle (flies) | 4    | 215 | 0.35       | outback, canyon (flies out over the dunes)                              | High Circle 33: places on a grid · Wind Ride 47: times tables, number lines · Wedge Dive 63: percent                                           |
+  | scimitar oryx              | 4    | 224 | 0.3        | dunes, oasis                                                            | Hoof Scrape 32: times tables, taking away · White Dash 47: mirror patterns · Horn Sweep 62: Egyptian numbers                                   |
+  | Barbary sheep              | 4    | 230 | 0.3        | canyon, lava field                                                      | Beard Shake 32: number pyramids · Cliff Jump 46: sharing, missing numbers · Horn Clash 60: mirror patterns                                     |
+  | wild donkey                | 4    | 227 | 0.3        | lava field, salt pan                                                    | Loud Bray 32: times tables, kroner · Stone Trot 46: the shortest way · Back Kick 61: chance                                                    |
+  | Egyptian cobra             | 4    | 215 | 0.35       | oasis                                                                   | Slow Sway 33: Egyptian numbers · Loud Hiss 47: patterns, doubling, halving · Hood Strike 63: percent                                           |
+  | Nile monitor (swims)       | 4    | 218 | 0.35       | oasis                                                                   | River Glide 33: sharing, square roots · Claw Climb 47: Egyptian numbers · Tail Crack 63: chance                                                |
+  | dromedary                  | 5    | 315 | 0.2        | dunes, salt pan, outback                                                | Lip Flap 38: times tables, kroner · Sand Stomp 50: number pyramids · Hump Bump 66: percent · Desert March 77: the shortest way                 |
+  | red kangaroo               | 5    | 300 | 0.2        | outback                                                                 | Forearm Lick 40: chance · Boxing Jab 53: times tables, doubling, halving · Giant Leap 70: places on a grid                                     |
+  | ostrich                    | 5    | 300 | 0.2        | salt pan, dunes                                                         | Big Blink 40: patterns, square roots · Feather Dance 53: mirror patterns · Sprint Kick 71: the shortest way                                    |
+  | desert elephant            | 5    | 315 | 0.2        | dunes, canyon, oasis                                                    | Dust Bath 38: sharing, bar chart · Well Dig 49: places on a grid · Trunk Swing 65: percent · Earth Shake 76: number pyramids                   |
+  | lion                       | 5    | 303 | 0.2        | salt pan, dunes                                                         | Lazy Stretch 39: missing numbers, floors and fences · Mane Shake 52: mirror patterns · Pride Run 67: chance · Mighty Roar 79: Egyptian numbers |
+  | crocodile (swims)          | 5    | 312 | 0.2        | oasis                                                                   | Still Float 38: sharing, number lines · Cave Wait 50: Egyptian numbers · Jaw Snap 67: chance                                                   |
+  | black rhino                | 5    | 315 | 0.2        | lava field, canyon                                                      | Mud Roll 38: times tables, square roots · Lip Grab 49: percent · Horn Push 65: mirror patterns · Rhino Rush 76: the shortest way               |
 
-  Some are a group's or a short name: the scarab is the sacred scarab (*Scarabaeus sacer*), the peacock spider one of many in Australia, the marsupial mole the southern one, the rock wallaby the yellow-footed one, the sandgrouse the one of southern Africa, the tree frog the desert tree frog, the scorpion the fat-tailed one, the chameleon the Namaqua chameleon, the bullfrog the African one, the baboon the hamadryas and the tortoise the spurred one; the long names would not fit a card. The **desert elephant** and the **crocodile** (*ørkenkrokodille* in Danish) are an African elephant and a West African crocodile of the herds and pools that live in the desert. The **scimitar oryx** was gone from the wild and lives there again. The **wild donkey** is the African wild ass, which every tame donkey comes from. Ten carry a kid with the harness (§4 "World", riding): the tortoise, the scimitar oryx, the Barbary sheep, the wild donkey, the dromedary, the red kangaroo, the ostrich, the desert elephant, the lion and the black rhino. The dingo, the wild donkey, the dromedary, the ostrich and the desert elephant could pull a sled.
+  Some are a group's or a short name: the scarab is the sacred scarab (_Scarabaeus sacer_), the peacock spider one of many in Australia, the marsupial mole the southern one, the rock wallaby the yellow-footed one, the sandgrouse the one of southern Africa, the tree frog the desert tree frog, the scorpion the fat-tailed one, the chameleon the Namaqua chameleon, the bullfrog the African one, the baboon the hamadryas and the tortoise the spurred one; the long names would not fit a card. The **desert elephant** and the **crocodile** (_ørkenkrokodille_ in Danish) are an African elephant and a West African crocodile of the herds and pools that live in the desert. The **scimitar oryx** was gone from the wild and lives there again. The **wild donkey** is the African wild ass, which every tame donkey comes from. Ten carry a kid with the harness (§4 "World", riding): the tortoise, the scimitar oryx, the Barbary sheep, the wild donkey, the dromedary, the red kangaroo, the ostrich, the desert elephant, the lion and the black rhino. The dingo, the wild donkey, the dromedary, the ostrich and the desert elephant could pull a sled.
 
-  | animal | favours | because |
-  | --- | --- | --- |
-  | fennec fox | open | it digs its den in the open sand |
-  | thorny devil | open | it walks slowly over open sandy ground, looking for ants |
-  | budgie | trees | it nests in holes in gum trees |
-  | jerboa | open | it hops over open sand and gravel at night |
-  | meerkat | rocks | it stands guard where it can see far |
-  | bilby | open | it digs deep burrows in open sandy ground |
-  | scarab | open | it rolls its ball over open ground |
-  | desert locust | open | it swarms over open land |
-  | peacock spider | open | it dances on the ground among low plants |
-  | marsupial mole | open | it swims through loose sand, where no rock stops it |
-  | tree frog | water | it lays its eggs in the water the rain leaves |
-  | rock hyrax | rocks | it lives in cracks between the rocks, as its name says |
-  | naked mole-rat | open | it digs its tunnels under open dry ground |
-  | sand cat | open | it hunts over the open sand at night |
-  | echidna | rocks | it shelters from the heat under rocks |
-  | wombat | open | it grazes open grassland and digs big burrows there |
-  | bearded dragon | rocks | it warms itself on top of a rock |
-  | horned viper | open | it buries itself in loose sand with only its eyes out |
-  | woma python | open | it hunts on open sandy plains |
-  | sandgrouse | water | it flies to water every day, and carries some home in its feathers |
-  | rock wallaby | rocks | it jumps from ledge to ledge on the cliffs |
-  | scorpion | rocks | it hides in cracks between the stones by day |
-  | chameleon | open | it lives on the ground of the open desert, not up in a tree |
-  | bullfrog | water | it waits for the rain and breeds in the pools |
-  | Dorcas gazelle | open | it runs on the open plains |
-  | emu | open | it walks far across open country |
-  | flamingo | water | it feeds in shallow salty lakes |
-  | pelican | water | it scoops up fish from the water |
-  | dingo | open | it trots far across open country |
-  | caracal | rocks | it hunts on dry, rocky hills |
-  | honey badger | rocks | it dens in holes among the rocks |
-  | aardvark | open | it digs for termites on the open plains |
-  | baboon | rocks | it sleeps on cliffs, safe from big cats |
-  | inland taipan | open | it lives in the deep cracks of open clay plains |
-  | tortoise | open | it digs its burrow in open sandy ground |
-  | cheetah | open | it needs open ground to run |
-  | perentie | rocks | it lives among the rocks and ledges |
-  | wedge-tailed eagle | rocks | it glides on the warm air that rises along the cliffs |
-  | scimitar oryx | open | it wandered the open grass at the edge of the Sahara |
-  | Barbary sheep | rocks | it climbs on steep rocky mountains |
-  | wild donkey | rocks | it lives in stony hills |
-  | Egyptian cobra | water | it likes to be near water, and swims well |
-  | Nile monitor | water | it lives along rivers and swims with its flat tail |
-  | dromedary | open | its wide feet walk on open sand |
-  | red kangaroo | open | it grazes the open plains |
-  | ostrich | open | it runs on the open plains |
-  | desert elephant | water | it digs wells in dry rivers to drink |
-  | lion | open | it hunts on the open plains |
-  | crocodile | water | it lives in the last pools of the Sahara |
-  | black rhino | rocks | it lives on stony desert hills |
+  | animal             | favours | because                                                            |
+  | ------------------ | ------- | ------------------------------------------------------------------ |
+  | fennec fox         | open    | it digs its den in the open sand                                   |
+  | thorny devil       | open    | it walks slowly over open sandy ground, looking for ants           |
+  | budgie             | trees   | it nests in holes in gum trees                                     |
+  | jerboa             | open    | it hops over open sand and gravel at night                         |
+  | meerkat            | rocks   | it stands guard where it can see far                               |
+  | bilby              | open    | it digs deep burrows in open sandy ground                          |
+  | scarab             | open    | it rolls its ball over open ground                                 |
+  | desert locust      | open    | it swarms over open land                                           |
+  | peacock spider     | open    | it dances on the ground among low plants                           |
+  | marsupial mole     | open    | it swims through loose sand, where no rock stops it                |
+  | tree frog          | water   | it lays its eggs in the water the rain leaves                      |
+  | rock hyrax         | rocks   | it lives in cracks between the rocks, as its name says             |
+  | naked mole-rat     | open    | it digs its tunnels under open dry ground                          |
+  | sand cat           | open    | it hunts over the open sand at night                               |
+  | echidna            | rocks   | it shelters from the heat under rocks                              |
+  | wombat             | open    | it grazes open grassland and digs big burrows there                |
+  | bearded dragon     | rocks   | it warms itself on top of a rock                                   |
+  | horned viper       | open    | it buries itself in loose sand with only its eyes out              |
+  | woma python        | open    | it hunts on open sandy plains                                      |
+  | sandgrouse         | water   | it flies to water every day, and carries some home in its feathers |
+  | rock wallaby       | rocks   | it jumps from ledge to ledge on the cliffs                         |
+  | scorpion           | rocks   | it hides in cracks between the stones by day                       |
+  | chameleon          | open    | it lives on the ground of the open desert, not up in a tree        |
+  | bullfrog           | water   | it waits for the rain and breeds in the pools                      |
+  | Dorcas gazelle     | open    | it runs on the open plains                                         |
+  | emu                | open    | it walks far across open country                                   |
+  | flamingo           | water   | it feeds in shallow salty lakes                                    |
+  | pelican            | water   | it scoops up fish from the water                                   |
+  | dingo              | open    | it trots far across open country                                   |
+  | caracal            | rocks   | it hunts on dry, rocky hills                                       |
+  | honey badger       | rocks   | it dens in holes among the rocks                                   |
+  | aardvark           | open    | it digs for termites on the open plains                            |
+  | baboon             | rocks   | it sleeps on cliffs, safe from big cats                            |
+  | inland taipan      | open    | it lives in the deep cracks of open clay plains                    |
+  | tortoise           | open    | it digs its burrow in open sandy ground                            |
+  | cheetah            | open    | it needs open ground to run                                        |
+  | perentie           | rocks   | it lives among the rocks and ledges                                |
+  | wedge-tailed eagle | rocks   | it glides on the warm air that rises along the cliffs              |
+  | scimitar oryx      | open    | it wandered the open grass at the edge of the Sahara               |
+  | Barbary sheep      | rocks   | it climbs on steep rocky mountains                                 |
+  | wild donkey        | rocks   | it lives in stony hills                                            |
+  | Egyptian cobra     | water   | it likes to be near water, and swims well                          |
+  | Nile monitor       | water   | it lives along rivers and swims with its flat tail                 |
+  | dromedary          | open    | its wide feet walk on open sand                                    |
+  | red kangaroo       | open    | it grazes the open plains                                          |
+  | ostrich            | open    | it runs on the open plains                                         |
+  | desert elephant    | water   | it digs wells in dry rivers to drink                               |
+  | lion               | open    | it hunts on the open plains                                        |
+  | crocodile          | water   | it lives in the last pools of the Sahara                           |
+  | black rhino        | rocks   | it lives on stony desert hills                                     |
 
 ### Wild encounters
 
@@ -334,47 +336,48 @@ Two modes only, borrowed from the Game Boy games: **Explore** and **Battle**. Fi
 - **In the sky**. Up on the glider, the sky is the birds' place. **Every tile the glider enters** (each tile flown, the tiles it glides on to after a let-go, and the one it lands on) has a **1-in-20** chance that a wild bird notices it, drawn first and whatever the lead and the ground, as the grass's 1 in 10 is; but only while a bird stands in the team, and only until one bird has come out: **at most one bird follows a flight**. With the jetpack on none ever does (§4 "Skins"). So a hop of 1 tile meets a bird 5% of the time, 3 tiles 14%, 5 tiles 23%, 10 tiles 40%, the 14 tiles from World 1's start across the lake to its far shore 51%, and 20 tiles 64%: about one bird per 20 tiles flown. **With no bird standing, nothing in the air ever notices the kid**: flying is always peaceful for a team without a bird, as sailing is for one without a swimmer. **Which bird** comes from the table of the **sky over that tile**, built by the rules above in the air: the tiers from the **lead in the air** (the first bird standing), the distance from the spawn to that tile, and the ground round it (the world as made). The birds of a sky are the ones living in its biome, and the **sea eagle also flies over the deep water**, the sea, where it hunts fish; the robin flies over the meadow and the forest, the tawny owl the forest, the grey heron, the mute swan and the sea eagle the river, the buzzard the meadow, the eagle-owl the mountains and the forest, and the golden eagle the mountains. **Visitors come in every sky**, not only at the river and in the mountains: wherever a bird bigger than the lead flies, every bird of the lead's size that doesn't fly there visits, so near home a small bird in front mostly meets small birds wherever it flies. With a **robin** in front, on each sky's table before the ground has its say: near home (inside 32 tiles) over the meadow 90% robins and 10% buzzards, and over the river 96% robins (visiting) and 3.6% grey herons; far out (128 tiles and more) over the river 81% herons, 18% swans and 1.5% sea eagles, and **over the sea only sea eagles**, whoever leads: the sea eagle is the far sea's own. With a tier-2 bird in front (the tawny owl, the heron or the buzzard), the tier-2 birds that don't fly over the forest, the river, the mountains or the sea visit there, each as common as a tier-2 bird living there, since no visitor is commoner than one of its size that lives there, in the sky as on the ground. The bird that notices the glider follows it down, and the battle is fought in the air as the kid lands (§4 "Battle").
 - **The ground around the tall grass.** Animals live near the ground they like, because the human asked for it ([[DECISIONS]] § Gameplay). Every species favours one kind of ground: **water**, **trees**, **rocks** (the mountains' boulders and peaks) or **open** grass, with none of those three near. Around a tall-grass tile the game counts the water, tree and rock tiles among the 28 tiles within 3 of it, as the crow flies (the tile itself left out; grass, tall grass, reeds, sand and tents are none of the three), in the world as it was made: a tree a kid chopped down still counts as a tree here (§4 "World", "Clearing the way"). Water, trees or rocks count fully from 7 of those tiles; open ground counts fully with none of the three near and not at all once they make 7 together. An animal's factor is `4^s`, where `s`, from 0 to 1, is how fully its favourite ground counts: with plenty of its ground around it comes out 4 times as often as an animal of its size with none of its ground, twice as often with half as much. **Near home the ground only chooses among animals of the same size**: each tier keeps the share the biome's table gives it, and its animals divide that share by their biome weight times their factor. So the start is exactly as gentle as the bell makes it, on every tile. **Further out it moves the sizes too**: a tier's share is its biome share times its animals' average factor (weighted by their biome weights) raised to `danger`, normalised, so from the wild radius on every animal's weight is simply its biome weight times its factor. The ground never adds an animal to a table or takes one away, never decides whether a step starts a battle, and more of an animal's ground nearby never lowers its share; each animal keeps a quarter to four times its share of the biome's table.
 
-  | animal | favours | because |
-  | --- | --- | --- |
-  | squirrel | trees | it lives in them |
-  | rabbit | open grass | it grazes in the open, where it sees a fox coming |
-  | frog | water | it is amphibious and lives at the water's edge |
-  | fox | trees | it hunts along the edge of the woods and dens under the trees |
-  | otter | water | it is amphibious: it swims and fishes |
-  | red deer | trees | it browses at the edge of the woods and hides among the trees |
-  | wolf | rocks | it dens among the boulders and howls from the rocky hills |
-  | bear | rocks | it sleeps in caves among the rocks |
-  | shrew | open grass | it hunts insects in the grass all day long, or it gets too hungry |
-  | wood mouse | trees | it hides seeds for the winter at the foot of the trees |
-  | brown rat | water | it is a great swimmer, and lives near water |
-  | hedgehog | open grass | it snuffles for beetles and worms on the lawn and in the meadow |
-  | mole | open grass | it digs its tunnels under the fields and pushes up molehills |
-  | common lizard | rocks | it suns itself on warm stones |
-  | common toad | water | it is amphibious and lays its eggs in ponds |
-  | robin | trees | it sings from the branches all year, even in winter |
-  | stag beetle | trees | it grows up inside old dead oak wood |
-  | roe deer | trees | it hides at the edge of the woods and flashes its white rump as it runs |
-  | badger | trees | it digs its setts, tunnels for the whole family, under the woods |
-  | pine marten | trees | it climbs trees as fast as a squirrel |
-  | stoat | rocks | it hunts among stones and stone walls, where it can hide |
-  | adder | rocks | it loves sunny heath and warm stones |
-  | grey heron | water | it stands as still as a statue in the shallows, then spears a fish |
-  | tawny owl | trees | it sleeps in a hollow tree by day and hunts at night |
-  | raccoon | water | it "washes" its food at the water's edge with its clever hands |
-  | beaver | water | it is amphibious, and fells trees to build dams across the stream |
-  | buzzard | trees | it hunts over the open fields from a perch at the edge of the woods, and mews like a cat |
-  | wild boar | trees | it digs up the forest floor with its snout |
-  | mute swan | water | it swims, and hisses to guard its nest by the water |
-  | eagle-owl | rocks | it nests on cliffs |
-  | lynx | trees | it stalks its prey through the woods, on big furry paws like snowshoes |
-  | wolverine | rocks | it roams the rocky mountains, and never gives up |
-  | golden eagle | rocks | it nests on mountain cliffs, and dives from the sky |
-  | sea eagle | water | it catches fish |
-  | moose | water | it wades into lakes to eat water plants |
-  | European bison | open grass | it grazes in the open glades of the forest |
-  | the fourteen sea animals, and The Arctic's twenty-three | water | they live in the sea, and nowhere else |
+  | animal                                                  | favours    | because                                                                                  |
+  | ------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+  | squirrel                                                | trees      | it lives in them                                                                         |
+  | rabbit                                                  | open grass | it grazes in the open, where it sees a fox coming                                        |
+  | frog                                                    | water      | it is amphibious and lives at the water's edge                                           |
+  | fox                                                     | trees      | it hunts along the edge of the woods and dens under the trees                            |
+  | otter                                                   | water      | it is amphibious: it swims and fishes                                                    |
+  | red deer                                                | trees      | it browses at the edge of the woods and hides among the trees                            |
+  | wolf                                                    | rocks      | it dens among the boulders and howls from the rocky hills                                |
+  | bear                                                    | rocks      | it sleeps in caves among the rocks                                                       |
+  | shrew                                                   | open grass | it hunts insects in the grass all day long, or it gets too hungry                        |
+  | wood mouse                                              | trees      | it hides seeds for the winter at the foot of the trees                                   |
+  | brown rat                                               | water      | it is a great swimmer, and lives near water                                              |
+  | hedgehog                                                | open grass | it snuffles for beetles and worms on the lawn and in the meadow                          |
+  | mole                                                    | open grass | it digs its tunnels under the fields and pushes up molehills                             |
+  | common lizard                                           | rocks      | it suns itself on warm stones                                                            |
+  | common toad                                             | water      | it is amphibious and lays its eggs in ponds                                              |
+  | robin                                                   | trees      | it sings from the branches all year, even in winter                                      |
+  | stag beetle                                             | trees      | it grows up inside old dead oak wood                                                     |
+  | roe deer                                                | trees      | it hides at the edge of the woods and flashes its white rump as it runs                  |
+  | badger                                                  | trees      | it digs its setts, tunnels for the whole family, under the woods                         |
+  | pine marten                                             | trees      | it climbs trees as fast as a squirrel                                                    |
+  | stoat                                                   | rocks      | it hunts among stones and stone walls, where it can hide                                 |
+  | adder                                                   | rocks      | it loves sunny heath and warm stones                                                     |
+  | grey heron                                              | water      | it stands as still as a statue in the shallows, then spears a fish                       |
+  | tawny owl                                               | trees      | it sleeps in a hollow tree by day and hunts at night                                     |
+  | raccoon                                                 | water      | it "washes" its food at the water's edge with its clever hands                           |
+  | beaver                                                  | water      | it is amphibious, and fells trees to build dams across the stream                        |
+  | buzzard                                                 | trees      | it hunts over the open fields from a perch at the edge of the woods, and mews like a cat |
+  | wild boar                                               | trees      | it digs up the forest floor with its snout                                               |
+  | mute swan                                               | water      | it swims, and hisses to guard its nest by the water                                      |
+  | eagle-owl                                               | rocks      | it nests on cliffs                                                                       |
+  | lynx                                                    | trees      | it stalks its prey through the woods, on big furry paws like snowshoes                   |
+  | wolverine                                               | rocks      | it roams the rocky mountains, and never gives up                                         |
+  | golden eagle                                            | rocks      | it nests on mountain cliffs, and dives from the sky                                      |
+  | sea eagle                                               | water      | it catches fish                                                                          |
+  | moose                                                   | water      | it wades into lakes to eat water plants                                                  |
+  | European bison                                          | open grass | it grazes in the open glades of the forest                                               |
+  | the fourteen sea animals, and The Arctic's twenty-three | water      | they live in the sea, and nowhere else                                                   |
 
   So near home, with the starter in front: in the open meadow each of the rabbits, shrews, hedgehogs and moles 17% and each of the other small animals 4.3% (the six tier-2 ones stay at their 1.7% each and the red deer at 1 in 7,000); at the river by the water 18.5% each frogs, brown rats and toads and 4.6% each small visitor. Far out, where the tiers above the starter weigh the full bell, the ground sorts the sizes too: in the forest by the rocks the eagle-owls are 9.5% of it and the wolves 1.2%, four times their 0.3% on the forest's table. Where every animal that could come out favours the same ground, it changes nothing: far out the river's reeds are all of the water, on any ground. Every lead's table on every ground is checked against these rules by `encounters.test.ts` (`encounterTableAt`).
+
 - Near spawn, on the biome's table (before the ground). **Starter (tier 1) in front**: meadow 10% each of its nine small animals, 1.7% each of its six tier-2 ones (fox, roe deer, badger, stoat, adder, buzzard), a red deer 1 time in 7,000; river 8.1% each of twelve small animals (the frog, the brown rat and the toad, and the nine visitors), 0.7% each of its four tier-2 ones (otter, heron, raccoon, beaver), a mute swan 1 time in 27,000, a sea eagle practically never and a moose never. **A tier-4 animal**: mountains 16% each wolf, lynx, wolverine, golden eagle and sea eagle (the one tier-4 animal that visits the hills, as common as each that lives there), 12.5% eagle-owls, 2.3% bears. Far out the bell is symmetric: for the starter a far meadow is 57% small animals, 35% tier-2 ones and 7.8% red deer, a far forest, river or mountains 57%, 35%, 7.7% tier 3, 0.6% tier 4 and a tier-5 animal 1 time in 5,000. Every lead's table, in every biome, at sea and in the sky, at every distance, is checked against these rules by `encounters.test.ts` (`encounterTable`, and "the sky: birds that notice the glider").
 - Promises, for every lead: its own tier is the likeliest wherever it lives, on the biome's table at any distance; inside the safe radius, on every tile of every biome, one tier up is at most 1 in 10 and two or more tiers up under 1 in 5,000 together, and wherever anything its size or bigger lives its own tier is the majority, whatever the ground; on any ground, the share of animals bigger than it never falls as you walk away from spawn, nor the share of those two or more tiers bigger. (Its own tier's share may rise on some ground on the way, where animals of different sizes favour different ground: then what shrinks is the animals smaller than it.) From the wild radius out, a tier as far above the lead as another is below weighs the same on the biome's table, and the ground then sorts them by where they live. In World 1 the spawn tile is one step from a river reed with the lake all round it: with the starter in front an encounter there is a frog, a brown rat or a toad a little over half the time (18.5% each), one of the nine small visitors 2 times in 5 (4.6% each), and one of the river's four tier-2 animals 1 time in 37 (1 in 148 each), and a mute swan 1 time in 27,000. Over every tall grass within 32 tiles of World 1's spawn, with the starter in front: shrews and hedgehogs 10.5% each, squirrels, wood mice and robins 9.6%, rabbits and moles 8.3%, stag beetles 7.2%, brown rats 5.8%, toads 5.3%, lizards 3.8%, frogs 3.3%, and the tier-2 animals 8.2% together.
 - **A kind not caught yet comes out a little more often** (the human: "catching the last few animals is really hard, because the probability of seeing them isn't higher if you haven't seen them"). Whenever an animal comes out, in the grass, at sea, in the sky or on a fishing line, a kind the kid's animal book has not caught (a "?" card, or one met and not caught) counts **twice** among the animals of its size there, and that size keeps its share: so the book never makes a bigger animal commoner, never changes how often something comes out, and every number above is still each size's share; it only picks, among the animals of one size, the ones the kid still needs more often. A size all caught, or none of it, is as above. So in the meadow near home with the starter in front, where each of the nine small animals is 10% of battles, the last small one not caught is 1 in 5 of the small ones (18% of battles) instead of 1 in 9. Catching every kind takes about a quarter to a third fewer battles: with a catch in 2 battles of 5 (§4 "Tokens and the druid's shop"), the meadow's nine small ones from 66 battles (median; 112 for one kid in ten) to 44 (69), and the meadow's fifteen of the two smallest sizes from 330 (599) to 238 (410). The bump stays on until a kind is caught, not only met.
@@ -477,6 +480,7 @@ The druid shows the kid one skin and what wins it: so many right answers of one 
   - it is not the last quest's kind.
 
   Kinds tried as little are drawn by the day's dice. When a rule leaves nothing it gives way, the difficulty last: a kid who finds every kind in reach hard still gets the one tried least of them, and with none in reach it is the easiest kind the team asks. A new kid gets one of their starter's own first kinds.
+
 - **The skin** is drawn first, by the ordinary odds (§4 "Skins"), from the game's home world and the day, so no visit rerolls it and two games get their own. **A rarer skin takes more right answers**: common 6, rare 8, epic 10, legendary 15.
 - **Every right answer of the kind counts**, wherever it is given: in a wild battle, at the druid's, in a friendly match, as the puzzle record counts them. Ones given on an old page from before quests count too, once the game is played on a new one.
 - **Where to find them** is on the druid's card, offered or under way: an animal of the team, its attack and the level ("Fox has them: pick Nip on easy!"). When the animal has left the team, one to catch, or the land one lives in.
@@ -485,7 +489,7 @@ The druid shows the kid one skin and what wins it: so many right answers of one 
 
 ### The Christmas calendar
 
-The human's words: "lets make a christmas fesrhre where eaxh day players can visit the druid to solve  puzzle and reveal a cool fact about one animal. if they dont have the ankmal the fact is about it counts as an observation. puzzles can be done retroactively"
+The human's words: "lets make a christmas fesrhre where eaxh day players can visit the druid to solve puzzle and reveal a cool fact about one animal. if they dont have the ankmal the fact is about it counts as an observation. puzzles can be done retroactively"
 
 The human's follow-up, once it shipped: "no one is gonna find this! let's put a christmas hat on the druid and make a new (schedule all of this to go away after dec 27 btw) shiny floating christmassy button in the middle of the screen when the druid dialog is open that when clicked starts a new dialog with the christmas calendar!"
 
@@ -537,21 +541,22 @@ The human asked for more festivals in the calendar's manner, Fastelavn (the Dani
   - **Clock**: an analogue clock face. Reading it: whole hours at 1 and 2, half past at 3, quarter past and to at 4 and 5 (the new mark at least half the time at 3–5), five minutes at 6 and 7, any minute from 8. Time passing ("What time will it be in 2 hours?") is half the puzzles at 2 and from 5, so no difficulty asks what the one below it asks: whole hours at 2 (1–2), 5 (1–3, from a quarter past), 6 (1–3) and 7 (1–4); hours and minutes in fives at 8 (20 minutes to 2 hours 55), the minute hand never past 12 (from 3:10, 1 hour and 20 minutes later); at 9 only time passing, always across the hour (from 4:45, 25 minutes later; 20 minutes to 3 hours 55); at 10 back in time too ("What time was it 2 hours and 10 minutes ago?"), 20 minutes to 4 hours 55. The answer is a time, typed as hours, a colon and two digits of minutes ("3:15"; "3.15" and "315" also count). A clock face cannot say morning or afternoon, so both are right: 3:15 and 15:15, 12:20 and 0:20.
   - **Units** (measuring): a sum in words, with no picture: "3 m = ? cm", "2 hours = ? minutes". Ten pairs of units, each a big one and how many small ones make it: a week (7 days), a day (24 hours), an hour (60 minutes), a minute (60 seconds), a year (12 months), a km (1000 m), a m (100 cm), a cm (10 mm), a kg (1000 g) and a litre (10 dl). Time's units are words ("2 hours", "2 timer"), and a mixed amount of them joins with "and" ("1 hour and 20 minutes"); the others are the signs a ruler, scales or a jug show, side by side ("2 m 35 cm"). Units start at difficulty 3, measuring being for 8-year-olds and up: an attack that asks units and another kind asks the other at 1 and 2, and one that asks only units asks the step at 3. A whole number of big units in small ones at 3–6 ("3 m = ? cm"), and at 6 half of them back from the small unit to the big where a big unit is 10, 100 or 1000 small ones ("300 cm = ? m", always a whole number); a mixed amount in the small unit at 7 and 8 ("2 m 35 cm = ? cm"), the minutes and the cm in fives at 7 and any from 8, so "4 m 6 cm" and "3 kg 75 g"; at 9 half mixed and bigger, half time back to the big unit ("360 minutes = ? hours"); at 10 half time back with bigger numbers and half what is left over ("130 minutes = 2 hours and ? minutes"). Above 6 a unit of 10, 100 or 1000 is never turned back or split, which there is only reading its digits ("7585 g = 7 kg ? g"), easier than the mixed amounts below; and litres and dl are never mixed ("3 l 8 dl" is 38 dl, two digits side by side). No step asks fewer big units of a pair than the step before it asked, so a harder step never asks an easier puzzle, and within a skill no band narrows either (`puzzle-kinds.test.ts`). A puzzle picks what it asks (each as often), then a pair its step has for it (each as often), then the numbers. How many big units, and after "+" the small part a mixed or left-over amount adds:
 
-    | pair | 3 | 4 | 5 | 6 | 6 back | 7 mixed | 8 mixed | 9 mixed | 9 back | 10 back | 10 left over |
-    | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-    | week, days | 1–3 | 2–4 | 2–5 | 3–8 | | 3–6 + 1–6 | 3–8 + 1–6 | 3–9 + 1–6 | 3–9 | 5–12 | 3–8 + 1–6 |
-    | hour, minutes | 1–2 | 1–3 | 2–4 | 2–5 | | 2–3 + 5–55 in fives | 2–4 + 5–59 | 2–5 + 5–59 | 3–6 | 3–9 | 2–4 + 5–59 |
-    | m, cm | 1–5 | 2–9 | 2–9 | 3–10 | 2–9 | 3–6 + 5–95 in fives | 3–9 + 5–99 | 3–12 + 5–99 | | | |
-    | day, hours | | 1–2 | 1–3 | 2–4 | | | 2–3 + 1–23 | 2–4 + 1–23 | 3–5 | 3–7 | 2–3 + 1–23 |
-    | year, months | | | 1–3 | 2–5 | | 2–4 + 1–11 | 2–5 + 1–11 | | 3–6 | 3–10 | 3–6 + 1–11 |
-    | kg, g | | | 1–5 | 2–9 | 2–9 | 2–6 + 50–950 in fifties | 2–9 + 50–995 in fives | 3–10 + 50–995 in fives | | | |
-    | litre, dl | | | 1–9 | 2–10 | 2–9 | | | | | | |
-    | minute, seconds | | | | 1–3 | | | 1–3 + 5–55 in fives | 2–4 + 5–59 | 3–6 | 3–10 | 2–4 + 5–59 |
-    | cm, mm | | | | 2–9 | 2–9 | | | | | | |
-    | km, m | | | | 1–5 | 2–9 | | 2–5 + 50–950 in fifties | | | | |
+    | pair            | 3   | 4   | 5   | 6    | 6 back | 7 mixed                 | 8 mixed                 | 9 mixed                | 9 back | 10 back | 10 left over |
+    | --------------- | --- | --- | --- | ---- | ------ | ----------------------- | ----------------------- | ---------------------- | ------ | ------- | ------------ |
+    | week, days      | 1–3 | 2–4 | 2–5 | 3–8  |        | 3–6 + 1–6               | 3–8 + 1–6               | 3–9 + 1–6              | 3–9    | 5–12    | 3–8 + 1–6    |
+    | hour, minutes   | 1–2 | 1–3 | 2–4 | 2–5  |        | 2–3 + 5–55 in fives     | 2–4 + 5–59              | 2–5 + 5–59             | 3–6    | 3–9     | 2–4 + 5–59   |
+    | m, cm           | 1–5 | 2–9 | 2–9 | 3–10 | 2–9    | 3–6 + 5–95 in fives     | 3–9 + 5–99              | 3–12 + 5–99            |        |         |              |
+    | day, hours      |     | 1–2 | 1–3 | 2–4  |        |                         | 2–3 + 1–23              | 2–4 + 1–23             | 3–5    | 3–7     | 2–3 + 1–23   |
+    | year, months    |     |     | 1–3 | 2–5  |        | 2–4 + 1–11              | 2–5 + 1–11              |                        | 3–6    | 3–10    | 3–6 + 1–11   |
+    | kg, g           |     |     | 1–5 | 2–9  | 2–9    | 2–6 + 50–950 in fifties | 2–9 + 50–995 in fives   | 3–10 + 50–995 in fives |        |         |              |
+    | litre, dl       |     |     | 1–9 | 2–10 | 2–9    |                         |                         |                        |        |         |              |
+    | minute, seconds |     |     |     | 1–3  |        |                         | 1–3 + 5–55 in fives     | 2–4 + 5–59             | 3–6    | 3–10    | 2–4 + 5–59   |
+    | cm, mm          |     |     |     | 2–9  | 2–9    |                         |                         |                        |        |         |              |
+    | km, m           |     |     |     | 1–5  | 2–9    |                         | 2–5 + 50–950 in fifties |                        |        |         |              |
 
     A unit that is not 10, 100 or 1000 small ones is never counted out more than 12 times, and a mixed amount's small part is always fewer than make one big unit, so nothing needs paper.
-  - **Ice blocks** (volume, *rumfang*): a stack of the Arctic's ice blocks in the picture, every block's edges drawn, so a kid counts the blocks along each side. "How many ice blocks are there?": a row of 2–5 at 1; a flat layer at 2–4, the very times table the times tables ask at that step, as rows of blocks (two rows of 2–5 at 2, 2–5 rows of 2–5 at 3, 3–5 rows of 6–9 at 4). A box at 5–8, "How many ice blocks are in the stack, with the ones you can't see?", the blocks behind counted by the rule a kid learns, the bottom layer times the layers: long, deep and high 2–4, 2–3 and 2–3 at 5, 3–5, 2–4 and 2–4 at 6, 3–6, 3–4 and 3–5 at 7, 4–6, 3–5 and 3–6 at 8. At 9 and 10 a box's layers are asked from the blocks it holds, "The stack has 60 ice blocks. How many layers high is it?": a bottom layer 3–6 long and 2–4 deep and 3–6 layers at 9, 4–6 by 3–5 and 4–9 layers at 10. A box at 9 would be one at 8 again, the biggest the picture draws; no step asks only puzzles the step below could (`puzzle-kinds.test.ts`). A box whose layers are asked shows its bottom layer, its corners going on up in lines that fade away: no top, no layer and nothing to count above the bottom one, so the picture gives nothing away. A box's bottom layer is 30 blocks at most and a box 270 at most, so nothing needs paper.
+
+  - **Ice blocks** (volume, _rumfang_): a stack of the Arctic's ice blocks in the picture, every block's edges drawn, so a kid counts the blocks along each side. "How many ice blocks are there?": a row of 2–5 at 1; a flat layer at 2–4, the very times table the times tables ask at that step, as rows of blocks (two rows of 2–5 at 2, 2–5 rows of 2–5 at 3, 3–5 rows of 6–9 at 4). A box at 5–8, "How many ice blocks are in the stack, with the ones you can't see?", the blocks behind counted by the rule a kid learns, the bottom layer times the layers: long, deep and high 2–4, 2–3 and 2–3 at 5, 3–5, 2–4 and 2–4 at 6, 3–6, 3–4 and 3–5 at 7, 4–6, 3–5 and 3–6 at 8. At 9 and 10 a box's layers are asked from the blocks it holds, "The stack has 60 ice blocks. How many layers high is it?": a bottom layer 3–6 long and 2–4 deep and 3–6 layers at 9, 4–6 by 3–5 and 4–9 layers at 10. A box at 9 would be one at 8 again, the biggest the picture draws; no step asks only puzzles the step below could (`puzzle-kinds.test.ts`). A box whose layers are asked shows its bottom layer, its corners going on up in lines that fade away: no top, no layer and nothing to count above the bottom one, so the picture gives nothing away. A box's bottom layer is 30 blocks at most and a box 270 at most, so nothing needs paper.
 - **The desert's kinds** come with a picture each (§5), and each climbs its own ladder of skills on the school-year scale, 1 to 10. Within a skill neither end of a band falls, and no step asks mostly what the step below could (`desert-kinds.test.ts`). Their choosing is by number too: where a kid picks one thing of several, each thing has a number on it, and the number is the answer. No animal asks them yet.
   - **Egyptian numbers** (place value): signs on a stone, each worth ten of the next: a flower 1000, a coil 100, an arch 10, a stroke 1. What each sign there is worth stands over them, so nothing has to be known first. "What number do the signs show?": 1–3 arches and 1–9 strokes at 1; 4–8 arches at 2; 1–3 coils with 1–5 of the others at 3; an empty place at 4 (302, 360: 2–5 coils and only arches or only strokes, 3–9); 1–3 flowers and 1–5 of each other sign at 5, one of those left out half the time; more than nine of a sign, which is one or more of the next, at 6 (10–14 arches) and 7 (10–14 arches and strokes). From 8 "The stone must show 500. How much is missing?": up to the next whole hundred or the one after, with 1–6 coils and 1–8 of the others at 8 and 10–14 arches at 9, and up to the next whole thousand or the one after at 10 (1–3 flowers, 1–6 of each other sign). No count and no total is written on the stone.
   - **The shortest way**: a map of tracks from a camel to an oasis, each leg's length on it in km, never to scale. One road at 1 and 2, "How many km is it to the oasis?" (two legs of 1–5; three of 2–6). Then "How many km is the shortest way to the oasis?": two roads at 3 (legs 1–9) and 4 (3–15), three at 5 (3–15), the two best never more than 4, then 5, apart, so none is shorter at a glance; two roads with a track between them, which makes four ways, at 6 (2–12), 7 (5–20) and 9 (15–95 in fives), and two roads of three legs with two tracks between them, eight ways, at 10 (2–9). At 8 (three roads, 8–30) "How many km longer is the longest way than the shortest?". A track between the roads is shorter than a road's leg (1–6 at 6, 2–9 at 7, 5–30 at 9, 1–4 at 10), and the shortest way takes one in three puzzles of five. One way is always the shortest alone.
@@ -627,7 +632,7 @@ The Desert's worlds are its own. The land is not open yet.
 
 - **Cacti.** Walking into a cactus pricks the lead on land: it loses 5% of its full HP (rounded, at least 1), and never its last HP, so a prick tires nobody out. This is the only HP an animal loses outside a battle. It pricks once per stop: an arrow held against it, or a second cactus beside the same tile, does nothing until the kid has taken a step. With the **gloves** nothing pricks, and Enter facing a cactus pulls it up, leaving bare ground. The glider never comes down on one.
 - **Quicksand** holds a kid who stops on it, also one who lands or reloads there: a move only tugs, whichever way, the third tug frees them, and the next move goes. A lead big enough to carry a kid (`carries`) pulls them out with one tug, without the saddle too. It costs nothing but the tugs, and it always lets go.
-- **Buried things.** With the **shovel**, Enter facing something buried, or standing on it, digs it up and leaves a hole. What is there is fixed by the world and the tile, so a reload never changes it and every kid finds the same: under a mirage always **2 opals**; anywhere else an animal 85 times in 100, and **1 opal** otherwise. The animal is small, from what lives on that ground near a small lead, and its battle starts at once. With nobody standing who can fight on land it runs off, and pays nothing. The thing beside the first tent is an animal in every world. A hole is a clearing like any other, so a friend sees it, and finds nothing there.
+- **Buried things.** With the **shovel**, Enter facing something buried, or standing on it, digs it up and leaves a hole. What the kid faces comes first: with a cactus, a tree or a rock in front, Enter is for that. What is there is fixed by the world and the tile, so a reload never changes it and every kid finds the same: under a mirage always **2 opals**; anywhere else an animal 85 times in 100, and **1 opal** otherwise. The animal is small, from what lives on that ground near a small lead, and its battle starts at once. With nobody standing who can fight on land it runs off, and pays nothing. The thing beside the first tent is an animal in every world. A hole is a clearing like any other, so a friend sees it, and finds nothing there.
 - **Mirages.** An oasis over something buried on the salt: clear from 8 tiles away, gone at 4, and back when the kid walks off, until somebody digs there. It blocks nothing.
 - **What digging pays** (a model over 48,000 tiles in 12 worlds: a kid who walks to everything buried they can see, 105 tiles a find): at a 7-year-old's pace 0.67 opals a minute fighting everything that comes, catches counted, and 0.76 running from it all; 1.39 with a whole team left tired, which meets no battles. An ordinary small lead earns about 0.6 a minute battling and one farming small animals 1.2–1.4 ("Tokens and the druid's shop"), so nobody digs to get rich.
 - **The saddle** is the Desert's harness: a lead that `carries` carries the kid on land. Walking up a dune takes 0.24 s a tile and down it 0.14 s (0.18 s on the flat, and in every other land); on a lead's back uphill takes 0.18 s. Pace on screen only.
@@ -644,21 +649,20 @@ The Desert's worlds are its own. The land is not open yet.
 - **A geyser** throws a kid in the buggy as it does one on foot, and ends the speed.
 - Every ride is one move: every tile a step, and only the last rolls an encounter.
 
-
 ### The Arctic's shop
 
 The Arctic's druid sells its own tools, priced in **ice dollars** (Danish **iskroner**), the land's money. Ice dollars are earned as tokens are, the same **2, 6, 12, 20, 30** for an animal of tier 1 to 5 set free, and every one that changes hands is a sum, as with tokens. On screen they are their own coin ([[DESIGN]] § Palette) and word, on the HUD, on the druid's card and in every sum ("You have 40 ice dollars. The arctic axe costs 8. How many will you have left?").
 
-| Tool | Ice dollars | What it does |
-| --- | --- | --- |
-| **Arctic axe** | 8 | Chops a spruce down to snow, facing it and pressing Enter, as the axe does in Nordland. Its own axe, red-handled with a blue blade: Nordland's axe stays in Nordland and cuts nothing here. |
-| **Ice pick** | 13 | Breaks an ice block, facing it and pressing Enter: on the snow it leaves snow, on the ice a **fishing hole** (never plain ice, where a slide would stop), out on the water the water. No glider ever comes down on a block. |
-| **Map** | 13 | As in Nordland: The Arctic's own (§4 "The map"). |
-| **Fishing rod** | 21 | Facing a fishing hole, Enter casts a line, and what lives under that ice may bite (§4 "Animals", "The sea and fishing-hole animals"). |
-| **Skis** | 34 | Speed on the snow (below). |
-| **Boat** | 55 | As in Nordland. |
-| **Paraglider** | 89 | As in Nordland. |
-| **Dog sled** | 89 | The Arctic's harness, a look only (below). |
+| Tool            | Ice dollars | What it does                                                                                                                                                                                                                |
+| --------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arctic axe**  | 8           | Chops a spruce down to snow, facing it and pressing Enter, as the axe does in Nordland. Its own axe, red-handled with a blue blade: Nordland's axe stays in Nordland and cuts nothing here.                                 |
+| **Ice pick**    | 13          | Breaks an ice block, facing it and pressing Enter: on the snow it leaves snow, on the ice a **fishing hole** (never plain ice, where a slide would stop), out on the water the water. No glider ever comes down on a block. |
+| **Map**         | 13          | As in Nordland: The Arctic's own (§4 "The map").                                                                                                                                                                            |
+| **Fishing rod** | 21          | Facing a fishing hole, Enter casts a line, and what lives under that ice may bite (§4 "Animals", "The sea and fishing-hole animals").                                                                                       |
+| **Skis**        | 34          | Speed on the snow (below).                                                                                                                                                                                                  |
+| **Boat**        | 55          | As in Nordland.                                                                                                                                                                                                             |
+| **Paraglider**  | 89          | As in Nordland.                                                                                                                                                                                                             |
+| **Dog sled**    | 89          | The Arctic's harness, a look only (below).                                                                                                                                                                                  |
 
 - **The ladder.** The same Fibonacci steps as Nordland's shop from the start (8, 13, 21), since a kid arrives with no ice dollars and a starter of tier 1, then on (34, 55, 89) for the skis, the boat and the paraglider, which in The Arctic are the way to the Antarctic across the band. Everything on sale comes to 322 ice dollars (301 without the rod), more than two and a half times Nordland's 123 tokens: The Arctic is the second land, and a kid there soon leads with bigger animals, which bring several times a starter's pace (§4 "Tokens and the druid's shop").
 - **Skis.** Owned, they are on the kid's feet whenever they stand on The Arctic's ground (never in the boat, the air or on a mount); there is nothing to put on or take off. Speed is a level from 0 to 3, from the steps held one way in a row: **0** for the first two (a walk, 0.18 s a step), **1** from the 3rd (still 0.18 s, but gliding), **2** from the 5th (0.13 s), **3**, the top, from the 8th (0.09 s): about 1.1 seconds and 7 tiles from a standstill to the top. A tap, or two, is a step each and coasts nowhere, so a kid still walks precisely beside a hole or a tent.
@@ -698,54 +702,55 @@ The human's words: "let's make some badges to celebrate that kids reach certain 
 - **Only what the kid did counts**: right answers, kinds met and caught, catches, wins, steps, visits, worlds, tools, tiles cleared, friendly matches played, days played. Never a try, a miss, an accuracy, a speed, a hint or a streak: no badge can be lost or missed by a bad day. A day counts however far apart the days are, on the kid's own calendar; a day before the latest one counted counts nothing, so a device whose clock is a day off never counts a day twice.
 - **Ladders** (37 families): each reads one number and gives a badge at each step it reaches, a small first step for an early effort and a big last one for a late effort:
 
-| Family | Id | Counts | Badges at |
-| --- | --- | --- | --- |
-| From atom to Tree of Life | solved | solved | 1, 3, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1,000, 1,500, 2,000, 3,000, 5,000, 10,000 |
-| Honeybee | add | topic:add | 1, 10, 50, 100, 500, 1,000 |
-| Frog | sub | topic:sub | 1, 10, 50, 100, 500, 1,000 |
-| Salmon | mul | topic:mul | 1, 10, 50, 100, 500, 1,000 |
-| Cell division | div | topic:div | 1, 10, 50, 100, 500, 1,000 |
-| Camouflage | missing | topic:missing | 1, 10, 50, 100, 500, 1,000 |
-| Birdsong | sequence | topic:sequence | 1, 10, 50, 100, 500, 1,000 |
-| Oak tree | sqrt | topic:sqrt | 1, 10, 50, 100, 500, 1,000 |
-| Red deer antlers | double | topic:double | 1, 10, 50, 100, 500, 1,000 |
-| Butterfly | half | topic:half | 1, 10, 50, 100, 500, 1,000 |
-| Jumpers | numberline | topic:numberline | 1, 10, 50, 100, 500, 1,000 |
-| Keeping warm | thermometer | topic:thermometer | 1, 10, 50, 100, 500, 1,000 |
-| Saving for winter | kroner | topic:kroner | 1, 10, 50, 100, 500, 1,000 |
-| Wolf pack | fraction | topic:fraction | 1, 10, 50, 100, 500, 1,000 |
-| Beaver | area | topic:area | 1, 10, 50, 100, 500, 1,000 |
-| Spider web | perimeter | topic:perimeter | 1, 10, 50, 100, 500, 1,000 |
-| Field scientist | barchart | topic:barchart | 1, 10, 50, 100, 500, 1,000 |
-| Balance | balance | topic:balance | 1, 10, 50, 100, 500, 1,000 |
-| Body clock | clock | topic:clock | 1, 10, 50, 100, 500, 1,000 |
-| Ant builders | blocks | topic:blocks | 1, 10, 50, 100, 500, 1,000 |
-| Tracks in the sand | glyphs | topic:glyphs | 1, 10, 50, 100, 500, 1,000 |
-| Finding the way | route | topic:route | 1, 10, 50, 100, 500, 1,000 |
-| The food pyramid | pyramid | topic:pyramid | 1, 10, 50, 100, 500, 1,000 |
-| Home ground | coords | topic:coords | 1, 10, 50, 100, 500, 1,000 |
-| Patterns in nature | mirror | topic:mirror | 1, 10, 50, 100, 500, 1,000 |
-| Full of water | percent | topic:percent | 1, 10, 50, 100, 500, 1,000 |
-| Turtle hatchlings | chance | topic:chance | 1, 10, 50, 100, 500, 1,000 |
-| Animal sizes | units | topic:units | 1, 10, 50, 100, 500, 1,000 |
-| Super senses | senses | kinds | 2, 4, 6, 8, 10, 12, 14, 16, 18, 20 |
-| Eats everything | omnivore | every-kind | 10, 50, 100 |
-| How eyes grew | seen | seen | 1, 5, 10, 20, 35, 50, 75, 100 |
-| Sorting life | caught | caught | 2, 5, 10, 20, 30, 50, 75, 100 |
-| Help the wild | freed | freed | 1, 3, 5, 10, 20, 30, 50, 75, 100 |
-| Animal messages | told | told | 1, 5, 15, 30 |
-| Living together | team | team | 2, 5, 10, 20, 40, 60 |
-| Wildlife tags | catches | catches | 1, 5, 10, 25, 50, 100, 250 |
-| Body power | battles | wins | 1, 10, 25, 50, 100, 250, 500 |
-| Great journeys | steps | steps | 100, 500, 1,000, 2,500, 5,000, 10,000, 25,000, 50,000, 100,000, 250,000 |
-| Healing body | visits | visits | 1, 5, 10, 25, 50, 100, 250, 500 |
-| Spreading out | worlds | worlds | 2, 3, 5, 10, 25, 50, 100 |
-| Tool users | tools | tools | 1, 3, 5, every tool (14) |
-| Forest workers | clearing | cleared | 1, 10, 50, 200 |
-| Playing together | matches | matches | 1, 5, 10, 25, 50, 100 |
-| Nature's calendar | days | days | 2, 7, 14, 30, 100, 365 |
+| Family                    | Id          | Counts            | Badges at                                                                                            |
+| ------------------------- | ----------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
+| From atom to Tree of Life | solved      | solved            | 1, 3, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1,000, 1,500, 2,000, 3,000, 5,000, 10,000 |
+| Honeybee                  | add         | topic:add         | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Frog                      | sub         | topic:sub         | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Salmon                    | mul         | topic:mul         | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Cell division             | div         | topic:div         | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Camouflage                | missing     | topic:missing     | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Birdsong                  | sequence    | topic:sequence    | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Oak tree                  | sqrt        | topic:sqrt        | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Red deer antlers          | double      | topic:double      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Butterfly                 | half        | topic:half        | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Jumpers                   | numberline  | topic:numberline  | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Keeping warm              | thermometer | topic:thermometer | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Saving for winter         | kroner      | topic:kroner      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Wolf pack                 | fraction    | topic:fraction    | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Beaver                    | area        | topic:area        | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Spider web                | perimeter   | topic:perimeter   | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Field scientist           | barchart    | topic:barchart    | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Balance                   | balance     | topic:balance     | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Body clock                | clock       | topic:clock       | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Ant builders              | blocks      | topic:blocks      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Tracks in the sand        | glyphs      | topic:glyphs      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Finding the way           | route       | topic:route       | 1, 10, 50, 100, 500, 1,000                                                                           |
+| The food pyramid          | pyramid     | topic:pyramid     | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Home ground               | coords      | topic:coords      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Patterns in nature        | mirror      | topic:mirror      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Full of water             | percent     | topic:percent     | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Turtle hatchlings         | chance      | topic:chance      | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Animal sizes              | units       | topic:units       | 1, 10, 50, 100, 500, 1,000                                                                           |
+| Super senses              | senses      | kinds             | 2, 4, 6, 8, 10, 12, 14, 16, 18, 20                                                                   |
+| Eats everything           | omnivore    | every-kind        | 10, 50, 100                                                                                          |
+| How eyes grew             | seen        | seen              | 1, 5, 10, 20, 35, 50, 75, 100                                                                        |
+| Sorting life              | caught      | caught            | 2, 5, 10, 20, 30, 50, 75, 100                                                                        |
+| Help the wild             | freed       | freed             | 1, 3, 5, 10, 20, 30, 50, 75, 100                                                                     |
+| Animal messages           | told        | told              | 1, 5, 15, 30                                                                                         |
+| Living together           | team        | team              | 2, 5, 10, 20, 40, 60                                                                                 |
+| Wildlife tags             | catches     | catches           | 1, 5, 10, 25, 50, 100, 250                                                                           |
+| Body power                | battles     | wins              | 1, 10, 25, 50, 100, 250, 500                                                                         |
+| Great journeys            | steps       | steps             | 100, 500, 1,000, 2,500, 5,000, 10,000, 25,000, 50,000, 100,000, 250,000                              |
+| Healing body              | visits      | visits            | 1, 5, 10, 25, 50, 100, 250, 500                                                                      |
+| Spreading out             | worlds      | worlds            | 2, 3, 5, 10, 25, 50, 100                                                                             |
+| Tool users                | tools       | tools             | 1, 3, 5, every tool (14)                                                                             |
+| Forest workers            | clearing    | cleared           | 1, 10, 50, 200                                                                                       |
+| Playing together          | matches     | matches           | 1, 5, 10, 25, 50, 100                                                                                |
+| Nature's calendar         | days        | days              | 2, 7, 14, 30, 100, 365                                                                               |
 
-  `solved` is the puzzles solved (§4 "Puzzles"); `topic:<kind>` the right answers of that kind in the puzzle record; `kinds` the kinds of puzzle with a right answer; `every-kind` the fewest right answers of any kind the animals ask in the lands the kid has unlocked and can fly to (so it waits for the last of them tried, and goes down when a new land brings kinds of its own; a badge earned stays); `seen`, `caught`, `freed` and `told` the animal book's kinds; `team` the animals on the team in the land the kid is in; `catches` the leash throws that caught; `wins` the wild battles won; `steps` and `visits` the game's own counts; `worlds` the worlds been to, each land's apart (World 5 in Nordland and in the Arctic are two), as far as the game remembers them (100 a land, §4 "World"); `tools` the shop's tools owned, each land's apart, and "every tool" is every tool every land's druid sells; `cleared` the trees, rocks and ice blocks cleared with a tool (not a landing that clears one); `matches` the friendly matches played to their end, however they ended; `days` the days a puzzle was solved on, by the browser's own calendar (a day before the latest counted counts nothing).
+`solved` is the puzzles solved (§4 "Puzzles"); `topic:<kind>` the right answers of that kind in the puzzle record; `kinds` the kinds of puzzle with a right answer; `every-kind` the fewest right answers of any kind the animals ask in the lands the kid has unlocked and can fly to (so it waits for the last of them tried, and goes down when a new land brings kinds of its own; a badge earned stays); `seen`, `caught`, `freed` and `told` the animal book's kinds; `team` the animals on the team in the land the kid is in; `catches` the leash throws that caught; `wins` the wild battles won; `steps` and `visits` the game's own counts; `worlds` the worlds been to, each land's apart (World 5 in Nordland and in the Arctic are two), as far as the game remembers them (100 a land, §4 "World"); `tools` the shop's tools owned, each land's apart, and "every tool" is every tool every land's druid sells; `cleared` the trees, rocks and ice blocks cleared with a tool (not a landing that clears one); `matches` the friendly matches played to their end, however they ended; `days` the days a puzzle was solved on, by the browser's own calendar (a day before the latest counted counts nothing).
+
 - **Collections** (24 badges): catch every kind of a group, from two kinds (the frog and the common toad) to all 50 of a land. Some groups are named kinds, one asks for at least one of each of two lists (a polar bear and any penguin), and others are every kind of a size, every sea animal (one that lives in the water alone) or every kind of a land.
 - **Firsts** (16 badges): the first animal (a starter counts); a nickname given; another player met in the kid's world; back to the home world from another; a battle out on the water; a battle up in the air; a flight with the paraglider; a ride on a big animal's back with the harness (not the sled); an animal caught from a fishing hole; a flight to the Arctic; a flight to the Desert; a slide down a dune's steep side; a geyser's throw; something dug up with the shovel; a catch two sizes or more bigger than the animal that threw the leash; an animal of every size on the team.
 - **Earned when it happens.** A badge is earned at the moment its number is reached or its first happens, wherever the kid is. Its note waits for the world (§5, "A new badge"). A game from before badges gets every badge it already holds the first time it is played, without a note each: one line says how many ("You have earned 23 badges! Look in the menu.").
@@ -823,7 +828,7 @@ Treasure chests stand out in the world, because the human asked for them: a rare
 - **One landscape.** What one player clears (a tree, a rock, an ice block, with a tool or by landing on it) is cleared for everyone in that land of that world: those there see it fall at once and can walk through, and whoever comes later finds it cleared, also when the one who did it is long gone. Maps show it. Clearings made without a connection, and those in games from before the landscape was shared, join it when the game next connects. The badges count only what the kid cleared.
 - **Finding each other.** Worlds are endless and friends can be hundreds of tiles apart. Arrows at the edge of the screen point the way to the players you can't see, the four nearest ways: friends who are one way share an arrow with all their names beside it (four, or three and "+2 more"; on a phone two), and no arrow or name is ever hidden under a button or a corner's panel. The list's "Go to <name>" takes you next to them at once, in a poof, however far: to the nearest tile beside them you could stand on yourself and walk on from (never boxed in: never on an island or in a nook of trees you couldn't get off, however big, and on land when there is land as near as the water), facing them. When there is nowhere near them to stand (they are out at sea, or on an island, and you have no boat), you stay where you are and the message line says so. Going is not walking: no step is taken and nothing jumps out of the grass. Only while exploring.
 - **Once.** You are in the world once, however many windows you have open: the one you play in is the one the others see, and one you left says "You're playing in another window."
-- **What the others know of you.** Your name, your world, where you stand and which way you face, the animal following you, the skins you wear, whether you have a boat, a harness, skis, a dog sled, a sandboard or a dune buggy, and whether you are busy (gliding and taking the plane included); and while you are in a battle, the players near you see how it goes: your animal in front and the one it fights, by their kinds (never the names you gave them), their HP, the hat the wild one wears, the puzzle you are working out and whether you got it right, never what you typed. Not your team (a friendly match shows the other player the animals you bring to it, and nothing else of it), not your tokens, not where in the world you have been. There is no chat.
+- **What the others know of you.** Your name, your world, where you stand and which way you face, the animal following you, the skins you wear, whether you have a boat, a harness, skis, a dog sled, a sandboard or a dune buggy, whether you jumped to where you stand, and whether you are busy (gliding and taking the plane included); and while you are in a battle, the players near you see how it goes: your animal in front and the one it fights, by their kinds (never the names you gave them), their HP, the hat the wild one wears, the puzzle you are working out and whether you got it right, never what you typed. Not your team (a friendly match shows the other player the animals you bring to it, and nothing else of it), not your tokens, not where in the world you have been. There is no chat.
 - **Seen by nobody**: a game that is not under way (the title), a practice game (`?new` and the other throwaway games), a window behind another, and a game without a name.
 - **Without the server** the game plays exactly as it does alone, and the others come back by themselves when it does. When the server is updated, everyone moves to the new one in a blink nobody sees: the others stay where they are on screen, and nobody is said to have gone home. A game too old for the server reloads itself once, into the new version, at a calm moment while you are exploring. You land on the title screen, and Continue puts you back where you were.
 

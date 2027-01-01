@@ -66,7 +66,10 @@ const types = (events: GameEvent[]) =>
 	events.filter((e) => e.type !== 'badges-changed').map((e) => e.type);
 
 describe('a cactus, walked into', () => {
-	const cactus = around('cactus').find((p) => isWalkable(kindAt(step(p, 'down'))))!;
+	// With bare ground below it, and below that.
+	const cactus = around('cactus').find(
+		(p) => kindAt(step(p, 'down')) === 'bare' && kindAt(step(step(p, 'down'), 'down')) === 'bare'
+	)!;
 	const pos = step(cactus, 'down');
 
 	it('pricks the lead once, however long the arrow is held, and again only after a step', () => {
@@ -81,6 +84,51 @@ describe('a cactus, walked into', () => {
 		expect(prick).toMatchObject({ animalId: 'fox', hp: full - prick.lost });
 		expect(p.authority.snapshot().party[0]!.hp).toBe(full - prick.lost);
 		expect(p.authority.snapshot().pos).toEqual(pos);
+		// A step away and back: it pricks again.
+		p.move('down');
+		p.move('up');
+		expect(p.authority.snapshot().pos).toEqual(pos);
+		p.fresh();
+		p.move('up');
+		expect(types(p.fresh())).toContain('cactus-pricked');
+	});
+
+	it('pricks no second time for another cactus beside the same tile', () => {
+		// A cactus below it and one on its right.
+		const between = { x: 33, y: -60 };
+		expect([kindAt(step(between, 'down')), kindAt(step(between, 'right'))]).toEqual([
+			'cactus',
+			'cactus'
+		]);
+		const p = play(desertGame({ pos: between }));
+		p.move('down');
+		expect(types(p.fresh())).toContain('cactus-pricked');
+		p.move('right');
+		expect(types(p.fresh())).toEqual(['player-blocked']);
+	});
+
+	it('comes before something buried underfoot: Enter is for what the kid faces', () => {
+		const mound = { x: -93, y: -91 };
+		const ahead = step(mound, 'left');
+		expect([kindAt(mound), kindAt(ahead)]).toEqual(['buried', 'cactus']);
+		const enter = (items: string[]) => {
+			const p = play(desertGame({ pos: mound, facing: 'left', items }));
+			p.fresh();
+			p.authority.dispatch({ type: 'interact' });
+			return { p, first: p.fresh() };
+		};
+		expect(enter(['shovel']).first).toEqual([
+			expect.objectContaining({ type: 'tool-needed', kind: 'cactus', tool: 'gloves' })
+		]);
+		for (const items of [['gloves'], ['gloves', 'shovel']]) {
+			const { p, first } = enter(items);
+			expect(first).toContainEqual(
+				expect.objectContaining({ type: 'tile-cleared', pos: ahead, was: 'cactus' })
+			);
+			// With nothing left in front, the one underfoot.
+			p.authority.dispatch({ type: 'interact' });
+			expect(types(p.fresh())).toContain(items.includes('shovel') ? 'dug-up' : 'tool-needed');
+		}
 	});
 
 	it('leaves a lead at 1 HP at 1 HP, and says nothing of a prick', () => {
@@ -129,6 +177,32 @@ describe('quicksand', () => {
 				expect(again.authority.snapshot().pos).toEqual(to);
 			}
 		}
+	});
+
+	it('takes hold however a kid comes to stand on it: on foot, beside a friend, or back in another world', () => {
+		const sank = expect.objectContaining({ type: 'sank', tugs: TUGS });
+		const sand = around('quicksand').find((p) => kindAt(step(p, 'up')) === 'bare')!;
+		const walked = play(desertGame({ pos: step(sand, 'up') }));
+		expect(walked.fresh()).not.toContainEqual(sank);
+		walked.move('down');
+		expect(walked.fresh()).toContainEqual(sank);
+
+		const friend = { x: -11, y: -101 };
+		const beside = { x: -11, y: -100 };
+		expect(kindAt(beside)).toBe('quicksand');
+		const placed = play(desertGame({ pos: HOME }));
+		placed.fresh();
+		placed.authority.dispatch({ type: 'go-to', near: friend });
+		expect(placed.authority.snapshot().pos).toEqual(beside);
+		expect(placed.fresh()).toContainEqual(sank);
+
+		const stay = { world: 1, pos: sand, facing: 'down', edits: [] } as const;
+		const away = spawnPoint(landSeed('desert', 2));
+		const travelled = play(desertGame({ world: 2, pos: away, worlds: [{ ...stay, edits: [] }] }));
+		travelled.fresh();
+		travelled.authority.dispatch({ type: 'travel', world: 1 });
+		expect(travelled.authority.snapshot().pos).toEqual(sand);
+		expect(travelled.fresh()).toContainEqual(sank);
 	});
 
 	it('a lead that carries pulls out at once, chosen while stuck too', () => {

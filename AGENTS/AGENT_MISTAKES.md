@@ -742,3 +742,11 @@ Fifty figures were drawn and checked on a sheet from the front, the side and beh
 - **A balance number on the edge passed by its seeds.** In a friendly match tier 3 beat tier 4 in 8.2% of 12,000 matches, against a limit of 8.3%, and the pinned test's 1,000 matches gave 8.6%. Fixed by more health for tier 4, not by other seeds.
 
 To become `[learned]`: a test that every species, as the kid's own, is inside the picture through the battle's own camera at 1024×768 (its length alone does not say: the elephant is longer than the crocodile was).
+
+### 2027-01-01 — feat/desert-world — a state that held only while moving outlived the move `[not codified]`
+
+- **A buggy let go on quicksand at top speed stood on it and never sank.** "Crossing it too fast to sink" was a fact about one tile, and the three ways a crossing ends (letting go, a tree in the way, any other key) each had to end it. The tests drove on and never stopped there.
+- **A friend's ride was guessed from what they own**: everyone with the buggy was drawn jumping, slow slides too. What a page can't work out from the tiles goes on the wire.
+- **Geysers were paired by kind of tile, whichever pair they belonged to**, and the test looked only near the origin of 15 worlds.
+
+To become `[learned]`: in CLAUDE.md Phase 2's edges, that a state which spares the kid something is tested at every way it can end.

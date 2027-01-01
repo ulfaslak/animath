@@ -245,6 +245,41 @@ describe('the dune buggy', () => {
 		expect(skimmed).toBeGreaterThan(10);
 	});
 
+	it('let go over quicksand, rolls on over it or ends in it, and never ends there as if still crossing', () => {
+		const bad: string[] = [];
+		const ended = { rolled: 0, jumped: 0 };
+		const roll = (seed: number, from: GridPos, dir: Direction, level: number) => {
+			const moved = buggyCoast(seed, NONE, from, ride(dir, level));
+			if (!moved) return;
+			const say = `${key(from)} ${dir} at ${level}`;
+			if (moved.skimmed || moved.ski) bad.push(`${say}: still crossing`);
+			// At top speed one tile a roll-out crosses; any it comes to slower holds it there.
+			const held = moved.path.findIndex(
+				(p, k) => k > 0 && k < moved.path.length - 1 && at(seed, p).kind === 'quicksand'
+			);
+			if (!moved.jump && held >= 0) bad.push(`${say}: through the quicksand at ${held}`);
+			if (moved.tile.kind === 'quicksand') ended[moved.jump ? 'jumped' : 'rolled']++;
+		};
+		for (const seed of WORLDS) {
+			for (let y = -40; y <= 40; y++) {
+				for (let x = -40; x <= 40; x++) {
+					if (at(seed, { x, y }).kind !== 'quicksand') continue;
+					for (const dir of WAYS) {
+						for (let n = 1; n <= TOP; n++) {
+							const from = { x: x - DELTA[dir].x * n, y: y - DELTA[dir].y * n };
+							if (!isWalkable(at(seed, from).kind)) continue;
+							for (let level = 1; level <= TOP; level++) roll(seed, from, dir, level);
+						}
+					}
+				}
+			}
+			for (const from of crests(seed)) roll(seed, from, 'down', TOP);
+		}
+		expect(bad.slice(0, 10)).toEqual([]);
+		expect(ended.rolled).toBeGreaterThan(20);
+		expect(ended.jumped).toBeGreaterThan(0);
+	});
+
 	it('over thousands of random moves ends where a walker could be, and never leaves the ground else', () => {
 		const bad: string[] = [];
 		const did = { jump: 0, slide: 0, thrown: 0, coast: 0, blocked: 0 };

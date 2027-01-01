@@ -46,7 +46,7 @@ export interface BuggyMoved extends SkiMoved {
 	jump?: true;
 	/** It ends with a slide that ran on with the board. */
 	board?: true;
-	/** It ends on quicksand crossed at top speed: it holds nobody there. */
+	/** It ends on quicksand crossed at top speed, and goes on: it holds nobody there. Never with `ski` null. */
 	skimmed?: true;
 }
 
@@ -75,7 +75,10 @@ export function buggyCoast(
 	ride: Ski | null,
 	board = false
 ): BuggyMoved | null {
-	return coastWith(from, ride, (at, slower) => drive(seed, edits, at, slower, board, false));
+	const moved = coastWith(from, ride, (at, slower) => drive(seed, edits, at, slower, board, false));
+	// It stands still after it: quicksand at its end is crossed no longer.
+	if (moved) delete moved.skimmed;
+	return moved;
 }
 
 /** One move on, carrying `ride`; `held`: the arrow is down, and the run builds. */
@@ -131,7 +134,9 @@ function onto(
 			};
 		}
 		const slow = [...speeds.slice(0, -1), 0];
-		return { speeds: slow, ski: { dir, run: 0, deep: deep + 1 }, roll: kind === 'scrub' };
+		// Quicksand at a walk holds them: no speed is left, and a roll-out ends in it.
+		const ski = kind === 'scrub' ? { dir, run: 0, deep: deep + 1 } : null;
+		return { speeds: slow, ski, roll: kind === 'scrub' };
 	}
 	return { speeds, ski: { dir, run: held ? run + 1 : run, deep: 0 }, roll: false };
 }

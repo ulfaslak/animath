@@ -5,7 +5,7 @@ import { prickAhead, prickLoss } from '../src/world/cactus.js';
 import { buriedNear, findAt, MIRAGE_OPALS, FOUND_OPALS } from '../src/world/digging.js';
 import { clearableAhead, clearTile } from '../src/world/clearing.js';
 import { WorldEdits } from '../src/world/edits.js';
-import { generateChunk } from '../src/world/generate.js';
+import { generateChunk, tileAtWorld } from '../src/world/generate.js';
 import { isMirage, mirageShows, nearestMirage } from '../src/world/mirage.js';
 import { sinkInto, tug, TUGS } from '../src/world/quicksand.js';
 import { canEverClear } from '../src/world/shared.js';
@@ -134,14 +134,22 @@ describe('what is buried', () => {
 
 	it('is dug up from any side and from on top of it, and then it is gone', () => {
 		const { seed, at } = tilesOf(2, 'buried');
+		let faced = 0;
 		for (const pos of at) {
 			for (const dir of WAYS) {
-				expect(buriedNear(seed, WorldEdits.none, pos, dir)).not.toBeNull();
+				// On top of it, facing a cactus, a tree or a rock, Enter is for that.
+				const ahead = step(pos, dir);
+				const { kind } = tileAtWorld(seed, ahead.x, ahead.y);
+				const taken = kind === 'cactus' || kind === 'tree' || kind === 'rock';
+				if (taken) faced++;
+				const want = taken ? null : kind === 'buried' ? ahead : pos;
+				expect(buriedNear(seed, WorldEdits.none, pos, dir)).toEqual(want);
 				const back = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
 				expect(buriedNear(seed, WorldEdits.none, step(pos, back[dir]), dir)).toEqual(pos);
 			}
 			expect(buriedNear(seed, WorldEdits.none.with(pos), pos, 'up')).toBeNull();
 		}
+		expect(faced).toBeGreaterThan(0);
 	});
 });
 

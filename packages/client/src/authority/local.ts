@@ -971,7 +971,11 @@ export class LocalAuthority implements Authority {
 			return;
 		}
 		// Speed on skis is what a held arrow gives: anything else the kid does stands them still.
-		if (intent.type !== 'move' && intent.type !== 'coast') this.ski = null;
+		if (intent.type !== 'move' && intent.type !== 'coast' && this.ski) {
+			this.ski = null;
+			// On quicksand they were speeding over, it takes hold.
+			if (this.inBuggy()) this.sinkHere();
+		}
 		switch (intent.type) {
 			case 'move':
 				this.move(intent.dir);
@@ -2239,7 +2243,7 @@ export class LocalAuthority implements Authority {
 			firstVisit: trip.firstVisit,
 			chart: [...this.chart.encode()]
 		});
-		this.sinkHere();
+		// Beside a tent, where the ground is always firm: nothing to sink in.
 		this.emit({ type: 'party-changed', party: this.partyCopy() });
 		this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
 		this.askStarter();

@@ -185,6 +185,33 @@ describe('the Desert’s rides through the authority', () => {
 		fast.go('right');
 		expect(fast.authority.snapshot().pos.x).toBe(pos!.x + 1);
 	});
+
+	it('sinks in quicksand as soon as it stops there, whatever stopped it at top speed', () => {
+		// Left from (-12, 23): bare ground, two tiles of quicksand, and a tree.
+		const start = { x: -12, y: 23 };
+		const sand = [-20, -21].map((x) => ({ x, y: 23 }));
+		expect([...sand, { x: -22, y: 23 }].map((p) => at(p).kind)).toEqual([
+			'quicksand',
+			'quicksand',
+			'tree'
+		]);
+		const stop = (moves: number, intent: Parameters<LocalAuthority['dispatch']>[0]) => {
+			const s = play(['buggy'], start);
+			s.go('left', moves);
+			expect(s.authority.snapshot().pos).toEqual(sand[moves - 8]);
+			expect(s.events.some((e) => e.type === 'sank')).toBe(false);
+			s.authority.dispatch(intent);
+			expect(s.authority.snapshot().pos).toEqual(sand[1]);
+			return s.events.filter((e) => e.type === 'sank').length;
+		};
+		// Let go a tile before the end, or at it; and driven into the tree.
+		expect(stop(8, { type: 'coast' })).toBe(1);
+		expect(stop(9, { type: 'coast' })).toBe(1);
+		expect(stop(9, { type: 'move', dir: 'left' })).toBe(1);
+		// Anything else a kid does stands them still.
+		expect(stop(9, { type: 'interact' })).toBe(1);
+		expect(stop(9, { type: 'take-off' })).toBe(1);
+	});
 });
 
 describe('how a ride is drawn', () => {
@@ -280,15 +307,19 @@ describe('a friend’s rides', () => {
 
 	it('slide, board and jump as they did, a tile at a time and with no poof', () => {
 		const { crest: from, foot } = crest(7);
-		for (const [patch, to] of [
-			[{}, foot],
-			[{ board: true }, down(foot, 4)],
-			[{ buggy: true }, down(foot, 3)]
+		const both = { board: true, buggy: true } as const;
+		for (const [patch, to, jump] of [
+			[{}, foot, false],
+			[{ board: true }, down(foot, 4), false],
+			[{ buggy: true }, down(foot, 3), true],
+			// Too slow to jump: a slide like any other, in the buggy, on with the board too.
+			[{ buggy: true }, foot, false],
+			[both, down(foot, 4), false]
 		] as const) {
 			const w = watch(from);
 			w.seen(from, patch);
 			w.frames(2);
-			w.seen(to, patch);
+			w.seen(to, jump ? { ...patch, jump } : patch);
 			const path: number[] = [];
 			let high = -9;
 			let boarded = false;
@@ -304,9 +335,10 @@ describe('a friend’s rides', () => {
 				expect(path[k]! - path[k - 1]!).toBeLessThan(0.3);
 			}
 			expect(path[path.length - 1]).toBeCloseTo(to.y, 5);
-			expect(boarded).toBe('board' in patch);
+			expect(boarded).toBe('board' in patch && !('buggy' in patch));
 			expect(w.figure().getObjectByName('buggy')?.visible ?? false).toBe('buggy' in patch);
-			if ('buggy' in patch) expect(high).toBeGreaterThan(0.6);
+			if (jump) expect(high).toBeGreaterThan(0.6);
+			else expect(high).toBeLessThan(0.6);
 		}
 	});
 
