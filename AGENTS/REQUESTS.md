@@ -52,3 +52,11 @@ Nobody walks on open water: the boat sails it, and in The Arctic a kid walks and
 - **Ideas:** 6
 
 Every skin is won, never bought, and is put on at once; the Skins tile on the pause menu shows the ones a kid has and changes what is worn. All year round there are three ways: a quest from the druid, which shows its skin first; a treasure chest, for the first kid to solve its puzzle; and a wild animal in a hat, about one in twenty, whose hat goes to the kid who catches it. At holidays the druid's doors give more: three of the Christmas calendar's, and three each at Fastelavn, Easter and Halloween, whose skins are won in no other way. A kid never wins the same skin twice, so all of them can be collected in time. Other players see what a kid wears. There are no shoes.
+
+## Lava
+
+- **Built:**
+  - #297: the Desert's lava fields, black rock with glowing lava and a volcano, and geysers that throw a kid over the lava
+- **Ideas:** 5
+
+The lava fields are out in the Desert, the land after The Arctic. Lava can't be walked on, so nobody gets hurt; a geyser throws a kid across it, and another one back. The idea's wording was unclear, so this is our reading of it.
