@@ -85,6 +85,8 @@ export interface Tile {
 	 * Absent on every other tile.
 	 */
 	under?: IceBlockGround;
+	/** The Desert's trail from tent to tent crosses this tile: plain ground, drawn trodden. */
+	trail?: true;
 }
 
 export interface Chunk {

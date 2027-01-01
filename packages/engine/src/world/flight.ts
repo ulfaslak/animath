@@ -4,6 +4,7 @@ import { traitsOf, type Traits } from '../skins/powers.js';
 import { clearLanding, clearingTool, type Cleared } from './clearing.js';
 import { editedTileAt, type WorldEdits } from './edits.js';
 import { travelKindAt } from './generate.js';
+import { DELTA } from './travel.js';
 import { isWalkable, isWater, type Direction, type GridPos, type TileKind } from './types.js';
 
 /**
@@ -84,13 +85,6 @@ export interface Landing {
 	cleared: Cleared | null;
 }
 
-const DELTA: Readonly<Record<Direction, readonly [number, number]>> = {
-	up: [0, -1],
-	down: [0, 1],
-	left: [-1, 0],
-	right: [1, 0]
-};
-
 /**
  * Whether a kid who owns `gear` can come down on a tile of this kind in the
  * world of `seed`: ground always, water with the boat, a tree with the land's
@@ -105,8 +99,8 @@ export function isLandable(seed: number, kind: TileKind, gear: FlightGear): bool
 
 /** The tile `n` tiles out from `from` the way `dir` points. */
 export function flightTile(from: GridPos, dir: Direction, n: number): GridPos {
-	const [dx, dy] = DELTA[dir];
-	return { x: from.x + dx * n, y: from.y + dy * n };
+	const d = DELTA[dir];
+	return { x: from.x + d.x * n, y: from.y + d.y * n };
 }
 
 /**
