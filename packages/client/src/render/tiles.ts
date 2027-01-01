@@ -266,10 +266,10 @@ export function buildChunkGroup(chunk: Chunk, world?: WorldTiles, glow = true): 
 	chunk.tiles.forEach((tile, i) => {
 		const x = ox + (i % CHUNK_SIZE);
 		const z = oy + Math.floor(i / CHUNK_SIZE);
-		const top = groundTop(tile);
-		// The box's base is at y = -0.5. A dune's steep side is a ramp over it (`desert-tiles.ts`),
+		const full = groundTop(tile) + 0.5; // the box's base is at y = -0.5
+		// A dune's steep side is a ramp over it (`desert-tiles.ts`),
 		// so there it stays well under, and no step shows through.
-		const h = tile.kind === 'slip' ? 0.5 : top + 0.5;
+		const h = tile.kind === 'slip' ? 0.5 : full;
 		m.makeScale(1, h, 1);
 		m.setPosition(x, h / 2 - 0.5, z);
 		// Nearest the camera first: the tiles run row by row, +x along a row, rows towards +z.
@@ -281,7 +281,7 @@ export function buildChunkGroup(chunk: Chunk, world?: WorldTiles, glow = true): 
 		color.offsetHSL(0, 0, jitter * 0.05);
 		ground.setColorAt(at, color);
 
-		decorate(props, group, tile, x, z, top, around);
+		decorate(props, group, tile, x, z, full - 0.5, around);
 	});
 	ground.instanceMatrix.needsUpdate = true;
 	if (ground.instanceColor) ground.instanceColor.needsUpdate = true;

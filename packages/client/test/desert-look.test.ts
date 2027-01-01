@@ -4,14 +4,23 @@ import {
 	landSeed,
 	spawnPoint,
 	tileAtWorld,
-	type Biome
+	type Biome,
+	type Tile
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it } from 'vitest';
+import { mapColor } from '../src/map/paint';
 import { motion } from '../src/motion';
 import { BattleScene } from '../src/render/battle-scene';
+import { isMassif } from '../src/render/desert-tiles';
 import { aimWorldCamera, frameWorldCamera } from '../src/render/renderer';
-import { PROP_GEOMETRY, buildChunkGroup, groundTop, type WorldTiles } from '../src/render/tiles';
+import {
+	PROP_GEOMETRY,
+	buildChunkGroup,
+	groundColor,
+	groundTop,
+	type WorldTiles
+} from '../src/render/tiles';
 import { Tumbleweed } from '../src/render/tumbleweed';
 
 /** The Desert's look ([[DESIGN]] § Palette, "The Desert"): what it may cost, and what may not pop. */
@@ -41,6 +50,24 @@ describe("the Desert's chunks", () => {
 		expect(problems).toEqual([]);
 		expect(lava, `chunks of ${CHUNK_SIZE} with lava`).toBeGreaterThan(3);
 	}, 30_000);
+});
+
+describe("the Desert's risen rock", () => {
+	it("is the Desert's alone: a mountain elsewhere keeps its own colours, in the world and on the map", () => {
+		const rock = (biome: Biome, height: number): Tile => ({ kind: 'rock', biome, height });
+		const sandstone = groundColor(rock('canyon', 4));
+		for (const biome of ['mountain', 'forest', 'fell', 'bird-cliffs', 'ice-sheet'] as const) {
+			for (const height of [0, 1, 2, 3, 4, 5]) {
+				expect(isMassif(rock(biome, height)), `${biome} ${height}`).toBe(false);
+				expect(groundColor(rock(biome, height)), `${biome} ${height}`).not.toBe(sandstone);
+				expect(mapColor(rock(biome, height)), `${biome} ${height}`).not.toBe(
+					mapColor(rock('canyon', 4))
+				);
+			}
+		}
+		expect(isMassif(rock('outback', 0))).toBe(false);
+		expect(isMassif(rock('outback', 5))).toBe(true);
+	});
 });
 
 describe("the Desert's battles", () => {

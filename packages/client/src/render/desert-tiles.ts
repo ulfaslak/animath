@@ -1,4 +1,4 @@
-import type { Rng, Tile } from '@mathgame/engine';
+import { biomeLand, type Rng, type Tile } from '@mathgame/engine';
 import { BIOME_LOOK, DESERT_COLORS, TILE_COLORS } from './palette';
 import type { Decorate, Props } from './tiles';
 
@@ -14,9 +14,9 @@ import type { Decorate, Props } from './tiles';
  * reckoned with: a canyon's wall, a great red rock, a volcano.
  */
 
-/** Whether a tile of rock is part of a wall, a great rock or a volcano, rather than a boulder. */
+/** Whether a tile of rock is part of a wall, a great rock or a volcano of the Desert's, rather than a boulder, or any other land's rock. */
 export function isMassif(tile: Tile): boolean {
-	if (tile.kind !== 'rock') return false;
+	if (tile.kind !== 'rock' || biomeLand(tile.biome) !== 'desert') return false;
 	return tile.biome === 'canyon' || tile.height >= (tile.biome === 'lava-field' ? 1 : 2);
 }
 
