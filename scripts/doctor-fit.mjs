@@ -307,6 +307,13 @@ const STATES = {
 	'heal-pyramid': heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8),
 	// Places on a grid: the longest question, three places with a minus each.
 	'heal-coords': heal('coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords', 10),
+	// Mirror patterns: the widest rug.
+	'heal-mirror': heal('mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror', 5),
+	// Percent: the biggest amount; and the longest question, over the squares.
+	'heal-percent': heal('percent(3, 90, 200)', 180, 'percent', 10),
+	'heal-percent-bare': heal('percent(2, 87, 100)', 13, 'percent', 5),
+	// Chance: the longest question over a full bag.
+	'heal-chance': heal('chance(1, 5, 6, 6, 0)', 12, 'chance', 3),
 	// The longest measuring sums a heal asks (a tier-5 animal heals at 8): "3 minutter og 55 sekunder = ? sekunder".
 	'heal-units': heal('units(1, 3, 3, 55)', 235, 'units', 8),
 	'heal-units-hours': heal('units(1, 2, 4, 59)', 299, 'units', 8),
@@ -320,6 +327,9 @@ const STATES = {
 	'heal-hint-glyphs': hinted(heal('glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs', 10)),
 	'heal-hint-route': hinted(heal('route(4, 0, 95, 80, 75, 90, 15, 0, 0, 0)', 165, 'route', 9)),
 	'heal-hint-pyramid': hinted(heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8)),
+	'heal-hint-mirror': hinted(heal('mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror', 5)),
+	'heal-hint-percent': hinted(heal('percent(3, 90, 200)', 180, 'percent', 10)),
+	'heal-hint-chance': hinted(heal('chance(1, 5, 6, 6, 0)', 12, 'chance', 3)),
 	'heal-hint-correct': right(hinted(heal('1620 ÷ 18 = ?', 90))),
 	'heal-picture-miss': wrong(heal('barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart', 3), {
 		say: 'notQuite'

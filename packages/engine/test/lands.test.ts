@@ -136,6 +136,36 @@ describe('the land registry', () => {
 		expect(bad).toEqual([]);
 	});
 
+	it("the Desert's animals each ask one of its own kinds, each kind by two animals of every tier or more (percent and chance from tier 3)", () => {
+		const own = getLand('desert').travelKinds;
+		const askers = new Map<string, Set<string>>();
+		const bad: string[] = [];
+		for (const id of getLand('desert').species) {
+			const spec = getAnimal(id);
+			let asks = 0;
+			for (const attack of spec.attacks) {
+				const ours = attack.kinds.filter((k) => own.includes(k));
+				asks += ours.length;
+				// A kid who picks an attack for its desert puzzle gets one, never a plain sum.
+				if (ours.length > 0 && ours.length < attack.kinds.length)
+					bad.push(`${id}/${attack.id}: ${attack.kinds}`);
+				for (const kind of ours) {
+					const key = `${kind} tier ${spec.tier}`;
+					askers.set(key, (askers.get(key) ?? new Set()).add(id));
+				}
+			}
+			if (asks === 0) bad.push(`${id} asks none of the Desert's kinds`);
+		}
+		for (const kind of own)
+			for (const tier of [1, 2, 3, 4, 5]) {
+				const n = askers.get(`${kind} tier ${tier}`)?.size ?? 0;
+				// Percent and chance are school years five and up: no small animal asks them.
+				const late = (kind === 'percent' || kind === 'chance') && tier < 3;
+				if (late ? n > 0 : n < 2) bad.push(`${kind} at tier ${tier}: ${n} animals`);
+			}
+		expect(bad).toEqual([]);
+	});
+
 	it("the animals that could pull a sled are two of The Arctic's and five of the Desert's, all walking there (#192)", () => {
 		const pullers = ANIMALS.filter((a) => a.pulls);
 		const of = (land: LandId) =>

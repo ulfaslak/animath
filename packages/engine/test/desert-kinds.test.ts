@@ -9,6 +9,14 @@ import {
 import { ROUTE, ROUTE_LADDER, ROUTE_MAPS, routeMakes } from '../src/puzzles/generators/route.js';
 import { PYRAMID_LADDER, pyramidMakes } from '../src/puzzles/generators/pyramid.js';
 import { COORDS_LADDER, coordsMakes } from '../src/puzzles/generators/coords.js';
+import {
+	MIRROR,
+	MIRROR_LADDER,
+	mirrorMakes,
+	mirrorTiles
+} from '../src/puzzles/generators/mirror.js';
+import { PERCENT_LADDER, percentMakes } from '../src/puzzles/generators/percent.js';
+import { CHANCE_LADDER, chanceMakes } from '../src/puzzles/generators/chance.js';
 import { puzzleHint } from '../src/puzzles/hint.js';
 import { getGenerator } from '../src/puzzles/registry.js';
 import type { PuzzleKind } from '../src/puzzles/types.js';
@@ -64,7 +72,10 @@ const KINDS: readonly {
 	{ kind: 'glyphs', makes: (d, n) => glyphsMakes(GLYPHS_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'route', makes: (d, n) => routeMakes(ROUTE_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'pyramid', makes: (d, n) => pyramidMakes(PYRAMID_LADDER[d - 1]!, n), shared: 0.35 },
-	{ kind: 'coords', makes: (d, n) => coordsMakes(COORDS_LADDER[d - 1]!, n), shared: 0.35 }
+	{ kind: 'coords', makes: (d, n) => coordsMakes(COORDS_LADDER[d - 1]!, n), shared: 0.35 },
+	{ kind: 'mirror', makes: (d, n) => mirrorMakes(MIRROR_LADDER[d - 1]!, n), shared: 0.35 },
+	{ kind: 'percent', makes: (d, n) => percentMakes(PERCENT_LADDER[d - 3]!, n), shared: 0.35 },
+	{ kind: 'chance', makes: (d, n) => chanceMakes(CHANCE_LADDER[d - 1]!, n), shared: 0.35 }
 ];
 
 describe('every step of a desert ladder', () => {
@@ -277,5 +288,112 @@ describe('places on a grid', () => {
 		// The top right one never, the other three always.
 		expect(seen(7, quarter)).toBe(3);
 		expect(seen(9, (n) => `${n[0]} ${quarter(n)}`)).toBe(8);
+	});
+});
+
+describe('mirror patterns', () => {
+	it('climb: the next step of a skill has no fewer tiles and none fewer missing', () => {
+		for (const later of [
+			[1, 2],
+			[4, 5]
+		])
+			for (const key of ['tiles', 'missing'] as const) {
+				const bands = later.map((d) => MIRROR_LADDER[d - 1]![key]);
+				if (bands.includes('all')) continue;
+				expect(falls([0, 1], (i) => bands[i] as readonly [number, number])).toEqual([]);
+			}
+	});
+
+	it('leave a tile of every group, the whole side on any side, the line both ways', () => {
+		const bad: string[] = [];
+		for (let d = 1; d <= 10; d++) {
+			const step = MIRROR_LADDER[d - 1]!;
+			const wholes = new Map<number, number>();
+			const hows = new Map<number, number>();
+			for (const n of faces('mirror', d)) {
+				const { whole, sides, missing } = mirrorTiles(n.slice(0, 11));
+				if (missing !== n[11]) bad.push(`d${d}: ${n}`);
+				hows.set(n[0]!, (hows.get(n[0]!) ?? 0) + 1);
+				if (!step.scattered)
+					wholes.set(sides.indexOf(whole), (wholes.get(sides.indexOf(whole)) ?? 0) + 1);
+				else if (sides.includes(whole)) bad.push(`d${d}: a whole side in ${n}`);
+			}
+			const sides = step.scattered ? 0 : step.how[0] === MIRROR.both ? 4 : 2;
+			if (wholes.size !== sides) bad.push(`d${d}: ${wholes.size} sides`);
+			if ([...wholes.values()].some((c) => c < 180)) bad.push(`d${d}: ${[...wholes.values()]}`);
+			if (hows.size !== step.how.length || [...hows.values()].some((c) => c < 400))
+				bad.push(`d${d}: lines ${[...hows.values()]}`);
+		}
+		expect(bad.slice(0, 20)).toEqual([]);
+	});
+
+	it('have a hint where a side is whole and the other not empty', () => {
+		// 3 tiles on the left, 2 of them on the right; the same with a tile on a slanted line.
+		expect(hintText('mirror', [0, 6, 4, 33, 1, 33, 0, 0, 0, 0, 0])).toBe('? = 3 − 2');
+		expect(hintText('mirror', [3, 5, 5, 3, 1, 1, 0, 16, 0, 0, 0])).toBe('? = 2 − 1');
+		expect(hintText('mirror', [2, 6, 6, 3, 1, 0, 0, 0, 0, 0, 0])).toBe('? = 3 + 3 + 3');
+		expect(hintText('mirror', [0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0])).toBeNull();
+	});
+});
+
+describe('percent', () => {
+	it('starts at 3, and asks every share of a step about as often', () => {
+		expect(getGenerator('percent').minDifficulty).toBe(3);
+		const bad: string[] = [];
+		for (let d = 5; d <= 10; d++) {
+			const asked = new Map<string, number>();
+			for (const n of faces('percent', d)) {
+				const key = d === 5 ? `how ${n[0]}` : `${n[1]}%`;
+				asked.set(key, (asked.get(key) ?? 0) + 1);
+			}
+			const step = PERCENT_LADDER[d - 3]!;
+			const ways = 'shares' in step ? step.shares.length : step.how.length;
+			if (asked.size !== ways || [...asked.values()].some((c) => c < 700 / ways))
+				bad.push(`d${d}: ${[...asked]}`);
+		}
+		expect(bad).toEqual([]);
+	});
+
+	it('has a hint by full rows, or by the nearest easy part', () => {
+		expect(hintText('percent', [0, 43, 100])).toBe('? = ( 4 × 10 ) + 3');
+		expect(hintText('percent', [0, 13, 100])).toBe('? = 10 + 3');
+		expect(hintText('percent', [2, 64, 100])).toBe('? = 100 − 64');
+		expect(hintText('percent', [3, 50, 46])).toBe('? = 46 ÷ 2');
+		expect(hintText('percent', [3, 75, 40])).toBe('? = ( 40 ÷ 4 ) × 3');
+		expect(hintText('percent', [3, 30, 60])).toBe('? = ( 60 ÷ 10 ) × 3');
+		expect(hintText('percent', [3, 35, 80])).toBe('? = ( 80 ÷ 20 ) × 7');
+	});
+});
+
+describe('chance', () => {
+	it('climb within a skill, and bag sizes come as often as each other where they are drawn first', () => {
+		for (const pair of [
+			[6, 8],
+			[7, 9]
+		])
+			expect(falls(pair, (d) => CHANCE_LADDER[d - 1]!.circles)).toEqual([]);
+		const bad: string[] = [];
+		for (const d of [1, 6, 8, 10]) {
+			const sizes = new Map<number, number>();
+			for (const n of faces('chance', d)) {
+				const total = n[1]! + n[2]! + n[3]!;
+				sizes.set(total, (sizes.get(total) ?? 0) + 1);
+			}
+			const totals = CHANCE_LADDER[d - 1]!.totals!;
+			if (sizes.size !== totals.length || [...sizes.values()].some((c) => c < 600 / totals.length))
+				bad.push(`d${d}: ${[...sizes]}`);
+		}
+		expect(bad).toEqual([]);
+	});
+
+	it('has a hint that adds up the others first, or finds what one stone is worth', () => {
+		expect(hintText('chance', [1, 3, 6, 5, 0])).toBe('? = 6 + 5');
+		expect(hintText('chance', [2, 3, 7, 0, 0])).toBe('? = 7 − 3');
+		expect(hintText('chance', [2, 2, 7, 5, 0])).toBe('? = ( 7 + 5 ) − 2');
+		expect(hintText('chance', [3, 1, 2, 0, 30])).toBe('? = 30 ÷ 3');
+		expect(hintText('chance', [3, 4, 1, 1, 36])).toBe('? = ( 36 ÷ 6 ) × 4');
+		expect(hintText('chance', [4, 4, 3, 7, 2])).toBe('? = ( 3 + 7 ) + 2');
+		expect(hintText('chance', [5, 3, 8, 9, 0])).toBe('? = ( 100 ÷ 20 ) × 3');
+		expect(hintText('chance', [0, 3, 2, 0, 0])).toBeNull();
 	});
 });

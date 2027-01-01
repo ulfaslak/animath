@@ -138,8 +138,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		// The sandboard at once, and the sum 10 − 8 is the first one of the land.
 		arrivalMoney: 10,
 		currency: 'opals',
-		// Its own kinds are not built yet.
-		travelKinds: ['mul'],
+		travelKinds: ['glyphs', 'route', 'pyramid', 'coords', 'mirror', 'percent', 'chance'],
 		look: 'sun-hat'
 	}
 };

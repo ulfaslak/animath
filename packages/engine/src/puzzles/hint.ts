@@ -9,6 +9,9 @@ import {
 } from './face.js';
 import { DOUBLE } from './generators/double.js';
 import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
+import { MIRROR, mirrorTiles, type MirrorTiles } from './generators/mirror.js';
+import { PERCENT } from './generators/percent.js';
+import { CHANCE } from './generators/chance.js';
 import { ROUTE_MAPS } from './generators/route.js';
 
 /**
@@ -91,6 +94,12 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return routeHint(at(0), face.numbers.slice(2));
 		case 'pyramid':
 			return pyramidHint(at(0), at(1), face.numbers.slice(2));
+		case 'mirror':
+			return mirrorHint(at(0), mirrorTiles(face.numbers));
+		case 'percent':
+			return percentHint(at(0), at(1), at(2));
+		case 'chance':
+			return chanceHint(at(0), at(1), at(2), at(3), at(4));
 		case 'coords':
 		case 'barchart':
 		case 'clock':
@@ -541,4 +550,68 @@ function pyramidHint(rows: number, asked: number, stones: readonly number[]): Pu
 	const corner = l + r;
 	if (asked === 1) return same(['(', top, '−', under, ')', '−', corner]);
 	return same(['(', top, '−', under, ')', '−', '(', under, '−', corner, ')']);
+}
+
+/**
+ * A mirror pattern with one whole side: the other has as many fewer as are
+ * missing (8 − 5); the tiles on a slanted line are on neither. Two lines and
+ * one whole quarter: as many again in each of the others (4 + 4 + 4). An
+ * empty side, or holes on both, are counted: no hint.
+ */
+function mirrorHint(how: number, { whole, sides }: MirrorTiles): PuzzleHint | null {
+	if (!sides.includes(whole)) return null;
+	if (how === MIRROR.both) return same([whole, '+', whole, '+', whole]);
+	const other = Math.min(...sides);
+	return other === 0 ? null : same([whole, '−', other]);
+}
+
+/**
+ * Percent. Squares are their full rows and the rest ((4 × 10) + 3); the ones
+ * with no flower are 100 less the others. A part of an amount goes by the
+ * nearest easy part, a half, a quarter, a tenth or a twentieth, as many
+ * times as it takes: 30% of 60 is (60 ÷ 10) × 3.
+ */
+function percentHint(how: number, p: number, amount: number): PuzzleHint {
+	if (how === PERCENT.bare) return same([100, '−', p]);
+	if (how !== PERCENT.part) {
+		const rows = Math.floor(p / 10);
+		return same(rows > 1 ? ['(', rows, '×', 10, ')', '+', p % 10] : [10, '+', p % 10]);
+	}
+	const easy = p === 50 ? 50 : p % 25 === 0 ? 25 : p % 10 === 0 ? 10 : 5;
+	const one: HintToken[] = [amount, '÷', 100 / easy];
+	return same(p === easy ? one : ['(', ...one, ')', '×', p / easy]);
+}
+
+/**
+ * Chance: every stone that is not a circle added up (6 + 5), less the
+ * circles there are already (7 + 5) − 2, or with the ones to be sure of
+ * (3 + 8) + 2, the worst luck first; how many times the bag is gone through,
+ * or what one stone is in percent, times the circles ((36 ÷ 6) × 4). The
+ * chances out of a bag are counted: no hint.
+ */
+function chanceHint(
+	how: number,
+	circles: number,
+	triangles: number,
+	squares: number,
+	n: number
+): PuzzleHint | null {
+	const rest: HintToken[] = squares > 0 ? [triangles, '+', squares] : [triangles];
+	const grouped = joined([rest], '+');
+	const total = circles + triangles + squares;
+	switch (how) {
+		case CHANCE.not:
+			return same(rest);
+		case CHANCE.even:
+			return same([...grouped, '−', circles]);
+		case CHANCE.sure:
+			return same([...grouped, '+', n]);
+		case CHANCE.expect:
+		case CHANCE.percent: {
+			const one: HintToken[] = [how === CHANCE.expect ? n : 100, '÷', total];
+			return same(circles === 1 ? one : ['(', ...one, ')', '×', circles]);
+		}
+		default:
+			return null;
+	}
 }
