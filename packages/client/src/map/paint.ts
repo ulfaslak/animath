@@ -41,7 +41,7 @@ const LAND_PROPS: Readonly<Record<LandId, { tree: number; rock: number; rockHigh
 		rock: ARCTIC_COLORS.rock,
 		rockHigh: ARCTIC_COLORS.rock
 	},
-	desert: { tree: DESERT_COLORS.palm, rock: DESERT_COLORS.rock, rockHigh: DESERT_COLORS.rock }
+	desert: { tree: DESERT_COLORS.palm[0]!, rock: DESERT_COLORS.rock, rockHigh: DESERT_COLORS.rock }
 };
 
 /** A tile's colour on the map: its ground's, or what stands on it; a little lighter the higher it is. */
@@ -60,6 +60,11 @@ export function mapColor(tile: Tile): number {
 			break;
 		case 'hole':
 			color = ARCTIC_COLORS.hole;
+			break;
+		case 'bare':
+			color = tile.trail
+				? DESERT_COLORS.trail[tile.biome as keyof typeof DESERT_COLORS.trail]
+				: groundColor(tile);
 			break;
 		case 'cactus':
 			color = DESERT_COLORS.cactus;

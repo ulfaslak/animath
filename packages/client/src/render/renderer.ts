@@ -39,7 +39,7 @@ import { COLORS, GLIDER_COLORS, PLAYER_LOOK } from './palette';
 import { SIT_DROP, poseRider } from './mount';
 import { Poofs } from './poof';
 import { PortraitStudio } from './portraits';
-import { WATER_TOP, buildTileProps, disposeChunkGroup, groundTop } from './tiles';
+import { WATER_TOP, buildTileProps, disposeChunkGroup, glowLava, groundTop } from './tiles';
 import {
 	FACING_ANGLE,
 	slidesBetween,
@@ -353,19 +353,24 @@ export class GameRenderer {
 
 	/**
 	 * Compile what a tent draws with (its cloth, the doctor, his fire, the
-	 * glow), and what the scene holds hidden till it is needed (the flier's
+	 * glow) and the lava of the Desert, and what the scene holds hidden till it is needed (the flier's
 	 * shadow and the landing ring), as the page starts, in the background
-	 * where the browser can, rather than on the frame the first tent comes
-	 * into view or the first glide takes off, which the compile would stall
+	 * where the browser can, rather than on the frame the first tent or
+	 * lava comes into view or the first glide takes off, which the compile would stall
 	 * (#151). The world's lights never change, so these programs serve for
 	 * good.
 	 */
 	private warmUp(): void {
-		const camp = buildTileProps({ kind: 'tent', biome: 'meadow', height: 0 }, 0, 0);
-		this.renderer
-			.compileAsync(camp, this.camera, this.scene)
-			.catch(() => undefined)
-			.finally(() => disposeChunkGroup(camp));
+		for (const tile of [
+			{ kind: 'tent', biome: 'meadow', height: 0 },
+			{ kind: 'lava', biome: 'lava-field', height: 0 }
+		] as const) {
+			const props = buildTileProps(tile, 0, 0);
+			this.renderer
+				.compileAsync(props, this.camera, this.scene)
+				.catch(() => undefined)
+				.finally(() => disposeChunkGroup(props));
+		}
 		this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
 	}
 
@@ -851,6 +856,7 @@ export class GameRenderer {
 		}
 		this.clearings.update(t, motion.reduced);
 		this.fishing.update(t, motion.reduced);
+		glowLava(t, motion.reduced);
 		this.posePlaneShow(t);
 		// On their feet on the ground only: not in the boat, up in the air or on a mount.
 		const onFeet = this.afloat === 0 && this.air.lift === 0 && this.sitting === 0;

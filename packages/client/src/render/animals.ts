@@ -8,7 +8,7 @@ import { NORDLAND_BUILDERS } from './figures/nordland';
 import { box, type Builder, limb, mat, part } from './figures/parts';
 import { instantiate, release, takeShape } from './merge';
 import { outfitKey, outfitParts } from './skins';
-import { ANIMAL_COLORS, COLORS, PLAYER_LOOK, type TrainerLook } from './palette';
+import { ANIMAL_COLORS, COLORS, HAT_STRAW, PLAYER_LOOK, type TrainerLook } from './palette';
 
 /**
  * Crude but recognisable figures built from primitives: one per species in
@@ -237,15 +237,21 @@ const LAND_HATS: Readonly<Record<LandLook, (colour: number) => THREE.Object3D[]>
 	'sun-hat': sunHat
 };
 
-/** The Desert's sun hat: a wide brim of the cap's colour, a low crown, and a white cloth over the neck. */
+/**
+ * The Desert's sun hat (`sun-hat`): a wide straw brim and a straw crown, a
+ * band round it and a cloth over the neck in the cap's colour, so it reads as
+ * shade at a glance, and still as the trainer's own colour.
+ */
 function sunHat(colour: number): THREE.Object3D[] {
-	const crown = new THREE.SphereGeometry(0.15, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
-	const brim = new THREE.CylinderGeometry(0.25, 0.27, 0.03, 10);
+	const { straw, strawDark } = HAT_STRAW;
+	const crown = new THREE.CylinderGeometry(0.115, 0.15, 0.13, 8);
+	const band = new THREE.CylinderGeometry(0.154, 0.158, 0.045, 8);
+	const brim = new THREE.CylinderGeometry(0.24, 0.27, 0.03, 12);
 	return [
-		part(crown, colour, 0, 0.71, 0),
-		part(brim, colour, 0, 0.71, 0),
-		box(0.3, 0.05, 0.28, COLORS.white, 0, 0.745, 0),
-		box(0.24, 0.18, 0.03, COLORS.white, 0, 0.6, -0.14)
+		part(brim, strawDark, 0, 0.715, 0),
+		part(crown, straw, 0, 0.79, 0),
+		part(band, colour, 0, 0.75, 0),
+		box(0.26, 0.17, 0.03, colour, 0, 0.62, -0.135)
 	];
 }
 
