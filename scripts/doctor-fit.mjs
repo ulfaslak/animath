@@ -303,6 +303,8 @@ const STATES = {
 	// The shortest way: four ways of two-digit legs, the longest hint; and the longest question.
 	'heal-route': heal('route(4, 0, 95, 80, 75, 90, 15, 0, 0, 0)', 165, 'route', 9),
 	'heal-route-gap': heal('route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route', 8),
+	// Number pyramids: three digits on top, and the longest hint.
+	'heal-pyramid': heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8),
 	// The longest measuring sums a heal asks (a tier-5 animal heals at 8): "3 minutter og 55 sekunder = ? sekunder".
 	'heal-units': heal('units(1, 3, 3, 55)', 235, 'units', 8),
 	'heal-units-hours': heal('units(1, 2, 4, 59)', 299, 'units', 8),
@@ -315,6 +317,7 @@ const STATES = {
 	'heal-hint-blocks': hinted(heal('blocks(0, 9, 5, 1)', 45, 'blocks', 4)),
 	'heal-hint-glyphs': hinted(heal('glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs', 10)),
 	'heal-hint-route': hinted(heal('route(4, 0, 95, 80, 75, 90, 15, 0, 0, 0)', 165, 'route', 9)),
+	'heal-hint-pyramid': hinted(heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8)),
 	'heal-hint-correct': right(hinted(heal('1620 ÷ 18 = ?', 90))),
 	'heal-picture-miss': wrong(heal('barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart', 3), {
 		say: 'notQuite'

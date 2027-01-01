@@ -281,6 +281,20 @@ function solvePicture(prompt: string): number | null {
 			walk('camel', ['camel'], 0);
 			return at(1) === 1 ? Math.max(...ways) - Math.min(...ways) : Math.min(...ways);
 		}
+		case 'pyramid': {
+			// Try every bottom row: the one whose pyramid has every number told, and only one may.
+			const told = n.slice(2);
+			const upTo = Array.from({ length: Math.max(...told) }, (_, i) => i + 1);
+			const tries = (stone: number) => (told[stone] ? [told[stone]] : upTo);
+			const found = new Set<number>();
+			for (const a of tries(0))
+				for (const b of tries(1))
+					for (const c of at(0) === 2 ? [0] : tries(2)) {
+						const stones = [a, b, c, a + b, b + c, a + b + b + c];
+						if (told.every((x, i) => x === 0 || x === stones[i])) found.add(stones[at(1)]!);
+					}
+			return found.size === 1 ? [...found][0]! : NaN;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }
@@ -1031,6 +1045,7 @@ describe('difficulty mapping', () => {
 		'barchart 3,4,5,6,7,8,9,10',
 		'clock 9,10',
 		'route 4,5,6,7,8,9,10',
+		'pyramid 7,8,9',
 		'balance 5,6,7,8,9,10'
 	];
 	it('every kind: each difficulty asks a puzzle the one below never does', async () => {

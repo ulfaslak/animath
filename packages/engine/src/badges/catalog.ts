@@ -416,6 +416,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'pyramid',
+		kind: 'ladder',
+		count: 'topic:pyramid',
+		badges: [
+			{ id: 'pyramid.sunlight', at: 1 },
+			{ id: 'pyramid.plant', at: 10 },
+			{ id: 'pyramid.plant-eater', at: 50 },
+			{ id: 'pyramid.hunter', at: 100 },
+			{ id: 'pyramid.top-hunter', at: 500 },
+			{ id: 'pyramid.recycler', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

@@ -1341,6 +1341,9 @@ puzzle:
       only: How many km is it to the oasis?
       shortest: How many km is the shortest way to the oasis?
       gap: How many km longer is the longest way than the shortest?
+    pyramid:
+      rule: Two stones added together make the stone above.
+      ask: What number goes here?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1721,6 +1724,7 @@ battle:
     blocks: ice blocks
     glyphs: Egyptian numbers
     route: the shortest way
+    pyramid: number pyramids
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3729,6 +3733,31 @@ badges:
         elephant:
           name: 'Elephant'
           line: 'The oldest one remembers where the water is.'
+    pyramid:
+      title: 'The food pyramid'
+      about: 'Many plants feed some plant eaters, and they feed a few hunters: life is a pyramid.'
+      goal:
+        one: 'Solve your first number pyramid'
+        other: 'Solve {count} number pyramids'
+      badges:
+        sunlight:
+          name: 'Sunlight'
+          line: 'All the energy starts here.'
+        plant:
+          name: 'Plant'
+          line: 'Makes its own food from sunlight.'
+        plant-eater:
+          name: 'Plant eater'
+          line: 'Needs a whole lot of plants.'
+        hunter:
+          name: 'Hunter'
+          line: 'Needs a whole lot of plant eaters.'
+        top-hunter:
+          name: 'Top of the pyramid'
+          line: 'So few at the top: nobody hunts a lion.'
+        recycler:
+          name: 'Recycler'
+          line: 'Turns what is left into new soil.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

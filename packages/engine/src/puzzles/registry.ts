@@ -10,6 +10,7 @@ import { CLOCK_MINUTES, clock } from './generators/clock.js';
 import { fraction } from './generators/fraction.js';
 import { glyphs } from './generators/glyphs.js';
 import { route } from './generators/route.js';
+import { pyramid } from './generators/pyramid.js';
 import { kroner } from './generators/kroner.js';
 import { numberline } from './generators/numberline.js';
 import { shape } from './generators/shape.js';
@@ -45,6 +46,7 @@ const GENERATORS: Record<PuzzleKind, PuzzleGenerator> = {
 	blocks,
 	glyphs,
 	route,
+	pyramid,
 	balance,
 	units
 };

@@ -1,6 +1,7 @@
 import { DOUBLE } from './generators/double.js';
 import { GLYPHS_LADDER, glyphsMakes } from './generators/glyphs.js';
 import { ROUTE_LADDER, routeMakes } from './generators/route.js';
+import { PYRAMID_LADDER, pyramidMakes } from './generators/pyramid.js';
 import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
 
 /**
@@ -61,7 +62,10 @@ import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
  *     0), or how much is missing up to `total` (1);
  *   - `route`: `[map, how, l1 … l8]`: one of the maps `ROUTE_MAPS`, its
  *     legs' lengths in their order (the rest 0); how long the shortest way
- *     through it is, or how much longer the longest is (`how`, `ROUTE`).
+ *     through it is, or how much longer the longest is (`how`, `ROUTE`);
+ *   - `pyramid`: `[rows, asked, s1 … s6]`: a number pyramid of 2 rows or 3,
+ *     the stone asked by its place, and each stone's number (0 where it is
+ *     not told), three at the bottom, two over them and the top one.
  * - `units`, a kind of words with no picture: `[how, pair, a, b]`, of the
  *   pair of units `UNIT_PAIRS[pair]` and `how` one of `UNITS`: `a` big
  *   units in small ones ("3 m = ? cm"), `a` big and `b` small in small
@@ -96,6 +100,7 @@ export const FACE_NUMBERS: Readonly<Record<PuzzleKind, number>> = {
 	blocks: 4,
 	glyphs: 6,
 	route: 10,
+	pyramid: 8,
 	balance: 4,
 	units: 4
 };
@@ -280,6 +285,7 @@ export function facePrompt(face: PuzzleFace): string {
 		case 'blocks':
 		case 'glyphs':
 		case 'route':
+		case 'pyramid':
 		case 'units':
 			return `${face.kind}(${face.numbers.join(', ')})`;
 	}
@@ -472,6 +478,8 @@ function faceFits(face: PuzzleFace): boolean {
 			return GLYPHS_LADDER.some((step) => glyphsMakes(step, n));
 		case 'route':
 			return ROUTE_LADDER.some((step) => routeMakes(step, n));
+		case 'pyramid':
+			return PYRAMID_LADDER.some((step) => pyramidMakes(step, n));
 		case 'units': {
 			const [how, pair, a, b] = [at(0), at(1), at(2), at(3)];
 			const per = UNIT_PAIRS[pair]?.per;

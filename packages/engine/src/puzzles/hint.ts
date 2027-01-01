@@ -89,6 +89,8 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return glyphsHint(at(0), face.numbers.slice(1, 5), at(5));
 		case 'route':
 			return routeHint(at(0), face.numbers.slice(2));
+		case 'pyramid':
+			return pyramidHint(at(0), at(1), face.numbers.slice(2));
 		case 'barchart':
 		case 'clock':
 			return null;
@@ -518,4 +520,24 @@ function routeHint(map: number, legs: readonly number[]): PuzzleHint | null {
 	if (ways.length > 1) return ways.length > MAX_WAYS ? null : { form: 'ways', ways };
 	const [a, b, c] = only as [number, number, number?];
 	return c === undefined ? addHint(a, b) : same(['(', a, '+', b, ')', '+', c]);
+}
+
+/**
+ * A number pyramid, by what it shows. Up: two stones as adding does; three
+ * as the two over them, (4 + 3) + (3 + 6). Down to the middle stone of the
+ * bottom: the top less the stone under it is the other one under it, less
+ * the corner. Down to the far corner: both stones under the top, each from
+ * what is known. From the top and both corners the middle is in the top
+ * twice: ? + ? is what is left.
+ */
+function pyramidHint(rows: number, asked: number, stones: readonly number[]): PuzzleHint | null {
+	const [l, m, r, over, right, top] = stones as [number, number, number, number, number, number];
+	if (rows === 2) return addHint(l, m);
+	if (top === 0) return same(['(', l, '+', m, ')', '+', '(', m, '+', r, ')']);
+	// The one stone under the top that shows, and the corner that does.
+	const under = over + right;
+	if (under === 0) return equation(['?', '+', '?', '=', top, '−', l, '−', r]);
+	const corner = l + r;
+	if (asked === 1) return same(['(', top, '−', under, ')', '−', corner]);
+	return same(['(', top, '−', under, ')', '−', '(', under, '−', corner, ')']);
 }

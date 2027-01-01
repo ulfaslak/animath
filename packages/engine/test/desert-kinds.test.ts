@@ -7,6 +7,7 @@ import {
 	glyphsMakes
 } from '../src/puzzles/generators/glyphs.js';
 import { ROUTE, ROUTE_LADDER, ROUTE_MAPS, routeMakes } from '../src/puzzles/generators/route.js';
+import { PYRAMID_LADDER, pyramidMakes } from '../src/puzzles/generators/pyramid.js';
 import { puzzleHint } from '../src/puzzles/hint.js';
 import { getGenerator } from '../src/puzzles/registry.js';
 import type { PuzzleKind } from '../src/puzzles/types.js';
@@ -60,7 +61,8 @@ const KINDS: readonly {
 	shared: number;
 }[] = [
 	{ kind: 'glyphs', makes: (d, n) => glyphsMakes(GLYPHS_LADDER[d - 1]!, n), shared: 0.35 },
-	{ kind: 'route', makes: (d, n) => routeMakes(ROUTE_LADDER[d - 1]!, n), shared: 0.35 }
+	{ kind: 'route', makes: (d, n) => routeMakes(ROUTE_LADDER[d - 1]!, n), shared: 0.35 },
+	{ kind: 'pyramid', makes: (d, n) => pyramidMakes(PYRAMID_LADDER[d - 1]!, n), shared: 0.35 }
 ];
 
 describe('every step of a desert ladder', () => {
@@ -195,5 +197,52 @@ describe('the shortest way', () => {
 			]
 		});
 		expect(hintText('route', [5, 0, 2, 3, 4, 5, 6, 7, 8, 9])).toBeNull();
+	});
+});
+
+describe('number pyramids', () => {
+	it('climb: up two rows, up three, down two steps, down three, then from the corners, none falling in each', () => {
+		const skill = (d: number) => {
+			const { rows, shown, asked } = PYRAMID_LADDER[d - 1]!;
+			return `${rows} rows, ${shown.join('')} asks ${asked}`;
+		};
+		for (const pair of [
+			[1, 2],
+			[3, 4],
+			[5, 6],
+			[7, 8],
+			[9, 10]
+		]) {
+			expect(new Set(pair.map(skill)).size, `${pair}`).toBe(1);
+			expect(falls(pair, (d) => PYRAMID_LADDER[d - 1]!.bottom)).toEqual([]);
+		}
+		expect(new Set(PYRAMID_LADDER.map((_, i) => skill(i + 1))).size).toBe(5);
+	});
+
+	it('never tell the stone asked, nor leave fewer than are needed, and lean either way as often', () => {
+		const bad: string[] = [];
+		for (let d = 1; d <= 10; d++) {
+			const step = PYRAMID_LADDER[d - 1]!;
+			let plain = 0;
+			for (const n of faces('pyramid', d)) {
+				const stones = n.slice(2, 8);
+				if (stones[n[1]!] !== 0) bad.push(`d${d}: tells it: ${n}`);
+				if (stones.filter((x) => x > 0).length !== step.shown.length) bad.push(`d${d}: ${n}`);
+				if (step.shown.every((i) => stones[i]! > 0) && n[1] === step.asked) plain++;
+			}
+			// One that leans (a stone told on one side only) is drawn both ways round.
+			if (step.shown.includes(3) && (plain < 430 || plain > 570)) bad.push(`d${d}: ${plain} lean`);
+		}
+		expect(bad.slice(0, 20)).toEqual([]);
+	});
+
+	it('have a hint that says what to work out first', () => {
+		expect(hintText('pyramid', [2, 3, 8, 7, 0, 0, 0, 0])).toBe('? = 8 + 2 + 5');
+		expect(hintText('pyramid', [3, 5, 4, 3, 6, 0, 0, 0])).toBe('? = ( 4 + 3 ) + ( 3 + 6 )');
+		// Either way round, the same help.
+		expect(hintText('pyramid', [3, 1, 0, 0, 9, 12, 0, 24])).toBe('? = ( 24 − 12 ) − 9');
+		expect(hintText('pyramid', [3, 1, 9, 0, 0, 0, 12, 24])).toBe('? = ( 24 − 12 ) − 9');
+		expect(hintText('pyramid', [3, 2, 7, 0, 0, 18, 0, 43])).toBe('? = ( 43 − 18 ) − ( 18 − 7 )');
+		expect(hintText('pyramid', [3, 1, 12, 0, 2, 0, 0, 32])).toBe('? + ? = 32 − 12 − 2');
 	});
 });

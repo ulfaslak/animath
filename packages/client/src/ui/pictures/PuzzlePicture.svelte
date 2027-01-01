@@ -6,6 +6,7 @@
 	import FractionBar from './FractionBar.svelte';
 	import Glyphs from './Glyphs.svelte';
 	import RouteMap from './RouteMap.svelte';
+	import NumberPyramid from './NumberPyramid.svelte';
 	import IceBlocks from './IceBlocks.svelte';
 	import Money from './Money.svelte';
 	import NumberLine from './NumberLine.svelte';
@@ -38,6 +39,8 @@
 	<NumberLine numbers={face.numbers} />
 {:else if face.kind === 'blocks'}
 	<IceBlocks numbers={face.numbers} />
+{:else if face.kind === 'pyramid'}
+	<NumberPyramid numbers={face.numbers} />
 {:else if face.kind === 'route'}
 	<RouteMap numbers={face.numbers} />
 {:else if face.kind === 'glyphs'}

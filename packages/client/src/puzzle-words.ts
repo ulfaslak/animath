@@ -125,6 +125,11 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 							: t('puzzle.ask.glyphs.read')
 				}
 			];
+		case 'pyramid':
+			return [
+				{ text: t('puzzle.ask.pyramid.rule'), aside: true },
+				{ text: ` ${t('puzzle.ask.pyramid.ask')}` }
+			];
 		case 'route': {
 			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
 			const text =

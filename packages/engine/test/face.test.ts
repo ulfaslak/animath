@@ -106,6 +106,10 @@ describe('a puzzle and its face', () => {
 			[
 				{ kind: 'route', numbers: [4, 0, 3, 9, 8, 4, 2, 0, 0, 0] },
 				'route(4, 0, 3, 9, 8, 4, 2, 0, 0, 0)'
+			],
+			[
+				{ kind: 'pyramid', numbers: [3, 1, 0, 0, 9, 12, 0, 24] },
+				'pyramid(3, 1, 0, 0, 9, 12, 0, 24)'
 			]
 		];
 		for (const [face, prompt] of cases) {
@@ -270,6 +274,15 @@ describe('a puzzle and its face', () => {
 			['route', 'route(2, 0, 3, 3, 9, 9, 0, 0, 0, 0)'],
 			['route', 'route(2, 1, 3, 4, 5, 6, 0, 0, 0, 0)'],
 			['route', 'route(4, 0, 45, 60, 37, 90, 15, 0, 0, 0)'],
+			// A pyramid of four rows, one with a third stone in two rows, one that tells the stone it
+			// asks, one with too few told, a middle stone that is no whole number, and a stone that
+			// is not the two under it.
+			['pyramid', 'pyramid(4, 5, 1, 2, 3, 0, 0, 0)'],
+			['pyramid', 'pyramid(2, 3, 4, 3, 2, 0, 0, 0)'],
+			['pyramid', 'pyramid(2, 3, 4, 3, 0, 7, 0, 0)'],
+			['pyramid', 'pyramid(3, 1, 0, 0, 0, 12, 0, 24)'],
+			['pyramid', 'pyramid(3, 1, 4, 0, 5, 0, 0, 20)'],
+			['pyramid', 'pyramid(3, 1, 0, 0, 20, 12, 0, 24)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

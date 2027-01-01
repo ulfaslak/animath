@@ -1309,6 +1309,9 @@ puzzle:
       only: Hvor mange km er der til oasen?
       shortest: Hvor mange km er den korteste vej til oasen?
       gap: Hvor mange km længere er den længste vej end den korteste?
+    pyramid:
+      rule: To sten lagt sammen giver stenen over.
+      ask: Hvilket tal skal der stå?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1571,6 +1574,7 @@ battle:
     blocks: isblokke
     glyphs: egyptiske tal
     route: den korteste vej
+    pyramid: talpyramider
     units: enheder
   level:
     easy: let
@@ -3192,6 +3196,31 @@ badges:
         elephant:
           name: 'Elefant'
           line: 'Den ældste husker, hvor vandet er.'
+    pyramid:
+      title: 'Fødepyramiden'
+      about: 'Mange planter mætter nogle planteædere, og de mætter få rovdyr: livet er en pyramide.'
+      goal:
+        one: 'Løs din første talpyramide'
+        other: 'Løs {count} talpyramider'
+      badges:
+        sunlight:
+          name: 'Sollys'
+          line: 'Al energi begynder her.'
+        plant:
+          name: 'Plante'
+          line: 'Laver sin egen mad af sollys.'
+        plant-eater:
+          name: 'Planteæder'
+          line: 'Skal bruge en hel masse planter.'
+        hunter:
+          name: 'Rovdyr'
+          line: 'Skal bruge en hel masse planteædere.'
+        top-hunter:
+          name: 'Toppen af pyramiden'
+          line: 'Der er få på toppen: ingen jager en løve.'
+        recycler:
+          name: 'Nedbryder'
+          line: 'Laver resterne om til ny jord.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'
