@@ -5,7 +5,7 @@ import { tentArrival } from '../world/tent-map.js';
 import type { Direction, GridPos } from '../world/types.js';
 import { fitStays, remember, type WorldStay } from '../world/worlds.js';
 import { isLandId, landSeed, type LandId } from './ids.js';
-import { needsStarter } from './lands.js';
+import { getLand, needsStarter } from './lands.js';
 
 /**
  * Flying to another land ([[PRODUCT]] §4 "Lands", #191): what goes with the
@@ -57,7 +57,7 @@ export type FlyStep =
 	| {
 			ok: true;
 			place: LandPlace;
-			/** The player had never been to the land reached: they arrive with nothing of it, and pick a starter there (`needsStarter`). */
+			/** The player had never been to the land reached: they arrive with nothing of it but its `arrivalMoney`, and pick a starter there (`needsStarter`). */
 			firstVisit: boolean;
 	  }
 	| { ok: false; reason: FlyRejection };
@@ -68,8 +68,8 @@ export type FlyStep =
  * player leaves it: its party, money and items, and the world they stood in
  * among its worlds (`remember`: most recently left first, at most
  * `MAX_WORLDS_KEPT`, home kept). The land reached comes back as it was left,
- * or with nothing on a first visit: no animal, no money, no item, nothing
- * cleared. They come down at the tent the mapping gives (`tentArrival`, in
+ * or with nothing on a first visit: no animal, no item, nothing cleared, and
+ * only the money the land gives a newcomer (`LandSpec.arrivalMoney`). They come down at the tent the mapping gives (`tentArrival`, in
  * that world as they left it), beside it and facing it; with no tent in
  * reach there, at the world's spawn, facing down. An arrival that asks for a
  * starter (`needsStarter`: no animal of the land kept, a first visit or one
@@ -126,7 +126,7 @@ export function fly(from: LandPlace, tent: GridPos, to: unknown, home: number): 
 			edits,
 			worlds: fitted!,
 			party,
-			tokens: kept?.tokens ?? 0,
+			tokens: kept ? kept.tokens : getLand(to).arrivalMoney,
 			items: kept ? [...kept.items] : [],
 			lands: others.map((stay, i) => ({ ...stay, worlds: [...fittedLands[i]!] }))
 		},

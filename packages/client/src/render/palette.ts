@@ -1,7 +1,7 @@
 import type { Biome, LandId, TrainerLook as LandLook, Outfit, TileKind } from '@mathgame/engine';
-import { ARCTIC_ANIMAL_COLORS, ARCTIC_DETAILS } from './figures/arctic-colors';
+import { ARCTIC_ANIMAL_COLORS } from './figures/arctic-colors';
 import type { SpeciesColors } from './figures/colors';
-import { DESERT_ANIMAL_COLORS, DESERT_DETAILS } from './figures/desert/colors';
+import { DESERT_ANIMAL_COLORS } from './figures/desert/colors';
 import { NORDLAND_COLORS } from './figures/nordland-colors';
 
 /** Flat, saturated, cheerful. Hex values mirror AGENTS/DNA/DESIGN.md § Palette. */
@@ -73,7 +73,7 @@ export const DESERT_COLORS = {
 	mound: 0x8f3d26,
 	moundLight: 0xa54a2e,
 	basalt: [0x2f2930, 0x3a333b, 0x262128] as readonly number[],
-	volcano: 0x352e36,
+	volcano: 0x5c4340,
 	lava: 0xff6a1f,
 	lavaBright: 0xffc23d,
 	sinter: 0xe9dcc4,
@@ -88,6 +88,7 @@ export const DESERT_COLORS = {
 	cactusLight: 0x74b062,
 	prickle: 0xf4ecc8,
 	flower: 0xff6fa3,
+	twig: 0xa67c42,
 	box: 0x8b5a3c,
 	gold: 0xffc94d
 } as const;
@@ -441,10 +442,3 @@ export const ANIMAL_COLORS: Readonly<Record<string, SpeciesColors>> = Object.ass
 	{},
 	...Object.values(LAND_COLORS)
 );
-
-/**
- * Details beyond fur and accent, each named by species and part
- * ([[DESIGN]] § Palette). Keyed by the engine's species id, as
- * `ANIMAL_COLORS` is. Nordland's species have none.
- */
-export const ANIMAL_DETAILS = { ...ARCTIC_DETAILS, ...DESERT_DETAILS };

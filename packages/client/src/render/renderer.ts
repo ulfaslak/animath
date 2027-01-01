@@ -1,6 +1,7 @@
 import {
 	CHUNK_SIZE,
 	WorldEdits,
+	editedTileAt,
 	getLand,
 	isWater,
 	landOfSeed,
@@ -39,7 +40,15 @@ import { COLORS, GLIDER_COLORS, PLAYER_LOOK } from './palette';
 import { SIT_DROP, poseRider } from './mount';
 import { Poofs } from './poof';
 import { PortraitStudio } from './portraits';
-import { WATER_TOP, buildTileProps, disposeChunkGroup, glowLava, groundTop } from './tiles';
+import {
+	WATER_TOP,
+	buildTileProps,
+	disposeChunkGroup,
+	glowLava,
+	groundTop,
+	type WorldTiles
+} from './tiles';
+import { Tumbleweed } from './tumbleweed';
 import {
 	FACING_ANGLE,
 	slidesBetween,
@@ -215,6 +224,8 @@ export class GameRenderer {
 	private stage: Stage | null = null;
 	/** A few butterflies round the middle of the screen (`ambient.ts`), kept out of view but for there. */
 	private butterflies = new Butterflies(this.scene, this.camera);
+	/** What rolls through the Desert instead. */
+	private tumbleweed = new Tumbleweed(this.scene, this.camera);
 	/** When the world was last drawn, in seconds, for the butterflies' time step. */
 	private lastT = -1;
 	/** The boat on the trainer, built the first time the player owns one; hidden while they don't. */
@@ -397,6 +408,7 @@ export class GameRenderer {
 		this.others.setWorld(seed);
 		this.fights.setWorld(seed);
 		this.butterflies.setWorld(seed);
+		this.tumbleweed.setWorld(seed);
 	}
 
 	/**
@@ -530,6 +542,9 @@ export class GameRenderer {
 	get castPlaying(): boolean {
 		return this.fishing.playing(performance.now() / 1000);
 	}
+
+	/** The world's tiles as the player left them, for what rolls over them. */
+	private tiles: WorldTiles = (x, y) => editedTileAt(this.seed, this.edits, x, y);
 
 	/** The world as the player left it, which their own trainer walks in (a broken floating block is water). */
 	private world(): WorldAt {
@@ -888,6 +903,7 @@ export class GameRenderer {
 		// Aimed first: the butterflies keep out of this frame's view, not the last one's.
 		this.placeCamera();
 		this.butterflies.update({ x: this.cameraTarget.x, z: this.cameraTarget.z }, dt, t);
+		this.tumbleweed.update({ x: this.cameraTarget.x, z: this.cameraTarget.z }, dt, this.tiles);
 		this.sun.position.copy(this.cameraTarget).add(SUN_OFFSET);
 		this.sun.target.position.copy(this.cameraTarget);
 		this.renderer.render(this.scene, this.camera);

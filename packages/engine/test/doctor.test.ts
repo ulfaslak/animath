@@ -603,6 +603,11 @@ describe('the shop', () => {
 			'fishing-rod',
 			'skis',
 			'sled',
+			'sandboard',
+			'gloves',
+			'shovel',
+			'buggy',
+			'saddle',
 			'map'
 		]);
 		for (const land of LANDS) {
@@ -633,6 +638,17 @@ describe('the shop', () => {
 			glider: 89,
 			sled: 89
 		});
+		// The Desert's, in opals, and what a newcomer there is given: the sandboard, and 2 over.
+		expect(getLand('desert').shop).toEqual({
+			sandboard: 8,
+			gloves: 8,
+			shovel: 13,
+			map: 13,
+			buggy: 21,
+			saddle: 34,
+			glider: 55
+		});
+		expect(LANDS.map((land) => land.arrivalMoney)).toEqual([0, 0, 10]);
 		// Every land sells a map of itself, whatever else its druid has (`LandSpec.shop`).
 		for (const land of LANDS) expect(shopFor(land.id), land.id).toContain('map');
 		// An item a land does not sell costs what it does where it is sold (the `?shop` look).
@@ -1102,8 +1118,11 @@ function playVisit(seed: number, party: AnimalInstance[], accuracy: number, toke
 				// Any animals at all, even every one of them (which is refused) or none.
 				const ids = state.party.filter(() => rng.chance(0.4)).map((a) => a.id);
 				intent = { type: 'hand-over', ids };
-			} else if (roll < 0.5) intent = { type: 'buy', itemId: rng.pick(ITEM_IDS) };
-			else if (hurt.length > 0) intent = { type: 'pick-patient', partyIndex: rng.pick(hurt) };
+			} else if (roll < 0.5) {
+				// Now and then one they own already, which is refused.
+				const again = state.items.length > 0 && rng.chance(0.25);
+				intent = { type: 'buy', itemId: rng.pick(again ? state.items : ITEM_IDS) };
+			} else if (hurt.length > 0) intent = { type: 'pick-patient', partyIndex: rng.pick(hurt) };
 			else intent = rng.chance(0.3) ? { type: 'leave' } : { type: 'back' };
 		}
 		const s = apply(state, intent, seed);

@@ -4,7 +4,7 @@ import { HAIR, skinParts } from './skins';
 /**
  * A wild animal's hat ([[PRODUCT]] §4 "Skins"): the trainer's own hat
  * (`render/skins.ts`), put on an animal's head. Every species' builder marks
- * the part that is its head (`onHead`, in `animals.ts`), and the hat is sized
+ * the part that is its head (`onHead`, in `figures/`), and the hat is sized
  * by that part's width and set on its top, so it follows a figure that is
  * changed. `FITS` puts right what a head alone does not say: eyes on stalks,
  * ears and antlers to sit between, a spout to stay clear of.

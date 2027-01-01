@@ -2280,6 +2280,33 @@ items:
     the: the dog sled
     your: your dog sled
     use: A reindeer or an Arctic wolf pulls you on it.
+  # The Desert's own: its druid takes opals.
+  sandboard:
+    name: Sandboard
+    the: the sandboard
+    your: your sandboard
+    use: Slides much further down the dunes.
+  # A pair, as the skis are.
+  gloves:
+    name: Gloves
+    the: the pair of gloves
+    your: your pair of gloves
+    use: No more pricks! Pulls up cacti.
+  shovel:
+    name: Shovel
+    the: the shovel
+    your: your shovel
+    use: Digs up things buried in the sand.
+  buggy:
+    name: Dune buggy
+    the: the dune buggy
+    your: your dune buggy
+    use: Hold an arrow, go faster and faster, and jump off the dunes!
+  saddle:
+    name: Saddle
+    the: the saddle
+    your: your saddle
+    use: Ride on big animals.
   # Every land's druid sells a map of that land.
   map:
     name: Map
@@ -4798,8 +4825,10 @@ tips:
       touch: You earn badges as you play. Tap the badges at the top right to see them all!
     # In Nordland, before the Arctic is unlocked. It tells of a surprise, never which.
     arctic: Catch one of every animal in Nordland, and the druid has a big surprise for you!
-    # Once the Arctic is unlocked.
-    lands: Pick Fly at the druid's to fly to the other land. Your animals wait until you come back.
+    # In the Arctic, once the game flies to the desert, before it is unlocked. Never which surprise.
+    desert: Catch one of every animal in the Arctic, and the druid has a new surprise for you!
+    # Once another land is unlocked.
+    lands: Pick Fly at the druid's to fly to another land. Your animals wait until you come back.
 
 # The light-bulb button at the bottom right of the explore screen, and the card
 # it opens, where a kid writes an idea for the game (or anything at all) to the
