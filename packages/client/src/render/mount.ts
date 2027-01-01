@@ -22,7 +22,7 @@ export const SADDLE: Readonly<Record<string, { y: number; z: number }>> = {
 	moose: { y: 1.1, z: -0.12 },
 	'european-bison': { y: 0.87, z: -0.3 },
 	'spurred-tortoise': { y: 0.543, z: -0.03 },
-	'scimitar-oryx': { y: 0.725, z: -0.05 },
+	'scimitar-oryx': { y: 0.7084, z: -0.15 },
 	'barbary-sheep': { y: 0.679, z: -0.06 },
 	'wild-donkey': { y: 0.77, z: -0.06 },
 	dromedary: { y: 1.173, z: -0.3 },

@@ -128,16 +128,10 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 		]),
 		ball(0.1, accent, 0, 0.69, 0.05, 0.9, 1.2, 0.75),
 		stretched(
-			rot(part(new THREE.CylinderGeometry(0.2, 0.2, 0.03, 4), accent, 0, 0.19, -0.42), -0.3, 0, 0),
+			rot(part(new THREE.CylinderGeometry(0.2, 0.2, 0.036, 4), fur, 0, 0.19, -0.42), -0.3, 0, 0),
 			0.75,
 			1,
 			1.35
-		),
-		stretched(
-			rot(part(new THREE.CylinderGeometry(0.2, 0.2, 0.036, 4), fur, 0, 0.2, -0.38), -0.3, 0, 0),
-			0.62,
-			1,
-			1.15
 		)
 	],
 	// White with a rust-red neck, and two horns that sweep back like swords.
@@ -285,9 +279,9 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 		const tail = winding(
 			[
 				[0, 0.045, -0.2],
-				[-0.05, 0.02, -0.42],
-				[0.1, 0.01, -0.66],
-				[0.02, 0.01, -0.92]
+				[-0.05, 0.02, -0.4],
+				[-0.18, 0.01, -0.57],
+				[-0.32, 0.01, -0.66]
 			],
 			0.075,
 			[fur, fur, accent],
@@ -569,16 +563,16 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 			rot(box(0.24, 0.075, 0.6, fur, 0, y, 0.78), up, 0, 0),
 			rot(box(0.19, 0.03, 0.54, hex, 0, y + (up < 0 ? -0.045 : 0.045), 0.77), up, 0, 0)
 		];
-		return [
+		return centred([
 			...lizard(
 				1.35,
 				fur,
 				belly,
 				[
 					[0, 0.14, -0.3],
-					[0, 0.05, -0.6],
-					[0, 0.01, -0.9],
-					[0, 0, -1.2]
+					[-0.02, 0.05, -0.56],
+					[-0.18, 0.01, -0.8],
+					[-0.45, 0, -0.88]
 				],
 				{ wide: 1.35, tall: 1.05, thick: 0.13 }
 			),
@@ -604,10 +598,15 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 					cone(0.035, 0.09, ridge, side * 0.08, 0.37 - Math.abs(z) * 0.12, z)
 				)
 			]),
-			...([-0.45, -0.6, -0.75, -0.9] as const).map((z, i) =>
-				cone(0.035, 0.1, ridge, 0, 0.31 - i * 0.055, z)
-			)
-		];
+			...(
+				[
+					[0, 0.31, -0.42],
+					[-0.01, 0.27, -0.55],
+					[-0.07, 0.2, -0.68],
+					[-0.19, 0.14, -0.79]
+				] as const
+			).map(([x, y, z]) => cone(0.035, 0.1, ridge, x, y, z))
+		]);
 	},
 	// Heavy and grey, its front horn as long as its head, the second behind it.
 	'black-rhino': ({ fur, accent }) => {

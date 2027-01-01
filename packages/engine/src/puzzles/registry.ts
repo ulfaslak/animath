@@ -107,6 +107,28 @@ export function generatePuzzle(
 	return GENERATORS[kind].generate(rng, choice.difficulty);
 }
 
+/** How often `freshPuzzle` draws again before it gives in. */
+const REDRAWS = 8;
+
+/**
+ * A puzzle as `generatePuzzle` makes it, with another prompt than `avoid`,
+ * the one this kid was asked last, when a few redraws find one: where there
+ * are few puzzles to draw (the first steps of a ladder), a kid would else be
+ * asked the same one twice in a row. Draws from `rng` exactly as
+ * `generatePuzzle` does unless the prompt comes up again.
+ */
+export function freshPuzzle(
+	rng: Rng,
+	difficulty: number,
+	kinds: readonly PuzzleKind[],
+	avoid?: string
+): Puzzle {
+	let puzzle = generatePuzzle(rng, difficulty, kinds);
+	for (let i = 0; i < REDRAWS && puzzle.prompt === avoid; i++)
+		puzzle = generatePuzzle(rng, difficulty, kinds);
+	return puzzle;
+}
+
 /**
  * Every topic a puzzle from `generatePuzzle(rng, difficulty, kinds)` can
  * have, each once, in the order of `kinds`: what an attack's description

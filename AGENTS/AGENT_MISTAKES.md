@@ -710,3 +710,31 @@ To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed sp
 - **The designed finds paid up to twice what the fastest small-animal farming does**: 1.0 to 1.4 opals a minute, and 2.5 with a tired team, found by simulating before the finds were fixed. Fixed: smaller finds, more animals ([[PRODUCT]] §4).
 
 To become `[learned]`: in CLAUDE.md Phase 2's "Duplicated rosters", that a new `ClearableKind` also greps for who counts `tile-cleared`.
+
+### 2026-12-31 — feat/desert-ground — One land's rule asked of every land's tiles [not codified]
+
+`isMassif` (a rock that is ground risen, in The Desert) asked a rock's height and not its land, and `groundColor` and the map's `mapColor` call it for every land: Nordland's mountains and the Arctic's fells came out in red sandstone. Every test, the type check and every picture taken (all of The Desert) passed. Found by comparing checksums of the old lands' drawn chunks with the build before. Fixed with `biomeLand`, and `desert-look.test.ts` holds the old lands' rocks to their own colours.
+
+To become `[learned]`: a test that pins a checksum of some drawn chunks of each shipped land, or, in CLAUDE.md Phase 2, that a new land's look is checked with a picture of each old land.
+
+### 2027-01-01 — the desert's seven puzzle kinds — a picture or a step right in one place, wrong in another `[not codified]`
+
+Seven kinds were built one after another from the same pattern. What self-testing found:
+
+- **A ladder step that asked the step below's puzzle.** On the shortest way's maps with a track between the roads, the track was as long as a road's leg, so the best way took it in 7–13% of puzzles: three steps were an easier one with more numbers on it. The pictures looked right. Found by counting, at each step, which way is the best one. Fixed: the track is shorter, and the best way takes it in three puzzles of five.
+- **A new case put between a case and the return it falls through to.** The mirror's hint was put in under `case 'coords':`, so a place on a grid got a rug's hint. `hint.test.ts` caught it, and caught it again at the next kind, put in by the same script.
+- **Words measured in one language.** "100 %" has a space in Danish and was cut at the picture's edge; the English question about not getting a circle was a line too long for a phone, where the Danish one fitted.
+- **A card passed by eye, failed by the repo's own measure.** The grid's side numbers were 15.3 px on a phone, under the 16 px `scripts/doctor-fit.mjs` asks for. The preview page has no such rule.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a new kind's ladder is tested for what its puzzles turn on (which way is best, which side is whole), not only for its numbers, and that its `doctor-fit.mjs` cases are run as soon as it has a picture.
+
+### 2027-01-01 — feat/desert-animals — a figure right on its own sheet, wrong where a kid meets it `[not codified]`
+
+Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, five were still wrong:
+
+- **The kid's own long animals ran off the screen.** The crocodile's and the Nile monitor's tails were cut by the left edge: no test measures how long a figure may be, only how tall.
+- **A hat hid the whole animal.** The bullfrog's hat anchor was a ball as wide as its body.
+- **A horn went through the rider**, and a tail's brush hung free of its tail.
+- **A balance number on the edge passed by its seeds.** In a friendly match tier 3 beat tier 4 in 8.2% of 12,000 matches, against a limit of 8.3%, and the pinned test's 1,000 matches gave 8.6%. Fixed by more health for tier 4, not by other seeds.
+
+To become `[learned]`: a test that every species, as the kid's own, is inside the picture through the battle's own camera at 1024×768 (its length alone does not say: the elephant is longer than the crocodile was).

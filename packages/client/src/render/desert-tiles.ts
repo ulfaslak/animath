@@ -1,4 +1,4 @@
-import type { Rng, Tile } from '@mathgame/engine';
+import { biomeLand, type Rng, type Tile } from '@mathgame/engine';
 import { BIOME_LOOK, DESERT_COLORS, TILE_COLORS } from './palette';
 import type { Decorate, Props } from './tiles';
 
@@ -14,9 +14,9 @@ import type { Decorate, Props } from './tiles';
  * reckoned with: a canyon's wall, a great red rock, a volcano.
  */
 
-/** Whether a tile of rock is part of a wall, a great rock or a volcano, rather than a boulder. */
+/** Whether a tile of rock is part of a wall, a great rock or a volcano of the Desert's, rather than a boulder, or any other land's rock. */
 export function isMassif(tile: Tile): boolean {
-	if (tile.kind !== 'rock') return false;
+	if (tile.kind !== 'rock' || biomeLand(tile.biome) !== 'desert') return false;
 	return tile.biome === 'canyon' || tile.height >= (tile.biome === 'lava-field' ? 1 : 2);
 }
 
@@ -63,7 +63,7 @@ export const decorateDesert: Decorate = (props, _group, rng, tile, x, z, top, ne
 			vent(props, rng, x, z, top);
 			return true;
 		case 'rock':
-			if (isMassif(tile)) massif(props, rng, tile, x, z, top);
+			if (isMassif(tile)) massif(props, rng, tile, x, z, top, around);
 			else if (tile.biome === 'lava-field') basalt(props, rng, x, z, top, near);
 			else termites(props, rng, x, z, top);
 			return true;
@@ -93,13 +93,15 @@ function trail(
 ): void {
 	const colour = DESERT_COLORS.trail[tile.biome as keyof typeof DESERT_COLORS.trail];
 	const [mx, mz] = near(0.12);
+	const lift = (x + z) % 2 === 0 ? 0 : 0.0007;
 	let layer = 0;
 	const patch = (px: number, pz: number, r: number): void => {
-		// Each a hair over the last, so no two fight over the same height.
+		// Each a hair over the last, and every other tile's between its neighbours', so no two
+		// fight over the same height where the trail crosses into another biome.
 		props.add(
 			'disc',
 			px,
-			top + 0.004 + layer++ * 0.0015,
+			top + 0.004 + lift + layer++ * 0.0015,
 			pz,
 			colour,
 			[r, 0.01, r],
@@ -477,11 +479,30 @@ const BANDS = [
  * as red sandstone is, or dark and streaked with old lava. Nothing stands on
  * top, and the bands run on from tile to tile.
  */
-function massif(props: Props, rng: Rng, tile: Tile, x: number, z: number, top: number): void {
+function massif(
+	props: Props,
+	rng: Rng,
+	tile: Tile,
+	x: number,
+	z: number,
+	top: number,
+	around: Around
+): void {
 	const high = tile.height * 0.25;
 	const base = top - high;
 	if (tile.biome === 'lava-field') {
-		if (rng.chance(0.5)) {
+		// Lava over the crater's rim, running down the sides the camera sees.
+		let up = 1;
+		while (up < 3 && around(0, -up)?.kind === 'rock') up++;
+		const crater = around(0, -up);
+		if (crater?.kind === 'lava' && crater.height > 1) {
+			const fall = ((around(0, -1)?.height ?? tile.height) - tile.height) * 0.25;
+			const wide = 0.42 - up * 0.09;
+			props.add('lava', x, top, z - 0.04, DESERT_COLORS.lava, [wide, 0.04, 0.94]);
+			if (fall > 0) {
+				props.add('lava', x, top + fall / 2, z - 0.49, DESERT_COLORS.lava, [wide, fall, 0.04]);
+			}
+		} else if (rng.chance(0.5)) {
 			const r = 0.12 + rng.next() * 0.1;
 			props.add(
 				'rock',

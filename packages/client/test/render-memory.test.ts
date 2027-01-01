@@ -212,7 +212,9 @@ describe('the chunks around the player', () => {
 			[desert, spawnPoint(desert)],
 			[WORLD_SEED, start],
 			[WORLD_SEED, { x: -80, y: -2 }],
-			[arctic, spawnPoint(arctic)]
+			[arctic, spawnPoint(arctic)],
+			// The Desert's flat patches, and its lava.
+			[desert, { x: 83, y: -88 }]
 		] as const) {
 			ring.reset(seed);
 			ring.update(p);

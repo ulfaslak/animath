@@ -73,7 +73,7 @@ export const DESERT_COLORS = {
 	mound: 0x8f3d26,
 	moundLight: 0xa54a2e,
 	basalt: [0x2f2930, 0x3a333b, 0x262128] as readonly number[],
-	volcano: 0x352e36,
+	volcano: 0x5c4340,
 	lava: 0xff6a1f,
 	lavaBright: 0xffc23d,
 	sinter: 0xe9dcc4,
@@ -90,6 +90,7 @@ export const DESERT_COLORS = {
 	flower: 0xff6fa3,
 	/** The bottom of a hole dug with the shovel. */
 	dug: 0x6f4c30,
+	twig: 0xa67c42,
 	box: 0x8b5a3c,
 	gold: 0xffc94d
 } as const;

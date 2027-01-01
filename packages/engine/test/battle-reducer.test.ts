@@ -311,6 +311,7 @@ describe('replay', () => {
 			],
 			opponent: { id: 'wild-fox', speciesId: 'fox', hp: 0 },
 			realm: 'land',
+			asked: '65 − 22 = ?',
 			phase: { kind: 'ended', outcome: 'won' }
 		});
 	});
@@ -1020,8 +1021,9 @@ describe('fleeing', () => {
 					'escape-failed'
 				]);
 				expect(ran.events.slice(2)).toEqual(missed.events.slice(2));
-				// The same state, but for the miss the battle now remembers.
-				expect(ran.state).toEqual({ ...missed.state, escapeFailed: true });
+				// The same state, but for the miss the battle now remembers, and its own puzzle.
+				const { asked } = ran.state;
+				expect(ran.state).toEqual({ ...missed.state, escapeFailed: true, asked });
 				expect(missed.state.escapeFailed).toBeUndefined();
 				expect(outcome(ran.state)).not.toBe('fled');
 			}

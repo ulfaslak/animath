@@ -1940,13 +1940,14 @@ puzzle:
       bare: Hvor mange procent af felterne er uden blomster?
       part: Hvad er {p} af {amount}?
     chance:
-      chances: Du tager én sten uden at kigge. Hvor mange chancer ud af {total} har du for {who}?
-      not: Du tager én sten uden at kigge. Hvor mange chancer ud af {total} har du for ikke at få {who}?
+      take: Du tager én sten uden at kigge.
+      chances: Hvor mange chancer ud af {total} har du for {who}?
+      not: Hvor mange chancer ud af {total} har du for ikke at få {who}?
       even: Hvor mange {who} skal der i, før {who} og {other} er lige sandsynlige?
       half: Hvor mange {who} skal der i, før {who} er lige så sandsynlig som resten tilsammen?
       expect: Træk en sten og læg den tilbage, {n} gange. Hvor mange {who} kan du forvente?
       sure: Hvor mange sten skal du tage uden at kigge for at være sikker på {n} {who}?
-      percent: Du tager én sten uden at kigge. Hvor stor er chancen for {who} i procent?
+      percent: Hvor stor er chancen for {who} i procent?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
