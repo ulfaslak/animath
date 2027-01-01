@@ -315,6 +315,27 @@ export const SKI_COLORS = {
 } as const;
 
 /**
+ * The Desert's sandboard and dune buggy (`vehicles.ts`): the board in the
+ * trainer's coral with a cream stripe, the buggy a sunny yellow on dark tyres,
+ * the sand they throw up, and the water of a geyser's jet.
+ */
+export const BUGGY_COLORS = {
+	board: 0xf0654f,
+	stripe: 0xfff4e6,
+	body: 0xffc23d,
+	lamp: 0xfffbe8,
+	seat: 0x3f6fae,
+	engine: 0x7d858c,
+	bar: 0x4a4f57,
+	tyre: 0x35302f,
+	hub: 0xe9e6e2,
+	flag: 0xf0654f,
+	dust: 0xf1d9a8,
+	jet: 0xa9e3f2,
+	jetPale: 0xf2fbff
+} as const;
+
+/**
  * The dog sled (`sled.ts`): a sled of warm wood on darker runners, a blue
  * cloth load, and dark traces to the lead's harness.
  */
