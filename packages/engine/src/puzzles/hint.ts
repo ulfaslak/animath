@@ -8,6 +8,8 @@ import {
 	type PuzzleFace
 } from './face.js';
 import { DOUBLE } from './generators/double.js';
+import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
+import { ROUTE_MAPS } from './generators/route.js';
 
 /**
  * One piece of a hint's sum: a number, a sign, the unknown (`?`, or `□` on
@@ -30,11 +32,14 @@ export type HintToken = number | '+' | '−' | '×' | '÷' | '=' | '?' | '□' |
  *   one before ("+3 +5 +7" over 1, 4, 9, 16): the next jump is the puzzle.
  * - `dots`: a sum small enough to count, `a` dots and `b` more, or `a` dots
  *   with `b` of them taken away (`take`).
+ * - `ways`: each way through a map as the lengths to add up ("15 + 5" under
+ *   "15 + 15"): comparing them is the puzzle.
  */
 export type PuzzleHint =
 	| { form: 'equation'; tokens: readonly HintToken[] }
 	| { form: 'gaps'; gaps: readonly number[] }
-	| { form: 'dots'; a: number; b: number; take: boolean };
+	| { form: 'dots'; a: number; b: number; take: boolean }
+	| { form: 'ways'; ways: readonly (readonly number[])[] };
 
 /**
  * The hint for a puzzle, or null when there is none: the sum is already as
@@ -80,6 +85,13 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return unitsHint(at(0), at(1), at(2), at(3));
 		case 'blocks':
 			return blocksHint(at(0), at(1), at(2), at(3));
+		case 'glyphs':
+			return glyphsHint(at(0), face.numbers.slice(1, 5), at(5));
+		case 'route':
+			return routeHint(at(0), face.numbers.slice(2));
+		case 'pyramid':
+			return pyramidHint(at(0), at(1), face.numbers.slice(2));
+		case 'coords':
 		case 'barchart':
 		case 'clock':
 			return null;
@@ -473,4 +485,60 @@ function blocksHint(how: number, l: number, w: number, n: number): PuzzleHint | 
 	return same(
 		Array.from({ length: count }, () => each).flatMap((x, i) => (i > 0 ? ['+', x] : [x]))
 	);
+}
+
+/**
+ * Egyptian signs as their worth, the biggest first: 2 coils, 12 arches and
+ * 4 strokes are (2 × 100) + (12 × 10) + 4, a sign there is one of its worth
+ * alone. What is missing up to a total is the total with each of them taken
+ * away: 500 − 300 − 40 − 2.
+ */
+function glyphsHint(how: number, signs: readonly number[], total: number): PuzzleHint | null {
+	const there = signs.flatMap((n, i) => (n > 0 ? [{ n, worth: GLYPH_WORTH[i]! }] : []));
+	if (how === GLYPHS.missing)
+		return same([total, ...there.flatMap(({ n, worth }): HintToken[] => ['−', n * worth])]);
+	return same(
+		joined(
+			there.map(({ n, worth }): HintToken[] =>
+				worth === 1 ? [n] : n === 1 ? [worth] : [n, '×', worth]
+			),
+			'+'
+		)
+	);
+}
+
+/** The most ways a hint writes out: eight would be a page to read, not a help. */
+const MAX_WAYS = 4;
+
+/**
+ * A map of one road breaks down as adding does, the first two legs of three
+ * first; one of a few ways is each way's legs to add up, in the map's order
+ * and never which is best; one of eight ways has no hint.
+ */
+function routeHint(map: number, legs: readonly number[]): PuzzleHint | null {
+	const ways = ROUTE_MAPS[map]!.ways.map((way) => way.map((leg) => legs[leg]!));
+	const [only] = ways as [number[]];
+	if (ways.length > 1) return ways.length > MAX_WAYS ? null : { form: 'ways', ways };
+	const [a, b, c] = only as [number, number, number?];
+	return c === undefined ? addHint(a, b) : same(['(', a, '+', b, ')', '+', c]);
+}
+
+/**
+ * A number pyramid, by what it shows. Up: two stones as adding does; three
+ * as the two over them, (4 + 3) + (3 + 6). Down to the middle stone of the
+ * bottom: the top less the stone under it is the other one under it, less
+ * the corner. Down to the far corner: both stones under the top, each from
+ * what is known. From the top and both corners the middle is in the top
+ * twice: ? + ? is what is left.
+ */
+function pyramidHint(rows: number, asked: number, stones: readonly number[]): PuzzleHint | null {
+	const [l, m, r, over, right, top] = stones as [number, number, number, number, number, number];
+	if (rows === 2) return addHint(l, m);
+	if (top === 0) return same(['(', l, '+', m, ')', '+', '(', m, '+', r, ')']);
+	// The one stone under the top that shows, and the corner that does.
+	const under = over + right;
+	if (under === 0) return equation(['?', '+', '?', '=', top, '−', l, '−', r]);
+	const corner = l + r;
+	if (asked === 1) return same(['(', top, '−', under, ')', '−', corner]);
+	return same(['(', top, '−', under, ')', '−', '(', under, '−', corner, ')']);
 }
