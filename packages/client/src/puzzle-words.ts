@@ -2,6 +2,13 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	CHANCE,
+	PERCENT,
+	MIRROR,
+	COORDS,
+	ROUTE,
+	ROUTE_MAPS,
+	GLYPHS,
 	DOUBLE,
 	SHAPE,
 	THERMOMETER,
@@ -113,6 +120,49 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 						: t('puzzle.ask.blocks.count');
 			return [{ text }];
 		}
+		case 'glyphs':
+			return [
+				{
+					text:
+						at(0) === GLYPHS.missing
+							? t('puzzle.ask.glyphs.missing', { total: at(5) })
+							: t('puzzle.ask.glyphs.read')
+				}
+			];
+		case 'pyramid':
+			return [
+				{ text: t('puzzle.ask.pyramid.rule'), aside: true },
+				{ text: ` ${t('puzzle.ask.pyramid.ask')}` }
+			];
+		case 'coords':
+			return coordsAsk(at);
+		case 'mirror':
+			return [
+				{
+					text: at(0) === MIRROR.both ? t('puzzle.ask.mirror.lines') : t('puzzle.ask.mirror.line')
+				}
+			];
+		case 'percent': {
+			const how = at(0);
+			if (how === PERCENT.squares) return [{ text: t('puzzle.ask.percent.squares') }];
+			if (how === PERCENT.flowers) return [{ text: t('puzzle.ask.percent.flowers') }];
+			if (how === PERCENT.bare) return [{ text: t('puzzle.ask.percent.bare') }];
+			// The sign stays with its number: "30 %".
+			const p = t('puzzle.picture.percent', { n: at(1) }).replace(' ', '\u00a0');
+			return [{ text: t('puzzle.ask.percent.part', { p, amount: at(2) }) }];
+		}
+		case 'chance':
+			return cut(chanceAsk(at), { who: 0, other: 1 });
+		case 'route': {
+			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
+			const text =
+				at(1) === ROUTE.gap
+					? t('puzzle.ask.route.gap')
+					: only
+						? t('puzzle.ask.route.only')
+						: t('puzzle.ask.route.shortest');
+			return [{ text }];
+		}
 		default:
 			return null;
 	}
@@ -198,6 +248,70 @@ export function wordedSum(face: PuzzleFace): string | null {
 					});
 	// The question mark stays with the unit it asks for: "? minutes".
 	return sum.replace('? ', '?\u00a0');
+}
+
+/** What a `coords` face asks: a walk, a place by its two numbers, a walk from one, a mirror or a corner. */
+function coordsAsk(at: (i: number) => number): QuestionPart[] {
+	const how = at(0);
+	const middle = how >= COORDS.placeInFour ? 3 : 0;
+	// Each on one line: "(3, −2)", "2 to the right".
+	const line = (text: string) => text.replaceAll(' ', '\u00a0');
+	const place = (x: number, y: number) =>
+		line(`(${[x, y].map((v) => String(v - middle).replace('-', '−')).join(', ')})`);
+	const [dx, dy] = [at(3) - 4, at(4) - 4];
+	const along =
+		dx && line(t(`puzzle.ask.coords.${dx > 0 ? 'right' : 'left'}`, { n: Math.abs(dx) }));
+	const up = dy && line(t(`puzzle.ask.coords.${dy > 0 ? 'up' : 'down'}`, { n: Math.abs(dy) }));
+	const way = along && up ? t('puzzle.ask.coords.both', { along, up }) : along || up;
+	const here = place(at(1), at(2));
+	switch (how) {
+		case COORDS.walk:
+			return [{ text: t('puzzle.ask.coords.walk', { way }) }];
+		case COORDS.place:
+			return [
+				{ text: t('puzzle.ask.coords.place', { place: here }) },
+				{ text: ` ${t('puzzle.ask.coords.tip')}`, aside: true }
+			];
+		case COORDS.go:
+		case COORDS.goInFour:
+			return [{ text: t('puzzle.ask.coords.go', { place: here, way }) }];
+		case COORDS.mirrorUpright:
+		case COORDS.mirrorLevel:
+			return [{ text: t('puzzle.ask.coords.mirror', { place: here }) }];
+		case COORDS.corner:
+			return [
+				{
+					text: t('puzzle.ask.coords.corner', {
+						a: here,
+						b: place(at(1), at(4)),
+						c: place(at(3), at(4))
+					})
+				}
+			];
+		default:
+			return [{ text: t('puzzle.ask.coords.place', { place: here }) }];
+	}
+}
+
+/** What a `chance` face asks of a bag's circles (`WHO`), and its triangles (`OTHER`). */
+function chanceAsk(at: (i: number) => number): string {
+	const total = at(1) + at(2) + at(3);
+	switch (at(0)) {
+		case CHANCE.chances:
+			return t('puzzle.ask.chance.chances', { total, who: WHO });
+		case CHANCE.not:
+			return t('puzzle.ask.chance.not', { total, who: WHO });
+		case CHANCE.even:
+			return at(3) === 0
+				? t('puzzle.ask.chance.even', { who: WHO, other: OTHER })
+				: t('puzzle.ask.chance.half', { who: WHO });
+		case CHANCE.expect:
+			return t('puzzle.ask.chance.expect', { n: at(4), who: WHO });
+		case CHANCE.sure:
+			return t('puzzle.ask.chance.sure', { n: at(4), who: WHO });
+		default:
+			return t('puzzle.ask.chance.percent', { who: WHO });
+	}
 }
 
 /** A number and its unit, kept on one line: "2 hours", "35 cm". */

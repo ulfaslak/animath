@@ -390,6 +390,97 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'glyphs',
+		kind: 'ladder',
+		count: 'topic:glyphs',
+		badges: [
+			{ id: 'glyphs.beetle-track', at: 1 },
+			{ id: 'glyphs.bird-track', at: 10 },
+			{ id: 'glyphs.snake-track', at: 50 },
+			{ id: 'glyphs.paw-print', at: 100 },
+			{ id: 'glyphs.camel-track', at: 500 },
+			{ id: 'glyphs.tracker', at: 1000 }
+		]
+	},
+	{
+		id: 'route',
+		kind: 'ladder',
+		count: 'topic:route',
+		badges: [
+			{ id: 'route.footprints', at: 1 },
+			{ id: 'route.landmark', at: 10 },
+			{ id: 'route.desert-ant', at: 50 },
+			{ id: 'route.dung-beetle', at: 100 },
+			{ id: 'route.homing-pigeon', at: 500 },
+			{ id: 'route.elephant', at: 1000 }
+		]
+	},
+	{
+		id: 'pyramid',
+		kind: 'ladder',
+		count: 'topic:pyramid',
+		badges: [
+			{ id: 'pyramid.sunlight', at: 1 },
+			{ id: 'pyramid.plant', at: 10 },
+			{ id: 'pyramid.plant-eater', at: 50 },
+			{ id: 'pyramid.hunter', at: 100 },
+			{ id: 'pyramid.top-hunter', at: 500 },
+			{ id: 'pyramid.recycler', at: 1000 }
+		]
+	},
+	{
+		id: 'coords',
+		kind: 'ladder',
+		count: 'topic:coords',
+		badges: [
+			{ id: 'coords.burrow', at: 1 },
+			{ id: 'coords.lookout', at: 10 },
+			{ id: 'coords.scent-mark', at: 50 },
+			{ id: 'coords.waterhole', at: 100 },
+			{ id: 'coords.territory', at: 500 },
+			{ id: 'coords.mental-map', at: 1000 }
+		]
+	},
+	{
+		id: 'mirror',
+		kind: 'ladder',
+		count: 'topic:mirror',
+		badges: [
+			{ id: 'mirror.ladybird', at: 1 },
+			{ id: 'mirror.leaf', at: 10 },
+			{ id: 'mirror.owl-face', at: 50 },
+			{ id: 'mirror.crab', at: 100 },
+			{ id: 'mirror.starfish', at: 500 },
+			{ id: 'mirror.snowflake', at: 1000 }
+		]
+	},
+	{
+		id: 'percent',
+		kind: 'ladder',
+		count: 'topic:percent',
+		badges: [
+			{ id: 'percent.seed', at: 1 },
+			{ id: 'percent.bone', at: 10 },
+			{ id: 'percent.you', at: 50 },
+			{ id: 'percent.fish', at: 100 },
+			{ id: 'percent.frog', at: 500 },
+			{ id: 'percent.jellyfish', at: 1000 }
+		]
+	},
+	{
+		id: 'chance',
+		kind: 'ladder',
+		count: 'topic:chance',
+		badges: [
+			{ id: 'chance.egg', at: 1 },
+			{ id: 'chance.hatchling', at: 10 },
+			{ id: 'chance.dash', at: 50 },
+			{ id: 'chance.first-swim', at: 100 },
+			{ id: 'chance.seaweed', at: 500 },
+			{ id: 'chance.grown-turtle', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',
@@ -545,7 +636,7 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			{ id: 'collections.antlers', group: { every: ['deer', 'roe-deer', 'moose', 'reindeer'] } },
 			{
 				id: 'collections.dog-family',
-				group: { every: ['fox', 'wolf', 'arctic-fox', 'arctic-wolf'] }
+				group: { every: ['fox', 'wolf', 'arctic-fox', 'arctic-wolf', 'fennec-fox', 'dingo'] }
 			},
 			{
 				id: 'collections.parliament-of-owls',
@@ -553,19 +644,58 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			},
 			{
 				id: 'collections.raptor',
-				group: { every: ['buzzard', 'golden-eagle', 'white-tailed-eagle', 'gyrfalcon'] }
+				group: {
+					every: [
+						'buzzard',
+						'golden-eagle',
+						'white-tailed-eagle',
+						'gyrfalcon',
+						'wedge-tailed-eagle'
+					]
+				}
 			},
 			{
 				id: 'collections.weasel-family',
-				group: { every: ['otter', 'badger', 'pine-marten', 'stoat', 'wolverine'] }
+				group: { every: ['otter', 'badger', 'pine-marten', 'stoat', 'wolverine', 'honey-badger'] }
 			},
 			{
 				id: 'collections.rodent',
-				group: { every: ['squirrel', 'wood-mouse', 'brown-rat', 'beaver', 'arctic-lemming'] }
+				group: {
+					every: [
+						'squirrel',
+						'wood-mouse',
+						'brown-rat',
+						'beaver',
+						'arctic-lemming',
+						'jerboa',
+						'naked-mole-rat'
+					]
+				}
 			},
 			{
 				id: 'collections.herpetologist',
-				group: { every: ['frog', 'common-toad', 'common-lizard', 'adder', 'turtle'] }
+				group: {
+					every: [
+						'frog',
+						'common-toad',
+						'common-lizard',
+						'adder',
+						'turtle',
+						'thorny-devil',
+						'desert-tree-frog',
+						'bearded-dragon',
+						'horned-viper',
+						'woma-python',
+						'namaqua-chameleon',
+						'african-bullfrog',
+						'inland-taipan',
+						'spurred-tortoise',
+						'perentie',
+						'egyptian-cobra',
+						'nile-monitor',
+						'desert-crocodile'
+					]
+				}
 			},
 			{
 				id: 'collections.waddle',
@@ -668,7 +798,11 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 						'lobster',
 						'sea-angel',
 						'antarctic-krill',
-						'snow-crab'
+						'snow-crab',
+						'scarab',
+						'desert-locust',
+						'peacock-spider',
+						'fat-tailed-scorpion'
 					]
 				}
 			},
@@ -686,7 +820,11 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 						'arctic-wolf',
 						'gyrfalcon',
 						'leopard-seal',
-						'greenland-shark'
+						'greenland-shark',
+						'dingo',
+						'wedge-tailed-eagle',
+						'lion',
+						'desert-crocodile'
 					]
 				}
 			},
@@ -722,13 +860,21 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 						'king-penguin',
 						'gyrfalcon',
 						'emperor-penguin',
-						'albatross'
+						'albatross',
+						'budgie',
+						'sandgrouse',
+						'emu',
+						'flamingo',
+						'pelican',
+						'wedge-tailed-eagle',
+						'ostrich'
 					]
 				}
 			},
 			{ id: 'collections.marine-biologist', group: { realm: 'sea' } },
 			{ id: 'collections.fauna-of-nordland', group: { land: 'nordland' } },
-			{ id: 'collections.fauna-of-the-arctic', group: { land: 'arctic' } }
+			{ id: 'collections.fauna-of-the-arctic', group: { land: 'arctic' } },
+			{ id: 'collections.fauna-of-the-desert', group: { land: 'desert' } }
 		]
 	},
 	{

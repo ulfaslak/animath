@@ -89,6 +89,8 @@ export const DESERT_COLORS = {
 	prickle: 0xf4ecc8,
 	flower: 0xff6fa3,
 	twig: 0xa67c42,
+	/** The bottom of a hole dug with the shovel. */
+	dug: 0x6f4c30,
 	box: 0x8b5a3c,
 	gold: 0xffc94d
 } as const;
@@ -313,6 +315,27 @@ export const SKI_COLORS = {
 	binding: 0xf4f4f4,
 	pole: 0x3a3f4a,
 	spray: ARCTIC_COLORS.drift
+} as const;
+
+/**
+ * The Desert's sandboard and dune buggy (`vehicles.ts`): the board in the
+ * trainer's coral with a cream stripe, the buggy a sunny yellow on dark tyres,
+ * the sand they throw up, and the water of a geyser's jet.
+ */
+export const BUGGY_COLORS = {
+	board: 0xf0654f,
+	stripe: 0xfff4e6,
+	body: 0xffc23d,
+	lamp: 0xfffbe8,
+	seat: 0x3f6fae,
+	engine: 0x7d858c,
+	bar: 0x4a4f57,
+	tyre: 0x35302f,
+	hub: 0xe9e6e2,
+	flag: 0xf0654f,
+	dust: 0xf1d9a8,
+	jet: 0xa9e3f2,
+	jetPale: 0xf2fbff
 } as const;
 
 /**

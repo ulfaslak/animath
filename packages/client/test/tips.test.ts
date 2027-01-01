@@ -240,6 +240,22 @@ describe('the tips', () => {
 				{ items: ['boat'], skins: ['jetpack'] }
 			],
 			harness: [{ items: ['harness'] }, { items: ['glider'] }],
+			dunes: [{ land: 'desert' }, { land: 'arctic' }],
+			geyser: [{ land: 'desert' }, { land: 'arctic' }],
+			buggy: [
+				{ land: 'desert', items: ['buggy'] },
+				{ land: 'desert', items: ['sandboard'] }
+			],
+			cactus: [
+				{ land: 'desert', items: ['shovel'] },
+				{ land: 'desert', items: ['gloves'] }
+			],
+			quicksand: [{ land: 'desert' }, { land: 'nordland' }],
+			mirage: [{ land: 'desert' }, { land: 'nordland' }],
+			saddle: [
+				{ land: 'desert', items: ['saddle'] },
+				{ land: 'desert', items: ['buggy'] }
+			],
 			slide: [{ land: 'arctic' }, { land: 'nordland' }],
 			fishing: [
 				{ land: 'arctic', items: ['ice-pick'] },

@@ -4,6 +4,13 @@
 	import ClockFace from './ClockFace.svelte';
 	import FloorFence from './FloorFence.svelte';
 	import FractionBar from './FractionBar.svelte';
+	import Glyphs from './Glyphs.svelte';
+	import RouteMap from './RouteMap.svelte';
+	import NumberPyramid from './NumberPyramid.svelte';
+	import CoordGrid from './CoordGrid.svelte';
+	import MirrorRug from './MirrorRug.svelte';
+	import PercentPicture from './PercentPicture.svelte';
+	import StoneBag from './StoneBag.svelte';
 	import IceBlocks from './IceBlocks.svelte';
 	import Money from './Money.svelte';
 	import NumberLine from './NumberLine.svelte';
@@ -36,4 +43,18 @@
 	<NumberLine numbers={face.numbers} />
 {:else if face.kind === 'blocks'}
 	<IceBlocks numbers={face.numbers} />
+{:else if face.kind === 'chance'}
+	<StoneBag numbers={face.numbers} />
+{:else if face.kind === 'percent'}
+	<PercentPicture numbers={face.numbers} />
+{:else if face.kind === 'mirror'}
+	<MirrorRug numbers={face.numbers} />
+{:else if face.kind === 'coords'}
+	<CoordGrid numbers={face.numbers} />
+{:else if face.kind === 'pyramid'}
+	<NumberPyramid numbers={face.numbers} />
+{:else if face.kind === 'route'}
+	<RouteMap numbers={face.numbers} />
+{:else if face.kind === 'glyphs'}
+	<Glyphs numbers={face.numbers} />
 {/if}

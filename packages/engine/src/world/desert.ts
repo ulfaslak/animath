@@ -333,11 +333,16 @@ function startFeatures(seed: number): Feature[] {
 	return [pool(seed, -2, 6, 3, 1), dune(new Rng(hashInts(seed, 0x57a7)), DESERT_ORIGIN.x, y, 5)];
 }
 
+/** Whether `pos` is the buried thing beside the first tent, which every world has in the same place. */
+export function isFirstBuried(pos: GridPos): boolean {
+	return pos.x === 9 && pos.y === 8;
+}
+
 /** To the first tent's right: scrub, one cactus and one thing buried, each in sight of the spawn. */
 function startTile(x: number, y: number): TileKind | null {
 	if (y < 5 || y > 8 || x < 8 || x > 15) return null;
 	if (x === 11 && y === 6) return 'cactus';
-	if (x === 9 && y === 8) return 'buried';
+	if (isFirstBuried({ x, y })) return 'buried';
 	return x >= 12 ? 'scrub' : 'bare';
 }
 
