@@ -703,3 +703,9 @@ Flying three times as fast broke four things that only worked at the old speed, 
 - **A rule changed by what is worn, told only where it is chosen** (cold review): a won skin is put on at once, so a kid stopped meeting birds with nothing on the prize card saying why, and a tip still promised them. Fixed: the prize card and the set's card say what the skin does, and the tip asks the same `traitsOf`.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
+
+### 2026-12-31 — feat/desert-ground — One land's rule asked of every land's tiles [not codified]
+
+`isMassif` (a rock that is ground risen, in The Desert) asked a rock's height and not its land, and `groundColor` and the map's `mapColor` call it for every land: Nordland's mountains and the Arctic's fells came out in red sandstone. Every test, the type check and every picture taken (all of The Desert) passed. Found by comparing checksums of the old lands' drawn chunks with the build before. Fixed with `biomeLand`, and `desert-look.test.ts` holds the old lands' rocks to their own colours.
+
+To become `[learned]`: a test that pins a checksum of some drawn chunks of each shipped land, or, in CLAUDE.md Phase 2, that a new land's look is checked with a picture of each old land.

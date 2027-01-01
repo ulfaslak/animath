@@ -90,13 +90,15 @@ function trail(
 ): void {
 	const colour = DESERT_COLORS.trail[tile.biome as keyof typeof DESERT_COLORS.trail];
 	const [mx, mz] = near(0.12);
+	const lift = (x + z) % 2 === 0 ? 0 : 0.0007;
 	let layer = 0;
 	const patch = (px: number, pz: number, r: number): void => {
-		// Each a hair over the last, so no two fight over the same height.
+		// Each a hair over the last, and every other tile's between its neighbours', so no two
+		// fight over the same height where the trail crosses into another biome.
 		props.add(
 			'disc',
 			px,
-			top + 0.004 + layer++ * 0.0015,
+			top + 0.004 + lift + layer++ * 0.0015,
 			pz,
 			colour,
 			[r, 0.01, r],
