@@ -152,7 +152,12 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 			return [{ text: t('puzzle.ask.percent.part', { p, amount: at(2) }) }];
 		}
 		case 'chance':
-			return cut(chanceAsk(at), { who: 0, other: 1 });
+			return [
+				...(at(0) === CHANCE.chances || at(0) === CHANCE.not || at(0) === CHANCE.percent
+					? [{ text: `${t('puzzle.ask.chance.take')} `, aside: true as const }]
+					: []),
+				...cut(chanceAsk(at), { who: 0, other: 1 })
+			];
 		case 'route': {
 			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
 			const text =

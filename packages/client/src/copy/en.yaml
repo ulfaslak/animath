@@ -1365,13 +1365,14 @@ puzzle:
       bare: What percent of the squares have no flowers?
       part: What is {p} of {amount}?
     chance:
-      chances: You take one stone without looking. How many chances out of {total} do you have for {who}?
-      not: You take one stone without looking. How many chances out of {total} do you have of not getting {who}?
+      take: You take one stone without looking.
+      chances: How many chances out of {total} do you have for {who}?
+      not: How many chances out of {total} do you have of not getting {who}?
       even: How many {who} must go in before {who} and {other} are equally likely?
       half: How many {who} must go in before {who} is as likely as all the rest together?
       expect: Take a stone and put it back, {n} times. How many {who} can you expect?
       sure: How many stones must you take without looking to be sure of {n} {who}?
-      percent: You take one stone without looking. What is the chance of {who}, in percent?
+      percent: What is the chance of {who}, in percent?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
