@@ -14,6 +14,7 @@ import {
 } from '@mathgame/engine';
 import { ARCTIC_COLORS, COLORS, DESERT_COLORS, PROP_COLORS } from '../render/palette';
 import { CAMERA_YAW } from '../render/renderer';
+import { isMassif } from '../render/desert-tiles';
 import { PEAK_HEIGHT, groundColor } from '../render/tiles';
 import { mapChestBox, mapShown } from './chests';
 
@@ -53,7 +54,12 @@ export function mapColor(tile: Tile): number {
 			color = props.tree;
 			break;
 		case 'rock':
-			color = tile.height >= PEAK_HEIGHT ? props.rockHigh : props.rock;
+			// A rock that is the Desert's own ground risen (a canyon's wall) shows its flat top.
+			color = isMassif(tile)
+				? massifTop(tile)
+				: tile.height >= PEAK_HEIGHT
+					? props.rockHigh
+					: props.rock;
 			break;
 		case 'iceblock':
 			color = ARCTIC_COLORS.block;
@@ -76,6 +82,11 @@ export function mapColor(tile: Tile): number {
 			color = groundColor(tile);
 	}
 	return lighter(color, Math.min(Math.max(tile.height, 0), 4) * 0.05);
+}
+
+/** What the map shows of a wall, a great rock or a volcano of the Desert's. */
+function massifTop(tile: Tile): number {
+	return tile.biome === 'lava-field' ? groundColor(tile) : DESERT_COLORS.wallTop[0]!;
 }
 
 /** `color` a fraction `by` of the way to white. */

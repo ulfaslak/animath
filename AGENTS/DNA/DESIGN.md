@@ -124,6 +124,22 @@ Each biome has its own ground and tall grass (`BIOME_LOOK` in `palette.ts`), so 
 | Ice sheet (S) | `#f6f9fc`, the brightest | `#dde8f2`, sparse | Nearly lifeless: a nunatak's rocks, a few ice blocks. |
 | Rookery (S)  | `#e4e2dd`, a warmer grey-white | `#d2d6db` | Pebbles (`#8d8a86`) and rock along the coast. |
 
+**The Desert** (closed while it is built, [[PRODUCT]] §6) keeps the grammar in sand, red earth and black rock. Its tall grass is dry scrub on a darker patch. Every ground colour stays clear of the furs of the animals that live on it (about 8 or more in OKLab × 100, the meerkat's brown on the red earth the nearest): check a new fur, or a new ground, against the other.
+
+| Biome | Ground | Scrub | What else grows or lies about |
+| ----- | ------ | ----- | ----------------------------- |
+| Dunes | sand `#f3dcb0`, paler the higher (towards `#fff6e2`) | `#dcc084`, blades `#a98a3f` | Ripples in the sand, cacti (`#5a9a52`) with a pink flower. |
+| Outback | red earth `#b65636` | `#9f4c30`, spiky golden tufts `#d8b24a` | Flat-topped acacias, termite mounds, pebbles; now and then a great red rock. |
+| Canyon | `#c9796a` | `#b06a58` | Walls of banded rock (`#b9603f`, bands `#95452f` and `#e8b184`) with a flat pale top (`#e0a06f`), so the floor between them reads as the way through. |
+| Oasis | `#cfc27e` | fresh green `#8fb050` | Palms with dates, a pool `#3fbfc4`. |
+| Salt pan | white `#f6f3ee` | `#d9dccb`, round grey-green saltbush | Cracks in the salt. |
+| Lava field | black `#443d45` | `#57503f`, yellow blades | Basalt boulders, geyser holes with a pale rim; lava (`#ff6a1f`, streaks `#ffc23d`, dark crusts) that glows by itself and lights nothing; a volcano, redder towards its top, its lava running over the rim. |
+
+- **A dune's slide** is the one orange thing in the dunes: a smooth ramp (`#d79a55`) with pale streaks running down it and a tongue of sand at its foot, where the gentle side is pale steps. So a kid sees which side they can only come down.
+- **The trail** is a trodden path from tile to tile, wandering a little inside each, with a footprint here and there: paler than the red and black ground, darker than sand and salt.
+- **Quicksand** is a brown wet patch with rings in it, no two alike; **something buried** is a low mound with a corner of a box sticking out.
+- **The sun hat** (`sunHat` in `animals.ts`, the land's `sun-hat` look): a wide straw brim and crown, with the band and a cloth over the neck in the colour of the trainer's own cap. **Opals**, the land's money, are a white oval with flecks of every colour.
+
 The druid's tent looks the same in every land, on snow in The Arctic. **The warm hat**: a knitted hat in the colour of the trainer's own cap, a thick off-white cuff, flaps over the ears and an off-white bobble on top, in place of the cap (`warmHat` in `animals.ts`); every trainer wears it in The Arctic (the land's `warm-hat` look), so a friend still reads by their colours. A slide on the ice: [[UI_SPEC]] § Explore mode, "On the ice".
 
 Colour is never the only signal: a wrong answer also shakes, a low HP bar also shows a number (a stack's slim bar of all its animals' HP, the count of them tired soon, "3 tired soon").

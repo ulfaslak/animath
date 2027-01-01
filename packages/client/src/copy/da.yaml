@@ -2584,6 +2584,31 @@ items:
     the: hundeslæden
     your: din hundeslæde
     use: Et rensdyr eller en polarulv kan trække dig på slæden.
+  sandboard:
+    name: Sandbræt
+    the: sandbrættet
+    your: dit sandbræt
+    use: Glider meget længere ned ad klitterne.
+  gloves:
+    name: Handsker
+    the: handskerne
+    your: dine handsker
+    use: Ingen flere stik! Hiver kaktusser op.
+  shovel:
+    name: Skovl
+    the: skovlen
+    your: din skovl
+    use: Graver ting op af sandet.
+  buggy:
+    name: Strandbuggy
+    the: strandbuggyen
+    your: din strandbuggy
+    use: Hold en pil nede, kør hurtigere og hurtigere og hop ud fra klitterne!
+  saddle:
+    name: Sadel
+    the: sadlen
+    your: din sadel
+    use: Rid på store dyr.
   map:
     name: Kort
     the: kortet

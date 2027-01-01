@@ -54,6 +54,11 @@ export interface LandSpec {
 	 * it only names the price.
 	 */
 	shop: Readonly<Partial<Record<ItemId, number>> & { map: number }>;
+	/**
+	 * How much of its money a kid is given on their first arrival there, for good (`fly`): none in
+	 * most lands, and in the Desert the price of its first toy and a little over.
+	 */
+	arrivalMoney: number;
 	/** What it pays in. A land's money is its own, like its party and items. */
 	currency: CurrencyId;
 	/** The puzzle kinds a flight to it asks (`farePuzzle`): a taste of what waits there. */
@@ -78,6 +83,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		// [[PRODUCT]] §4's model ("Tokens and the druid's shop").
 		// The map costs what the pickaxe does: a second step of the ladder, in reach early.
 		shop: { axe: 8, pickaxe: 13, map: 13, boat: 21, glider: 34, harness: 34 },
+		arrivalMoney: 0,
 		currency: 'tokens',
 		travelKinds: ['add', 'sub'],
 		look: 'bare'
@@ -102,6 +108,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 			glider: 89,
 			sled: 89
 		},
+		arrivalMoney: 0,
 		currency: 'ice-dollars',
 		// The Arctic's own kinds (#191 step 2): a taste of what waits there. Named one by one,
 		// since a picture kind or a worded kind may be another land's.
@@ -126,8 +133,10 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		available: false,
 		species: speciesOf('desert'),
 		starters: ['fennec-fox', 'thorny-devil', 'budgie'],
-		// The map and the paraglider, as every land sells them; its own tools come with what they do.
-		shop: { map: 13, glider: 55 },
+		// In opals, the same Fibonacci ladder. The ones not built yet wait in the catalog (`available`).
+		shop: { sandboard: 8, gloves: 8, shovel: 13, map: 13, buggy: 21, saddle: 34, glider: 55 },
+		// The sandboard at once, and the sum 10 − 8 is the first one of the land.
+		arrivalMoney: 10,
 		currency: 'opals',
 		travelKinds: ['glyphs', 'route', 'pyramid', 'coords', 'mirror', 'percent', 'chance'],
 		look: 'sun-hat'

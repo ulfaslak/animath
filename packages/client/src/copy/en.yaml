@@ -2886,6 +2886,33 @@ items:
     the: the dog sled
     your: your dog sled
     use: A reindeer or an Arctic wolf pulls you on it.
+  # The Desert's own: its druid takes opals.
+  sandboard:
+    name: Sandboard
+    the: the sandboard
+    your: your sandboard
+    use: Slides much further down the dunes.
+  # A pair, as the skis are.
+  gloves:
+    name: Gloves
+    the: the pair of gloves
+    your: your pair of gloves
+    use: No more pricks! Pulls up cacti.
+  shovel:
+    name: Shovel
+    the: the shovel
+    your: your shovel
+    use: Digs up things buried in the sand.
+  buggy:
+    name: Dune buggy
+    the: the dune buggy
+    your: your dune buggy
+    use: Hold an arrow, go faster and faster, and jump off the dunes!
+  saddle:
+    name: Saddle
+    the: the saddle
+    your: your saddle
+    use: Ride on big animals.
   # Every land's druid sells a map of that land.
   map:
     name: Map

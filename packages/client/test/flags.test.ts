@@ -171,7 +171,7 @@ describe('URL switches', () => {
 
 	it('?items= takes item ids, each once, and an id the catalog lacks is no switch', () => {
 		expect(parseItems('harness,boat,harness')).toEqual(['harness', 'boat']);
-		for (const bad of [null, '', ',', 'saddle', 'harness,saddle']) {
+		for (const bad of [null, '', ',', 'teapot', 'harness,teapot']) {
 			expect(parseItems(bad), String(bad)).toBeNull();
 		}
 		expect(readFlags('?items=boat').throwaway).toBe(true);
