@@ -645,6 +645,8 @@ export class PresenceController {
 			boat: game.items.includes('boat'),
 			...(game.items.includes('harness') ? { harness: true as const } : {}),
 			...(game.items.includes('skis') ? { skis: true as const } : {}),
+			...(game.items.includes('sandboard') ? { board: true as const } : {}),
+			...(game.items.includes('buggy') ? { buggy: true as const } : {}),
 			...(game.items.includes('sled') ? { sled: true as const } : {}),
 			// What the trainer wears, so the others see it on them: only what this build draws.
 			...(Object.keys(readOutfit(game.outfit)).length > 0 ? { look: readOutfit(game.outfit) } : {}),

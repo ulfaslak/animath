@@ -470,6 +470,9 @@ export {
 	walksBack
 } from './world/skis.js';
 export type { Ski, SkiMoved } from './world/skis.js';
+export { BOARD_MOST, boardOn, wentDownSlip } from './world/board.js';
+export { HIGH_CREST, JUMP_LEVEL, ROUGH_CARRY, buggyCoast, buggyMove } from './world/buggy.js';
+export type { BuggyMoved } from './world/buggy.js';
 export { BITE_CHANCE, castLine, holeAhead, holeTable, rollCast } from './world/fishing.js';
 export type { CastSite, Catch } from './world/fishing.js';
 export type { ClearRejection, ClearStep, Clearable, Cleared, Clearer } from './world/clearing.js';
