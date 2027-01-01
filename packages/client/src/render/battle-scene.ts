@@ -142,7 +142,14 @@ const WATER_BACKDROP: Readonly<Record<Biome, Sea>> = {
 	'ice-sheet': 'southern-ocean',
 	rookery: 'southern-ocean',
 	'antarctic-ice': 'southern-ocean',
-	'southern-ocean': 'southern-ocean'
+	'southern-ocean': 'southern-ocean',
+	// The Desert has no deep water, so no battle there is on the water: any sea will do.
+	dunes: 'sea',
+	outback: 'sea',
+	canyon: 'sea',
+	oasis: 'sea',
+	'salt-pan': 'sea',
+	'lava-field': 'sea'
 };
 
 /**
@@ -1367,7 +1374,13 @@ const BIOME_SCENERY: Readonly<Record<Biome, ((group: THREE.Group, rng: Rng) => v
 	'ice-sheet': null,
 	rookery: null,
 	'antarctic-ice': null,
-	'southern-ocean': null
+	'southern-ocean': null,
+	dunes: null,
+	outback: null,
+	canyon: null,
+	oasis: null,
+	'salt-pan': null,
+	'lava-field': null
 };
 
 /**

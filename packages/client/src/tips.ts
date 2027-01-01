@@ -80,7 +80,8 @@ interface LandTips {
 
 const LAND_TIPS: Readonly<Record<LandId, LandTips>> = {
 	nordland: { wild: 'grass', money: 'tokens', next: 'arctic' },
-	arctic: { wild: 'deepSnow', money: 'iceDollars', next: null }
+	arctic: { wild: 'deepSnow', money: 'iceDollars', next: null },
+	desert: { wild: 'scrub', money: 'opals', next: null }
 };
 
 /**

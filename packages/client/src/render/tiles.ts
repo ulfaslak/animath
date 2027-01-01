@@ -22,7 +22,15 @@ import {
 	type GlowTriangles
 } from './campfire';
 import { DOCTOR_GEOMETRIES, Druid } from './doctor';
-import { ARCTIC_COLORS, BIOME_LOOK, CANOPY, COLORS, PROP_COLORS, TILE_COLORS } from './palette';
+import {
+	ARCTIC_COLORS,
+	BIOME_LOOK,
+	CANOPY,
+	COLORS,
+	DESERT_COLORS,
+	PROP_COLORS,
+	TILE_COLORS
+} from './palette';
 
 /**
  * Turns a chunk into meshes. Ground tiles are merged into one instanced mesh
@@ -132,6 +140,13 @@ const LAND_TILES: Readonly<Record<LandId, LandTiles>> = {
 		rock: ARCTIC_COLORS.rockGround,
 		rockHigh: ARCTIC_COLORS.rockGround,
 		decorate: decorateArctic
+	},
+	desert: {
+		water: DESERT_COLORS.water,
+		deepwater: DESERT_COLORS.water,
+		rock: DESERT_COLORS.rockGround,
+		rockHigh: DESERT_COLORS.rockGround,
+		decorate: decorateDesert
 	}
 };
 
@@ -160,12 +175,16 @@ export function groundColor(tile: Tile): number {
 	switch (tile.kind) {
 		case 'grass':
 		case 'snow':
+		case 'bare':
+		case 'cactus':
+		case 'buried':
 		case 'tree':
 		case 'tent':
 		case 'chest':
 			return look.ground;
 		case 'tallgrass':
 		case 'deepsnow':
+		case 'scrub':
 			return look.tallgrass;
 		case 'rock':
 			return tile.height >= PEAK_HEIGHT ? land.rockHigh : land.rock;
@@ -541,7 +560,8 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 			return;
 		}
 		case 'grass':
-		case 'snow': {
+		case 'snow':
+		case 'bare': {
 			if (tile.cleared === 'tree') {
 				// A stump where the tree stood, set back from the middle (away from the
 				// camera), so the trainer or the lead standing on the tile never stands in
@@ -819,6 +839,50 @@ function decorateArctic(
 				const [sx, sz] = [x + (rng.chance(0.5) ? 0.3 : -0.3), z + (rng.chance(0.5) ? 0.28 : -0.28)];
 				spruce(props, rng, sx, sz, top, 0.45 + rng.next() * 0.15);
 			}
+			return true;
+		}
+		default:
+			return false;
+	}
+}
+
+/** What stands on a tile of the Desert's, drawn its own way; false for a tile drawn as Nordland's. */
+function decorateDesert(
+	props: Props,
+	group: THREE.Group,
+	rng: Rng,
+	tile: Tile,
+	x: number,
+	z: number,
+	top: number,
+	near: (r: number) => [number, number]
+): boolean {
+	const look = BIOME_LOOK[tile.biome];
+	switch (tile.kind) {
+		case 'scrub': {
+			for (let k = 0; k < 4; k++) {
+				const [bx, bz] = near(0.32);
+				const s = 0.85 + rng.next() * 0.35;
+				props.add('blade', bx, top + 0.17 * s, bz, look.blade, s, [0, rng.next() * Math.PI, 0]);
+			}
+			return true;
+		}
+		case 'cactus': {
+			props.add('ball', x, top + 0.3, z, DESERT_COLORS.cactus, [0.2, 0.34, 0.1]);
+			return true;
+		}
+		case 'buried': {
+			props.add('ball', x, top, z, TILE_COLORS.quicksand, [0.3, 0.1, 0.3]);
+			return true;
+		}
+		case 'rock': {
+			const r = 0.36 + rng.next() * 0.14;
+			props.add('rock', x, top + 0.2, z, DESERT_COLORS.rock, r, [0, rng.next() * Math.PI, 0]);
+			return true;
+		}
+		case 'tree': {
+			props.add('trunk', x, top + 0.4, z, COLORS.trunk, [0.7, 1.6, 0.7]);
+			props.add('canopy', x, top + 0.95, z, DESERT_COLORS.palm, [1.1, 0.35, 1.1]);
 			return true;
 		}
 		default:

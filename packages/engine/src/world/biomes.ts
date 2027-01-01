@@ -24,12 +24,18 @@ const LANDS: Record<Biome, LandId> = {
 	'ice-sheet': 'arctic',
 	rookery: 'arctic',
 	'antarctic-ice': 'arctic',
-	'southern-ocean': 'arctic'
+	'southern-ocean': 'arctic',
+	dunes: 'desert',
+	outback: 'desert',
+	canyon: 'desert',
+	oasis: 'desert',
+	'salt-pan': 'desert',
+	'lava-field': 'desert'
 };
 
 /** Where in a biome wild animals are met. A biome can have any of them, or several. */
 export interface BiomeWilds {
-	/** On land, on its encounter tiles: tall grass (the river's reeds too) or deep snow. */
+	/** On land, on its encounter tiles: tall grass (the river's reeds too), deep snow or scrub. */
 	grass: boolean;
 	/** From the boat, on deep water. */
 	sea: boolean;
@@ -59,7 +65,14 @@ export const BIOME_WILDS: Readonly<Record<Biome, BiomeWilds>> = {
 	'ice-sheet': GRASS,
 	rookery: GRASS,
 	'antarctic-ice': SEA_ICE,
-	'southern-ocean': SEA
+	'southern-ocean': SEA,
+	// Scrub grows in every one of the Desert's, and its pools have no deep water.
+	dunes: GRASS,
+	outback: GRASS,
+	canyon: GRASS,
+	oasis: GRASS,
+	'salt-pan': GRASS,
+	'lava-field': GRASS
 };
 
 /** The land `biome` is in. */

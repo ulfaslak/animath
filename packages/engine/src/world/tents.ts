@@ -73,7 +73,15 @@ const KIND_CODES: Readonly<Record<TileKind, number>> = {
 	ice: 10,
 	iceblock: 11,
 	hole: 12,
-	chest: 13
+	chest: 13,
+	bare: 14,
+	scrub: 15,
+	slip: 16,
+	quicksand: 17,
+	cactus: 18,
+	lava: 19,
+	vent: 20,
+	buried: 21
 };
 const KINDS: readonly TileKind[] = (Object.keys(KIND_CODES) as TileKind[]).sort(
 	(a, b) => KIND_CODES[a] - KIND_CODES[b]

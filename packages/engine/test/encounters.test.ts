@@ -54,9 +54,18 @@ const PLACE: Record<Biome, string> = {
 	'ice-sheet': 'arctic south',
 	rookery: 'arctic south',
 	'antarctic-ice': 'arctic south',
-	'southern-ocean': 'arctic south'
+	'southern-ocean': 'arctic south',
+	dunes: 'desert',
+	outback: 'desert',
+	canyon: 'desert',
+	oasis: 'desert',
+	'salt-pan': 'desert',
+	'lava-field': 'desert'
 };
-const BIOMES = Object.keys(PLACE) as Biome[];
+/** The biomes of every land whose animals are in: one being built joins with its first. */
+const BIOMES = (Object.keys(PLACE) as Biome[]).filter(
+	(biome) => getLand(biomeLand(biome)).species.length > 0
+);
 const LEADS: readonly Tier[] = [1, 2, 3, 4, 5];
 const ORIGIN = { x: 0, y: 0 };
 const tallgrass = (biome: Biome): Tile => ({ kind: 'tallgrass', biome, height: 0 });

@@ -25,7 +25,9 @@ import { step, type ClearableKind, type Direction, type GridPos, type TileKind }
  */
 const CLEARING_TOOLS: Readonly<Record<LandId, Readonly<Record<ClearableKind, ItemId>>>> = {
 	nordland: { tree: 'axe', rock: 'pickaxe', iceblock: 'ice-pick' },
-	arctic: { tree: 'arctic-axe', rock: 'pickaxe', iceblock: 'ice-pick' }
+	arctic: { tree: 'arctic-axe', rock: 'pickaxe', iceblock: 'ice-pick' },
+	// Its druid sells none of these: the palms and the red rocks stay.
+	desert: { tree: 'axe', rock: 'pickaxe', iceblock: 'ice-pick' }
 };
 
 /** The tool a tile of kind `kind` takes in the world of `seed` (its land: `landOfSeed`). */

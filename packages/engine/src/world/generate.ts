@@ -2,6 +2,7 @@ import type { Biome } from '../animals/types.js';
 import { Rng, hashInts } from '../rng.js';
 import { landOfSeed, type LandId } from '../lands/ids.js';
 import { arcticTileAt, generateArcticChunk } from './arctic.js';
+import { desertTileAt, generateDesertChunk } from './desert.js';
 import { TENT_LATTICE, onTentLattice } from './lattice.js';
 import { valueNoise } from './noise.js';
 import { CHUNK_SIZE, DEEP_WATER_MARGIN, type Chunk, type Tile, type TileKind } from './types.js';
@@ -189,7 +190,8 @@ const GENERATORS: Readonly<Record<LandId, LandGenerator>> = {
 		chunk: generateNordlandChunk,
 		tile: (seed, x, y, depth) => tileAt(seed, x, y, undefined, depth)
 	},
-	arctic: { chunk: generateArcticChunk, tile: arcticTileAt }
+	arctic: { chunk: generateArcticChunk, tile: arcticTileAt },
+	desert: { chunk: generateDesertChunk, tile: desertTileAt }
 };
 
 /** Chunk (cx, cy) of the world of `seed`, by its land's generator. */

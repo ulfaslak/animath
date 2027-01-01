@@ -74,7 +74,9 @@ export interface AnimalSpec {
  * along the shore, the `frozen-lake`, the sea ice of the `arctic-ice` and the
  * deep water of the `arctic-ocean`; in the south the inland `ice-sheet`, the
  * penguins' rocky `rookery` coast, the sea ice of the `antarctic-ice` and the
- * deep water of the `southern-ocean`.
+ * deep water of the `southern-ocean`. The Desert's: the sand sea of the
+ * `dunes`, the red earth of the `outback`, the red rock of the `canyon`, the
+ * `oasis` round a pool, the white `salt-pan` and the black `lava-field`.
  */
 export type Biome =
 	| 'meadow'
@@ -92,13 +94,19 @@ export type Biome =
 	| 'ice-sheet'
 	| 'rookery'
 	| 'antarctic-ice'
-	| 'southern-ocean';
+	| 'southern-ocean'
+	| 'dunes'
+	| 'outback'
+	| 'canyon'
+	| 'oasis'
+	| 'salt-pan'
+	| 'lava-field';
 
 /** The Arctic's two halves (`BIOME_POLE`): the Arctic in the north, the Antarctic in the south. */
 export type Pole = 'north' | 'south';
 
 /**
- * Which pole each biome is at, or null for Nordland's: The Arctic's map keeps
+ * Which pole each biome is at, or null for a land without poles: The Arctic's map keeps
  * the two apart, on either side of the open-sea band near spawn
  * (`world/arctic.ts`), so polar bears and penguins never meet.
  */
@@ -118,7 +126,13 @@ export const BIOME_POLE: Readonly<Record<Biome, Pole | null>> = {
 	'ice-sheet': 'south',
 	rookery: 'south',
 	'antarctic-ice': 'south',
-	'southern-ocean': 'south'
+	'southern-ocean': 'south',
+	dunes: null,
+	outback: null,
+	canyon: null,
+	oasis: null,
+	'salt-pan': null,
+	'lava-field': null
 };
 
 /**

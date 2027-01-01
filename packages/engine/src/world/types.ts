@@ -23,6 +23,12 @@ export const DEEP_WATER_MARGIN = 2;
  * standing on snow, on the ice or out in the water (`Tile.under`); and
  * `hole`, a fishing hole in the ice, which a kid faces and never steps into.
  *
+ * The Desert's are eight more: `bare`, its plain ground (sand, red earth, salt
+ * or black rock, by biome); `scrub`, its tall grass, where animals hide;
+ * `slip`, a dune's steep side, and `vent`, a geyser's hole, which nobody
+ * stands on; `quicksand`, ground that can be stood on; `cactus` and `lava`,
+ * which stop a walk; and `buried`, ground with something sticking up from it.
+ *
  * `chest`, a treasure chest, is no tile of any seeded world: only a player's
  * overlay shows one (`WorldEdits.withChests`), on plain ground, solid as a tent.
  */
@@ -40,6 +46,14 @@ export type TileKind =
 	| 'ice'
 	| 'iceblock'
 	| 'hole'
+	| 'bare'
+	| 'scrub'
+	| 'slip'
+	| 'quicksand'
+	| 'cactus'
+	| 'lava'
+	| 'vent'
+	| 'buried'
 	| 'chest';
 
 /** What an ice block stands on: snow on land, the ice of a lake or the sea, or open water. */
@@ -92,20 +106,25 @@ export function isWalkable(kind: TileKind): boolean {
 		kind === 'sand' ||
 		kind === 'snow' ||
 		kind === 'deepsnow' ||
-		kind === 'ice'
+		kind === 'ice' ||
+		kind === 'bare' ||
+		kind === 'scrub' ||
+		kind === 'quicksand' ||
+		kind === 'buried'
 	);
 }
 
 /**
- * Each land's plain ground, nothing growing on it: Nordland's grass and The
- * Arctic's snow. What a spawn and a chest stand on, and what a tool leaves
+ * Each land's plain ground, nothing growing on it: Nordland's grass, The
+ * Arctic's snow and the Desert's bare ground. What a spawn and a chest stand on, and what a tool leaves
  * where it cleared a tree or a rock (`clearedTile`). Land by land, since one
  * land's plain ground may be another's river bank (Nordland's `sand`), and a
  * kind added to Nordland's would move its spawns and chests.
  */
 export const PLAIN_GROUND: Readonly<Record<LandId, TileKind>> = {
 	nordland: 'grass',
-	arctic: 'snow'
+	arctic: 'snow',
+	desert: 'bare'
 };
 
 /** Whether a tile of this kind is the plain ground of `land`. */
@@ -153,8 +172,9 @@ export function isPassable(kind: TileKind, gear: Gear = NO_GEAR): boolean {
  * shallows along a shore are nobody's: crossing a river starts no battle.
  */
 export function encounterRealm(kind: TileKind): Realm | null {
-	// The Arctic's deep snow is its tall grass; the ice, sliding by, starts nothing.
-	if (kind === 'tallgrass' || kind === 'deepsnow') return 'land';
+	// The Arctic's deep snow is its tall grass, and the Desert's scrub its; the ice, sliding by,
+	// starts nothing.
+	if (kind === 'tallgrass' || kind === 'deepsnow' || kind === 'scrub') return 'land';
 	return kind === 'deepwater' ? 'water' : null;
 }
 

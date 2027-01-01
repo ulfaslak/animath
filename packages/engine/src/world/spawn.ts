@@ -1,3 +1,4 @@
+import { DESERT_ORIGIN } from './desert.js';
 import { landOfSeed, type LandId } from '../lands/ids.js';
 import { TENT_LATTICE, onTentLattice, tileAtWorld, travelKindAt } from './generate.js';
 import { nearestTent } from './tents.js';
@@ -27,7 +28,8 @@ export const ARCTIC_ORIGIN: GridPos = { x: 5, y: 9 };
 /** Where the spawn is looked for from, land by land. */
 const ORIGINS: Readonly<Record<LandId, Readonly<GridPos>>> = {
 	nordland: { x: 0, y: 0 },
-	arctic: ARCTIC_ORIGIN
+	arctic: ARCTIC_ORIGIN,
+	desert: DESERT_ORIGIN
 };
 
 /** A doctor's tent is at most this many steps from the spawn, on foot. */

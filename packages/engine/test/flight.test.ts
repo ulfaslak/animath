@@ -53,6 +53,12 @@ function landableByTable(kind: TileKind, items: readonly string[]): boolean {
 		case 'snow':
 		case 'deepsnow':
 		case 'ice':
+		// The Desert's: its bare ground, scrub, quicksand and what is buried are ground; a dune's
+		// steep side, a cactus, lava and a geyser never.
+		case 'bare':
+		case 'scrub':
+		case 'quicksand':
+		case 'buried':
 			return true;
 		case 'water':
 		case 'deepwater':
@@ -65,6 +71,10 @@ function landableByTable(kind: TileKind, items: readonly string[]): boolean {
 		case 'chest':
 		case 'iceblock':
 		case 'hole':
+		case 'slip':
+		case 'cactus':
+		case 'lava':
+		case 'vent':
 			return false;
 	}
 }
@@ -156,7 +166,15 @@ describe('isLandable', () => {
 			'deepsnow',
 			'ice',
 			'iceblock',
-			'hole'
+			'hole',
+			'bare',
+			'scrub',
+			'slip',
+			'quicksand',
+			'cactus',
+			'lava',
+			'vent',
+			'buried'
 		];
 		for (const items of [[], ...GEAR_SETS, ['lantern', 'axe']]) {
 			for (const kind of kinds) {

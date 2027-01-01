@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { motion } from '../motion';
 import { hatFor } from './animal-hats';
 import { ARCTIC_BUILDERS } from './figures/arctic';
+import { DESERT_BUILDERS } from './figures/desert';
 import { NORDLAND_BUILDERS } from './figures/nordland';
 import { box, type Builder, limb, mat, part } from './figures/parts';
 import { instantiate, release, takeShape } from './merge';
@@ -55,7 +56,8 @@ import { ANIMAL_COLORS, COLORS, PLAYER_LOOK, type TrainerLook } from './palette'
 /** Each land's figures, a file per land (`figures/`). */
 const BUILDERS: Readonly<Record<LandId, Readonly<Record<string, Builder>>>> = {
 	nordland: NORDLAND_BUILDERS,
-	arctic: ARCTIC_BUILDERS
+	arctic: ARCTIC_BUILDERS,
+	desert: DESERT_BUILDERS
 };
 
 /** Every species' builder, by id. */
@@ -231,8 +233,21 @@ function cap(colour: number): THREE.Object3D[] {
 /** What a trainer wears on their head in a land of each look, in the colour of their own cap. */
 const LAND_HATS: Readonly<Record<LandLook, (colour: number) => THREE.Object3D[]>> = {
 	bare: cap,
-	'warm-hat': warmHat
+	'warm-hat': warmHat,
+	'sun-hat': sunHat
 };
+
+/** The Desert's sun hat: a wide brim of the cap's colour, a low crown, and a white cloth over the neck. */
+function sunHat(colour: number): THREE.Object3D[] {
+	const crown = new THREE.SphereGeometry(0.15, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+	const brim = new THREE.CylinderGeometry(0.25, 0.27, 0.03, 10);
+	return [
+		part(crown, colour, 0, 0.71, 0),
+		part(brim, colour, 0, 0.71, 0),
+		box(0.3, 0.05, 0.28, COLORS.white, 0, 0.745, 0),
+		box(0.24, 0.18, 0.03, COLORS.white, 0, 0.6, -0.14)
+	];
+}
 
 /**
  * The Arctic's warm hat (#191: the land's `warm-hat` look): a knitted hat of
