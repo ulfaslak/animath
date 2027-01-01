@@ -563,7 +563,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 			rot(box(0.24, 0.075, 0.6, fur, 0, y, 0.78), up, 0, 0),
 			rot(box(0.19, 0.03, 0.54, hex, 0, y + (up < 0 ? -0.045 : 0.045), 0.77), up, 0, 0)
 		];
-		return [
+		return centred([
 			...lizard(
 				1.35,
 				fur,
@@ -606,7 +606,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 					[-0.19, 0.14, -0.79]
 				] as const
 			).map(([x, y, z]) => cone(0.035, 0.1, ridge, x, y, z))
-		];
+		]);
 	},
 	// Heavy and grey, its front horn as long as its head, the second behind it.
 	'black-rhino': ({ fur, accent }) => {

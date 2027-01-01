@@ -307,7 +307,9 @@ export const WAVE_2_BUILDERS: Readonly<Record<string, Builder>> = {
 		const { mouth, wart } = MORE['african-bullfrog'];
 		return [
 			ball(0.24, fur, 0, 0.19, -0.07, 1.15, 0.72, 1),
-			onHead(ball(0.22, fur, 0, 0.23, 0.06, 1.25, 0.6, 1)),
+			ball(0.22, fur, 0, 0.23, 0.06, 1.25, 0.6, 1),
+			// The crown between its eyes wears a hat: one as wide as its head would hide all of it.
+			onHead(ball(0.1, fur, 0, 0.29, 0.06, 1, 0.75, 1)),
 			ball(0.215, accent, 0, 0.16, 0.075, 1.22, 0.6, 1),
 			box(0.44, 0.022, 0.06, mouth, 0, 0.212, 0.235),
 			...both((side) => [
