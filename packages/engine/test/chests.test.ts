@@ -307,6 +307,17 @@ describe('a visit to a chest', () => {
 		expect(again.left).toBe(1);
 	});
 
+	it("a first visit asks another puzzle than the last chest's; a chest tried before asks its own all the same", () => {
+		for (let seed = 0; seed < 300; seed++) {
+			const first = startChestVisit(chest, null, seed, {});
+			const last = first.puzzle.prompt;
+			expect(startChestVisit(chest, null, seed, {}, 'another')).toEqual(first);
+			expect(startChestVisit(chest, null, seed, {}, last).puzzle.prompt).not.toBe(last);
+			const fate = { state: 'trying', left: 2, puzzle: first.drawn } as const;
+			expect(startChestVisit(chest, fate, seed, {}, last).puzzle).toEqual(first.puzzle);
+		}
+	});
+
 	it('junk changes nothing', () => {
 		const state = startChestVisit(chest, null, 5, {});
 		for (const junk of [null, undefined, {}, { type: 'answer' }, { type: 'answer', input: 4 }]) {
