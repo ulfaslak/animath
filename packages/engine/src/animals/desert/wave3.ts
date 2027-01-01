@@ -1,4 +1,248 @@
 import type { AnimalSpec } from '../types.js';
 
-/** The Desert's species, wave 3. */
-export const WAVE_3: readonly AnimalSpec[] = [];
+/** The Desert's species, wave 3: the big ones, tiers 4 and 5. */
+export const WAVE_3: readonly AnimalSpec[] = [
+	{
+		// Acinonyx jubatus. Africa, also desert mountains in the Sahara, and a few in Iran.
+		id: 'cheetah',
+		tier: 4,
+		maxHp: 212,
+		catchRate: 0.35,
+		habitats: ['salt-pan', 'lava-field', 'dunes'],
+		realms: ['land'],
+		favours: 'open',
+		attacks: [
+			{ id: 'tail-steer', kinds: ['mul', 'div'], power: 33 },
+			{ id: 'bird-chirp', kinds: ['chance'], power: 48 },
+			{ id: 'top-speed', kinds: ['route'], power: 64 }
+		]
+	},
+	{
+		// Varanus giganteus. Rocky hills and gorges in the Australian desert.
+		id: 'perentie',
+		tier: 4,
+		maxHp: 227,
+		catchRate: 0.3,
+		habitats: ['canyon', 'outback'],
+		realms: ['land'],
+		favours: 'rocks',
+		attacks: [
+			{ id: 'tongue-taste', kinds: ['missing', 'sqrt'], power: 32 },
+			{ id: 'stand-tall', kinds: ['pyramid'], power: 46 },
+			{ id: 'tail-lash', kinds: ['coords'], power: 61 }
+		]
+	},
+	{
+		// Aquila audax. All of Australia, also the deserts.
+		id: 'wedge-tailed-eagle',
+		tier: 4,
+		maxHp: 215,
+		catchRate: 0.35,
+		habitats: ['outback', 'canyon'],
+		realms: ['land', 'air'],
+		skies: ['outback', 'canyon', 'dunes'],
+		favours: 'rocks',
+		attacks: [
+			{ id: 'high-circle', kinds: ['coords'], power: 33 },
+			{ id: 'wind-ride', kinds: ['mul', 'numberline'], power: 47 },
+			{ id: 'wedge-dive', kinds: ['percent'], power: 63 }
+		]
+	},
+	{
+		// Oryx dammah. Once all over the edge of the Sahara; today wild in Chad again.
+		id: 'scimitar-oryx',
+		tier: 4,
+		maxHp: 224,
+		catchRate: 0.3,
+		habitats: ['dunes', 'oasis'],
+		realms: ['land'],
+		favours: 'open',
+		carries: true,
+		attacks: [
+			{ id: 'hoof-scrape', kinds: ['mul', 'sub'], power: 32 },
+			{ id: 'white-dash', kinds: ['mirror'], power: 47 },
+			{ id: 'horn-sweep', kinds: ['glyphs'], power: 62 }
+		]
+	},
+	{
+		// Ammotragus lervia. Dry mountains in North Africa, such as the volcanic Tibesti Mountains in the Sahara.
+		id: 'barbary-sheep',
+		tier: 4,
+		maxHp: 230,
+		catchRate: 0.3,
+		habitats: ['canyon', 'lava-field'],
+		realms: ['land'],
+		favours: 'rocks',
+		carries: true,
+		attacks: [
+			{ id: 'beard-shake', kinds: ['pyramid'], power: 32 },
+			{ id: 'cliff-jump', kinds: ['div', 'missing'], power: 46 },
+			{ id: 'horn-clash', kinds: ['mirror'], power: 60 }
+		]
+	},
+	{
+		// Equus africanus. Rocky and volcanic desert in Eritrea, Ethiopia and Somalia, also the salty Dallol Depression.
+		id: 'wild-donkey',
+		tier: 4,
+		maxHp: 227,
+		catchRate: 0.3,
+		habitats: ['lava-field', 'salt-pan'],
+		realms: ['land'],
+		favours: 'rocks',
+		carries: true,
+		pulls: true,
+		attacks: [
+			{ id: 'loud-bray', kinds: ['mul', 'kroner'], power: 32 },
+			{ id: 'stone-trot', kinds: ['route'], power: 46 },
+			{ id: 'back-kick', kinds: ['chance'], power: 61 }
+		]
+	},
+	{
+		// Naja haje. North and West Africa down to Kenya, often near water.
+		id: 'egyptian-cobra',
+		tier: 4,
+		maxHp: 215,
+		catchRate: 0.35,
+		habitats: ['oasis'],
+		realms: ['land'],
+		favours: 'water',
+		attacks: [
+			{ id: 'slow-sway', kinds: ['glyphs'], power: 33 },
+			{ id: 'loud-hiss', kinds: ['sequence', 'double'], power: 47 },
+			{ id: 'hood-strike', kinds: ['percent'], power: 63 }
+		]
+	},
+	{
+		// Varanus niloticus. Along the Nile and by rivers and lakes in most of Africa south of the Sahara.
+		id: 'nile-monitor',
+		tier: 4,
+		maxHp: 218,
+		catchRate: 0.35,
+		habitats: ['oasis'],
+		realms: ['land', 'water'],
+		favours: 'water',
+		attacks: [
+			{ id: 'river-glide', kinds: ['div', 'sqrt'], power: 33 },
+			{ id: 'claw-climb', kinds: ['glyphs'], power: 47 },
+			{ id: 'tail-crack', kinds: ['chance'], power: 63 }
+		]
+	},
+	{
+		// Camelus dromedarius. North Africa and Arabia, living with people; wild herds in Australia. It carries salt across the Danakil salt desert.
+		id: 'dromedary',
+		tier: 5,
+		maxHp: 315,
+		catchRate: 0.2,
+		habitats: ['dunes', 'salt-pan', 'outback'],
+		realms: ['land'],
+		favours: 'open',
+		carries: true,
+		pulls: true,
+		attacks: [
+			{ id: 'lip-flap', kinds: ['mul', 'kroner'], power: 38 },
+			{ id: 'sand-stomp', kinds: ['pyramid'], power: 50 },
+			{ id: 'hump-bump', kinds: ['percent'], power: 66 },
+			{ id: 'desert-march', kinds: ['route'], power: 77 }
+		]
+	},
+	{
+		// Osphranter rufus. Dry grassland and desert all over inland Australia.
+		id: 'red-kangaroo',
+		tier: 5,
+		maxHp: 300,
+		catchRate: 0.2,
+		habitats: ['outback'],
+		realms: ['land'],
+		favours: 'open',
+		carries: true,
+		attacks: [
+			{ id: 'forearm-lick', kinds: ['chance'], power: 40 },
+			{ id: 'boxing-jab', kinds: ['mul', 'double'], power: 53 },
+			{ id: 'giant-leap', kinds: ['coords'], power: 70 }
+		]
+	},
+	{
+		// Struthio camelus. Dry plains in Africa; lives on the Makgadikgadi salt pans even in the dry season.
+		id: 'ostrich',
+		tier: 5,
+		maxHp: 300,
+		catchRate: 0.2,
+		habitats: ['salt-pan', 'dunes'],
+		realms: ['land'],
+		favours: 'open',
+		carries: true,
+		pulls: true,
+		attacks: [
+			{ id: 'big-blink', kinds: ['sequence', 'sqrt'], power: 40 },
+			{ id: 'feather-dance', kinds: ['mirror'], power: 53 },
+			{ id: 'sprint-kick', kinds: ['route'], power: 71 }
+		]
+	},
+	{
+		// Loxodonta africana. Dry river beds in the Namib Desert in Namibia.
+		id: 'desert-elephant',
+		tier: 5,
+		maxHp: 315,
+		catchRate: 0.2,
+		habitats: ['dunes', 'canyon', 'oasis'],
+		realms: ['land'],
+		favours: 'water',
+		carries: true,
+		pulls: true,
+		attacks: [
+			{ id: 'dust-bath', kinds: ['div', 'barchart'], power: 38 },
+			{ id: 'well-dig', kinds: ['coords'], power: 49 },
+			{ id: 'trunk-swing', kinds: ['percent'], power: 65 },
+			{ id: 'earth-shake', kinds: ['pyramid'], power: 76 }
+		]
+	},
+	{
+		// Panthera leo. Africa and India; some live in the Namib Desert and by the Etosha salt pan.
+		id: 'lion',
+		tier: 5,
+		maxHp: 303,
+		catchRate: 0.2,
+		habitats: ['salt-pan', 'dunes'],
+		realms: ['land'],
+		favours: 'open',
+		carries: true,
+		attacks: [
+			{ id: 'lazy-stretch', kinds: ['missing', 'shape'], power: 39 },
+			{ id: 'mane-shake', kinds: ['mirror'], power: 52 },
+			{ id: 'pride-run', kinds: ['chance'], power: 67 },
+			{ id: 'mighty-roar', kinds: ['glyphs'], power: 79 }
+		]
+	},
+	{
+		// Crocodylus suchus. West and Central Africa, also water holes in the Sahara in Mauritania and Chad.
+		id: 'desert-crocodile',
+		tier: 5,
+		maxHp: 312,
+		catchRate: 0.2,
+		habitats: ['oasis'],
+		realms: ['land', 'water'],
+		favours: 'water',
+		attacks: [
+			{ id: 'still-float', kinds: ['div', 'numberline'], power: 38 },
+			{ id: 'cave-wait', kinds: ['glyphs'], power: 50 },
+			{ id: 'jaw-snap', kinds: ['chance'], power: 67 }
+		]
+	},
+	{
+		// Diceros bicornis. Eastern and southern Africa; some live in the rocky desert of Namibia, among old lava hills.
+		id: 'black-rhino',
+		tier: 5,
+		maxHp: 315,
+		catchRate: 0.2,
+		habitats: ['lava-field', 'canyon'],
+		realms: ['land'],
+		favours: 'rocks',
+		carries: true,
+		attacks: [
+			{ id: 'mud-roll', kinds: ['mul', 'sqrt'], power: 38 },
+			{ id: 'lip-grab', kinds: ['percent'], power: 49 },
+			{ id: 'horn-push', kinds: ['mirror'], power: 65 },
+			{ id: 'rhino-rush', kinds: ['route'], power: 76 }
+		]
+	}
+];

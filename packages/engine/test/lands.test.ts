@@ -136,14 +136,51 @@ describe('the land registry', () => {
 		expect(bad).toEqual([]);
 	});
 
-	it("the animals that could pull The Arctic's dog sled are the reindeer and the Arctic wolf, both walking there (#192)", () => {
-		expect(ANIMALS.filter((a) => a.pulls).map((a) => a.id)).toEqual(['reindeer', 'arctic-wolf']);
-		for (const a of ANIMALS.filter((a) => a.pulls)) {
-			expect(getLand('arctic').species, a.id).toContain(a.id);
-			expect(canFightIn(a.id, 'land'), a.id).toBe(true);
-			// A sled runs on snow: no animal that flies or swims pulls one.
-			expect(a.realms, a.id).toEqual(['land']);
+	it("the Desert's animals each ask one of its own kinds, each kind by two animals of every tier or more (percent and chance from tier 3)", () => {
+		const own = getLand('desert').travelKinds;
+		const askers = new Map<string, Set<string>>();
+		const bad: string[] = [];
+		for (const id of getLand('desert').species) {
+			const spec = getAnimal(id);
+			let asks = 0;
+			for (const attack of spec.attacks) {
+				const ours = attack.kinds.filter((k) => own.includes(k));
+				asks += ours.length;
+				// A kid who picks an attack for its desert puzzle gets one, never a plain sum.
+				if (ours.length > 0 && ours.length < attack.kinds.length)
+					bad.push(`${id}/${attack.id}: ${attack.kinds}`);
+				for (const kind of ours) {
+					const key = `${kind} tier ${spec.tier}`;
+					askers.set(key, (askers.get(key) ?? new Set()).add(id));
+				}
+			}
+			if (asks === 0) bad.push(`${id} asks none of the Desert's kinds`);
 		}
+		for (const kind of own)
+			for (const tier of [1, 2, 3, 4, 5]) {
+				const n = askers.get(`${kind} tier ${tier}`)?.size ?? 0;
+				// Percent and chance are school years five and up: no small animal asks them.
+				const late = (kind === 'percent' || kind === 'chance') && tier < 3;
+				if (late ? n > 0 : n < 2) bad.push(`${kind} at tier ${tier}: ${n} animals`);
+			}
+		expect(bad).toEqual([]);
+	});
+
+	it("the animals that could pull a sled are two of The Arctic's and five of the Desert's, all walking there (#192)", () => {
+		const pullers = ANIMALS.filter((a) => a.pulls);
+		const of = (land: LandId) =>
+			pullers.map((a) => a.id).filter((id) => getLand(land).species.includes(id));
+		expect(of('nordland')).toEqual([]);
+		expect(of('arctic')).toEqual(['reindeer', 'arctic-wolf']);
+		expect(of('desert')).toEqual([
+			'dingo',
+			'wild-donkey',
+			'dromedary',
+			'ostrich',
+			'desert-elephant'
+		]);
+		// A sled runs on the ground: no animal that flies or swims pulls one.
+		for (const a of pullers) expect(a.realms, a.id).toEqual(['land']);
 	});
 
 	it('every species is of one land, and lives and flies only there; in The Arctic on one pole, but the Arctic tern (#192)', () => {

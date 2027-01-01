@@ -333,11 +333,16 @@ function startFeatures(seed: number): Feature[] {
 	return [pool(seed, -2, 6, 3, 1), dune(new Rng(hashInts(seed, 0x57a7)), DESERT_ORIGIN.x, y, 5)];
 }
 
+/** Whether `pos` is the buried thing beside the first tent, which every world has in the same place. */
+export function isFirstBuried(pos: GridPos): boolean {
+	return pos.x === 9 && pos.y === 8;
+}
+
 /** To the first tent's right: scrub, one cactus and one thing buried, each in sight of the spawn. */
 function startTile(x: number, y: number): TileKind | null {
 	if (y < 5 || y > 8 || x < 8 || x > 15) return null;
 	if (x === 11 && y === 6) return 'cactus';
-	if (x === 9 && y === 8) return 'buried';
+	if (isFirstBuried({ x, y })) return 'buried';
 	return x >= 12 ? 'scrub' : 'bare';
 }
 
@@ -420,15 +425,34 @@ function standing(seed: number, i: number, j: number): Feature | null {
 
 /** The features whose stamp, or whose oasis, can reach into site cell (i, j). */
 function featuresNear(seed: number, i: number, j: number): readonly Feature[] {
-	if (sitesSeed !== seed || candidates.size > SITES_KEPT) {
-		candidates.clear();
-		stands.clear();
-		nearSites.clear();
-		sitesSeed = seed;
-	}
+	forgetOthers(seed);
 	const key = `${i},${j}`;
 	const known = nearSites.get(key);
 	if (known) return known;
+	const out = featuresWithin(seed, i, j);
+	nearSites.set(key, out);
+	return out;
+}
+
+function forgetOthers(seed: number): void {
+	if (sitesSeed === seed && candidates.size <= SITES_KEPT) return;
+	candidates.clear();
+	stands.clear();
+	nearSites.clear();
+	sitesSeed = seed;
+}
+
+/** How many sites away a feature can stand and still reach into a site's cell: an oasis reaches 15 tiles across and 9 down. */
+const SCAN = 2;
+
+/** `featuresNear`, worked out afresh from the sites up to `scan` away: a wider look finds no more (a test's question). */
+export function featuresWithin(
+	seed: number,
+	i: number,
+	j: number,
+	scan = SCAN
+): readonly Feature[] {
+	forgetOthers(seed);
 	const cell: Box = {
 		x0: i * SITE.w,
 		y0: j * SITE.h,
@@ -436,14 +460,12 @@ function featuresNear(seed: number, i: number, j: number): readonly Feature[] {
 		y1: j * SITE.h + SITE.h - 1
 	};
 	const out = startFeatures(seed).filter((f) => meet(reachOf(f), cell));
-	// An oasis reaches the furthest: 15 tiles across and 9 down.
-	for (let dj = -2; dj <= 2; dj++) {
-		for (let di = -2; di <= 2; di++) {
+	for (let dj = -scan; dj <= scan; dj++) {
+		for (let di = -scan; di <= scan; di++) {
 			const f = standing(seed, i + di, j + dj);
 			if (f && meet(reachOf(f), cell)) out.push(f);
 		}
 	}
-	nearSites.set(key, out);
 	return out;
 }
 

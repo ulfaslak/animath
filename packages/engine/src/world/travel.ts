@@ -24,10 +24,12 @@ import {
  * - A dune's **steep side** (`slip`) always faces down the screen: a step down
  *   onto it slides them to the ground at its foot. From its foot and from the
  *   side it can't be stepped onto.
- * - A **geyser** (`vent`) throws them over whatever lies ahead to the next
- *   geyser in line, and down on the ground behind that one; with none ahead,
- *   or no ground behind it, it can't be stepped onto. The move back throws
- *   them back: the next geyser in line, seen from the other side, is the first.
+ * - A **geyser** (`vent`) throws them over the lava ahead to its partner on
+ *   the far side, and down on the ground behind that one. Partners have
+ *   nothing but lava between them, and at most one tile of ground beside each
+ *   (`partner`); with none ahead, or no ground behind it, a geyser can't be
+ *   stepped onto. The move back throws them back: the partner's partner is
+ *   the first.
  *
  * It reads kinds of tile and nothing else, through `kindAt`, so a search can
  * keep its own cache of them.
@@ -72,11 +74,10 @@ export function travel(
 		return isWalkable(kindAt(x, y + foot)) ? foot : 0;
 	}
 	if (kind === 'vent') {
-		for (let far = 2; far <= VENT_REACH + 1; far++) {
-			if (kindAt(x + d.x * far, y + d.y * far) !== 'vent') continue;
-			return isWalkable(kindAt(x + d.x * (far + 1), y + d.y * (far + 1))) ? far + 1 : 0;
-		}
-		return 0;
+		const far = partner((n) => kindAt(x + d.x * (n + 1), y + d.y * (n + 1)));
+		if (far === 0) return 0;
+		const behind = far + 2;
+		return isWalkable(kindAt(x + d.x * behind, y + d.y * behind)) ? behind : 0;
 	}
 	if (!isPassable(kind, gear)) return 0;
 	let tiles = 1;
@@ -87,4 +88,27 @@ export function travel(
 		tiles++;
 	}
 	return tiles;
+}
+
+/**
+ * How far on from a geyser its partner is, 0 for none: the next geyser in
+ * line, with lava between and no ground but a tile beside each. A geyser of
+ * some other pair in line with it, over plain ground, is no partner.
+ * `kindOn(n)` is the kind of tile `n` on.
+ */
+function partner(kindOn: (n: number) => TileKind): number {
+	let lava = false;
+	let shore = false;
+	for (let n = 1; n <= VENT_REACH; n++) {
+		const kind = kindOn(n);
+		if (kind === 'vent') return lava ? n : 0;
+		if (kind === 'lava') {
+			if (shore) return 0;
+			lava = true;
+		} else if (lava) {
+			if (shore) return 0;
+			shore = true;
+		} else if (n > 1) return 0;
+	}
+	return 0;
 }

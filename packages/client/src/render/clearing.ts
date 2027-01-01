@@ -1,6 +1,7 @@
 import {
 	Rng,
 	hashInts,
+	isClearable,
 	type ClearableKind,
 	type Direction,
 	type GridPos,
@@ -9,7 +10,14 @@ import {
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { smoothstep } from './ease';
-import { ARCTIC_COLORS, COLORS, PROP_COLORS, TILE_COLORS } from './palette';
+import {
+	ARCTIC_COLORS,
+	BIOME_LOOK,
+	COLORS,
+	DESERT_COLORS,
+	PROP_COLORS,
+	TILE_COLORS
+} from './palette';
 import {
 	BOX_GEOMETRY,
 	PEAK_HEIGHT,
@@ -124,6 +132,17 @@ export function buildTool(tool: ItemId): THREE.Group {
 		group.add(block(EDGE, [0.027, 0.14, 0.025], [0, -0.45, 0.125]));
 		return group;
 	}
+	if (tool === 'gloves') {
+		// No tool in the hand: a thick glove over it, a coral cuff at the wrist.
+		group.add(block(COLORS.trunk, [0.11, 0.12, 0.11], [0, -0.28, 0]));
+		group.add(block(COLORS.playerShirt, [0.12, 0.05, 0.12], [0, -0.2, 0]));
+		return group;
+	}
+	if (tool === 'shovel') {
+		group.add(block(COLORS.trunk, [0.035, 0.38, 0.035], [0, -0.37, 0]));
+		group.add(block(STEEL, [0.15, 0.17, 0.03], [0, -0.62, 0.01]));
+		return group;
+	}
 	group.add(block(COLORS.trunk, [0.035, 0.3, 0.035], [0, -0.33, 0]));
 	if (tool === 'pickaxe') {
 		group.add(block(TILE_COLORS.rock, [0.03, 0.04, 0.3], [0, -0.47, 0]));
@@ -141,6 +160,8 @@ const FALL_SECONDS = 0.55;
 const CALM_SECONDS = 0.4;
 /** How far over a tree tips before it has shrunk away: nearly flat. */
 const FALL_ANGLE = 1.45;
+/** How high a cactus or a buried box comes up before it has shrunk away. */
+const PULL_HEIGHT = 0.7;
 /** Seconds a rock shakes before it cracks, and then takes to crumble. */
 const SHAKE_SECONDS = 0.1;
 const CRUMBLE_SECONDS = 0.3;
@@ -189,7 +210,7 @@ export class ClearingEffects {
 	 * renderer's clock when the swing starts, in seconds.
 	 */
 	play(base: Tile, at: GridPos, facing: Direction, now: number): void {
-		if (base.kind !== 'tree' && base.kind !== 'rock' && base.kind !== 'iceblock') return;
+		if (!isClearable(base.kind)) return;
 		const top = groundTop(base);
 		const pivot = new THREE.Group();
 		pivot.position.set(at.x, top, at.y);
@@ -199,12 +220,7 @@ export class ClearingEffects {
 		const { x: dx, z: dz } = AHEAD[facing];
 		const rng = new Rng(hashInts(at.x, at.y, 77));
 		const flying = base.kind === 'tree' ? chips(rng, dx, dz, top) : pebbles(rng, top);
-		const colours =
-			base.kind === 'tree'
-				? CHIP_COLOURS
-				: base.kind === 'iceblock'
-					? SHARD_COLOURS
-					: pebbleColours(base);
+		const colours = bitColours(base.kind, base);
 		const shape = base.kind === 'tree' ? PROP_GEOMETRY.ball : PROP_GEOMETRY.rock;
 		const bits = new THREE.InstancedMesh(shape, bitMaterial, flying.length);
 		const colour = new THREE.Color();
@@ -235,7 +251,12 @@ export class ClearingEffects {
 	update(now: number, calm: boolean): void {
 		this.active = this.active.filter((c) => {
 			const since = now - c.start - SWING_STRIKE;
-			const over = c.was === 'tree' ? this.fell(c, since, calm) : this.crumbled(c, since, calm);
+			const over =
+				c.was === 'tree'
+					? this.fell(c, since, calm)
+					: c.was === 'cactus' || c.was === 'buried'
+						? this.pulled(c, since, calm)
+						: this.crumbled(c, since, calm);
 			const bitsOver = this.fly(c, since, calm);
 			if (!over || !bitsOver) return true;
 			this.free(c);
@@ -288,9 +309,19 @@ export class ClearingEffects {
 		return p >= 1;
 	}
 
+	/** The cactus or the buried box `since` seconds after the tool had it: up out of the ground, and gone. */
+	private pulled(c: Clearing, since: number, calm: boolean): boolean {
+		if (since < 0) return false;
+		const p = since / (calm ? CALM_SECONDS : FALL_SECONDS);
+		c.pivot.position.y = c.ground + (calm ? 0 : easeOut(p) * PULL_HEIGHT);
+		c.pivot.scale.setScalar(Math.max(0.001, 1 - smoothstep((p - 0.35) / 0.65)));
+		return p >= 1;
+	}
+
 	/** The chips or pebbles `since` seconds after the tool landed (a rock's after its shake); true once gone. */
 	private fly(c: Clearing, since: number, calm: boolean): boolean {
-		const from = c.was !== 'tree' && !calm ? since - SHAKE_SECONDS : since;
+		const shaken = c.was === 'rock' || c.was === 'iceblock';
+		const from = shaken && !calm ? since - SHAKE_SECONDS : since;
 		if (from < 0) return false;
 		const life = calm ? CALM_SECONDS : BIT_SECONDS;
 		const shown = calm ? Math.min(CALM_BITS, c.flying.length) : c.flying.length;
@@ -341,6 +372,22 @@ const SHARD_COLOURS: readonly number[] = [
 	ARCTIC_COLORS.blockTop,
 	ARCTIC_COLORS.shine
 ];
+
+/** What flies as a tile of `kind` is cleared, by colour. */
+function bitColours(kind: ClearableKind, base: Tile): readonly number[] {
+	switch (kind) {
+		case 'tree':
+			return CHIP_COLOURS;
+		case 'iceblock':
+			return SHARD_COLOURS;
+		case 'cactus':
+			return [DESERT_COLORS.cactus, DESERT_COLORS.cactusLight, DESERT_COLORS.flower];
+		case 'buried':
+			return [BIOME_LOOK[base.biome].tallgrass, TILE_COLORS.bare];
+		case 'rock':
+			return pebbleColours(base);
+	}
+}
 
 function pebbleColours(base: Tile): readonly number[] {
 	const grey = [COLORS.rock, PROP_COLORS.boulderLight, PROP_COLORS.pebble];

@@ -105,6 +105,12 @@ A flight's plane is the screen's, never the authority's: the fare's right answer
 The druid's Fly tab lists every land the build flies to but his own, locked ones greyed with the kid's way to them (`unlockProgress`) (#191: "The doctor shows the travel option before it unlocks, disabled"); the tab shows only where there is another land to list. Nordland is "Nordland" to a kid in both languages (an agent's call; the Danish "Norden" means all of Scandinavia).
 A land is in the registry with `available` off until it is built; The Arctic's is on. A throwaway switch, `?lands`, opens and unlocks every land for a look (§ Saves: a throwaway game is saved nowhere).
 
+A cactus takes HP from the lead outside a battle, the only thing that does, because the human asked for it. It stays a sting and never a loss: a small share, never the last HP, and once per stop, so a kid leaning on an arrow pays once.
+
+What is buried in the Desert is a pure function of the world and the tile, not a roll of the dice when it is dug: a reload can't fish for a better find, and two kids can compare. Finds are kept small enough that digging never pays better than battling, since battles are where the math is.
+
+With nobody able to fight, a dug-up animal runs off and pays nothing. Paying opals instead would make a tired team the best diggers in the land.
+
 ## Client
 
 Three.js (WebGL) for rendering. Flat-shaded low-poly meshes, one directional light with shadows and a hemisphere fill, the world's only lights. A campfire's warm light is painted, never a light in the scene (`campfire.ts`): a new number of lights stalls the page (#150, #151; [[INVARIANTS]] § Rendering, "The world's lights never change in number"). The props and figures cast the sun's shadows; the ground's boxes don't.

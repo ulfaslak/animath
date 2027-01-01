@@ -504,6 +504,9 @@ export class Autosave {
 			// A cast at a fishing hole is a step of the count, so the next cast rolls anew after a
 			// reload too; a bite saves as its battle.
 			case 'line-cast':
+			// A prick and a dig: the tile, the opals and the HP come with their own events.
+			case 'cactus-pricked':
+			case 'dug-up':
 			case 'battle-started':
 			case 'battle-updated':
 			// A treasure chest: its puzzle is kept from the moment it shows, every chance spent, and
@@ -548,6 +551,9 @@ export class Autosave {
 			case 'message':
 			case 'nothing-to-interact':
 			case 'tool-needed':
+			// Quicksand takes hold again at a reload: how deep the kid stands is never saved.
+			case 'sank':
+			case 'sand-tugged':
 			// The map charted more: after a move, a placing, a glide, a purchase or a trip, which
 			// save, the chart grown in the same write; or another tab's charts joined as this
 			// page carries on from its save, which holds them already. Saving then would write

@@ -1,6 +1,7 @@
 import {
 	canFightIn,
 	canTalkToDoctor,
+	buriedNear,
 	clearableAhead,
 	holeAhead,
 	shopFor,
@@ -8,21 +9,26 @@ import {
 	leadRealmOf,
 	type AnimalInstance,
 	type ClearableKind,
+	type Find,
 	type GameEvent,
 	type InviteEnd,
 	type ItemId,
 	type Line as MessageLine,
 	type PartyEvent,
 	type Realm,
-	chestAhead
+	chestAhead,
+	editedTileAt,
+	step,
+	type TileKind
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { FISH_BITE_DELAY } from '../render/fishing';
-import { t } from '../copy';
+import { t, type ParamValue } from '../copy';
 import { doctorWords, type DoctorLine } from '../doctor/lines';
 import type { TalkKey } from '../input/keyboard';
 import { touch } from '../input/touch.svelte';
 import { messageWords } from '../lines';
+import { moneyWords } from '../money';
 import { animalWords } from '../names';
 import type { SaveNotice } from '../save/notices';
 import { account } from './account.svelte';
@@ -79,6 +85,14 @@ export type PartyNotice =
 	  }
 	| { lead: 'tired' | 'cantSwim'; speciesId: string };
 
+/** What walking into the Desert's ground that lets nobody on says: a dune's steep side, lava, a geyser. */
+type Bump = 'tooSteep' | 'hotLava' | 'otherWay';
+const BUMPS: Partial<Record<TileKind, Bump>> = {
+	slip: 'tooSteep',
+	lava: 'hotLava',
+	vent: 'otherWay'
+};
+
 /** A line on the message line, as data. */
 export type Said =
 	/** The authority's `message`: a copy key and its values, as it sent them. */
@@ -101,16 +115,24 @@ export type Said =
 				| 'tooFar'
 				| 'rideBig'
 				| 'skiHow'
+				| 'boardHow'
+				| 'buggyHow'
+				| Bump
 				| 'sledHow'
 				| 'surprise'
 				| 'mapHow'
 				| 'noMap';
 	  }
+	/** A cactus pricked this animal; the lead pulled the kid out of quicksand. */
+	| { pricked: string }
+	| { pulledOut: string }
+	/** What the shovel dug up, and whether it ran off. */
+	| { dug: Find; ranOff: boolean }
 	/** Up in the air, a wild bird of this species noticed the glider and follows it down. */
 	| { follows: string }
 	/**
-	 * A tree, a rock or an ice block is in the way without the tool it takes,
-	 * or a fishing hole without the rod: the doctor sells one.
+	 * Something to clear is in the way without the tool it takes, or a fishing
+	 * hole without the rod: the doctor sells one.
 	 */
 	| { needs: ToolTarget }
 	/** A cast at a fishing hole: nothing bit this time, or nobody in the team can swim. */
@@ -155,6 +177,14 @@ export function saidWords(said: Said): string {
 	if ('needs' in said) return t(NEEDS[said.needs]);
 	if ('fished' in said)
 		return said.fished === 'nothing' ? t('explore.caughtNothing') : t('explore.noSwimmer');
+	if ('pricked' in said) return t('explore.pricked', { animal: animalNamed(said.pricked) });
+	if ('pulledOut' in said) return t('explore.pulledOut', { animal: animalNamed(said.pulledOut) });
+	if ('dug' in said) {
+		if (said.dug.what === 'opals')
+			return t('explore.dugMoney', { count: said.dug.opals, money: moneyWords(game.land) });
+		const animal = animalWords({ speciesId: said.dug.speciesId });
+		return t(said.ranOff ? 'explore.dugRanOff' : 'explore.dugAnimal', { animal });
+	}
 	// Only a bird has the grumpy form: a species' forms are written out, never built.
 	if ('follows' in said)
 		return t('explore.birdFollows', {
@@ -166,11 +196,22 @@ export function saidWords(said: Said): string {
 	if (said.explore === 'tooFar') return t('explore.tooFar');
 	if (said.explore === 'rideBig') return t('explore.rideBig');
 	if (said.explore === 'skiHow') return t('explore.skiHow');
+	if (said.explore === 'boardHow') return t('explore.boardHow');
+	if (said.explore === 'buggyHow') return t('explore.buggyHow');
+	if (said.explore === 'tooSteep') return t('explore.tooSteep');
+	if (said.explore === 'hotLava') return t('explore.hotLava');
+	if (said.explore === 'otherWay') return t('explore.otherWay');
 	if (said.explore === 'sledHow') return t('explore.sledHow');
 	if (said.explore === 'surprise') return t('explore.surprise');
 	if (said.explore === 'mapHow') return touch.on ? t('explore.mapHowTouch') : t('explore.mapHow');
 	if (said.explore === 'noMap') return t('explore.noMap');
 	return t('explore.notAtTent');
+}
+
+/** The animal of the team with this id, for a line that names it. */
+function animalNamed(id: string): ParamValue {
+	const animal = game.party.find((a) => a.id === id);
+	return animal ? animalWords(animal) : '';
 }
 
 /**
@@ -208,6 +249,8 @@ const ACTIONS: Readonly<Record<ToolTarget, Exclude<ExploreAction, 'talk' | null>
 	tree: 'chop',
 	rock: 'break',
 	iceblock: 'breakIce',
+	cactus: 'pullUp',
+	buried: 'dig',
 	hole: 'fish'
 };
 
@@ -218,6 +261,8 @@ export const PROMPTS: Readonly<Record<Exclude<ExploreAction, null>, readonly [st
 	chop: ['explore.chopPrompt', 'explore.chopPromptTouch'],
 	break: ['explore.breakPrompt', 'explore.breakPromptTouch'],
 	breakIce: ['explore.breakIcePrompt', 'explore.breakIcePromptTouch'],
+	pullUp: ['explore.pullUpPrompt', 'explore.pullUpPromptTouch'],
+	dig: ['explore.digPrompt', 'explore.digPromptTouch'],
 	fish: ['explore.fishPrompt', 'explore.fishPromptTouch']
 };
 
@@ -225,14 +270,17 @@ export const NEEDS: Readonly<Record<ToolTarget, string>> = {
 	tree: 'explore.needAxe',
 	rock: 'explore.needPickaxe',
 	iceblock: 'explore.needIcePick',
+	cactus: 'explore.needGloves',
+	buried: 'explore.needShovel',
 	hole: 'explore.needRod'
 };
 
 /**
  * What Enter (the touch controls' Talk) does in front of the player: talk, open a chest,
- * chop a tree, break a rock or an ice block, fish at a hole, or nothing.
+ * chop a tree, break a rock or an ice block, pull up a cactus, dig, fish at a hole, or nothing.
  */
-export type ExploreAction = 'talk' | 'open' | 'chop' | 'break' | 'breakIce' | 'fish' | null;
+export type ExploreAction =
+	'talk' | 'open' | 'chop' | 'break' | 'breakIce' | 'pullUp' | 'dig' | 'fish' | null;
 
 function partyWords(notice: PartyNotice): string {
 	if ('speciesId' in notice) {
@@ -342,6 +390,8 @@ class HudView {
 	 * screen started (`welcome`): a bump says it once, not every time.
 	 */
 	private toolHints = new Set<ToolTarget>();
+	/** The bumps into the Desert's ground said in this game. */
+	private bumps = new Set<Bump>();
 	/** The key of the talk on its way to the authority (`talked`): a tap of Space, or Enter. */
 	private talkKey: TalkKey = 'enter';
 	/**
@@ -369,7 +419,9 @@ class HudView {
 	ahead = $derived<{ kind: ToolTarget; tool: ItemId } | null>(
 		holeAhead(game.seed, game.edits, game.pos, game.facing)
 			? { kind: 'hole', tool: 'fishing-rod' }
-			: clearableAhead(game.seed, game.edits, game.pos, game.facing)
+			: buriedNear(game.seed, game.edits, game.pos, game.facing)
+				? { kind: 'buried', tool: 'shovel' }
+				: clearableAhead(game.seed, game.edits, game.pos, game.facing)
 	);
 	/**
 	 * What Enter does now: talk to the doctor at a tent, chop the tree, break
@@ -428,17 +480,21 @@ class HudView {
 			? ''
 			: this.action !== null
 				? t(PROMPTS[this.action][touch.on ? 1 : 0])
-				: this.tired
-					? game.realm === 'water'
-						? t('explore.tiredSail')
-						: doctorWay.noWay && game.items.includes('glider')
-							? t('explore.tiredFly')
-							: t('explore.tired')
-					: game.steps < HINT_STEPS
-						? touch.on
-							? t('explore.controlsTouch')
-							: t('explore.controls')
-						: ''
+				: game.sunk > 0
+					? touch.on
+						? t('explore.sunkTouch')
+						: t('explore.sunk')
+					: this.tired
+						? game.realm === 'water'
+							? t('explore.tiredSail')
+							: doctorWay.noWay && game.items.includes('glider')
+								? t('explore.tiredFly')
+								: t('explore.tired')
+						: game.steps < HINT_STEPS
+							? touch.on
+								? t('explore.controlsTouch')
+								: t('explore.controls')
+							: ''
 	);
 
 	/**
@@ -453,14 +509,27 @@ class HudView {
 				// The first bump into a tree, a rock, an ice block or a fishing hole the kid has no
 				// tool for says the doctor sells one, once a game: a key held against a tree bumps
 				// every frame.
-				if (event.playerId !== game.playerId) break;
-				const ahead = this.ahead;
-				if (!ahead || game.items.includes(ahead.tool) || this.toolHints.has(ahead.kind)) break;
-				if (!shopFor(game.land).includes(ahead.tool)) break;
-				this.toolHints.add(ahead.kind);
-				this.say({ needs: ahead.kind });
+				if (event.playerId === game.playerId) {
+					this.needed();
+					this.bumped();
+				}
 				break;
 			}
+			case 'player-moved':
+				// Nothing bumps into something buried: the first one reached says what it takes.
+				if (event.playerId === game.playerId && this.ahead?.kind === 'buried') this.needed();
+				break;
+			case 'cactus-pricked':
+				if (event.playerId === game.playerId) this.say({ pricked: event.animalId });
+				break;
+			case 'sand-tugged':
+				if (event.playerId === game.playerId && event.carrier !== undefined)
+					this.say({ pulledOut: event.carrier });
+				break;
+			case 'dug-up':
+				if (event.playerId === game.playerId)
+					this.say({ dug: event.find, ranOff: event.ranOff === true });
+				break;
 			case 'tool-needed':
 				// Enter at a tree, a rock, an ice block or a fishing hole without its tool: always
 				// said, since the kid asked
@@ -476,6 +545,7 @@ class HudView {
 				this.age = MESSAGE_SECONDS;
 				this.#fresh = false;
 				this.toolHints.clear();
+				this.bumps.clear();
 				break;
 			case 'message':
 				this.say({ line: event.line });
@@ -489,15 +559,19 @@ class HudView {
 				this.say(
 					this.bought(event.state.items, 'glider')
 						? { explore: 'holdToFly' }
-						: this.bought(event.state.items, 'harness')
+						: this.bought(event.state.items, 'harness') || this.bought(event.state.items, 'saddle')
 							? { explore: 'rideBig' }
 							: this.bought(event.state.items, 'skis')
 								? { explore: 'skiHow' }
-								: this.bought(event.state.items, 'sled')
-									? { explore: 'sledHow' }
-									: this.bought(event.state.items, 'map')
-										? { explore: 'mapHow' }
-										: { doctor: { say: 'goodbye' } }
+								: this.bought(event.state.items, 'buggy')
+									? { explore: 'buggyHow' }
+									: this.bought(event.state.items, 'sandboard')
+										? { explore: 'boardHow' }
+										: this.bought(event.state.items, 'sled')
+											? { explore: 'sledHow' }
+											: this.bought(event.state.items, 'map')
+												? { explore: 'mapHow' }
+												: { doctor: { say: 'goodbye' } }
 				);
 				break;
 			case 'line-cast':
@@ -538,6 +612,24 @@ class HudView {
 				if (this.#said && 'party' in this.#said) this.#said = null;
 				break;
 		}
+	}
+
+	/** What is ahead takes a tool the kid has not got and the doctor sells: say so, once a game for each kind. */
+	private needed(): void {
+		const ahead = this.ahead;
+		if (!ahead || game.items.includes(ahead.tool) || this.toolHints.has(ahead.kind)) return;
+		if (!shopFor(game.land).includes(ahead.tool)) return;
+		this.toolHints.add(ahead.kind);
+		this.say({ needs: ahead.kind });
+	}
+
+	/** The first bump into a steep side of a dune, lava or a geyser that throws nobody that way says why, once a game. */
+	private bumped(): void {
+		const at = step(game.pos, game.facing);
+		const bump = BUMPS[editedTileAt(game.seed, game.edits, at.x, at.y).kind];
+		if (!bump || this.bumps.has(bump)) return;
+		this.bumps.add(bump);
+		this.say({ explore: bump });
 	}
 
 	/** Say what start-up found about the save. Call after `welcome`, which clears the line. */

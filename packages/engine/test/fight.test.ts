@@ -128,7 +128,9 @@ describe('a wild battle seen from outside', () => {
 		const bad: string[] = [];
 		const ends = new Set<string>();
 		const kinds = new Set<string>();
-		for (let game = 0; game < 120; game++) {
+		// A kid runs away in about one battle in 60 here: 480 meet every ending whatever the
+		// catalog's size draws.
+		for (let game = 0; game < 480; game++) {
 			const leads = ANIMALS.map((a) => a.id);
 			const lead = leads[rng.int(0, leads.length - 1)]!;
 			const wildId = leads[rng.int(0, leads.length - 1)]!;
@@ -182,7 +184,7 @@ describe('a wild battle seen from outside', () => {
 			['ended', 'fainted', 'hit', 'judged', 'leash', 'missed', 'puzzle', 'switched'].sort()
 		);
 		expect([...ends].sort()).toEqual(['a:caught', 'a:tired', 'b:tired', 'null:fled'].sort());
-		// About 0.4 s alone (120 battles, every step read back through JSON); far more under load.
+		// About 1.7 s at a load of 33 (480 battles, every step read back through JSON).
 	}, 60_000);
 
 	it('starts with no events to send, the wild animal and the lead facing each other, and no puzzle yet', () => {

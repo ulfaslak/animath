@@ -112,9 +112,10 @@ type Move = (from: GridPos, way: Direction) => GridPos | null;
 
 /**
  * Whether the places `from` joins up with, a move at a time, lead
- * `ESCAPE_REACH` tiles from `target`. Every move between places a kid stops
- * on is undone by the move back (in The Arctic every slide ends on its bank
- * and slides back: [[INVARIANTS]] § World), so the answer is the same for
+ * `ESCAPE_REACH` tiles from `target`. Between places a kid stops on there is
+ * a way back for every way there: a step, a slide on the ice and a geyser's
+ * throw are undone by the move back, and a slide down a dune by the walk
+ * round it ([[INVARIANTS]] § World). So the answer is the same for
  * every such place joined up with `from`: each one searched is written into
  * `known`, and a search that runs into a known place takes its answer. A
  * start on the ice itself (where a glider came down) is no such place: its
