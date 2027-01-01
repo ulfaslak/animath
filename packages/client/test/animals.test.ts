@@ -104,20 +104,13 @@ describe('figures', () => {
 		expect(volumes.get('white-tailed-eagle')!).toBeGreaterThan(volumes.get('golden-eagle')!);
 		expect(volumes.get('eagle-owl')!).toBeGreaterThan(volumes.get('tawny-owl')!);
 		expect(volumes.get('bear')! / squirrel).toBeGreaterThan(5);
-		// The moose stands tallest on land, over the bear and the red deer's antlers, but for
-		// the Desert's three giants: the elephant the tallest, then the dromedary and the ostrich.
-		// None stands more than an eighth over the moose: a battle's view shows that much.
-		const GIANTS = ['desert-elephant', 'dromedary', 'ostrich'];
+		// The moose stands tallest on land, over the bear and the red deer's antlers, and over the
+		// Desert's elephant, dromedary and ostrich: a taller animal's hat, and the leash thrown at
+		// it, leave the top of a battle's picture (`battle-scene.test.ts`).
 		const height = (id: string) => bounds(buildAnimalMesh(id)).getSize(new THREE.Vector3()).y;
 		for (const { id } of onLand)
-			if (id !== 'moose' && !GIANTS.includes(id))
-				expect(height(id), `${id} vs moose`).toBeLessThan(height('moose'));
-		expect([...GIANTS].sort((a, b) => height(b) - height(a))).toEqual(GIANTS);
-		for (const id of GIANTS) {
-			expect(height(id), `${id} vs moose`).toBeGreaterThan(height('moose'));
-			expect(height(id), `${id} vs moose`).toBeLessThan(height('moose') * 1.125);
-		}
-		// And the elephant is the biggest animal on land.
+			if (id !== 'moose') expect(height(id), `${id} vs moose`).toBeLessThan(height('moose'));
+		// The elephant is the biggest animal on land.
 		expect(bySize.at(-1)!.id).toBe('desert-elephant');
 		for (const [big, small] of [
 			['red-kangaroo', 'rock-wallaby'],

@@ -29,10 +29,23 @@ describe('animal catalog', () => {
 		const carriers = ANIMALS.filter((a) => a.carries).map((a) => a.id);
 		expect(carriers.sort()).toEqual(
 			[
-				...['bear', 'deer', 'european-bison', 'moose', 'wild-boar', 'wolf'],
+				'bear',
+				'deer',
+				'european-bison',
+				'moose',
+				'wild-boar',
+				'wolf',
 				// The Desert's.
-				...['barbary-sheep', 'black-rhino', 'desert-elephant', 'dromedary', 'lion'],
-				...['ostrich', 'red-kangaroo', 'scimitar-oryx', 'spurred-tortoise', 'wild-donkey']
+				'barbary-sheep',
+				'black-rhino',
+				'desert-elephant',
+				'dromedary',
+				'lion',
+				'ostrich',
+				'red-kangaroo',
+				'scimitar-oryx',
+				'spurred-tortoise',
+				'wild-donkey'
 			].sort()
 		);
 		for (const a of ANIMALS) {
