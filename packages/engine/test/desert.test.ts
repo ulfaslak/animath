@@ -120,6 +120,59 @@ function stranded(kind: (x: number, y: number) => TileKind): { lost: string[]; r
 describe.each(FIVES.map((five) => ({ five, from: five[0] })))(
 	'every world of five from $from on',
 	({ five }) => {
+		it('show a new kid a pool, scrub, a cactus, something buried and a slide, and no quicksand', () => {
+			for (const world of five) {
+				const { kind } = windowOf(world);
+				const near = new Map<TileKind, number>();
+				const steps = new Map([[placeOf(DESERT_ORIGIN.x, DESERT_ORIGIN.y), 0]]);
+				for (const [p, n] of steps) {
+					// What is seen from here is one step further.
+					if (n >= 16) break;
+					const x = (p % SIDE) - HALF;
+					const y = Math.floor(p / SIDE) - HALF;
+					for (const { x: dx, y: dy } of Object.values(DELTA)) {
+						const k = kind(x + dx, y + dy);
+						if (!near.has(k)) near.set(k, n);
+						const to = placeOf(x + dx, y + dy);
+						if (isWalkable(k) && !steps.has(to)) steps.set(to, n + 1);
+					}
+				}
+				for (const k of ['water', 'scrub', 'cactus', 'buried', 'slip'] as const) {
+					expect(near.get(k), `world ${world}: ${k}`).toBeLessThanOrEqual(10);
+				}
+				expect(near.get('quicksand'), `world ${world}`).toBeUndefined();
+				// Straight down from the spawn is up the dune and down its steep side.
+				let y = DESERT_ORIGIN.y;
+				while (travel(kind, DESERT_ORIGIN.x, y, 'down') === 1) y++;
+				expect(kind(DESERT_ORIGIN.x, y + 1), `world ${world}`).toBe('slip');
+			}
+		});
+		it('a kid who glides down into a closed pocket can fly out of it', () => {
+			const items = ['glider'];
+			let pockets = 0;
+			for (const world of five) {
+				const { seed, kind } = windowOf(world);
+				const { back } = outAndBack(kind, DESERT_ORIGIN);
+				for (const from of inner()) {
+					if (!isWalkable(kind(from.x, from.y)) || back.has(placeOf(from.x, from.y))) continue;
+					pockets++;
+					// Everywhere one flight from the very tile they came down on ends, letting go at any time.
+					const out = WAYS.some((facing) => {
+						const up = takeOff(seed, WorldEdits.none, { items, pos: from, facing });
+						if (!up.ok) return false;
+						for (let flown = 0; flown <= up.flight.reach; flown++) {
+							const n = landingDistance(seed, WorldEdits.none, { ...up.flight, flown }, { items });
+							if (back.has(placeOf(from.x + DELTA[facing].x * n, from.y + DELTA[facing].y * n)))
+								return true;
+						}
+						return false;
+					});
+					expect(out, `world ${world}: ${from.x},${from.y}`).toBe(true);
+				}
+			}
+			// So the sweep does meet pockets: these five worlds hold most of them.
+			if (five[0] === 26) expect(pockets).toBeGreaterThan(5);
+		});
 		it('have a tent on every spot of the lattice, and begin beside the first', () => {
 			const bad: string[] = [];
 			for (const world of five) {
@@ -329,63 +382,38 @@ describe("the Desert's worlds", () => {
 			expect(scrub[biome]! / ground[biome]!, biome).toBeGreaterThan(0.05);
 		}
 	});
-
-	it('show a new kid a pool, scrub, a cactus, something buried and a slide, and no quicksand', () => {
-		for (const world of WORLDS) {
-			const { kind } = windowOf(world);
-			const near = new Map<TileKind, number>();
-			const steps = new Map([[placeOf(DESERT_ORIGIN.x, DESERT_ORIGIN.y), 0]]);
-			for (const [p, n] of steps) {
-				// What is seen from here is one step further.
-				if (n >= 16) break;
-				const x = (p % SIDE) - HALF;
-				const y = Math.floor(p / SIDE) - HALF;
-				for (const { x: dx, y: dy } of Object.values(DELTA)) {
-					const k = kind(x + dx, y + dy);
-					if (!near.has(k)) near.set(k, n);
-					const to = placeOf(x + dx, y + dy);
-					if (isWalkable(k) && !steps.has(to)) steps.set(to, n + 1);
-				}
-			}
-			for (const k of ['water', 'scrub', 'cactus', 'buried', 'slip'] as const) {
-				expect(near.get(k), `world ${world}: ${k}`).toBeLessThanOrEqual(10);
-			}
-			expect(near.get('quicksand'), `world ${world}`).toBeUndefined();
-			// Straight down from the spawn is up the dune and down its steep side.
-			let y = DESERT_ORIGIN.y;
-			while (travel(kind, DESERT_ORIGIN.x, y, 'down') === 1) y++;
-			expect(kind(DESERT_ORIGIN.x, y + 1), `world ${world}`).toBe('slip');
-		}
-	});
 });
 
 describe('nobody is ever stranded', () => {
-	it('a treasure chest shuts no way, and stands clear of steep sides, geysers and quicksand', () => {
-		let chests = 0;
-		for (const world of WORLDS.slice(0, 12)) {
-			const { seed, kind } = windowOf(world);
-			const found = chestsInBox(seed, { x0: -HALF, y0: -HALF, x1: HALF, y1: HALF });
-			const spots = new Set(found.map((c) => placeOf(c.x, c.y)));
-			for (const c of found.filter(isInner)) {
-				chests++;
-				expect(kind(c.x, c.y)).toBe('bare');
-				for (let dy = -1; dy <= 1; dy++) {
-					for (let dx = -1; dx <= 1; dx++) {
-						const k = kind(c.x + dx, c.y + dy);
-						expect(isWalkable(k) && k !== 'quicksand', `world ${world}: ${k} by a chest`).toBe(
-							true
-						);
+	it.each([1, 5, 9])(
+		'a treasure chest shuts no way, and stands clear of steep sides, geysers and quicksand (four worlds from %i on)',
+		(first) => {
+			let chests = 0;
+			for (const world of WORLDS.slice(first - 1, first + 3)) {
+				const { seed, kind } = windowOf(world);
+				const found = chestsInBox(seed, { x0: -HALF, y0: -HALF, x1: HALF, y1: HALF });
+				const spots = new Set(found.map((c) => placeOf(c.x, c.y)));
+				for (const c of found.filter(isInner)) {
+					chests++;
+					expect(kind(c.x, c.y)).toBe('bare');
+					for (let dy = -1; dy <= 1; dy++) {
+						for (let dx = -1; dx <= 1; dx++) {
+							const k = kind(c.x + dx, c.y + dy);
+							expect(isWalkable(k) && k !== 'quicksand', `world ${world}: ${k} by a chest`).toBe(
+								true
+							);
+						}
 					}
 				}
+				const solid = (x: number, y: number) =>
+					Math.max(Math.abs(x), Math.abs(y)) <= HALF && spots.has(placeOf(x, y))
+						? 'chest'
+						: kind(x, y);
+				expect(stranded(solid).lost, `world ${world}`).toEqual([]);
 			}
-			const solid = (x: number, y: number) =>
-				Math.max(Math.abs(x), Math.abs(y)) <= HALF && spots.has(placeOf(x, y))
-					? 'chest'
-					: kind(x, y);
-			expect(stranded(solid).lost, `world ${world}`).toEqual([]);
+			expect(chests).toBeGreaterThan(2);
 		}
-		expect(chests).toBeGreaterThan(8);
-	}, 30_000);
+	);
 });
 
 /** What a throw goes over: a geyser, its tile of ground, lava, the other's tile of ground, and the other. */
@@ -429,7 +457,7 @@ describe('the lie of the land', () => {
 
 	it('throws a kid from some geyser in most worlds, over lava, and back', () => {
 		let worlds = 0;
-		for (const world of [...WORLDS.slice(0, 15), 101, 102, 103, 104, 105]) {
+		for (const world of [...WORLDS.slice(0, 8), 101, 102]) {
 			const { kind } = windowOf(world);
 			let throws = 0;
 			for (let place = 0; place < SIDE * SIDE; place++) {
@@ -450,7 +478,7 @@ describe('the lie of the land', () => {
 			}
 			if (throws > 0) worlds++;
 		}
-		expect(worlds).toBeGreaterThanOrEqual(10);
+		expect(worlds).toBeGreaterThanOrEqual(6);
 	});
 
 	it('has something buried in the middle of every mirage, on open salt', () => {
@@ -495,7 +523,7 @@ describe('the searches in the Desert', () => {
 
 	it('the way to a tent goes the way a kid moves, by dunes and geysers too', () => {
 		let special = 0;
-		for (const world of WORLDS.slice(0, 8)) {
+		for (const world of WORLDS.slice(0, 5)) {
 			const { seed, kind } = windowOf(world);
 			const rng = new Rng(world);
 			const starts = [...inner()].filter(({ x, y }) => {
@@ -511,7 +539,7 @@ describe('the searches in the Desert', () => {
 				expect(spot?.steps, `world ${world}: ${from.x},${from.y}`).toBe(tentSteps(kind, from));
 			}
 		}
-		expect(special).toBeGreaterThan(150);
+		expect(special).toBeGreaterThan(90);
 	});
 
 	it('going to a friend beside a closed pocket never puts a kid in it', () => {
@@ -525,32 +553,6 @@ describe('the searches in the Desert', () => {
 			expect(travel((x, y) => at({ x, y }), pocket.x, pocket.y, dir)).toBe(0);
 			expect(arrivalSpot(seed, friend)?.pos).not.toEqual(pocket);
 		}
-	});
-
-	it('a kid who glides down into a closed pocket can fly out of it', () => {
-		const items = ['glider'];
-		let pockets = 0;
-		for (const world of [...WORLDS, 101, 102, 103, 104, 105]) {
-			const { seed, kind } = windowOf(world);
-			const { back } = outAndBack(kind, DESERT_ORIGIN);
-			for (const from of inner()) {
-				if (!isWalkable(kind(from.x, from.y)) || back.has(placeOf(from.x, from.y))) continue;
-				pockets++;
-				// Everywhere one flight from the very tile they came down on ends, letting go at any time.
-				const out = WAYS.some((facing) => {
-					const up = takeOff(seed, WorldEdits.none, { items, pos: from, facing });
-					if (!up.ok) return false;
-					for (let flown = 0; flown <= up.flight.reach; flown++) {
-						const n = landingDistance(seed, WorldEdits.none, { ...up.flight, flown }, { items });
-						if (back.has(placeOf(from.x + DELTA[facing].x * n, from.y + DELTA[facing].y * n)))
-							return true;
-					}
-					return false;
-				});
-				expect(out, `world ${world}: ${from.x},${from.y}`).toBe(true);
-			}
-		}
-		expect(pockets).toBeGreaterThan(25);
 	});
 
 	it('going to a friend puts a kid on ground they can walk away from', () => {

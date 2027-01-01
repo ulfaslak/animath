@@ -11,12 +11,19 @@ import {
 	type BuggyMoved
 } from '../src/world/buggy.js';
 import { WorldEdits } from '../src/world/edits.js';
-import { tileAtWorld } from '../src/world/generate.js';
+import { generateChunk } from '../src/world/generate.js';
 import { LEVEL_RUNS, TOP, skiLevel, type Ski } from '../src/world/skis.js';
 import { moveFrom } from '../src/world/slide.js';
 import { spawnPoint } from '../src/world/spawn.js';
 import { DELTA } from '../src/world/travel.js';
-import { isWalkable, step, type Direction, type GridPos } from '../src/world/types.js';
+import {
+	CHUNK_SIZE,
+	isWalkable,
+	step,
+	type Direction,
+	type GridPos,
+	type Tile
+} from '../src/world/types.js';
 
 /**
  * The Desert's rides: the sandboard's run past the foot of a dune and the
@@ -29,7 +36,17 @@ const NONE = WorldEdits.none;
 const WAYS: readonly Direction[] = ['up', 'down', 'left', 'right'];
 const WORLDS = [1, 2, 3, 7, 42, 777].map((n) => landSeed('desert', n));
 const key = (p: GridPos) => `${p.x},${p.y}`;
-const at = (seed: number, p: GridPos) => tileAtWorld(seed, p.x, p.y);
+
+/** The worlds' tiles, each chunk made once for all the tests here: they read the same ground many times. */
+const chunks = new Map<string, readonly Tile[]>();
+function at(seed: number, { x, y }: GridPos): Tile {
+	const cx = Math.floor(x / CHUNK_SIZE);
+	const cy = Math.floor(y / CHUNK_SIZE);
+	const id = `${seed},${cx},${cy}`;
+	let tiles = chunks.get(id);
+	if (!tiles) chunks.set(id, (tiles = generateChunk(seed, cx, cy).tiles));
+	return tiles[(y - cy * CHUNK_SIZE) * CHUNK_SIZE + (x - cx * CHUNK_SIZE)]!;
+}
 const end = (m: { path: GridPos[] }) => m.path[m.path.length - 1]!;
 const ride = (dir: Direction, level: number): Ski => ({ dir, run: LEVEL_RUNS[level]!, deep: 0 });
 
@@ -232,9 +249,9 @@ describe('the dune buggy', () => {
 		const bad: string[] = [];
 		const did = { jump: 0, slide: 0, thrown: 0, coast: 0, blocked: 0 };
 		for (const seed of WORLDS) {
+			const starts = crests(seed, 50);
 			for (let run = 0; run < 12; run++) {
 				const rng = new Rng(hashInts(seed, run, 0xb09));
-				const starts = crests(seed, 50);
 				// Some from the spawn, and some above a dune, where a ride finds its crest.
 				let pos = run < 2 ? spawnPoint(seed) : step(rng.pick(starts), 'up');
 				if (!isWalkable(at(seed, pos).kind)) continue;
