@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bookOf } from '../src/animals/book.js';
-import { ANIMALS } from '../src/animals/catalog.js';
+import { ANIMALS, getAnimal } from '../src/animals/catalog.js';
 import type { AnimalInstance } from '../src/animals/types.js';
 import { BADGE_FAMILIES, BADGE_IDS, BADGE_MOMENTS, isBadgeId } from '../src/badges/catalog.js';
 import {
@@ -15,8 +15,10 @@ import {
 } from '../src/badges/earn.js';
 import { battleMoment, catchMoments, rideMoment, tripMoment } from '../src/badges/moments.js';
 import { EMPTY_TALLY, addToTally, tallyDay, type Tally } from '../src/badges/tally.js';
-import { LAND_IDS } from '../src/lands/ids.js';
+import { LAND_IDS, type LandId } from '../src/lands/ids.js';
 import { getLand, shopFor } from '../src/lands/lands.js';
+import { puzzleDifficulty } from '../src/puzzles/difficulty.js';
+import { puzzleTopics } from '../src/puzzles/registry.js';
 import { ALL_PUZZLE_TOPICS } from '../src/puzzles/types.js';
 import { Rng } from '../src/rng.js';
 import {
@@ -45,6 +47,7 @@ function progressOf(game: SavedGame): BadgeProgress {
 		worlds: game.worlds,
 		items: game.items,
 		lands: game.lands,
+		unlocked: game.unlocked,
 		tally: game.tally
 	};
 }
@@ -225,6 +228,38 @@ describe('earning', () => {
 		delete noAdding.add;
 		expect(badgeCount({ ...p, puzzles: noAdding as typeof puzzles }, 'every-kind')).toBe(0);
 		expect(badgeCounts({ ...p, puzzles }).omnivore).toBe(10);
+	});
+
+	it('asks for every kind of the lands a kid has unlocked and can fly to, and no other', () => {
+		const p = progressOf(fresh());
+		const solved = (topics: readonly string[], right: number) =>
+			Object.fromEntries(topics.map((t) => [t, { tried: right, right, recent: '' }]));
+		const asked = (land: LandId) =>
+			ALL_PUZZLE_TOPICS.filter((t) =>
+				getLand(land).species.some((id) =>
+					getAnimal(id).attacks.some(({ kinds }, i) =>
+						[1, 2, 3].some((level) =>
+							puzzleTopics(kinds, puzzleDifficulty(getAnimal(id).tier, i + 1, level)).includes(t)
+						)
+					)
+				)
+			);
+		const [home, arctic] = [asked('nordland'), asked('arctic')];
+		const count = (unlocked: readonly string[], puzzles: BadgeProgress['puzzles']) =>
+			badgeCount({ ...p, unlocked, puzzles }, 'every-kind');
+		const here = solved(home, 10);
+		expect(home.length).toBeLessThan(ALL_PUZZLE_TOPICS.length);
+		expect(count(['nordland'], here)).toBe(10);
+		expect(badgesHeld({ ...p, puzzles: here })).toContain('omnivore.omnivore');
+		for (const t of home)
+			expect(count(['nordland'], { ...here, [t]: { tried: 9, right: 9, recent: '' } }), t).toBe(9);
+		// The Arctic unlocked asks for its own too, and then they count.
+		expect(count(['nordland', 'arctic'], here)).toBe(0);
+		const both = { ...solved(arctic, 12), ...here };
+		expect(count(['nordland', 'arctic'], both)).toBe(10);
+		// A land unlocked that the game does not fly to yet asks for nothing.
+		if (!getLand('desert').available) expect(count([...LAND_IDS], both)).toBe(10);
+		expect(count([...LAND_IDS, 'a-later-land'], solved(ALL_PUZZLE_TOPICS, 7))).toBe(7);
 	});
 
 	it('gives a collection once every kind it asks for is caught, any penguin for a penguin', () => {

@@ -2476,6 +2476,7 @@ export class LocalAuthority implements Authority {
 			worlds: this.worlds,
 			items: this.items,
 			lands: this.lands,
+			unlocked: this.unlocked,
 			tally: this.tally
 		};
 	}

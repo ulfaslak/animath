@@ -286,16 +286,18 @@ describe('a puzzle and its face', () => {
 			['route', 'route(4, 0, 45, 60, 37, 90, 15, 0, 0, 0)'],
 			// A pyramid of four rows, one with a third stone in two rows, one that tells the stone it
 			// asks, one with too few told, a middle stone that is no whole number, and a stone that
-			// is not the two under it.
+			// is not the two under it; and a corner asked that is the same as the one that shows.
 			['pyramid', 'pyramid(4, 5, 1, 2, 3, 0, 0, 0)'],
 			['pyramid', 'pyramid(2, 3, 4, 3, 2, 0, 0, 0)'],
 			['pyramid', 'pyramid(2, 3, 4, 3, 0, 7, 0, 0)'],
 			['pyramid', 'pyramid(3, 1, 0, 0, 0, 12, 0, 24)'],
 			['pyramid', 'pyramid(3, 1, 4, 0, 5, 0, 0, 20)'],
 			['pyramid', 'pyramid(3, 1, 0, 0, 20, 12, 0, 24)'],
+			['pyramid', 'pyramid(3, 2, 7, 0, 0, 18, 0, 36)'],
+			['pyramid', 'pyramid(3, 0, 0, 0, 13, 0, 23, 46)'],
 			// A way to ask there is not, a walk off the grid, one that stands still, no stone where it
-			// ends, a stone under the camel, two stones on a crossing, two with a digit, and their
-			// digits out of order.
+			// ends, a stone under the camel, two stones on a crossing, two with a digit, their
+			// digits out of order, and none where along and up swapped lead.
 			['coords', 'coords(8, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 5, 1, 6, 7, 100, 234, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 3, 4, 4, 4, 100, 234, 321, 543, 766, 860)'],
@@ -304,6 +306,7 @@ describe('a puzzle and its face', () => {
 			['coords', 'coords(0, 1, 1, 6, 7, 134, 234, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 1, 1, 6, 7, 100, 134, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 1, 1, 6, 7, 234, 100, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 100, 234, 321, 553, 766, 860)'],
 			// A rug of another size, a tile past its edge, one below its last row, one of the other
 			// side there where the step leaves it empty, and a rug with nothing missing.
 			['mirror', 'mirror(0, 4, 4, 1, 3, 0, 0, 0, 0, 0, 0)'],
@@ -318,13 +321,15 @@ describe('a puzzle and its face', () => {
 			['percent', 'percent(3, 55, 60)'],
 			['percent', 'percent(3, 25, 50)'],
 			// No circles, a way to ask there is not, draws the bag does not divide, more to be sure of
-			// than there are, a percent that is no whole number, and more stones than the bag holds.
+			// than there are, a percent that is no whole number, more stones than the bag holds, and as
+			// many circles as triangles where the squares are then the answer.
 			['chance', 'chance(0, 0, 4, 0, 0)'],
 			['chance', 'chance(6, 4, 1, 1, 0)'],
 			['chance', 'chance(3, 4, 1, 1, 35)'],
 			['chance', 'chance(4, 4, 2, 2, 5)'],
 			['chance', 'chance(5, 1, 1, 4, 0)'],
 			['chance', 'chance(4, 7, 7, 7, 2)'],
+			['chance', 'chance(2, 4, 4, 5, 0)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

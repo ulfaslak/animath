@@ -152,6 +152,20 @@ function wrong(face: PuzzleFace, answer: number, hint: PuzzleHint): string | nul
 					}
 				}
 			}
+			// Nor with what is left cancelling out round an answer inside a pill, whatever its pills
+			// hold: (4 + 5) − 4 for 5, (46 − 23) − (23 − 13) for 13.
+			if (answer !== 0 && !known.some((t) => t === '×' || t === '÷')) {
+				let depth = 0;
+				for (let k = 0; k < known.length; k++) {
+					const t = known[k];
+					if (t === '(') depth++;
+					else if (t === ')') depth--;
+					else if (depth > 0 && typeof t === 'number' && Math.abs(t) === Math.abs(answer)) {
+						const without = known.map((u, j) => (j === k ? 0 : u));
+						if (evaluate(without, true) === 0) return 'the answer, and the rest cancels';
+					}
+				}
+			}
 			// Nor is it the prompt's own sum again, in any order (? = b + a for a + b).
 			const op = PROMPT_SIGN[face.kind];
 			const numbers = (s: readonly HintToken[]) =>
