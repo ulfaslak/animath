@@ -12,6 +12,9 @@ import { glyphs } from './generators/glyphs.js';
 import { route } from './generators/route.js';
 import { pyramid } from './generators/pyramid.js';
 import { coords } from './generators/coords.js';
+import { mirror } from './generators/mirror.js';
+import { percent } from './generators/percent.js';
+import { chance } from './generators/chance.js';
 import { kroner } from './generators/kroner.js';
 import { numberline } from './generators/numberline.js';
 import { shape } from './generators/shape.js';
@@ -49,6 +52,9 @@ const GENERATORS: Record<PuzzleKind, PuzzleGenerator> = {
 	route,
 	pyramid,
 	coords,
+	mirror,
+	percent,
+	chance,
 	balance,
 	units
 };

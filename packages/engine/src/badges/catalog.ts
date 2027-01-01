@@ -442,6 +442,45 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'mirror',
+		kind: 'ladder',
+		count: 'topic:mirror',
+		badges: [
+			{ id: 'mirror.ladybird', at: 1 },
+			{ id: 'mirror.leaf', at: 10 },
+			{ id: 'mirror.owl-face', at: 50 },
+			{ id: 'mirror.crab', at: 100 },
+			{ id: 'mirror.starfish', at: 500 },
+			{ id: 'mirror.snowflake', at: 1000 }
+		]
+	},
+	{
+		id: 'percent',
+		kind: 'ladder',
+		count: 'topic:percent',
+		badges: [
+			{ id: 'percent.seed', at: 1 },
+			{ id: 'percent.bone', at: 10 },
+			{ id: 'percent.you', at: 50 },
+			{ id: 'percent.fish', at: 100 },
+			{ id: 'percent.frog', at: 500 },
+			{ id: 'percent.jellyfish', at: 1000 }
+		]
+	},
+	{
+		id: 'chance',
+		kind: 'ladder',
+		count: 'topic:chance',
+		badges: [
+			{ id: 'chance.egg', at: 1 },
+			{ id: 'chance.hatchling', at: 10 },
+			{ id: 'chance.dash', at: 50 },
+			{ id: 'chance.first-swim', at: 100 },
+			{ id: 'chance.seaweed', at: 500 },
+			{ id: 'chance.grown-turtle', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

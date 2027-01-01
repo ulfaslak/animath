@@ -129,8 +129,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		// The map and the paraglider, as every land sells them; its own tools come with what they do.
 		shop: { map: 13, glider: 55 },
 		currency: 'opals',
-		// Its own kinds are not built yet.
-		travelKinds: ['mul'],
+		travelKinds: ['glyphs', 'route', 'pyramid', 'coords', 'mirror', 'percent', 'chance'],
 		look: 'sun-hat'
 	}
 };

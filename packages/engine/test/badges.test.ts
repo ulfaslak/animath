@@ -54,8 +54,8 @@ const fresh = (): SavedGame => newGame(7, starter());
 const ladders = BADGE_FAMILIES.flatMap((f) => (f.kind === 'ladder' ? [f] : []));
 
 describe('the catalogue', () => {
-	it('holds the 307 badges, each id once, each a family and a name joined by a dot', () => {
-		expect(BADGE_IDS).toHaveLength(307);
+	it('holds the 325 badges, each id once, each a family and a name joined by a dot', () => {
+		expect(BADGE_IDS).toHaveLength(325);
 		expect(new Set(BADGE_IDS).size).toBe(BADGE_IDS.length);
 		const bad = BADGE_FAMILIES.flatMap((f) =>
 			f.badges

@@ -74,6 +74,9 @@ Hex values are the ones in `packages/client/src/render/palette.ts` (the animals'
 | Camel and oasis | camel `#c98f4e`; tracks `#b98a4a`, length tags white edged in it; palm trunk `#8b5a3c`, leaves `#3f9a4c`, grass `#8bd66b`, water blue `#3d7be8` | The desert's puzzle pictures (`Camel`, `RouteMap`): plain shapes with ink edges, never emoji. |
 | Number pyramid | blocks sand `#f3dfb0` with ink edges; the one asked white with the accent's edge | `NumberPyramid`. |
 | Grid of places | sand `#f3dfb0`, lines `#b98a4a`, white stones, the mirror axis red `#d93a3a`, a place to start from in the accent | `CoordGrid`. |
+| Mirror rug | squares `#fbf1d9` edged `#b98a4a`, tiles `#b4492f`, the mirror blue with a white edge | `MirrorRug`. |
+| Percent pictures | squares sand or green `#5fae4e`, petals `#ffd9ee`, water `#6fb1f2` in a white tank | `PercentPicture`. |
+| Bag of stones | cloth `#f3dfb0` with an ink edge, string `#8b5a3c`; the stones are a bar chart's marks | `StoneBag`. |
 | Hint                 | the trainer's blue `#3d7be8` (`--blue`); its pills blue at 14% over `--panel-cream`; the wand a robe-purple `#8a5fd0` stick with an off-white `#fff4e6` tip and a warn `#f5b83d` star rimmed `#c98a12` | The hint under a puzzle (`HintView`): its words and sum in blue, each part to work out first on a pill, a pattern's jumps and their arcs blue; its dots blue, the added ones accent, the taken ones blue at 25% crossed out in ink. The Hint button is the same pill (24% under a mouse pointer) with blue words and the wand. |
 | Cleared ground       | gravel `#c9c0ad`, on the peaks `#d8d3ca`; fresh wood `#e8c48f` | Where a rock was broken: gravel, warmer and lighter than the rock round it, so it reads as a path, with the mountain's pebbles on it. Where a tree was chopped: the forest floor with a trunk-brown stump, its cut face and a few chips in fresh wood, which the axe also sends flying. |
 | The boat             | hull trunk `#8b5a3c`, inside mast `#6e4630`, rim and pennant trainer coral `#ff7e6b` | `BOAT_COLORS`: the shop picture's boat in the world, a rowboat on the trainer's back and under them on the water. |
@@ -270,7 +273,7 @@ The words the game uses for its things, the same on every screen:
 | easy / medium / hard | let / mellem / svær | an attack's three levels |
 | puzzle | opgave (opgaver) | "Løs en opgave" (the sum itself needs no words); the HUD's count ("312 opgaver") |
 | hint | hjælp | the button with the wand under a puzzle ("Hjælp"), its key H |
-| doubling / halving / number lines / ice blocks / units / Egyptian numbers / the shortest way / number pyramids / places on a grid (a puzzle's topic) | fordobling / halvering / tallinjer / isblokke / enheder / egyptiske tal / den korteste vej / talpyramider / koordinater | an attack's card and its sentence, and My puzzles; every topic's word is in `da.yaml` (`battle.kinds.*`) |
+| doubling / halving / number lines / ice blocks / units / Egyptian numbers / the shortest way / number pyramids / places on a grid / mirror patterns / percent / chance (a puzzle's topic) | fordobling / halvering / tallinjer / isblokke / enheder / egyptiske tal / den korteste vej / talpyramider / koordinater / spejlmønstre / procent / chance | an attack's card and its sentence, and My puzzles; every topic's word is in `da.yaml` (`battle.kinds.*`) |
 | switch | skifte | the battle row ("Skift"), its card ("Skift dyr") |
 | run away | løbe væk | the battle row ("Løb væk"), "Du slap væk!" |
 | in battle | på banen | the switch list's tag |

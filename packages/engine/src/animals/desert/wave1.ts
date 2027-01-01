@@ -45,7 +45,7 @@ export const WAVE_1: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'chatter', kinds: ['pyramid'], power: 13 },
 			{ id: 'seed-crack', kinds: ['add', 'sub'], power: 18 },
-			{ id: 'flock-swirl', kinds: ['missing'], power: 25 }
+			{ id: 'flock-swirl', kinds: ['mirror'], power: 25 }
 		]
 	},
 	{
@@ -133,7 +133,7 @@ export const WAVE_1: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'leg-wave', kinds: ['add', 'double'], power: 13 },
 			{ id: 'big-leap', kinds: ['coords'], power: 19 },
-			{ id: 'rainbow-dance', kinds: ['missing'], power: 26 }
+			{ id: 'rainbow-dance', kinds: ['mirror'], power: 26 }
 		]
 	},
 	{
@@ -163,7 +163,7 @@ export const WAVE_1: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'throat-puff', kinds: ['pyramid'], power: 12 },
 			{ id: 'toe-stick', kinds: ['sub', 'numberline'], power: 17 },
-			{ id: 'puddle-plop', kinds: ['missing'], power: 24 }
+			{ id: 'puddle-plop', kinds: ['mirror'], power: 24 }
 		]
 	},
 	{
@@ -176,7 +176,7 @@ export const WAVE_1: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'rocks',
 		attacks: [
-			{ id: 'sunbathe', kinds: ['missing'], power: 11 },
+			{ id: 'sunbathe', kinds: ['mirror'], power: 11 },
 			{ id: 'rock-hop', kinds: ['add', 'numberline'], power: 16 },
 			{ id: 'loud-trill', kinds: ['pyramid'], power: 22 }
 		]
