@@ -281,7 +281,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 				[0, 0.045, -0.2],
 				[-0.05, 0.02, -0.4],
 				[-0.18, 0.01, -0.57],
-				[-0.42, 0.01, -0.62]
+				[-0.32, 0.01, -0.66]
 			],
 			0.075,
 			[fur, fur, accent],
@@ -572,7 +572,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 					[0, 0.14, -0.3],
 					[-0.02, 0.05, -0.56],
 					[-0.18, 0.01, -0.8],
-					[-0.5, 0, -0.86]
+					[-0.45, 0, -0.88]
 				],
 				{ wide: 1.35, tall: 1.05, thick: 0.13 }
 			),
