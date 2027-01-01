@@ -237,6 +237,9 @@ export interface MapView {
 	facing: 'up' | 'down' | 'left' | 'right';
 	/** How big the marks are, in canvas pixels: the trainer's disc's radius. */
 	mark: number;
+	/** The tents' and the chests' marks' radius, in canvas pixels; 0 draws none (`marksAt`). */
+	tents: number;
+	chests: number;
 }
 
 /** Canvases reused from one drawing to the next: the tiles, a pixel a tile, and the fog, a pixel a cell. */
@@ -343,6 +346,7 @@ export function drawMap(
 			const fy = (cy * CHUNK_SIZE - y0) / CHART_CELL + Math.floor(bit / CELLS) + FOG_RIM;
 			fctx.clearRect(fx * fogScale, fy * fogScale, fogScale, fogScale);
 		}
+		if (view.tents === 0) continue;
 		for (const tent of picture.tents) if (chart.has(tent.x, tent.y)) tents.push(tent);
 	}
 
@@ -386,10 +390,26 @@ export function drawMap(
 	ctx.setTransform(1, 0, 0, 1, 0, 0);
 	for (const tent of tents) {
 		const { px, py } = onCanvas(tent.x + 0.5, tent.y + 0.5);
-		drawTent(ctx, px, py, view.mark * 1.6);
+		drawTent(ctx, px, py, view.tents);
 	}
-	// A treasure chest shows wherever it stands in what the map shows, over fog too: that is
-	// what sends a kid there. Only the ones found so far: `pictures` looks for the rest, and the map is drawn again.
+	if (view.chests > 0) drawChests(ctx, view, pictures, onCanvas);
+	else mapShown.box = null;
+	const me = onCanvas(view.player.x + 0.5, view.player.y + 0.5);
+	drawPlayer(ctx, me.px, me.py, view.mark, view.facing);
+	return { missing };
+}
+
+/**
+ * The treasure chests' marks, wherever one stands in what the map shows, over
+ * fog too: that is what sends a kid there. Only the ones found so far:
+ * `pictures` looks for the rest, and the map is drawn again.
+ */
+function drawChests(
+	ctx: CanvasRenderingContext2D,
+	view: MapView,
+	pictures: MapPictures,
+	onCanvas: (x: number, y: number) => { px: number; py: number }
+): void {
 	const half = (Math.hypot(view.width, view.height) / 2 + view.mark) / view.scale;
 	const shown = mapChestBox({
 		x0: Math.floor(view.center.x - half),
@@ -401,11 +421,8 @@ export function drawMap(
 	pictures.seek(view.seed, shown);
 	for (const chest of view.edits.chestsIn(view.seed, shown, true)) {
 		const { px, py } = onCanvas(chest.x + 0.5, chest.y + 0.5);
-		drawChest(ctx, px, py, view.mark * 1.6);
+		drawChest(ctx, px, py, view.chests);
 	}
-	const me = onCanvas(view.player.x + 0.5, view.player.y + 0.5);
-	drawPlayer(ctx, me.px, me.py, view.mark, view.facing);
-	return { missing };
 }
 
 /** A tent's mark: a little orange tent, its door dark. */

@@ -312,7 +312,7 @@ Gentle, synthesized, short. Every sound is made while the game runs, with WebAud
 - Every state is readable without colour (numbers on HP bars, icons plus text for hit/miss, "active" on the lead's card).
 - A word shown beside a colour says exactly what the colour encodes, and no more. If the word promises something the colour does not measure ("good chance" on a colour that only tracks HP), change what the colour measures or change the word.
 - Every state is readable without sound (§ Sound): no cue plays for something the screen does not show.
-- Keyboard-only play is complete: arrows/WASD, letters for a name, number keys, minus and Backspace, `:` or `.` in a time, Enter, Space, Escape, Tab on the account card, C (a friendly match), H (a hint), M (the map) and N (the sound) ([[CHEATSHEET]] § Controls).
+- Keyboard-only play is complete: arrows/WASD, letters for a name, number keys, minus and Backspace, `:` or `.` in a time, Enter, Space, Escape, Tab on the account card, C (a friendly match), H (a hint), M (the map; + and − zoom it, 0 finds the trainer) and N (the sound) ([[CHEATSHEET]] § Controls).
 - Touch-only play is complete: the D-pad, Talk, Fly, Menu, the number pad, and a tap on every row, button and card ([[UI_SPEC]] § Pointer and touch). A mouse reaches everything a finger does but walking, which is the keyboard's on a laptop. Nothing is only on hover.
 - Motion is gentle; no full-screen flashes on a hit. The iris into a battle is a wipe, not a flash.
 - A system set to reduce motion (`prefers-reduced-motion: reduce`) gets less of it, and what happened still shows ([[UI_SPEC]] § Sound and juice, "Reduced motion").

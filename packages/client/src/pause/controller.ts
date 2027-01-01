@@ -27,6 +27,8 @@ import {
 import { clipIdea, sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
+import { PAN_STEP, ZOOM_STEP } from '../map/look';
+import { mapLook } from '../state/map-look.svelte';
 import { hud } from '../state/hud.svelte';
 import { wardrobeRows, wardrobeTiles } from '../state/wardrobe.svelte';
 import { presence } from '../state/presence.svelte';
@@ -125,6 +127,8 @@ export class PauseController {
 	private guard = new PickGuard();
 	/** An idea is on its way to the server: Send waits for its answer, even on a card opened again. */
 	private ideaOnItsWay = false;
+	/** The key last pressed on the open map: held, it goes on moving the map. */
+	private mapHeld: string | null = null;
 
 	constructor(
 		private authority: Authority,
@@ -195,6 +199,8 @@ export class PauseController {
 					this.open();
 					pause.screen = 'map';
 					pause.fromPlay = true;
+					mapLook.reset();
+					this.mapHeld = null;
 				} else hud.noMap();
 			} else if (e.key === IDEAS_KEY) {
 				// The HUD's light bulb: the idea card, and Back goes back to the game.
@@ -218,8 +224,11 @@ export class PauseController {
 		}
 		if (isShortcut(e)) return; // leave browser shortcuts alone
 		// Never act on auto-repeat: an arrow still held from walking must not scroll the menu.
+		// Only the open map goes on moving, for a key that was pressed on it.
 		if (e.repeat) {
 			e.preventDefault();
+			const held = keyName(e);
+			if (pause.screen === 'map' && held === this.mapHeld) this.moveMap(held);
 			return;
 		}
 		const key = keyName(e);
@@ -253,12 +262,48 @@ export class PauseController {
 	/**
 	 * The whole map, in the menu's place, from the game (M, or a tap on the
 	 * round map or the map's chip): Escape, Back or M again goes back to the
-	 * game. It only shows the map: nothing here does anything else.
+	 * game. The arrows and W A S D move the map, + and − zoom it, 0 puts it
+	 * back as it opened.
 	 */
 	private mapKey(key: string): boolean {
+		this.mapHeld = key;
+		if (this.moveMap(key)) return true;
 		if (key !== 'Escape' && key !== 'm' && key !== MAP_KEY) return false;
 		this.close();
 		return true;
+	}
+
+	private moveMap(key: string): boolean {
+		switch (key) {
+			case 'ArrowUp':
+			case 'w':
+				mapLook.pan(0, -PAN_STEP);
+				return true;
+			case 'ArrowDown':
+			case 's':
+				mapLook.pan(0, PAN_STEP);
+				return true;
+			case 'ArrowLeft':
+			case 'a':
+				mapLook.pan(-PAN_STEP, 0);
+				return true;
+			case 'ArrowRight':
+			case 'd':
+				mapLook.pan(PAN_STEP, 0);
+				return true;
+			case '+':
+			case '=': // + without Shift, on a US keyboard
+				mapLook.zoom(ZOOM_STEP);
+				return true;
+			case '-':
+				mapLook.zoom(1 / ZOOM_STEP);
+				return true;
+			case '0':
+				mapLook.reset();
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private open(): void {
