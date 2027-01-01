@@ -396,7 +396,7 @@ Where a slide, a board's run, a jump or a throw ends is the engine's (`travel`, 
 
 ### A cactus never takes an animal's last HP, and quicksand always lets go
 
-`prickLoss` leaves at least 1 HP whatever the animal and its HP, and the authority lets a cactus prick once per step count, so no walk, held arrow or pair of cacti knocks an animal out: HP reaches 0 only in a battle. Quicksand holds for `TUGS` (3) tugs at most, whoever is in the team and whichever way the kid pulls, and a reload there starts again at 3, never more. Enforced by `desert-hazards.test.ts` in the engine (every species at every HP; every species as the lead in quicksand) and in the client (30 moves held against a cactus; every quicksand tile near a spawn, every open way, with and without a reload).
+`prickLoss` leaves at least 1 HP whatever the animal and its HP, and the authority lets a cactus prick once per step count, so no walk, held arrow or pair of cacti knocks an animal out: HP reaches 0 only in a battle. Quicksand holds for `TUGS` (3) tugs at most, whoever is in the team and whichever way the kid pulls, and a reload there starts again at 3, never more. It holds everyone who stops on it: only a buggy still crossing at top speed is free of it, and whatever stops that (letting go, something in the way, any other key) lets it take hold. Enforced by `desert-hazards.test.ts` in the engine (every species at every HP; every species as the lead in quicksand) and in the client (30 moves held against a cactus; every quicksand tile near a spawn, every open way, with and without a reload).
 
 ### What is buried is the same for everyone, every time
 
