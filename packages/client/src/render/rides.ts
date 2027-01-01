@@ -99,7 +99,9 @@ export function legHeight(world: WorldAt, leg: Leg, progress: number, calm: bool
 	const at = leg.index + progress;
 	if (leg.way === 'slide') {
 		const down = Math.min(1, Math.max(0, (at - 0.5) / (leg.tiles - 1)));
-		return a + (b - a) * down;
+		// Off the ramp onto the flat, held up a little: a board's nose never digs into the foot.
+		const level = 1 - Math.min(1, Math.abs(at - (leg.tiles - 0.5)) / 0.5);
+		return a + (b - a) * down + Math.sin(slopeOf(world, leg)) * 0.2 * level;
 	}
 	if (leg.way === 'board') {
 		const d = { x: Math.sign(leg.to.x - leg.from.x), y: Math.sign(leg.to.y - leg.from.y) };
@@ -131,17 +133,32 @@ export function rampTop(world: WorldAt, p: GridPos): number {
 	return top(crest) + (top(foot) - top(crest)) * down;
 }
 
+/** How much of a slope a trainer on their feet leans with; the board under them takes it all. */
+export const BODY_LEAN = 0.3;
+
+/** How steep the ramp of a slide is, in radians. */
+function slopeOf(world: WorldAt, leg: Leg): number {
+	const top = (p: GridPos) => groundTop(tileIn(world, p.x, p.y));
+	return Math.atan((top(leg.from) - top(leg.to)) / (leg.tiles - 1));
+}
+
 /** Whether `leg` is through the air. */
 export const airborne = (leg: Leg | null) => leg?.way === 'jump' || leg?.way === 'throw';
 
 /**
  * How far a trainer on `leg` leans, in turns about their own x (the nose
- * down is positive): along the ramp, and up then down over a jump's arc.
- * None with reduced motion.
+ * down is positive): along the ramp, and up then down over a jump's arc (not
+ * with reduced motion).
  */
-export function legLean(leg: Leg, progress: number, calm: boolean): number {
+export function legLean(world: WorldAt, leg: Leg, progress: number, calm: boolean): number {
+	if (leg.way === 'slide') {
+		// Tipping over the crest's edge, and level again past the foot's.
+		const at = leg.index + progress;
+		const on = Math.min(1, Math.max(0, (at - 0.3) / 0.4));
+		const off = Math.min(1, Math.max(0, (leg.tiles - 0.3 - at) / 0.4));
+		return slopeOf(world, leg) * Math.min(on, off);
+	}
 	if (calm) return 0;
-	if (leg.way === 'slide') return 0.3;
 	if (leg.way === 'jump') return ((leg.index + progress) / leg.tiles - 0.5) * 0.9;
 	return 0;
 }
