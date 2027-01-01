@@ -821,7 +821,7 @@ export class LocalAuthority implements Authority {
 			// A throwaway game in another land (`?land=`) starts at that land's spawn.
 			land,
 			pos: land === FIRST_LAND ? started.pos : spawnPoint(landSeed(land, FIRST_WORLD)),
-			tokens: this.options.tokens ?? 0,
+			tokens: this.options.tokens ?? getLand(land).arrivalMoney,
 			items: [...(this.options.items ?? [])],
 			skins: [...(this.options.skins ?? [])],
 			outfit: { ...this.options.outfit },
