@@ -4934,7 +4934,7 @@ badges:
         dog-family:
           name: 'Dog family'
           line: 'Foxes and wolves are cousins of your dog.'
-          goal: 'Catch every fox and wolf, and the dingo'
+          goal: 'Catch every fox and wolf in Nordland and the Arctic'
         parliament-of-owls:
           name: 'Parliament of owls'
           line: 'A group of owls is called a parliament.'
@@ -4942,19 +4942,19 @@ badges:
         raptor:
           name: 'Raptor'
           line: 'Hooked beak, sharp talons, super eyes.'
-          goal: 'Catch every eagle, the buzzard and the gyrfalcon'
+          goal: 'Catch the buzzard, gyrfalcon, golden eagle and white-tailed eagle'
         weasel-family:
           name: 'Weasel family'
           line: 'Long bodies, short legs, lots of courage.'
-          goal: 'Catch the otter, badger, pine marten, stoat, wolverine and honey badger'
+          goal: 'Catch the otter, badger, pine marten, stoat and wolverine'
         rodent:
           name: 'Rodent'
           line: 'Their front teeth never stop growing. (Rabbits are not rodents!)'
-          goal: 'Catch every rodent'
+          goal: 'Catch every rodent in Nordland and the Arctic'
         herpetologist:
           name: 'Herpetologist'
           line: 'A scientist of frogs, lizards, snakes and turtles.'
-          goal: 'Catch every amphibian and reptile'
+          goal: 'Catch every amphibian and reptile in Nordland'
         waddle:
           name: 'Waddle'
           line: 'A group of penguins on land is a waddle.'
@@ -4981,24 +4981,48 @@ badges:
           goal: 'Catch every seal and the walrus'
         no-backbone:
           name: 'No backbone'
-          line: 'Crabs, beetles, spiders and octopuses have no bones at all.'
-          goal: 'Catch every animal without a backbone'
+          line: 'Crabs, jellyfish and octopuses have no bones at all.'
+          goal: 'Catch every animal without a backbone in Nordland and the Arctic'
         apex-predator:
           name: 'Apex predator'
           line: 'At the very top of the food chain.'
-          goal: 'Catch every top predator'
+          goal: 'Catch every top predator in Nordland and the Arctic'
         megafauna:
           name: 'Megafauna'
-          line: 'The biggest animals of all.'
-          goal: 'Catch every one of the biggest animals'
+          line: 'Mega means very big. Fauna means animals.'
+          goal: 'Catch every one of the biggest animals in Nordland and the Arctic'
         ornithologist:
           name: 'Ornithologist'
-          line: 'A bird scientist. 35 kinds of bird!'
-          goal: 'Catch every bird'
+          line: 'A bird scientist. 28 kinds of bird!'
+          goal: 'Catch every bird in Nordland and the Arctic'
         marine-biologist:
           name: 'Marine biologist'
           line: 'A scientist of the sea.'
           goal: 'Catch every sea animal'
+        cat-family:
+          name: 'Cat family'
+          line: 'The lion roars, but the cheetah purrs like a pet cat.'
+          goal: 'Catch the sand cat, caracal, cheetah and lion'
+        forked-tongue:
+          name: 'Forked tongue'
+          line: 'Snakes smell with their tongues.'
+          goal: 'Catch all four snakes in the Desert'
+        cold-blooded:
+          name: 'Cold-blooded'
+          line: 'Lizards lie in the sun to warm up.'
+          goal: 'Catch all five lizards in the Desert'
+        joey:
+          name: 'Joey'
+          line: 'A baby kangaroo is a joey. It rides in a pocket!'
+          goal: 'Catch the bilby, marsupial mole, wombat, rock wallaby and red kangaroo'
+        exoskeleton:
+          name: 'Exoskeleton'
+          line: 'Insects, spiders and scorpions wear their skeleton on the outside.'
+          goal: 'Catch every insect, spider and scorpion in the Desert'
+        dust-bath:
+          name: 'Dust bath'
+          line: 'Many birds roll in dust to get clean!'
+          goal: 'Catch all seven birds in the Desert'
         fauna-of-nordland:
           name: 'Fauna of Nordland'
           line: 'Fauna means all the animals of a place.'
