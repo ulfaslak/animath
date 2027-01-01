@@ -15,6 +15,7 @@ import {
 	mirrorMakes,
 	mirrorTiles
 } from '../src/puzzles/generators/mirror.js';
+import { PERCENT_LADDER, percentMakes } from '../src/puzzles/generators/percent.js';
 import { puzzleHint } from '../src/puzzles/hint.js';
 import { getGenerator } from '../src/puzzles/registry.js';
 import type { PuzzleKind } from '../src/puzzles/types.js';
@@ -71,7 +72,8 @@ const KINDS: readonly {
 	{ kind: 'route', makes: (d, n) => routeMakes(ROUTE_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'pyramid', makes: (d, n) => pyramidMakes(PYRAMID_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'coords', makes: (d, n) => coordsMakes(COORDS_LADDER[d - 1]!, n), shared: 0.35 },
-	{ kind: 'mirror', makes: (d, n) => mirrorMakes(MIRROR_LADDER[d - 1]!, n), shared: 0.35 }
+	{ kind: 'mirror', makes: (d, n) => mirrorMakes(MIRROR_LADDER[d - 1]!, n), shared: 0.35 },
+	{ kind: 'percent', makes: (d, n) => percentMakes(PERCENT_LADDER[d - 3]!, n), shared: 0.35 }
 ];
 
 describe('every step of a desert ladder', () => {
@@ -329,5 +331,34 @@ describe('mirror patterns', () => {
 		expect(hintText('mirror', [3, 5, 5, 3, 1, 1, 0, 16, 0, 0, 0])).toBe('? = 2 − 1');
 		expect(hintText('mirror', [2, 6, 6, 3, 1, 0, 0, 0, 0, 0, 0])).toBe('? = 3 + 3 + 3');
 		expect(hintText('mirror', [0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0])).toBeNull();
+	});
+});
+
+describe('percent', () => {
+	it('starts at 3, and asks every share of a step about as often', () => {
+		expect(getGenerator('percent').minDifficulty).toBe(3);
+		const bad: string[] = [];
+		for (let d = 5; d <= 10; d++) {
+			const asked = new Map<string, number>();
+			for (const n of faces('percent', d)) {
+				const key = d === 5 ? `how ${n[0]}` : `${n[1]}%`;
+				asked.set(key, (asked.get(key) ?? 0) + 1);
+			}
+			const step = PERCENT_LADDER[d - 3]!;
+			const ways = 'shares' in step ? step.shares.length : step.how.length;
+			if (asked.size !== ways || [...asked.values()].some((c) => c < 700 / ways))
+				bad.push(`d${d}: ${[...asked]}`);
+		}
+		expect(bad).toEqual([]);
+	});
+
+	it('has a hint by full rows, or by the nearest easy part', () => {
+		expect(hintText('percent', [0, 43, 100])).toBe('? = ( 4 × 10 ) + 3');
+		expect(hintText('percent', [0, 13, 100])).toBe('? = 10 + 3');
+		expect(hintText('percent', [2, 64, 100])).toBe('? = 100 − 64');
+		expect(hintText('percent', [3, 50, 46])).toBe('? = 46 ÷ 2');
+		expect(hintText('percent', [3, 75, 40])).toBe('? = ( 40 ÷ 4 ) × 3');
+		expect(hintText('percent', [3, 30, 60])).toBe('? = ( 60 ÷ 10 ) × 3');
+		expect(hintText('percent', [3, 35, 80])).toBe('? = ( 80 ÷ 20 ) × 7');
 	});
 });

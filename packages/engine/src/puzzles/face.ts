@@ -4,6 +4,7 @@ import { ROUTE_LADDER, routeMakes } from './generators/route.js';
 import { PYRAMID_LADDER, pyramidMakes } from './generators/pyramid.js';
 import { COORDS_LADDER, coordsMakes } from './generators/coords.js';
 import { MIRROR_LADDER, mirrorMakes } from './generators/mirror.js';
+import { PERCENT_LADDER, percentMakes } from './generators/percent.js';
 import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
 
 /**
@@ -74,7 +75,9 @@ import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
  *     each its digit × 100 + its x × 10 + its y;
  *   - `mirror`: `[how, wide, high, r1 … r8]`: where the line is (`how`,
  *     `MIRROR`), the rug's size in squares and its rows from the top, each
- *     its tiles as 1, 2, 4 … from the left added up (the rest 0).
+ *     its tiles as 1, 2, 4 … from the left added up (the rest 0);
+ *   - `percent`: `[how, p, amount]`: what is asked (`how`, `PERCENT`), the
+ *     percent, and what it is a percent of (100 squares, or an amount).
  * - `units`, a kind of words with no picture: `[how, pair, a, b]`, of the
  *   pair of units `UNIT_PAIRS[pair]` and `how` one of `UNITS`: `a` big
  *   units in small ones ("3 m = ? cm"), `a` big and `b` small in small
@@ -112,6 +115,7 @@ export const FACE_NUMBERS: Readonly<Record<PuzzleKind, number>> = {
 	pyramid: 8,
 	coords: 11,
 	mirror: 11,
+	percent: 3,
 	balance: 4,
 	units: 4
 };
@@ -299,6 +303,7 @@ export function facePrompt(face: PuzzleFace): string {
 		case 'pyramid':
 		case 'coords':
 		case 'mirror':
+		case 'percent':
 		case 'units':
 			return `${face.kind}(${face.numbers.join(', ')})`;
 	}
@@ -497,6 +502,8 @@ function faceFits(face: PuzzleFace): boolean {
 			return COORDS_LADDER.some((step) => coordsMakes(step, n));
 		case 'mirror':
 			return MIRROR_LADDER.some((step) => mirrorMakes(step, n));
+		case 'percent':
+			return PERCENT_LADDER.some((step) => percentMakes(step, n));
 		case 'units': {
 			const [how, pair, a, b] = [at(0), at(1), at(2), at(3)];
 			const per = UNIT_PAIRS[pair]?.per;

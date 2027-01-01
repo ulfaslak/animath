@@ -2,6 +2,7 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	PERCENT,
 	MIRROR,
 	COORDS,
 	ROUTE,
@@ -140,6 +141,15 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 					text: at(0) === MIRROR.both ? t('puzzle.ask.mirror.lines') : t('puzzle.ask.mirror.line')
 				}
 			];
+		case 'percent': {
+			const how = at(0);
+			if (how === PERCENT.squares) return [{ text: t('puzzle.ask.percent.squares') }];
+			if (how === PERCENT.flowers) return [{ text: t('puzzle.ask.percent.flowers') }];
+			if (how === PERCENT.bare) return [{ text: t('puzzle.ask.percent.bare') }];
+			// The sign stays with its number: "30 %".
+			const p = t('puzzle.picture.percent', { n: at(1) }).replace(' ', '\u00a0');
+			return [{ text: t('puzzle.ask.percent.part', { p, amount: at(2) }) }];
+		}
 		case 'route': {
 			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
 			const text =

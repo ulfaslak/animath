@@ -90,6 +90,7 @@ const TOKENS = new Set([
 	'pyramid',
 	'coords',
 	'mirror',
+	'percent',
 	'balance',
 	// A kind of words goes by its id too, its numbers beside it, never its words.
 	'units'

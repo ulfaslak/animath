@@ -10,6 +10,7 @@ import {
 import { DOUBLE } from './generators/double.js';
 import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
 import { MIRROR, mirrorTiles, type MirrorTiles } from './generators/mirror.js';
+import { PERCENT } from './generators/percent.js';
 import { ROUTE_MAPS } from './generators/route.js';
 
 /**
@@ -94,6 +95,8 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return pyramidHint(at(0), at(1), face.numbers.slice(2));
 		case 'mirror':
 			return mirrorHint(at(0), mirrorTiles(face.numbers));
+		case 'percent':
+			return percentHint(at(0), at(1), at(2));
 		case 'coords':
 		case 'barchart':
 		case 'clock':
@@ -557,4 +560,21 @@ function mirrorHint(how: number, { whole, sides }: MirrorTiles): PuzzleHint | nu
 	if (how === MIRROR.both) return same([whole, '+', whole, '+', whole]);
 	const other = Math.min(...sides);
 	return other === 0 ? null : same([whole, '−', other]);
+}
+
+/**
+ * Percent. Squares are their full rows and the rest ((4 × 10) + 3); the ones
+ * with no flower are 100 less the others. A part of an amount goes by the
+ * nearest easy part, a half, a quarter, a tenth or a twentieth, as many
+ * times as it takes: 30% of 60 is (60 ÷ 10) × 3.
+ */
+function percentHint(how: number, p: number, amount: number): PuzzleHint {
+	if (how === PERCENT.bare) return same([100, '−', p]);
+	if (how !== PERCENT.part) {
+		const rows = Math.floor(p / 10);
+		return same(rows > 1 ? ['(', rows, '×', 10, ')', '+', p % 10] : [10, '+', p % 10]);
+	}
+	const easy = p === 50 ? 50 : p % 25 === 0 ? 25 : p % 10 === 0 ? 10 : 5;
+	const one: HintToken[] = [amount, '÷', 100 / easy];
+	return same(p === easy ? one : ['(', ...one, ')', '×', p / easy]);
 }

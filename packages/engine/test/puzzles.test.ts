@@ -333,6 +333,17 @@ function solvePicture(prompt: string): number | null {
 			}
 			return laid;
 		}
+		case 'percent': {
+			// Squares counted, or the amount dealt out five percent at a time.
+			const [how, p, amount] = [at(0), at(1), at(2)];
+			if (how !== 3) {
+				const green = Array.from({ length: amount }, (_, i) => i < p);
+				return green.filter((g) => g === (how !== 2)).length;
+			}
+			let part = 0;
+			for (let given = 0; given < p; given += 5) part += amount / 20;
+			return Math.round(part * 1e6) / 1e6;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }

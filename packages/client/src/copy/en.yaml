@@ -1359,6 +1359,11 @@ puzzle:
     mirror:
       line: The line is a mirror. How many tiles are missing?
       lines: The two lines are mirrors. How many tiles are missing?
+    percent:
+      squares: How many of the 100 squares have flowers?
+      flowers: What percent of the squares have flowers?
+      bare: What percent of the squares have no flowers?
+      part: What is {p} of {amount}?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1431,6 +1436,7 @@ puzzle:
       dl: dl
   # The picture's own words: the kroner sign on a coin or a note, and a missing side's mark.
   picture:
+    percent: '{n}%'
     kr: kr
     missing: '?'
     # A bar chart's marks, as a screen reader names them in the question.
@@ -1742,6 +1748,7 @@ battle:
     pyramid: number pyramids
     coords: places on a grid
     mirror: mirror patterns
+    percent: percent
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3825,6 +3832,31 @@ badges:
         snowflake:
           name: 'Snowflake'
           line: 'Six arms, all alike.'
+    percent:
+      title: 'Full of water'
+      about: 'Every animal is full of water. Percent says how full.'
+      goal:
+        one: 'Solve your first percent puzzle'
+        other: 'Solve {count} percent puzzles'
+      badges:
+        seed:
+          name: 'Dry seed'
+          line: 'About 10% water. It waits for rain.'
+        bone:
+          name: 'Bone'
+          line: 'About 25% water, hard as it is.'
+        you:
+          name: 'You'
+          line: 'A kid is more than half water: about 60%.'
+        fish:
+          name: 'Fish'
+          line: 'About 75% water, in water.'
+        frog:
+          name: 'Frog'
+          line: 'About 80% water. It drinks through its skin.'
+        jellyfish:
+          name: 'Jellyfish'
+          line: 'About 95% water and no bones at all.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

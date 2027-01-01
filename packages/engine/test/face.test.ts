@@ -111,6 +111,7 @@ describe('a puzzle and its face', () => {
 				{ kind: 'pyramid', numbers: [3, 1, 0, 0, 9, 12, 0, 24] },
 				'pyramid(3, 1, 0, 0, 9, 12, 0, 24)'
 			],
+			[{ kind: 'percent', numbers: [3, 30, 60] }, 'percent(3, 30, 60)'],
 			[
 				{ kind: 'mirror', numbers: [0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0] },
 				'mirror(0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0)'
@@ -309,6 +310,12 @@ describe('a puzzle and its face', () => {
 			['mirror', 'mirror(0, 4, 3, 1, 3, 0, 1, 0, 0, 0, 0)'],
 			['mirror', 'mirror(0, 4, 3, 1, 7, 0, 0, 0, 0, 0, 0)'],
 			['mirror', 'mirror(0, 4, 3, 9, 15, 0, 0, 0, 0, 0, 0)'],
+			// Squares out of 90, a whole row and no more, a percent the ladder never asks, and a part
+			// that is no whole number.
+			['percent', 'percent(0, 43, 90)'],
+			['percent', 'percent(1, 40, 100)'],
+			['percent', 'percent(3, 55, 60)'],
+			['percent', 'percent(3, 25, 50)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

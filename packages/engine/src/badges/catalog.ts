@@ -455,6 +455,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'percent',
+		kind: 'ladder',
+		count: 'topic:percent',
+		badges: [
+			{ id: 'percent.seed', at: 1 },
+			{ id: 'percent.bone', at: 10 },
+			{ id: 'percent.you', at: 50 },
+			{ id: 'percent.fish', at: 100 },
+			{ id: 'percent.frog', at: 500 },
+			{ id: 'percent.jellyfish', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

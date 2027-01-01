@@ -68,6 +68,8 @@ export function kindWord(topic: PuzzleTopic): string {
 			return t('battle.kinds.coords');
 		case 'mirror':
 			return t('battle.kinds.mirror');
+		case 'percent':
+			return t('battle.kinds.percent');
 		case 'units':
 			return t('battle.kinds.units');
 	}
@@ -133,6 +135,8 @@ export function kindGlyph(topic: PuzzleTopic): string {
 			return '3→2↑';
 		case 'mirror':
 			return '◣|◢';
+		case 'percent':
+			return '%';
 		// A kind of words: the sign of a unit on a ruler.
 		case 'units':
 			return 'cm';

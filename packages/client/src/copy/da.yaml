@@ -1327,6 +1327,11 @@ puzzle:
     mirror:
       line: Stregen er et spejl. Hvor mange fliser mangler der?
       lines: De to streger er spejle. Hvor mange fliser mangler der?
+    percent:
+      squares: Hvor mange af de 100 felter har blomster?
+      flowers: Hvor mange procent af felterne har blomster?
+      bare: Hvor mange procent af felterne er uden blomster?
+      part: Hvad er {p} af {amount}?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1391,6 +1396,7 @@ puzzle:
       l: l
       dl: dl
   picture:
+    percent: '{n} %'
     kr: kr.
     missing: '?'
     marks:
@@ -1592,6 +1598,7 @@ battle:
     pyramid: talpyramider
     coords: koordinater
     mirror: spejlmønstre
+    percent: procent
     units: enheder
   level:
     easy: let
@@ -3288,6 +3295,31 @@ badges:
         snowflake:
           name: 'Snefnug'
           line: 'Seks arme, der alle er ens.'
+    percent:
+      title: 'Fuld af vand'
+      about: 'Alle dyr er fulde af vand. Procent siger hvor fulde.'
+      goal:
+        one: 'Løs din første opgave med procent'
+        other: 'Løs {count} opgaver med procent'
+      badges:
+        seed:
+          name: 'Tørt frø'
+          line: 'Cirka 10 % vand. Det venter på regn.'
+        bone:
+          name: 'Knogle'
+          line: 'Cirka 25 % vand, selv om den er hård.'
+        you:
+          name: 'Dig'
+          line: 'Et barn er mere end halvt vand: cirka 60 %.'
+        fish:
+          name: 'Fisk'
+          line: 'Cirka 75 % vand, nede i vandet.'
+        frog:
+          name: 'Frø'
+          line: 'Cirka 80 % vand. Den drikker med huden.'
+        jellyfish:
+          name: 'Vandmand'
+          line: 'Cirka 95 % vand og slet ingen knogler.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'
