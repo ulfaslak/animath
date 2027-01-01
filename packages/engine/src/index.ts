@@ -476,6 +476,9 @@ export {
 	walksBack
 } from './world/skis.js';
 export type { Ski, SkiMoved } from './world/skis.js';
+export { BOARD_MOST, boardOn, wentDownSlip } from './world/board.js';
+export { HIGH_CREST, JUMP_LEVEL, ROUGH_CARRY, buggyCoast, buggyMove } from './world/buggy.js';
+export type { BuggyMoved } from './world/buggy.js';
 export { PRICK_SHARE, prickAhead, prickLoss } from './world/cactus.js';
 export type { Prick } from './world/cactus.js';
 export { TUGS, sinkInto, tug } from './world/quicksand.js';

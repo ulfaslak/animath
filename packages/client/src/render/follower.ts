@@ -15,9 +15,10 @@ import { BOAT_DECK, BOAT_STAND } from './boat';
 import { flyingSize } from './chaser';
 import { appearScale, recallScale, smoothstep } from './ease';
 import { SADDLE } from './mount';
+import { legHeight, rampTop, type Leg } from './rides';
 import { SLED_FRONT } from './sled';
 import { WATER_TOP, groundTop } from './tiles';
-import { AHEAD, FACING_ANGLE, QUICK_DEPTH } from './trainer';
+import { AHEAD, FACING_ANGLE, QUICK_DEPTH, worldOf } from './trainer';
 
 /**
  * The lead animal walking one tile behind the trainer, as in the Game Boy
@@ -173,6 +174,8 @@ export class Follower {
 	/** A rider's size, to fit in the boat, and at its own size how far forward of its origin its middle is, nose to tail. */
 	private rideScale = 1;
 	private rideMiddle = 0;
+	/** The tile of a ride the trainer is on (`setLeg`). */
+	private leg: Leg | null = null;
 	/** Pulling the sled: how far ahead of the trainer's feet its middle walks, and its harness's height. */
 	private pullAhead = 0;
 	private pullHeight = 0;
@@ -321,7 +324,10 @@ export class Follower {
 		this.trainerFacing = direction(from, to) ?? this.trainerFacing;
 		// One that can't go where the trainer leaves (the land lead, as the trainer
 		// sails on from the shore) stays where it is: it is on its way out.
-		if (this.figure && this.riding === 'follows' && !this.canStand(from, this.shown)) return;
+		// A dune's steep side is no place to stand, but the way down it is theirs too.
+		const slope = editedTileAt(this.seed, this.edits, from.x, from.y).kind === 'slip';
+		if (this.figure && this.riding === 'follows' && !slope && !this.canStand(from, this.shown))
+			return;
 		const at = this.at;
 		if (!at || !adjacent(at, from)) {
 			// Not beside the trainer (nowhere to stand when it was placed): it turns up on
@@ -589,20 +595,31 @@ export class Follower {
 		// Its seat, `saddle.z` along the way it faces, under the trainer.
 		const back = saddle.z * scale;
 		const yFrom = this.standAt(from);
+		// Down a dune's steep side with the trainer, feet still: the way `rides.ts` says.
+		const leg = this.leg;
+		const ground = leg
+			? legHeight(worldOf(this.seed, this.edits), leg, Math.min(1, progress), motion.reduced)
+			: yFrom + (this.standAt(to) - yFrom) * t;
+		const along = leg ? Math.min(1, progress) : t;
 		figure.position.set(
-			from.x + (to.x - from.x) * t - Math.sin(this.yaw) * back,
-			yFrom + (this.standAt(to) - yFrom) * t + this.mountHop(progress) + this.swapLift(),
-			from.y + (to.y - from.y) * t - Math.cos(this.yaw) * back
+			from.x + (to.x - from.x) * along - Math.sin(this.yaw) * back,
+			ground + this.mountHop(progress) + this.swapLift(),
+			from.y + (to.y - from.y) * along - Math.cos(this.yaw) * back
 		);
 		figure.rotation.y = this.yaw;
 		figure.scale.setScalar(scale);
+	}
+
+	/** The trainer's next tile is one of a ride (`rides.ts`), or null: a mount under them goes the same way. */
+	setLeg(leg: Leg | null): void {
+		this.leg = leg;
 	}
 
 	/** Carrying the trainer, its hop `progress` of the way through their step: its own plod. */
 	private mountHop(progress: number): number {
 		const from = this.trainerFrom;
 		const to = this.trainerTo;
-		if (!from || !to || (from.x === to.x && from.y === to.y)) return 0;
+		if (this.leg || !from || !to || (from.x === to.x && from.y === to.y)) return 0;
 		const p = Math.min(1, Math.max(0, progress));
 		return Math.sin(p * Math.PI) * (HOP[this.shown ?? ''] ?? 0.08) * (motion.reduced ? 0.35 : 1);
 	}
@@ -768,6 +785,7 @@ export class Follower {
 	 */
 	private groundAt(p: GridPos): number {
 		const tile = editedTileAt(this.seed, this.edits, p.x, p.y);
+		if (tile.kind === 'slip') return rampTop(worldOf(this.seed, this.edits), p);
 		if (!isWater(tile.kind)) return groundTop(tile);
 		const height =
 			(this.figure?.userData.restShape as { height: number } | undefined)?.height ?? 0.4;

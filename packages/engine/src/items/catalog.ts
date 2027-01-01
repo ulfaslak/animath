@@ -69,13 +69,13 @@ export const ITEMS: readonly ItemSpec[] = [
 	/** The Arctic's harness: a lead that can pull one (`canPull`) pulls the kid on it on land. A look only. */
 	{ id: 'sled', available: true },
 	/** Slides run on past the foot of a dune (`world/board.ts`). */
-	{ id: 'sandboard', available: false },
+	{ id: 'sandboard', available: true },
 	/** No more pricks from a cactus, and it can be pulled up. */
 	{ id: 'gloves', available: true },
 	/** Digs up what is buried in the sand. */
 	{ id: 'shovel', available: true },
 	/** Speed on the sand, and jumps off the dunes' crests (`world/buggy.ts`). */
-	{ id: 'buggy', available: false },
+	{ id: 'buggy', available: true },
 	/** The Desert's harness: rides on a lead big enough to carry a kid. */
 	{ id: 'saddle', available: true },
 	// Every land's druid sells one, a map of that land (`LandSpec.shop` asks every land for

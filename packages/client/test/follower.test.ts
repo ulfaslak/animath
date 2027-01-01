@@ -70,6 +70,12 @@ function setup(party: string, game0?: SavedGame) {
 		setTug() {},
 		mirage: { clarity: 0 },
 		setSled() {},
+		setTug() {},
+		mirage: { clarity: 0 },
+		setBoard() {},
+		setDriving() {},
+		setLeg() {},
+		burst() {},
 		fish() {},
 		setLandingSpot() {},
 		// Where the trainer is, for the birds up in the air: over their tile, up as high as the flight has them.

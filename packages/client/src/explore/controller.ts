@@ -36,6 +36,7 @@ import { FISH_BITE_DELAY } from '../render/fishing';
 import { SWING_STRIKE } from '../render/clearing';
 import type { Follower } from '../render/follower';
 import type { AirPose, GameRenderer } from '../render/renderer';
+import { airborne, legSeconds, legsOf, type Leg } from '../render/rides';
 import { groundTop } from '../render/tiles';
 import {
 	DESCEND_SECONDS,
@@ -176,6 +177,13 @@ export class ExploreController {
 	private speeds: number[] = [];
 	/** The last move was a held ski step: letting go now coasts on (`coast`). */
 	private coastable = false;
+	/** How each tile in `ahead` is crossed on a slide, a jump or a throw (`rides.ts`), and the one under way. */
+	private legs: (Leg | null)[] = [];
+	private leg: Leg | null = null;
+	/** In the dune buggy, going faster than a walk. */
+	private speeding = false;
+	/** The speed level the motor was last heard at. */
+	private revs = 0;
 	private facing: Direction = 'down';
 	private seed = 0;
 	private playerId = '';
@@ -230,6 +238,7 @@ export class ExploreController {
 				this.renderer.setBoat(hasItem(event, 'boat'));
 				this.renderer.setGlider(hasItem(event, 'glider'));
 				this.renderer.setSkis(hasItem(event, 'skis'));
+				this.renderer.setBoard(hasItem(event, 'sandboard'));
 				this.keyboard.setGlider(hasItem(event, 'glider'));
 				this.renderer.setPlayer(event.pos, event.pos, 1, this.facing);
 				this.follower?.place(this.seed, event.pos, this.facing, this.edits);
@@ -322,6 +331,7 @@ export class ExploreController {
 				this.renderer.setBoat(hasItem(event, 'boat'), true);
 				this.renderer.setGlider(hasItem(event, 'glider'), true);
 				this.renderer.setSkis(hasItem(event, 'skis'));
+				this.renderer.setBoard(hasItem(event, 'sandboard'));
 				this.keyboard.setGlider(hasItem(event, 'glider'));
 				break;
 			case 'took-off': {
@@ -403,6 +413,7 @@ export class ExploreController {
 				}
 				this.ahead.push(event.pos);
 				this.speeds = event.speeds ? [...event.speeds] : [];
+				this.legs = legsOf(worldOf(this.seed, this.edits), this.pos, this.ahead, event);
 				// A held step on skis: letting go of the arrow after it coasts on.
 				this.coastable = event.speeds !== undefined && !event.coast;
 				this.nextTile();
@@ -479,9 +490,24 @@ export class ExploreController {
 		if (!to) return;
 		this.free = this.freeing = 0;
 		const speed = this.speeds.shift();
+		const leg = this.legs.shift() ?? null;
 		this.from = this.pos;
 		this.pos = to;
 		this.progress = 0;
+		this.startLeg(leg);
+		if (speed !== undefined && game.items.includes('buggy')) {
+			// The motor is heard as it picks up, higher at each speed.
+			if (speed > this.revs) sfx.play('motor', { pitch: 1 + speed * 0.18 });
+			this.revs = speed;
+			this.speeding = speed > 0 || leg?.way === 'jump';
+		}
+		const pace = leg && legSeconds(leg);
+		if (pace) {
+			this.renderer.setSkiing(false, 0, null);
+			this.stepSeconds = pace;
+			if (leg.way !== 'throw') this.follower?.follow(this.from, this.pos);
+			return;
+		}
 		const slide = slidesBetween(worldOf(this.seed, this.edits), this.from, this.pos);
 		const wet = this.onWater(this.pos);
 		// A step into the boat below top speed is a step into the boat, skis or not.
@@ -503,10 +529,39 @@ export class ExploreController {
 		this.follower?.follow(this.from, this.pos);
 	}
 
-	/** Whether a slide on the ice is still under way on screen: a battle at its end waits for it. */
+	/**
+	 * The tile just begun is crossed as `leg` says (null: as any other). Each
+	 * stretch is heard as it begins, and a geyser's water goes up with the kid.
+	 */
+	private startLeg(leg: Leg | null): void {
+		this.leg = leg;
+		this.renderer.setLeg(leg);
+		this.follower?.setLeg(leg);
+		if (!leg || leg.index > 0) return;
+		if (leg.way === 'slide') sfx.play('slide');
+		else if (leg.way === 'jump') sfx.play('whoosh');
+		else if (leg.way === 'throw') {
+			sfx.play('geyser');
+			this.renderer.burst(leg.from);
+		}
+	}
+
+	/** Over the last tile of a move: down with a puff of sand from a jump or a throw, the lead back beside them. */
+	private endLeg(): void {
+		const leg = this.leg;
+		if (!leg || this.ahead.length > 0) return;
+		this.startLeg(null);
+		if (!airborne(leg)) return;
+		sfx.play('land');
+		this.renderer.poofAt(this.pos);
+		if (leg.way === 'throw') this.follower?.place(this.seed, this.pos, this.facing, this.edits);
+	}
+
+	/** Whether a slide, a jump or a throw is still under way on screen: a battle at its end waits for it. */
 	get sliding(): boolean {
 		return (
 			this.ahead.length > 0 ||
+			(this.progress < 1 && this.leg !== null) ||
 			(this.progress < 1 && slidesBetween(worldOf(this.seed, this.edits), this.from, this.pos))
 		);
 	}
@@ -531,6 +586,10 @@ export class ExploreController {
 		this.free = this.freeing = 0;
 		this.digging = 0;
 		this.ahead = [];
+		this.startLeg(null);
+		this.legs = [];
+		this.speeding = false;
+		this.renderer.setDriving(false);
 		this.hop = null;
 		this.ringKey = '';
 		this.renderer.setLandingSpot(null);
@@ -549,6 +608,7 @@ export class ExploreController {
 		this.pull(dt);
 		// On a mount's back: where it put the trainer's seat last frame, with this frame's hop.
 		const seat = this.follower?.seat(this.progress);
+		this.renderer.setDriving(this.driving());
 		this.renderer.setPlayer(this.from, this.pos, this.progress, this.facing, this.airPose(), seat);
 		// The chests a walk will bring near are looked for ahead, a little every frame, so a
 		// chunk never waits for a whole search as it is built.
@@ -575,7 +635,8 @@ export class ExploreController {
 			if (this.flight || this.airBattle)
 				this.follower.lead(party[leadIndex(party, 'air')]?.speciesId ?? null);
 			// With the plane between lands, the lead gets on with the kid and off after them.
-			else if (planeAboard()) this.follower.lead(null);
+			// A geyser throws the kid alone: the lead is there when they land.
+			else if (planeAboard() || this.leg?.way === 'throw') this.follower.lead(null);
 			else this.leadFollower(this.follower, party);
 			this.follower.fly(this.flight ? trainer : null, this.facing);
 			this.follower.update(this.progress, dt);
@@ -616,6 +677,7 @@ export class ExploreController {
 				this.nextTile();
 				this.progress = Math.min(1, over / this.stepSeconds);
 			}
+			if (this.progress >= 1) this.endLeg();
 			return;
 		}
 		// A slide's next tile, if one waits (the last frame ended exactly on a tile).
@@ -634,7 +696,11 @@ export class ExploreController {
 			// The arrow let go at speed on skis: the authority coasts the kid on, or says nothing.
 			this.coastable = false;
 			this.authority.dispatch({ type: 'coast' });
-		} else if (this.speeds.length === 0) this.renderer.setSkiing(false, 0, null);
+		} else if (this.speeds.length === 0) {
+			this.renderer.setSkiing(false, 0, null);
+			this.speeding = false;
+			this.revs = 0;
+		}
 		if (this.keyboard.takeInteract()) {
 			// Which key asked: a tap of Space with nothing in front says how to fly.
 			hud.talked(this.keyboard.talkKey);
@@ -805,7 +871,7 @@ export class ExploreController {
 			const ride =
 				onLand === null
 					? 'follows'
-					: canRide(game, onLand)
+					: canRide(game, onLand) && !this.driving()
 						? 'mount'
 						: canPull(game, onLand) && follower.roomToPull(this.pos, this.facing, onLand)
 							? 'pull'
@@ -820,6 +886,17 @@ export class ExploreController {
 		}
 		const boarding = this.progress < 1 && !this.onWater(this.from);
 		follower.lead(onLand, boarding ? 'follows' : 'boat');
+	}
+
+	/**
+	 * Whether the kid is in the dune buggy: always, once it is theirs, but for
+	 * one who rides their lead with the saddle too, who gets into it only as
+	 * they pick up speed.
+	 */
+	private driving(): boolean {
+		if (!game.items.includes('buggy') || planeAboard()) return false;
+		const lead = game.party[leadIndex(game.party, 'land')]?.speciesId;
+		return this.speeding || lead === undefined || !canRide(game, lead);
 	}
 
 	/** Water, shallow or deep, at a tile: where the trainer is in the boat. */

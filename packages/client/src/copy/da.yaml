@@ -2056,7 +2056,7 @@ explore:
     one: Du gravede {count} {money.word} op!
     other: Du gravede {count} {money.words} op!
   dugAnimal: 'Du gravede {animal.aWild} op!'
-  dugRanOff: 'Du gravede {animal.aWild} op, men dyret løb sin vej!'
+  dugRanOff: 'Du gravede {animal.aWild} op. Så løb dyret sin vej!'
   fish: Fisk
   caughtNothing: Der var ikke noget, der bed. Prøv igen!
   noSwimmer: Der er ikke noget, der bider, for ingen af dine dyr kan svømme. Tag et dyr med, der kan svømme!
@@ -2067,6 +2067,11 @@ explore:
   mapHowTouch: Dit kort er i hjørnet. Tryk på det for at se det hele!
   noMap: Du har ikke et kort endnu. Druiden sælger et!
   skiHow: Hold en pil nede og kør hurtigere og hurtigere på sneen. Slip, så glider du videre!
+  boardHow: Gå ud over toppen af en klit. Du glider ned og langt videre!
+  buggyHow: Hold en pil nede og kør hurtigere og hurtigere. Kør ud over toppen af en klit, så flyver du!
+  tooSteep: Det er for stejlt! Gå uden om klitten.
+  hotLava: Av, det er varmt! Du kan ikke gå på lava.
+  otherWay: Gejseren kan ikke kaste dig den vej. Prøv fra en anden side!
   needIcePick: Du skal bruge en ishakke for at knuse isblokke. Druiden sælger en!
   needRod: Du skal bruge en fiskestang for at fiske her. Druiden sælger en!
   walkUp: Gå op
@@ -4879,8 +4884,11 @@ tips:
     gliderChop: Har du også en økse? Flyv ned på et træ, så fælder du det, når du lander!
     birds: Med en fugl på holdet kan en vild fugl følge efter dig, når du flyver. Kamp i luften!
     jet: Tag din jetpack på og flyv! Du er superhurtig. Ingen fugl kan indhente dig.
+    dunes: Gå op på en klit og glid ned ad den stejle side!
+    geyser: Kan du se en gejser ved lavaen? Træd op på den, så kaster den dig over på den anden side!
+    buggy: Hold en pil nede i din strandbuggy. Jo mere fart, jo længere hopper du!
     cactus: Gå uden om kaktusserne. De stikker dit aktive dyr!
-    quicksand: Sidder du fast i kviksand? Bliv ved med at hive! Et stort dyr hiver dig op i et hug.
+    quicksand: Sidder du fast i kviksand? Bliv ved med at hive! Et stort aktivt dyr hiver dig op på én gang.
     mirage: Forsvandt en oase, da du kom tæt på? Kig efter noget, der er begravet der!
     saddle: Med sadlen kan du ride på en dromedar eller en elefant, når den er aktiv!
     harness: Med seletøjet kan du ride på en kronhjort, en ulv eller en bjørn, når den er aktiv!

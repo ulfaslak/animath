@@ -53,6 +53,9 @@ import {
 	checkName,
 	chooseStarter,
 	clearTile,
+	boardOn,
+	buggyCoast,
+	buggyMove,
 	coast,
 	countQuest,
 	countSolved,
@@ -89,7 +92,9 @@ import {
 	needsStarter,
 	getLand,
 	shopFor,
+	skiLevel,
 	skiMove,
+	wentDownSlip,
 	soughtOf,
 	unlockLands,
 	isWireCoord,
@@ -165,6 +170,7 @@ import {
 	type SkinSource,
 	type Ski,
 	type SkiMoved,
+	type BuggyMoved,
 	type Tally,
 	type Tile,
 	type WorldStay
@@ -1071,17 +1077,41 @@ export class LocalAuthority implements Authority {
 			this.skied(moved, dir, false);
 			return;
 		}
+		if (this.inBuggy()) {
+			const moved = buggyMove(
+				this.seed,
+				this.edits,
+				this.pos,
+				dir,
+				this.ski,
+				this.owns('sandboard')
+			);
+			if (!moved) {
+				const fast = skiLevel(this.ski) > 0;
+				this.ski = null;
+				this.emit({ type: 'player-blocked', playerId: this.playerId, dir });
+				this.pricked(dir);
+				// Stopped dead on quicksand they were speeding over: it takes hold.
+				if (fast) this.sinkHere();
+				return;
+			}
+			this.skied(moved, dir, false);
+			return;
+		}
 		this.ski = null;
 		// The world as the player left it: a tree they chopped down is ground to walk
 		// on; and with the boat the water is theirs too. On the ice the step slides on
 		// until something stops it (`moveFrom`): one move, every tile of it a step, so
 		// no save is ever taken halfway through a slide.
-		const moved = moveFrom(this.seed, this.edits, this.pos, dir, gearOf({ items: this.items }));
-		if (!moved) {
+		const stepped = moveFrom(this.seed, this.edits, this.pos, dir, gearOf({ items: this.items }));
+		if (!stepped) {
 			this.emit({ type: 'player-blocked', playerId: this.playerId, dir });
 			this.pricked(dir);
 			return;
 		}
+		// Down a dune's steep side with the sandboard, it runs on past the foot.
+		const boarding = this.owns('sandboard') && wentDownSlip(this.seed, this.edits, stepped);
+		const moved = boarding ? boardOn(this.seed, this.edits, this.pos, dir, stepped) : stepped;
 		const { path, tile } = moved;
 		const next = path[path.length - 1]!;
 		this.pos = next;
@@ -1091,7 +1121,15 @@ export class LocalAuthority implements Authority {
 			if (ride) this.moments.push(ride);
 		}
 		const tiles = path.length > 1 ? { tiles: path.length } : {};
-		this.emit({ type: 'player-moved', playerId: this.playerId, pos: next, dir, ...tiles });
+		const board = path.length > stepped.path.length ? { board: true as const } : {};
+		this.emit({
+			type: 'player-moved',
+			playerId: this.playerId,
+			pos: next,
+			dir,
+			...tiles,
+			...board
+		});
 		this.chartAlong(path);
 		this.sinkHere();
 
@@ -1168,6 +1206,15 @@ export class LocalAuthority implements Authority {
 		return tileRealm(editedTileAt(this.seed, this.edits, this.pos.x, this.pos.y).kind) === 'land';
 	}
 
+	/** Whether the kid drives the dune buggy: they own it, and stand on the ground. */
+	private inBuggy(): boolean {
+		return this.owns('buggy');
+	}
+
+	private owns(item: ItemId): boolean {
+		return hasItem({ items: this.items }, item);
+	}
+
 	private gear(): ReturnType<typeof gearOf> {
 		return gearOf({ items: this.items });
 	}
@@ -1180,6 +1227,12 @@ export class LocalAuthority implements Authority {
 	private coastOn(): void {
 		const ski = this.ski;
 		this.ski = null;
+		if (ski && this.inBuggy()) {
+			const moved = buggyCoast(this.seed, this.edits, this.pos, ski, this.owns('sandboard'));
+			if (moved) this.skied(moved, ski.dir, true);
+			else if (skiLevel(ski) > 0) this.sinkHere();
+			return;
+		}
 		if (!ski || !this.onSkis()) return;
 		const moved = coast(this.seed, this.edits, this.pos, ski, this.gear());
 		if (moved) this.skied(moved, ski.dir, true);
@@ -1190,7 +1243,7 @@ export class LocalAuthority implements Authority {
 	 * its last tile rolls an encounter, and only when it says so (deep snow
 	 * flown over at top speed rolls none).
 	 */
-	private skied(moved: SkiMoved, dir: Direction, coasting: boolean): void {
+	private skied(moved: SkiMoved | BuggyMoved, dir: Direction, coasting: boolean): void {
 		const { path, tile } = moved;
 		const next = path[path.length - 1]!;
 		this.pos = next;
@@ -1203,9 +1256,14 @@ export class LocalAuthority implements Authority {
 			dir,
 			...(path.length > 1 ? { tiles: path.length } : {}),
 			speeds: [...moved.speeds],
-			...(coasting ? { coast: true as const } : {})
+			...(coasting ? { coast: true as const } : {}),
+			...('board' in moved ? { board: true as const } : {}),
+			...('jump' in moved ? { jump: true as const } : {})
 		});
 		this.chartAlong(path);
+		// Quicksand holds a kid who comes to it slowly; at top speed the buggy is over it and on.
+		if (!('skimmed' in moved)) this.sinkHere();
+		if (this.sunk > 0) this.ski = null;
 		if (!moved.roll) return;
 		this.rollAt(tile, next);
 	}

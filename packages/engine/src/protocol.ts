@@ -382,6 +382,12 @@ export type GameEvent =
 	 * On skis (`skiMove`, `coast`) `speeds` gives the speed level each tile
 	 * was crossed at, 0 a walk to `TOP`, for the screen to pace them; `coast`
 	 * marks the glide after the arrow was let go.
+	 *
+	 * In the Desert the tiles of a move can go down a dune's steep side or over
+	 * a pair of geysers (`travel`), which the client reads from their kinds.
+	 * What it can't read there is told: `board`, the slide ran on past the
+	 * foot on the sandboard (`boardOn`); `jump`, the buggy left the crest and
+	 * flew from there to `pos` (`buggyMove`).
 	 */
 	| {
 			type: 'player-moved';
@@ -391,6 +397,8 @@ export type GameEvent =
 			tiles?: number;
 			speeds?: number[];
 			coast?: true;
+			board?: true;
+			jump?: true;
 	  }
 	| { type: 'player-blocked'; playerId: string; dir: Direction }
 	/**

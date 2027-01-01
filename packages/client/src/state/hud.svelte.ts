@@ -16,7 +16,10 @@ import {
 	type Line as MessageLine,
 	type PartyEvent,
 	type Realm,
-	chestAhead
+	chestAhead,
+	editedTileAt,
+	step,
+	type TileKind
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { FISH_BITE_DELAY } from '../render/fishing';
@@ -82,6 +85,14 @@ export type PartyNotice =
 	  }
 	| { lead: 'tired' | 'cantSwim'; speciesId: string };
 
+/** What walking into the Desert's ground that lets nobody on says: a dune's steep side, lava, a geyser. */
+type Bump = 'tooSteep' | 'hotLava' | 'otherWay';
+const BUMPS: Partial<Record<TileKind, Bump>> = {
+	slip: 'tooSteep',
+	lava: 'hotLava',
+	vent: 'otherWay'
+};
+
 /** A line on the message line, as data. */
 export type Said =
 	/** The authority's `message`: a copy key and its values, as it sent them. */
@@ -104,6 +115,9 @@ export type Said =
 				| 'tooFar'
 				| 'rideBig'
 				| 'skiHow'
+				| 'boardHow'
+				| 'buggyHow'
+				| Bump
 				| 'sledHow'
 				| 'surprise'
 				| 'mapHow'
@@ -182,6 +196,11 @@ export function saidWords(said: Said): string {
 	if (said.explore === 'tooFar') return t('explore.tooFar');
 	if (said.explore === 'rideBig') return t('explore.rideBig');
 	if (said.explore === 'skiHow') return t('explore.skiHow');
+	if (said.explore === 'boardHow') return t('explore.boardHow');
+	if (said.explore === 'buggyHow') return t('explore.buggyHow');
+	if (said.explore === 'tooSteep') return t('explore.tooSteep');
+	if (said.explore === 'hotLava') return t('explore.hotLava');
+	if (said.explore === 'otherWay') return t('explore.otherWay');
 	if (said.explore === 'sledHow') return t('explore.sledHow');
 	if (said.explore === 'surprise') return t('explore.surprise');
 	if (said.explore === 'mapHow') return touch.on ? t('explore.mapHowTouch') : t('explore.mapHow');
@@ -371,6 +390,8 @@ class HudView {
 	 * screen started (`welcome`): a bump says it once, not every time.
 	 */
 	private toolHints = new Set<ToolTarget>();
+	/** The bumps into the Desert's ground said in this game. */
+	private bumps = new Set<Bump>();
 	/** The key of the talk on its way to the authority (`talked`): a tap of Space, or Enter. */
 	private talkKey: TalkKey = 'enter';
 	/**
@@ -488,7 +509,10 @@ class HudView {
 				// The first bump into a tree, a rock, an ice block or a fishing hole the kid has no
 				// tool for says the doctor sells one, once a game: a key held against a tree bumps
 				// every frame.
-				if (event.playerId === game.playerId) this.needed();
+				if (event.playerId === game.playerId) {
+					this.needed();
+					this.bumped();
+				}
 				break;
 			}
 			case 'player-moved':
@@ -521,6 +545,7 @@ class HudView {
 				this.age = MESSAGE_SECONDS;
 				this.#fresh = false;
 				this.toolHints.clear();
+				this.bumps.clear();
 				break;
 			case 'message':
 				this.say({ line: event.line });
@@ -538,11 +563,15 @@ class HudView {
 							? { explore: 'rideBig' }
 							: this.bought(event.state.items, 'skis')
 								? { explore: 'skiHow' }
-								: this.bought(event.state.items, 'sled')
-									? { explore: 'sledHow' }
-									: this.bought(event.state.items, 'map')
-										? { explore: 'mapHow' }
-										: { doctor: { say: 'goodbye' } }
+								: this.bought(event.state.items, 'buggy')
+									? { explore: 'buggyHow' }
+									: this.bought(event.state.items, 'sandboard')
+										? { explore: 'boardHow' }
+										: this.bought(event.state.items, 'sled')
+											? { explore: 'sledHow' }
+											: this.bought(event.state.items, 'map')
+												? { explore: 'mapHow' }
+												: { doctor: { say: 'goodbye' } }
 				);
 				break;
 			case 'line-cast':
@@ -592,6 +621,15 @@ class HudView {
 		if (!shopFor(game.land).includes(ahead.tool)) return;
 		this.toolHints.add(ahead.kind);
 		this.say({ needs: ahead.kind });
+	}
+
+	/** The first bump into a steep side of a dune, lava or a geyser that throws nobody that way says why, once a game. */
+	private bumped(): void {
+		const at = step(game.pos, game.facing);
+		const bump = BUMPS[editedTileAt(game.seed, game.edits, at.x, at.y).kind];
+		if (!bump || this.bumps.has(bump)) return;
+		this.bumps.add(bump);
+		this.say({ explore: bump });
 	}
 
 	/** Say what start-up found about the save. Call after `welcome`, which clears the line. */
