@@ -679,8 +679,10 @@ describe('the shop', () => {
 			'fishing-rod',
 			'skis',
 			'sled',
+			'sandboard',
 			'gloves',
 			'shovel',
+			'buggy',
 			'saddle',
 			'map'
 		]);
