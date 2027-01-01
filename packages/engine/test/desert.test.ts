@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Biome } from '../src/animals/types.js';
 import { landSeed } from '../src/lands/ids.js';
 import { Rng } from '../src/rng.js';
@@ -296,6 +296,16 @@ describe("the Desert's worlds", () => {
 		const first = tiles(ahead);
 		generateChunk(b, 0, 0);
 		expect(tiles([...ahead].reverse()).reverse()).toEqual(first);
+	});
+
+	it('are the same after another world was asked about as they are to a game just started', async () => {
+		const [a, b] = [landSeed('desert', 3), landSeed('desert', 4)];
+		generateChunk(a, 0, 0);
+		generateChunk(a, 2, 2);
+		const after = [generateChunk(b, 0, 0), generateChunk(b, 2, 2)];
+		vi.resetModules();
+		const fresh = await import('../src/world/desert.js');
+		expect(after).toEqual([fresh.generateDesertChunk(b, 0, 0), fresh.generateDesertChunk(b, 2, 2)]);
 	});
 
 	it('hold every biome, and scrub for animals to hide in within each', () => {
