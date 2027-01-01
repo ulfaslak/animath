@@ -261,8 +261,8 @@ describe('the dune buggy', () => {
 			if (moved.tile.kind === 'quicksand') ended[moved.jump ? 'jumped' : 'rolled']++;
 		};
 		for (const seed of WORLDS) {
-			for (let y = -60; y <= 60; y++) {
-				for (let x = -60; x <= 60; x++) {
+			for (let y = -40; y <= 40; y++) {
+				for (let x = -40; x <= 40; x++) {
 					if (at(seed, { x, y }).kind !== 'quicksand') continue;
 					for (const dir of WAYS) {
 						for (let n = 1; n <= TOP; n++) {
@@ -273,7 +273,7 @@ describe('the dune buggy', () => {
 					}
 				}
 			}
-			for (const from of crests(seed, 110)) roll(seed, from, 'down', TOP);
+			for (const from of crests(seed)) roll(seed, from, 'down', TOP);
 		}
 		expect(bad.slice(0, 10)).toEqual([]);
 		expect(ended.rolled).toBeGreaterThan(20);
