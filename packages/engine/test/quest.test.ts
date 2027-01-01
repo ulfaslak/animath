@@ -156,6 +156,13 @@ describe('the kind a quest asks for', () => {
 	it('is easy for a kid who has answered nothing yet, with any starter', () => {
 		for (const land of LAND_IDS) {
 			for (const id of getLand(land).starters) {
+				// The same whatever the luck, so worked out once.
+				const easiest = Math.min(
+					...ALL_PUZZLE_TOPICS.flatMap((t) => {
+						const w = questWay(team(id), land, t);
+						return w?.mine ? [w.difficulty] : [];
+					})
+				);
 				for (let luck = 0; luck < 40; luck++) {
 					const offer = questOffer({
 						party: team(id),
@@ -166,12 +173,6 @@ describe('the kind a quest asks for', () => {
 						luck
 					})!;
 					const way = questWay(team(id), land, offer.topic)!;
-					const easiest = Math.min(
-						...ALL_PUZZLE_TOPICS.flatMap((t) => {
-							const w = questWay(team(id), land, t);
-							return w?.mine ? [w.difficulty] : [];
-						})
-					);
 					expect(way.difficulty).toBeLessThanOrEqual(Math.max(3, easiest));
 				}
 			}
