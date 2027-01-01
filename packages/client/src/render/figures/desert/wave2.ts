@@ -236,7 +236,7 @@ export const WAVE_2_BUILDERS: Readonly<Record<string, Builder>> = {
 			fur,
 			{ taper: 0 }
 		),
-		ball(0.07, MORE['rock-wallaby'].flank, 0, 0.53, -0.33, 1, 2, 1)
+		ball(0.07, MORE['rock-wallaby'].flank, 0, 0.51, -0.35, 1, 2, 1)
 	],
 	// A tail of fat beads curled right over its back, two claws held wide, and a green glow.
 	'fat-tailed-scorpion': ({ fur, accent }) => [
