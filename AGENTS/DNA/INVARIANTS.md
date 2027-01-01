@@ -280,7 +280,7 @@ Before a page writes its first save over a document an older build wrote (one it
 
 ### A species that has shipped never leaves the catalog
 
-A save naming a species the catalog does not have reads as a newer build's (§ "A save a newer build wrote…"), which no build would ever load again: deleting one from `catalog.ts` would lock every kid holding one out of their game. A species therefore leaves the catalog only with a version bump and a `SAVE_UPGRADES` step that turns it into one still there. Enforced by `save.test.ts` ("still reads a party of any species that has shipped"), which reads a save of every species id that has ever shipped and fails when the catalog grows an id the list lacks. Incident: PR #21 proposed undoing the frog by deleting it from the catalog; its review showed what that does to every save holding one.
+A save naming a species the catalog does not have reads as a newer build's (§ "A save a newer build wrote…"), which no build would ever load again: deleting one from the catalog would lock every kid holding one out of their game. A species therefore leaves the catalog only with a version bump and a `SAVE_UPGRADES` step that turns it into one still there. Enforced by `save.test.ts` ("still reads a party of any species that has shipped"), which reads a save of every species id that has ever shipped and fails when the catalog grows an id the list lacks. Incident: PR #21 proposed undoing the frog by deleting it from the catalog; its review showed what that does to every save holding one.
 
 ### A page never writes over a save it has not seen
 

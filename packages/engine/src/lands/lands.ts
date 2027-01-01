@@ -10,7 +10,7 @@ import { FIRST_LAND, LAND_IDS, isLandId, type LandId } from './ids.js';
  * The lands ([[PRODUCT]] §4 "Lands", #191): each land is a content pack laid
  * over every world number, and this registry is what each pack holds. A new
  * land is a new `LandId` at the end of `LAND_IDS` and one entry here, its
- * species in the catalog, its items in the item catalog, and its generator
+ * species in a file of their own in the catalog (`LAND_ANIMALS`), its items in the item catalog, and its generator
  * (`generate.ts`, chosen by the seed: `landOfSeed`).
  *
  * The rules that read it are here too: which lands a kid has unlocked
@@ -65,12 +65,9 @@ export interface LandSpec {
 /** Land `id`'s species, by id, in the catalog's order. */
 const speciesOf = (id: LandId): readonly string[] => LAND_ANIMALS[id].map((a) => a.id);
 
-/**
- * The registry, in unlock order. The Arctic opened with #191 step 7, its map,
- * animals and shop built in steps 4 to 6.
- */
-export const LANDS: readonly LandSpec[] = [
-	{
+/** What each land holds. The Arctic opened with #191 step 7, its map, animals and shop built in steps 4 to 6. */
+const SPECS: Readonly<Record<LandId, LandSpec>> = {
+	nordland: {
 		id: 'nordland',
 		order: 0,
 		available: true,
@@ -85,7 +82,7 @@ export const LANDS: readonly LandSpec[] = [
 		travelKinds: ['add', 'sub'],
 		look: 'bare'
 	},
-	{
+	arctic: {
 		id: 'arctic',
 		order: 1,
 		available: true,
@@ -121,7 +118,10 @@ export const LANDS: readonly LandSpec[] = [
 		],
 		look: 'warm-hat'
 	}
-];
+};
+
+/** The registry, in unlock order. */
+export const LANDS: readonly LandSpec[] = LAND_IDS.map((id) => SPECS[id]);
 
 /** Land `id`'s pack. Throws for an id this build lacks: check with `isLandId` first. */
 export function getLand(id: LandId): LandSpec {
