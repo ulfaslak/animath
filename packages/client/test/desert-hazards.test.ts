@@ -18,6 +18,7 @@ import {
 } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
 import { LocalAuthority } from '../src/authority/local';
+import { DOWNHILL_SECONDS, STEP_SECONDS, UPHILL_SECONDS, walkSeconds } from '../src/render/trainer';
 import { testStarter } from './minted';
 
 /** The Desert's cacti, quicksand and buried things, as the authority decides them. */
@@ -96,6 +97,8 @@ describe('a cactus, walked into', () => {
 		expect(p.fresh()).toContainEqual(
 			expect.objectContaining({ type: 'tile-cleared', pos: cactus, was: 'cactus', tool: 'gloves' })
 		);
+		// No tree, no rock: the clearing badges do not count it.
+		expect(p.authority.snapshot().tally.cleared).toBe(0);
 		const again = play(p.authority.snapshot());
 		again.move('up');
 		expect(again.authority.snapshot().pos).toEqual(cactus);
@@ -171,6 +174,32 @@ describe('digging', () => {
 		}
 	});
 
+	it('a friend who digs there first leaves a hole: nothing to dig for the other, and nothing lost by digging at once', () => {
+		const dig = () => play(desertGame({ pos: opalSpot, items: ['shovel'] }));
+		const [a, b, late] = [dig(), dig(), dig()];
+		a.authority.dispatch({ type: 'interact' });
+		b.authority.dispatch({ type: 'interact' });
+		const opals = a.authority.snapshot().tokens;
+		expect(opals).toBeGreaterThan(0);
+		expect(b.authority.snapshot().tokens).toBe(opals);
+		const cleared = [...WorldEdits.none.with(opalSpot).encode()];
+		const told = {
+			type: 'share-clearings',
+			land: 'desert',
+			world: 1,
+			cleared,
+			live: true
+		} as const;
+		// Told of the friend's hole after their own: no more, no less.
+		b.authority.dispatch(told);
+		expect(b.authority.snapshot().tokens).toBe(opals);
+		late.authority.dispatch(told);
+		late.fresh();
+		late.authority.dispatch({ type: 'interact' });
+		expect(types(late.fresh())).not.toContain('dug-up');
+		expect(late.authority.snapshot().tokens).toBe(0);
+	});
+
 	it('an animal dug up battles the lead; with everyone tired it runs off and nothing is paid', () => {
 		const find = findAt(SEED, animalSpot, HOME);
 		if (find.what !== 'animal') throw new Error('no animal');
@@ -195,5 +224,72 @@ describe('digging', () => {
 		expect(p.fresh()).toEqual([
 			expect.objectContaining({ type: 'tool-needed', kind: 'buried', tool: 'shovel' })
 		]);
+	});
+});
+
+describe('the glider', () => {
+	/** Fly `dir` from `pos`, `tiles` glides, then down; where they stand, and what came. */
+	function fly(pos: GridPos, dir: Direction, tiles: number) {
+		const p = play(desertGame({ pos, facing: dir, items: ['glider', 'gloves', 'shovel'] }));
+		p.authority.dispatch({ type: 'take-off' });
+		for (let i = 0; i < tiles; i++) p.authority.dispatch({ type: 'glide' });
+		p.fresh();
+		p.authority.dispatch({ type: 'land' });
+		return { events: p.fresh(), at: p.authority.snapshot().pos };
+	}
+
+	it('never comes down on a cactus, sinks where it lands in quicksand, and digs nothing by landing', () => {
+		for (const kind of ['cactus', 'quicksand', 'buried'] as const) {
+			let landed = 0;
+			for (const target of around(kind, 45)) {
+				for (const dir of WAYS) {
+					let pos = target;
+					const back = { up: 'down', down: 'up', left: 'right', right: 'left' } as const;
+					for (let i = 0; i < 4; i++) pos = step(pos, back[dir]);
+					if (kindAt(pos) !== 'bare') continue;
+					const { events, at } = fly(pos, dir, 4);
+					expect(kindAt(at)).not.toBe('cactus');
+					expect(types(events)).not.toContain('tile-cleared');
+					expect(types(events).includes('sank')).toBe(kindAt(at) === 'quicksand');
+					if (at.x === target.x && at.y === target.y) landed++;
+				}
+			}
+			if (kind === 'cactus') expect(landed).toBe(0);
+			else expect(landed, kind).toBeGreaterThan(0);
+		}
+	});
+});
+
+describe('the pace of a walk', () => {
+	it('is slower up a dune and quicker down, at a walk uphill on a mount, and the same in the other lands', () => {
+		const pace = { up: new Set<number>(), down: new Set<number>(), flat: new Set<number>() };
+		const ridden = new Set<number>();
+		for (const land of ['desert', 'nordland', 'arctic'] as const) {
+			const seed = landSeed(land, 1);
+			const at = (p: GridPos) => editedTileAt(seed, WorldEdits.none, p.x, p.y);
+			const home = spawnPoint(seed);
+			let slopes = 0;
+			for (let x = home.x - 40; x < home.x + 40; x++) {
+				for (let y = home.y - 40; y < home.y + 40; y++) {
+					const [from, to] = [
+						{ x, y },
+						{ x: x + 1, y }
+					];
+					const rise = at(to).height - at(from).height;
+					if (rise !== 0) slopes++;
+					const seconds = walkSeconds(seed, from, to, false);
+					if (land !== 'desert') expect(seconds).toBe(STEP_SECONDS);
+					else pace[rise > 0 ? 'up' : rise < 0 ? 'down' : 'flat'].add(seconds);
+					if (land === 'desert' && rise > 0) ridden.add(walkSeconds(seed, from, to, true));
+				}
+			}
+			expect(slopes, land).toBeGreaterThan(0);
+		}
+		expect(pace).toEqual({
+			up: new Set([UPHILL_SECONDS]),
+			down: new Set([DOWNHILL_SECONDS]),
+			flat: new Set([STEP_SECONDS])
+		});
+		expect(ridden).toEqual(new Set([STEP_SECONDS]));
 	});
 });
