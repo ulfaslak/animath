@@ -308,6 +308,7 @@ export const BADGE_PICTURES: Readonly<Record<string, string>> = {
 	'tools.stone': '🪨',
 	'tools.hook': '🪝',
 	'tools.toolmaker': '🧰',
+	'desert-tools.egg-cracker': '🥚',
 	'clearing.woodpecker': '🪶',
 	'clearing.bark-beetle': '🪲',
 	'clearing.beaver-teeth': '🦫',

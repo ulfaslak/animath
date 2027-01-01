@@ -113,7 +113,9 @@ export function badgeCount(progress: BadgeProgress, count: BadgeCount): number {
 		case 'worlds':
 			return worldsBeen(progress);
 		case 'tools':
-			return toolsOwned(progress);
+			return toolsOwned(progress, ['nordland', 'arctic']);
+		case 'desert-tools':
+			return toolsOwned(progress, ['desert']);
 		case 'catches':
 		case 'wins':
 		case 'matches':
@@ -138,26 +140,15 @@ function worldsBeen(progress: BadgeProgress): number {
 	return here + away;
 }
 
-/** Every tool a land's druid sells, land by land: what "every tool in every land" asks for. */
-function everyTool(): { land: LandId; item: string }[] {
-	return LAND_IDS.filter((l) => getLand(l).available).flatMap((land) =>
-		shopFor(land).map((item) => ({ land, item }))
-	);
-}
-
-/** The tools owned, each land's counted on its own: a boat in Nordland and one in the Arctic are two. */
-function toolsOwned(progress: BadgeProgress): number {
+/**
+ * The tools owned of those the druids of `lands` sell, each land's counted on
+ * its own: a boat in Nordland and one in the Arctic are two.
+ */
+function toolsOwned(progress: BadgeProgress, lands: readonly LandId[]): number {
 	const owned = new Map<LandId, readonly string[]>(progress.lands.map((l) => [l.land, l.items]));
 	owned.set(progress.land, progress.items);
-	return everyTool().filter(({ land, item }) => owned.get(land)?.includes(item)).length;
-}
-
-/**
- * The number a ladder's badge asks for: its own, or for `'all'` every one
- * there is in this build (every tool of every land).
- */
-export function badgeTarget(badge: LadderBadge): number {
-	return badge.at === 'all' ? everyTool().length : badge.at;
+	return lands.flatMap((land) => shopFor(land).filter((item) => owned.get(land)?.includes(item)))
+		.length;
 }
 
 /** Each ladder's number now, by family id: what a kid's page shows beside the goal ("37 / 50"). */
@@ -230,7 +221,7 @@ export function badgesHeld(progress: BadgeProgress): string[] {
 	for (const family of BADGE_FAMILIES) {
 		if (family.kind === 'ladder') {
 			const n = badgeCount(progress, family.count);
-			for (const b of family.badges) if (n >= badgeTarget(b)) held.push(b.id);
+			for (const b of family.badges) if (n >= b.at) held.push(b.id);
 		} else if (family.kind === 'collection') {
 			for (const b of family.badges)
 				if (groupCaught(b.group, progress.book.caught)) held.push(b.id);

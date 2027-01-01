@@ -43,7 +43,6 @@ export {
 export {
 	badgeCount,
 	badgeCounts,
-	badgeTarget,
 	badgesHeld,
 	earnBadges,
 	groupCaught,

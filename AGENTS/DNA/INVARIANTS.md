@@ -82,7 +82,11 @@ Every `answer-judged` event carries its puzzle's topic (`puzzleTopic`: a missing
 
 ### Each badge of a ladder asks more than the one before it, and is earned exactly from its number on
 
-Every ladder's numbers rise strictly, start at 1 or more, and `'all'` (every tool of every land) is only ever last; a game whose number is one short of a badge's does not hold it, and one at its number does. A badge earned is told once (`badges-changed`'s `fresh`), at the end of the intent that earned it. Engine `badges.test.ts` § the catalogue and § earning; client `badges.test.ts` § telling.
+Every ladder's numbers rise strictly and start at 1 or more; a game whose number is one short of a badge's does not hold it, and one at its number does. A badge earned is told once (`badges-changed`'s `fresh`), at the end of the intent that earned it. Engine `badges.test.ts` § the catalogue and § earning; client `badges.test.ts` § telling.
+
+### A new land never moves the goal of a collection or a tools badge a kid is on the way to
+
+The collections and the tools' ladder ask for what they asked for when they came out, and a new land's animals and tools get badges of their own. The Desert's had been put into nine old collections: a kid with 4 of 5 would have had 4 of 18, two lands from the end. Engine `badges.test.ts` § the catalogue, which writes the old lists out.
 
 ### A game picked up is given the badges it holds without a celebration each
 
