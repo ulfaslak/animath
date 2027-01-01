@@ -13,7 +13,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		favours: 'open',
 		attacks: [
 			{ id: 'tail-steer', kinds: ['mul', 'div'], power: 33 },
-			{ id: 'bird-chirp', kinds: ['missing'], power: 48 },
+			{ id: 'bird-chirp', kinds: ['chance'], power: 48 },
 			{ id: 'top-speed', kinds: ['route'], power: 64 }
 		]
 	},
@@ -45,7 +45,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'high-circle', kinds: ['coords'], power: 33 },
 			{ id: 'wind-ride', kinds: ['mul', 'numberline'], power: 47 },
-			{ id: 'wedge-dive', kinds: ['missing'], power: 63 }
+			{ id: 'wedge-dive', kinds: ['percent'], power: 63 }
 		]
 	},
 	{
@@ -60,7 +60,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		carries: true,
 		attacks: [
 			{ id: 'hoof-scrape', kinds: ['mul', 'sub'], power: 32 },
-			{ id: 'white-dash', kinds: ['missing'], power: 47 },
+			{ id: 'white-dash', kinds: ['mirror'], power: 47 },
 			{ id: 'horn-sweep', kinds: ['glyphs'], power: 62 }
 		]
 	},
@@ -77,7 +77,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'beard-shake', kinds: ['pyramid'], power: 32 },
 			{ id: 'cliff-jump', kinds: ['div', 'missing'], power: 46 },
-			{ id: 'horn-clash', kinds: ['missing'], power: 60 }
+			{ id: 'horn-clash', kinds: ['mirror'], power: 60 }
 		]
 	},
 	{
@@ -94,7 +94,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'loud-bray', kinds: ['mul', 'kroner'], power: 32 },
 			{ id: 'stone-trot', kinds: ['route'], power: 46 },
-			{ id: 'back-kick', kinds: ['missing'], power: 61 }
+			{ id: 'back-kick', kinds: ['chance'], power: 61 }
 		]
 	},
 	{
@@ -109,7 +109,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'slow-sway', kinds: ['glyphs'], power: 33 },
 			{ id: 'loud-hiss', kinds: ['sequence', 'double'], power: 47 },
-			{ id: 'hood-strike', kinds: ['missing'], power: 63 }
+			{ id: 'hood-strike', kinds: ['percent'], power: 63 }
 		]
 	},
 	{
@@ -124,7 +124,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'river-glide', kinds: ['div', 'sqrt'], power: 33 },
 			{ id: 'claw-climb', kinds: ['glyphs'], power: 47 },
-			{ id: 'tail-crack', kinds: ['missing'], power: 63 }
+			{ id: 'tail-crack', kinds: ['chance'], power: 63 }
 		]
 	},
 	{
@@ -141,7 +141,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'lip-flap', kinds: ['mul', 'kroner'], power: 38 },
 			{ id: 'sand-stomp', kinds: ['pyramid'], power: 50 },
-			{ id: 'hump-bump', kinds: ['missing'], power: 66 },
+			{ id: 'hump-bump', kinds: ['percent'], power: 66 },
 			{ id: 'desert-march', kinds: ['route'], power: 77 }
 		]
 	},
@@ -156,7 +156,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		favours: 'open',
 		carries: true,
 		attacks: [
-			{ id: 'forearm-lick', kinds: ['missing'], power: 40 },
+			{ id: 'forearm-lick', kinds: ['chance'], power: 40 },
 			{ id: 'boxing-jab', kinds: ['mul', 'double'], power: 53 },
 			{ id: 'giant-leap', kinds: ['coords'], power: 70 }
 		]
@@ -174,7 +174,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		pulls: true,
 		attacks: [
 			{ id: 'big-blink', kinds: ['sequence', 'sqrt'], power: 40 },
-			{ id: 'feather-dance', kinds: ['missing'], power: 53 },
+			{ id: 'feather-dance', kinds: ['mirror'], power: 53 },
 			{ id: 'sprint-kick', kinds: ['route'], power: 71 }
 		]
 	},
@@ -192,7 +192,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'dust-bath', kinds: ['div', 'barchart'], power: 38 },
 			{ id: 'well-dig', kinds: ['coords'], power: 49 },
-			{ id: 'trunk-swing', kinds: ['missing'], power: 65 },
+			{ id: 'trunk-swing', kinds: ['percent'], power: 65 },
 			{ id: 'earth-shake', kinds: ['pyramid'], power: 76 }
 		]
 	},
@@ -208,8 +208,8 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		carries: true,
 		attacks: [
 			{ id: 'lazy-stretch', kinds: ['missing', 'shape'], power: 39 },
-			{ id: 'mane-shake', kinds: ['missing'], power: 52 },
-			{ id: 'pride-run', kinds: ['missing'], power: 67 },
+			{ id: 'mane-shake', kinds: ['mirror'], power: 52 },
+			{ id: 'pride-run', kinds: ['chance'], power: 67 },
 			{ id: 'mighty-roar', kinds: ['glyphs'], power: 79 }
 		]
 	},
@@ -225,7 +225,7 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'still-float', kinds: ['div', 'numberline'], power: 38 },
 			{ id: 'cave-wait', kinds: ['glyphs'], power: 50 },
-			{ id: 'jaw-snap', kinds: ['missing'], power: 67 }
+			{ id: 'jaw-snap', kinds: ['chance'], power: 67 }
 		]
 	},
 	{
@@ -240,8 +240,8 @@ export const WAVE_3: readonly AnimalSpec[] = [
 		carries: true,
 		attacks: [
 			{ id: 'mud-roll', kinds: ['mul', 'sqrt'], power: 38 },
-			{ id: 'lip-grab', kinds: ['missing'], power: 49 },
-			{ id: 'horn-push', kinds: ['missing'], power: 65 },
+			{ id: 'lip-grab', kinds: ['percent'], power: 49 },
+			{ id: 'horn-push', kinds: ['mirror'], power: 65 },
 			{ id: 'rhino-rush', kinds: ['route'], power: 76 }
 		]
 	}

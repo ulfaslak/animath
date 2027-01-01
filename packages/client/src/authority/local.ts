@@ -1693,7 +1693,8 @@ export class LocalAuthority implements Authority {
 		if (result.ok) {
 			const { pos, was, tool } = result.cleared;
 			const regrown = this.clearOwn(pos);
-			this.tally = addToTally(this.tally, 'cleared');
+			// The clearing badges are for trees, rocks and ice: a cactus pulled up is none of them.
+			if (was !== 'cactus') this.tally = addToTally(this.tally, 'cleared');
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
 		} else if (result.reason === 'needs-tool' && result.kind && result.tool) {
 			const { kind, tool } = result;

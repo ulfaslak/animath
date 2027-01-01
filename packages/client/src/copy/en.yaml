@@ -1963,6 +1963,23 @@ puzzle:
       go: Start at {place}. Go {way}. What number do you reach?
       mirror: Mirror {place} in the red line. What number is there?
       corner: '{a}, {b} and {c} are three corners of a rectangle. What number is at the fourth?'
+    mirror:
+      line: The line is a mirror. How many tiles are missing?
+      lines: The two lines are mirrors. How many tiles are missing?
+    percent:
+      squares: How many of the 100 squares have flowers?
+      flowers: What percent of the squares have flowers?
+      bare: What percent of the squares have no flowers?
+      part: What is {p} of {amount}?
+    chance:
+      take: You take one stone without looking.
+      chances: How many chances out of {total} do you have for {who}?
+      not: How many chances out of {total} do you have of not getting {who}?
+      even: How many {who} must go in before {who} and {other} are equally likely?
+      half: How many {who} must go in before {who} is as likely as all the rest together?
+      expect: Take a stone and put it back, {n} times. How many {who} can you expect?
+      sure: How many stones must you take without looking to be sure of {n} {who}?
+      percent: What is the chance of {who}, in percent?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -2035,6 +2052,7 @@ puzzle:
       dl: dl
   # The picture's own words: the kroner sign on a coin or a note, and a missing side's mark.
   picture:
+    percent: '{n}%'
     kr: kr
     missing: '?'
     # A bar chart's marks, as a screen reader names them in the question.
@@ -2386,6 +2404,9 @@ battle:
     route: the shortest way
     pyramid: number pyramids
     coords: places on a grid
+    mirror: mirror patterns
+    percent: percent
+    chance: chance
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -4534,6 +4555,81 @@ badges:
         mental-map:
           name: 'Map in the head'
           line: 'Every place is remembered, even in the dark.'
+    mirror:
+      title: 'Patterns in nature'
+      about: 'Look for mirrors outside: many animals are the same on both sides.'
+      goal:
+        one: 'Mend your first mirror pattern'
+        other: 'Mend {count} mirror patterns'
+      badges:
+        ladybird:
+          name: 'Ladybird'
+          line: 'The same spots on both wings.'
+        leaf:
+          name: 'Leaf'
+          line: 'Fold it down the middle: the halves match.'
+        owl-face:
+          name: 'Owl'
+          line: 'A round face, the same on both sides.'
+        crab:
+          name: 'Crab'
+          line: 'As many legs on the left as on the right.'
+        starfish:
+          name: 'Starfish'
+          line: 'Five arms, and five mirror lines.'
+        snowflake:
+          name: 'Snowflake'
+          line: 'Six arms, all alike.'
+    percent:
+      title: 'Full of water'
+      about: 'Every animal is full of water. Percent says how full.'
+      goal:
+        one: 'Solve your first percent puzzle'
+        other: 'Solve {count} percent puzzles'
+      badges:
+        seed:
+          name: 'Dry seed'
+          line: 'About 10% water. It waits for rain.'
+        bone:
+          name: 'Bone'
+          line: 'About 25% water, hard as it is.'
+        you:
+          name: 'You'
+          line: 'A kid is more than half water: about 60%.'
+        fish:
+          name: 'Fish'
+          line: 'About 75% water, in water.'
+        frog:
+          name: 'Frog'
+          line: 'About 80% water. It drinks through its skin.'
+        jellyfish:
+          name: 'Jellyfish'
+          line: 'About 95% water and no bones at all.'
+    chance:
+      title: 'Turtle hatchlings'
+      about: 'Baby turtles are many, because the chance is small for each.'
+      goal:
+        one: 'Solve your first chance puzzle'
+        other: 'Solve {count} chance puzzles'
+      badges:
+        egg:
+          name: 'Egg'
+          line: 'A turtle lays about a hundred in the sand.'
+        hatchling:
+          name: 'Hatchling'
+          line: 'Most eggs hatch, if no fox finds them.'
+        dash:
+          name: 'Dash to the sea'
+          line: 'Out at night, when fewer birds are watching.'
+        first-swim:
+          name: 'First swim'
+          line: 'Swim all night and day, away from the shore.'
+        seaweed:
+          name: 'Floating seaweed'
+          line: 'A good place to hide for some years.'
+        grown-turtle:
+          name: 'Grown turtle'
+          line: 'Only about one egg in a thousand gets here.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

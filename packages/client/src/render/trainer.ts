@@ -1,4 +1,5 @@
 import {
+	biomeLand,
 	editedTileAt,
 	isIce,
 	isWater,
@@ -54,6 +55,23 @@ export const SLIDE_SECONDS = 0.11;
  * (#191: about 0.18 s, then 0.13 s, then 0.09 s).
  */
 export const SKI_SECONDS: readonly number[] = [STEP_SECONDS, STEP_SECONDS, 0.13, 0.09];
+
+/** Seconds a walked step takes up a dune in the Desert, and down one. */
+export const UPHILL_SECONDS = 0.24;
+export const DOWNHILL_SECONDS = 0.14;
+
+/**
+ * Seconds a walked step takes from `from` to `to`: in the Desert slower up
+ * the dunes and quicker down them, and the same everywhere else. Carried on
+ * a lead's back (`mounted`) the kid climbs at the pace of the flat.
+ */
+export function walkSeconds(world: WorldAt, from: GridPos, to: GridPos, mounted: boolean): number {
+	const there = tileIn(world, to.x, to.y);
+	const desert = biomeLand(there.biome) === 'desert';
+	const rise = desert ? there.height - tileIn(world, from.x, from.y).height : 0;
+	if (rise > 0) return mounted ? STEP_SECONDS : UPHILL_SECONDS;
+	return rise < 0 ? DOWNHILL_SECONDS : STEP_SECONDS;
+}
 
 /**
  * Whether going from `from` to `to` is sliding: onto the ice, over it or off

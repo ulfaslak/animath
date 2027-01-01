@@ -1931,6 +1931,23 @@ puzzle:
       go: Start ved {place}. Gå {way}. Hvilket tal kommer du til?
       mirror: Spejl {place} i den røde streg. Hvilket tal står der?
       corner: '{a}, {b} og {c} er tre hjørner i et rektangel. Hvilket tal står ved det fjerde?'
+    mirror:
+      line: Stregen er et spejl. Hvor mange fliser mangler der?
+      lines: De to streger er spejle. Hvor mange fliser mangler der?
+    percent:
+      squares: Hvor mange af de 100 felter har blomster?
+      flowers: Hvor mange procent af felterne har blomster?
+      bare: Hvor mange procent af felterne er uden blomster?
+      part: Hvad er {p} af {amount}?
+    chance:
+      take: Du tager én sten uden at kigge.
+      chances: Hvor mange chancer ud af {total} har du for {who}?
+      not: Hvor mange chancer ud af {total} har du for ikke at få {who}?
+      even: Hvor mange {who} skal der i, før {who} og {other} er lige sandsynlige?
+      half: Hvor mange {who} skal der i, før {who} er lige så sandsynlig som resten tilsammen?
+      expect: Træk en sten og læg den tilbage, {n} gange. Hvor mange {who} kan du forvente?
+      sure: Hvor mange sten skal du tage uden at kigge for at være sikker på {n} {who}?
+      percent: Hvor stor er chancen for {who} i procent?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1995,6 +2012,7 @@ puzzle:
       l: l
       dl: dl
   picture:
+    percent: '{n} %'
     kr: kr.
     missing: '?'
     marks:
@@ -2217,6 +2235,9 @@ battle:
     route: den korteste vej
     pyramid: talpyramider
     coords: koordinater
+    mirror: spejlmønstre
+    percent: procent
+    chance: chance
     units: enheder
   level:
     easy: let
@@ -3976,6 +3997,81 @@ badges:
         mental-map:
           name: 'Kort i hovedet'
           line: 'Hvert sted huskes, selv i mørke.'
+    mirror:
+      title: 'Naturens mønstre'
+      about: 'Se efter spejle i naturen: mange dyr er ens på begge sider.'
+      goal:
+        one: 'Lav dit første spejlmønster færdigt'
+        other: 'Lav {count} spejlmønstre færdige'
+      badges:
+        ladybird:
+          name: 'Mariehøne'
+          line: 'De samme prikker på begge vinger.'
+        leaf:
+          name: 'Blad'
+          line: 'Fold det på midten: halvdelene passer.'
+        owl-face:
+          name: 'Ugle'
+          line: 'Et rundt ansigt, ens på begge sider.'
+        crab:
+          name: 'Krabbe'
+          line: 'Lige så mange ben til venstre som til højre.'
+        starfish:
+          name: 'Søstjerne'
+          line: 'Fem arme og fem spejllinjer.'
+        snowflake:
+          name: 'Snefnug'
+          line: 'Seks arme, der alle er ens.'
+    percent:
+      title: 'Fuld af vand'
+      about: 'Alle dyr er fulde af vand. Procent siger hvor fulde.'
+      goal:
+        one: 'Løs din første opgave med procent'
+        other: 'Løs {count} opgaver med procent'
+      badges:
+        seed:
+          name: 'Tørt frø'
+          line: 'Cirka 10 % vand. Det venter på regn.'
+        bone:
+          name: 'Knogle'
+          line: 'Cirka 25 % vand, selv om den er hård.'
+        you:
+          name: 'Dig'
+          line: 'Et barn er mere end halvt vand: cirka 60 %.'
+        fish:
+          name: 'Fisk'
+          line: 'Cirka 75 % vand, nede i vandet.'
+        frog:
+          name: 'Frø'
+          line: 'Cirka 80 % vand. Den drikker med huden.'
+        jellyfish:
+          name: 'Vandmand'
+          line: 'Cirka 95 % vand og slet ingen knogler.'
+    chance:
+      title: 'Skildpaddeunger'
+      about: 'Skildpadder får mange unger, for chancen er lille for hver af dem.'
+      goal:
+        one: 'Løs din første opgave om chance'
+        other: 'Løs {count} opgaver om chance'
+      badges:
+        egg:
+          name: 'Æg'
+          line: 'En skildpadde lægger omkring hundrede i sandet.'
+        hatchling:
+          name: 'Unge'
+          line: 'De fleste æg klækkes, hvis ingen ræv finder dem.'
+        dash:
+          name: 'Løbet mod havet'
+          line: 'Ud om natten, når færre fugle kigger.'
+        first-swim:
+          name: 'Den første svømmetur'
+          line: 'Svøm hele natten og dagen, væk fra kysten.'
+        seaweed:
+          name: 'Flydende tang'
+          line: 'Et godt gemmested i nogle år.'
+        grown-turtle:
+          name: 'Voksen skildpadde'
+          line: 'Kun omkring ét æg ud af tusind når hertil.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'

@@ -411,7 +411,7 @@ const STAGES: Readonly<Record<LandId, StageLook>> = {
 	desert: {
 		ground: BIOME_LOOK.dunes.ground,
 		tuft: BIOME_LOOK.dunes.blade,
-		bushes: [DESERT_COLORS.cactus, DESERT_COLORS.cactusLight],
+		bushes: [DESERT_COLORS.acacia[0]!, DESERT_COLORS.acacia[1]!],
 		cap: null,
 		scatter: [DESERT_COLORS.rock, BIOME_LOOK.outback.ground, COLORS.white]
 	}

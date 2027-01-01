@@ -111,6 +111,12 @@ describe('a puzzle and its face', () => {
 				{ kind: 'pyramid', numbers: [3, 1, 0, 0, 9, 12, 0, 24] },
 				'pyramid(3, 1, 0, 0, 9, 12, 0, 24)'
 			],
+			[{ kind: 'chance', numbers: [3, 4, 1, 1, 36] }, 'chance(3, 4, 1, 1, 36)'],
+			[{ kind: 'percent', numbers: [3, 30, 60] }, 'percent(3, 30, 60)'],
+			[
+				{ kind: 'mirror', numbers: [0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0] },
+				'mirror(0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0)'
+			],
 			[
 				{ kind: 'coords', numbers: [0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860] },
 				'coords(0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'
@@ -298,6 +304,27 @@ describe('a puzzle and its face', () => {
 			['coords', 'coords(0, 1, 1, 6, 7, 134, 234, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 1, 1, 6, 7, 100, 134, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 1, 1, 6, 7, 234, 100, 321, 543, 766, 860)'],
+			// A rug of another size, a tile past its edge, one below its last row, one of the other
+			// side there where the step leaves it empty, and a rug with nothing missing.
+			['mirror', 'mirror(0, 4, 4, 1, 3, 0, 0, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 17, 3, 0, 0, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 1, 3, 0, 1, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 1, 7, 0, 0, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 9, 15, 0, 0, 0, 0, 0, 0)'],
+			// Squares out of 90, a whole row and no more, a percent the ladder never asks, and a part
+			// that is no whole number.
+			['percent', 'percent(0, 43, 90)'],
+			['percent', 'percent(1, 40, 100)'],
+			['percent', 'percent(3, 55, 60)'],
+			['percent', 'percent(3, 25, 50)'],
+			// No circles, a way to ask there is not, draws the bag does not divide, more to be sure of
+			// than there are, a percent that is no whole number, and more stones than the bag holds.
+			['chance', 'chance(0, 0, 4, 0, 0)'],
+			['chance', 'chance(6, 4, 1, 1, 0)'],
+			['chance', 'chance(3, 4, 1, 1, 35)'],
+			['chance', 'chance(4, 4, 2, 2, 5)'],
+			['chance', 'chance(5, 1, 1, 4, 0)'],
+			['chance', 'chance(4, 7, 7, 7, 2)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

@@ -16,11 +16,14 @@ import { step, type Direction, type GridPos } from './types.js';
  */
 
 /** The opals under a mirage. */
-export const MIRAGE_OPALS = 3;
-/** The most opals anywhere else; the least is 1. */
-export const MOST_OPALS = 2;
-/** The share of finds that are an animal, away from mirages. */
-export const ANIMAL_SHARE = 0.5;
+export const MIRAGE_OPALS = 2;
+/** The opals of a find anywhere else. */
+export const FOUND_OPALS = 1;
+/**
+ * The share of finds that are an animal, away from mirages. High enough that a kid who does
+ * nothing but dig never earns more than one who battles ([[PRODUCT]] §4).
+ */
+export const ANIMAL_SHARE = 0.85;
 /** What digs itself into the sand is small: sized as what meets a lead of this tier (`encounterTable`). */
 const DUG_IN_TIER: Tier = 1;
 
@@ -39,12 +42,11 @@ export function findAt(seed: number, pos: GridPos, spawn: GridPos): Find {
 	if (isMirage(seed, pos)) return { what: 'opals', opals: MIRAGE_OPALS };
 	const rng = new Rng(hashInts(seed, pos.x, pos.y, FIND_SALT));
 	const animal = rng.chance(ANIMAL_SHARE) || isFirstBuried(pos);
-	const opals = rng.int(1, MOST_OPALS);
 	const { biome } = tileAtWorld(seed, pos.x, pos.y);
 	const table = animal
 		? encounterTable(biome, distanceFromSpawn(pos, spawn), DUG_IN_TIER, 'land')
 		: [];
-	if (table.length === 0) return { what: 'opals', opals };
+	if (table.length === 0) return { what: 'opals', opals: FOUND_OPALS };
 	let r = rng.next();
 	for (const entry of table) {
 		r -= entry.weight;

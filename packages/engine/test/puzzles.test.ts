@@ -310,6 +310,60 @@ function solvePicture(prompt: string): number | null {
 			const there = n.slice(5).filter((s) => String(s).slice(-2) === `${X}${Y}`);
 			return there.length === 1 ? Number(String(there[0])[0]) : NaN;
 		}
+		case 'mirror': {
+			// Lay a tile wherever a mirror shows one, until no mirror does; count the ones laid.
+			const [how, w, h] = [at(0), at(1), at(2)];
+			const rug = n.slice(3, 3 + h).map((row) => [...row.toString(2).padStart(w, '0')].reverse());
+			let laid = 0;
+			for (let more = true; more;) {
+				more = false;
+				for (let y = 0; y < h; y++)
+					for (let x = 0; x < w; x++) {
+						const shown = [
+							how === 0 || how === 2 ? rug[y]![w - 1 - x] : '0',
+							how === 1 || how === 2 ? rug[h - 1 - y]![x] : '0',
+							how === 3 ? rug[x]![y] : '0'
+						].includes('1');
+						if (shown && rug[y]![x] === '0') {
+							rug[y]![x] = '1';
+							laid++;
+							more = true;
+						}
+					}
+			}
+			return laid;
+		}
+		case 'percent': {
+			// Squares counted, or the amount dealt out five percent at a time.
+			const [how, p, amount] = [at(0), at(1), at(2)];
+			if (how !== 3) {
+				const green = Array.from({ length: amount }, (_, i) => i < p);
+				return green.filter((g) => g === (how !== 2)).length;
+			}
+			let part = 0;
+			for (let given = 0; given < p; given += 5) part += amount / 20;
+			return Math.round(part * 1e6) / 1e6;
+		}
+		case 'chance': {
+			const [how, o, rest, draws] = [at(0), at(1), at(2) + at(3), at(4)];
+			const bag = [...Array<0>(rest).fill(0), ...Array<1>(o).fill(1)];
+			if (how === 0) return bag.filter((s) => s === 1).length;
+			if (how === 1) return bag.filter((s) => s === 0).length;
+			if (how === 2) {
+				let more = 0;
+				while (o + more < rest) more++;
+				return more;
+			}
+			if (how === 4) {
+				// The worst luck there is: every other stone comes out first.
+				let [got, taken] = [0, 0];
+				while (got < draws) got += bag[taken++]!;
+				return taken;
+			}
+			// Each stone comes up as often as the next: go round and round the bag.
+			const times = how === 5 ? 100 : draws;
+			return Array.from({ length: times }, (_, i) => bag[i % bag.length]!).filter(Boolean).length;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }
@@ -1062,6 +1116,7 @@ describe('difficulty mapping', () => {
 		'route 4,5,6,7,8,9,10',
 		'pyramid 7,8,9',
 		'coords 2,3,4,5,6,7,8,9,10',
+		'mirror 3,4,5,6,7,9,10',
 		'balance 5,6,7,8,9,10'
 	];
 	it('every kind: each difficulty asks a puzzle the one below never does', async () => {

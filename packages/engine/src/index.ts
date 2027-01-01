@@ -102,6 +102,9 @@ export { DOUBLE } from './puzzles/generators/double.js';
 export { GLYPHS, GLYPH_WORTH } from './puzzles/generators/glyphs.js';
 export { ROUTE, ROUTE_MAPS } from './puzzles/generators/route.js';
 export { COORDS } from './puzzles/generators/coords.js';
+export { MIRROR } from './puzzles/generators/mirror.js';
+export { PERCENT } from './puzzles/generators/percent.js';
+export { CHANCE } from './puzzles/generators/chance.js';
 export { SHAPE } from './puzzles/generators/shape.js';
 
 export type {
@@ -480,7 +483,7 @@ export { PRICK_SHARE, prickAhead, prickLoss } from './world/cactus.js';
 export type { Prick } from './world/cactus.js';
 export { TUGS, sinkInto, tug } from './world/quicksand.js';
 export type { Tug } from './world/quicksand.js';
-export { ANIMAL_SHARE, MIRAGE_OPALS, MOST_OPALS, buriedNear, findAt } from './world/digging.js';
+export { ANIMAL_SHARE, MIRAGE_OPALS, FOUND_OPALS, buriedNear, findAt } from './world/digging.js';
 export type { Find } from './world/digging.js';
 export { MIRAGE_FULL, MIRAGE_GONE, isMirage, mirageShows, nearestMirage } from './world/mirage.js';
 export { BITE_CHANCE, castLine, holeAhead, holeTable, rollCast } from './world/fishing.js';

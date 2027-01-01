@@ -665,6 +665,8 @@ describe('the shop', () => {
 		// harness rides a big lead (`canRide`, drawn by the client's follower). The arctic
 		// axe and the ice pick clear spruces and ice blocks. The fishing rod fishes, on sale
 		// since #192's third wave gave the holes animals to hook (`arctic-shop.test.ts`). The
+		// gloves keep a cactus from pricking and pull it up (`world/cactus.ts`), the shovel digs
+		// (`world/digging.ts`) and the saddle is the Desert's harness (`canRide`). The
 		// map charts what the kid sees, shown in the corner and on the map page (`chart.test.ts`).
 		expect(itemsForSale()).toEqual([
 			'axe',
@@ -677,6 +679,9 @@ describe('the shop', () => {
 			'fishing-rod',
 			'skis',
 			'sled',
+			'gloves',
+			'shovel',
+			'saddle',
 			'map'
 		]);
 		expect(shopFor('nordland')).toEqual(['axe', 'pickaxe', 'map', 'boat', 'glider', 'harness']);

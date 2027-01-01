@@ -1,5 +1,6 @@
 import { Rng, type Biome, type Realm } from '@mathgame/engine';
 import * as THREE from 'three';
+import { DESERT_SCENERY } from './desert-scenery';
 import { touch } from '../input/touch.svelte';
 import { motion } from '../motion';
 import { safeArea } from '../safe-area';
@@ -1375,12 +1376,12 @@ const BIOME_SCENERY: Readonly<Record<Biome, ((group: THREE.Group, rng: Rng) => v
 	rookery: null,
 	'antarctic-ice': null,
 	'southern-ocean': null,
-	dunes: null,
-	outback: null,
-	canyon: null,
-	oasis: null,
-	'salt-pan': null,
-	'lava-field': null
+	dunes: DESERT_SCENERY.dunes,
+	outback: DESERT_SCENERY.outback,
+	canyon: DESERT_SCENERY.canyon,
+	oasis: DESERT_SCENERY.oasis,
+	'salt-pan': DESERT_SCENERY['salt-pan'],
+	'lava-field': DESERT_SCENERY['lava-field']
 };
 
 /**

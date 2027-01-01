@@ -333,13 +333,13 @@ describe('the ?zoo line-up', () => {
 		const world: THREE.Group[] = [];
 		const zoo = new Zoo({ addFigure: (figure) => world.push(figure) }, false);
 		const spawn = spawnPoint(WORLD_SEED);
-		zoo.welcome(WORLD_SEED, spawn);
+		zoo.welcome('nordland', WORLD_SEED, spawn);
 		const lineUp = [...world];
-		expect(lineUp).toHaveLength(ANIMALS.length);
+		expect(lineUp).toHaveLength(getLand('nordland').species.length);
 		// Continue after the Start screen, seven steps on; then a new game from the title.
-		zoo.welcome(WORLD_SEED, { x: spawn.x + 7, y: spawn.y });
-		zoo.welcome(WORLD_SEED, spawn);
-		expect(world).toHaveLength(ANIMALS.length);
+		zoo.welcome('nordland', WORLD_SEED, { x: spawn.x + 7, y: spawn.y });
+		zoo.welcome('nordland', WORLD_SEED, spawn);
+		expect(world).toHaveLength(getLand('nordland').species.length);
 		expect(world.every((figure, i) => figure === lineUp[i])).toBe(true);
 	});
 });

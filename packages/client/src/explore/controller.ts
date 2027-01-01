@@ -45,6 +45,7 @@ import {
 	SKI_SECONDS,
 	SLIDE_SECONDS,
 	STEP_SECONDS,
+	walkSeconds,
 	slidesBetween,
 	worldOf
 } from '../render/trainer';
@@ -527,7 +528,12 @@ export class ExploreController {
 				? SLIDE_SECONDS
 				: this.onWater(this.from) !== wet && !motion.reduced
 					? BOAT_SWING_SECONDS
-					: STEP_SECONDS;
+					: walkSeconds(
+							worldOf(this.seed, this.edits),
+							this.from,
+							this.pos,
+							this.follower?.mounted ?? false
+						);
 		}
 		this.follower?.follow(this.from, this.pos);
 	}

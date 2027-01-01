@@ -73,7 +73,7 @@ function round(context: TipContext, shown: readonly string[] = []): string[] {
 }
 
 const SPECIES = ANIMALS.map((a) => a.id);
-const LANDS: readonly LandId[] = ['nordland', 'arctic'];
+const LANDS: readonly LandId[] = ['nordland', 'arctic', 'desert'];
 
 /** A kid in any state the conditions read, each part on or off at random. */
 function anyContext(rng: Rng): TipContext {
