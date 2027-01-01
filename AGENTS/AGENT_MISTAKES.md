@@ -708,6 +708,8 @@ To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed sp
 
 - **Pulling up a cactus earned the Woodpecker badge** ("Chop a tree or break a rock"): the tally counted every `clearTile`, and two new clearable kinds joined it unseen. Found by reading the frame after the first cactus. Fixed: the tally leaves the cactus out, with a test.
 - **The designed finds paid up to twice what the fastest small-animal farming does**: 1.0 to 1.4 opals a minute, and 2.5 with a tired team, found by simulating before the finds were fixed. Fixed: smaller finds, more animals ([[PRODUCT]] §4).
+- **Two parts built side by side met only on screen**: a driven buggy is drawn as gliding, and what glides never sinks, so a buggy held by quicksand stood on top of it and rose into the air at each tug. Every test of both parts passed; found by looking at a frame of the two together. Fixed: a buggy standing still there settles to its axles.
+- **A test that compared a constant with itself**: the size of a find was checked against `FOUND_OPALS`, so no raise could fail it. Found while planning its negative control. Fixed: the numbers the simulation used are written out.
 
 To become `[learned]`: in CLAUDE.md Phase 2's "Duplicated rosters", that a new `ClearableKind` also greps for who counts `tile-cleared`.
 

@@ -9,7 +9,7 @@ import { step, type Direction, type GridPos } from './types.js';
 
 /**
  * Digging up what is buried in the Desert, with the shovel ([[PRODUCT]] §4
- * "The Desert's buried things"). What lies there is the world's and the
+ * "The Desert's cacti, quicksand and buried things"). What lies there is the world's and the
  * tile's alone, whoever digs and however often a game is reloaded: opals, or a
  * small animal that had dug itself in. Under a mirage it is always opals, and
  * more of them.

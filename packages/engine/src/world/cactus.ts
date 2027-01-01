@@ -7,7 +7,7 @@ import { step, type Direction, type GridPos } from './types.js';
 
 /**
  * A cactus pricks the animal in front when the kid walks into it ([[PRODUCT]]
- * §4 "The Desert's cacti"): the one thing outside a battle that takes HP, and
+ * §4 "The Desert's cacti, quicksand and buried things"): the one thing outside a battle that takes HP, and
  * it never takes the last one, so nobody is ever knocked out by it. With the
  * gloves nothing pricks, and the cactus can be pulled up (`world/clearing.ts`).
  */

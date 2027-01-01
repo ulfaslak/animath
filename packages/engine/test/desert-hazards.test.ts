@@ -132,6 +132,10 @@ describe('what is buried', () => {
 		expect(seen.animal).toBeGreaterThan(20);
 	});
 
+	it('pays what the digging was simulated with: a raise needs a new simulation ([[PRODUCT]] §4)', () => {
+		expect({ MIRAGE_OPALS, FOUND_OPALS }).toEqual({ MIRAGE_OPALS: 2, FOUND_OPALS: 1 });
+	});
+
 	it('is dug up from any side and from on top of it, and then it is gone', () => {
 		const { seed, at } = tilesOf(2, 'buried');
 		for (const pos of at) {
