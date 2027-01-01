@@ -706,7 +706,58 @@ describe('readSave and the upgrade seam', () => {
 			'narwhal',
 			'elephant-seal',
 			'blue-whale',
-			'leopard-seal'
+			'leopard-seal',
+			// The Desert's.
+			'fennec-fox',
+			'jerboa',
+			'thorny-devil',
+			'meerkat',
+			'bilby',
+			'budgie',
+			'scarab',
+			'desert-locust',
+			'peacock-spider',
+			'marsupial-mole',
+			'desert-tree-frog',
+			'rock-hyrax',
+			'naked-mole-rat',
+			'sand-cat',
+			'echidna',
+			'wombat',
+			'bearded-dragon',
+			'horned-viper',
+			'woma-python',
+			'sandgrouse',
+			'rock-wallaby',
+			'fat-tailed-scorpion',
+			'namaqua-chameleon',
+			'african-bullfrog',
+			'dorcas-gazelle',
+			'emu',
+			'flamingo',
+			'pelican',
+			'dingo',
+			'caracal',
+			'honey-badger',
+			'aardvark',
+			'hamadryas-baboon',
+			'inland-taipan',
+			'spurred-tortoise',
+			'cheetah',
+			'perentie',
+			'wedge-tailed-eagle',
+			'scimitar-oryx',
+			'barbary-sheep',
+			'wild-donkey',
+			'egyptian-cobra',
+			'nile-monitor',
+			'dromedary',
+			'red-kangaroo',
+			'ostrich',
+			'desert-elephant',
+			'lion',
+			'desert-crocodile',
+			'black-rhino'
 		];
 		expect(ANIMALS.map((a) => a.id).filter((id) => !shipped.includes(id))).toEqual([]);
 		for (const speciesId of shipped) {
@@ -2896,6 +2947,19 @@ describe('a missed escape in a saved battle', () => {
 			expect(read.ok).toBe(true);
 			if (read.ok) expect(restoreGame(read.save, mint).battle).toEqual(start);
 		}
+	});
+});
+
+describe('the last puzzle asked, in a saved battle', () => {
+	const start = startBattle(written.party, { id: 'wild-1', speciesId: 'fox', hp: 30 });
+
+	it('survives the round-trip, and anything that is no prompt is none', () => {
+		const held = (asked: unknown) => {
+			const read = readSave({ ...written, battle: { ...start, asked } });
+			return read.ok ? restoreGame(read.save, mint).battle : null;
+		};
+		expect(held('3 + 4 = ?')).toEqual({ ...start, asked: '3 + 4 = ?' });
+		for (const asked of [7, null, {}, 'x'.repeat(65)]) expect(held(asked)).toEqual(start);
 	});
 });
 

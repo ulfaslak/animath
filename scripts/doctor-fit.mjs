@@ -358,7 +358,14 @@ const STATES = {
 			['barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart'],
 			['clock(0, 11, 30, 0, 0)', 690, 'clock'],
 			['numberline(0, 1000, 10, 5, 7, 1)', 7500, 'numberline'],
-			['blocks(0, 6, 5, 6)', 180, 'blocks']
+			['blocks(0, 6, 5, 6)', 180, 'blocks'],
+			['glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs'],
+			['route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route'],
+			['pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid'],
+			['coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords'],
+			['mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror'],
+			['percent(3, 90, 200)', 180, 'percent'],
+			['chance(1, 5, 6, 6, 0)', 12, 'chance']
 		].map(([prompt, answer, kind]) => [
 			`heal-reward-${kind}`,
 			right(heal(prompt, answer, kind, 3), {
@@ -466,6 +473,13 @@ const STATES = {
 	'ask-units': ask('units(1, 3, 3, 55)', 235, 'units', 8),
 	// The tip for an uncaught polar bear: the biggest box and the longest ice-block question, the story over it.
 	'ask-blocks': ask('blocks(0, 6, 5, 6)', 180, 'blocks', 8),
+	'ask-glyphs': ask('glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs', 10),
+	'ask-route': ask('route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route', 8),
+	'ask-pyramid': ask('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8),
+	'ask-coords': ask('coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords', 10),
+	'ask-mirror': ask('mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror', 5),
+	'ask-percent': ask('percent(3, 90, 200)', 180, 'percent', 10),
+	'ask-chance': ask('chance(1, 5, 6, 6, 0)', 12, 'chance', 3),
 	'ask-correct': right(ask('1620 ÷ 18 = ?', 90)),
 	// Met two ways and big: a line for the sea, one for the ice, and the far line.
 	'ask-told-shark': told('greenland-shark', 'arctic'),

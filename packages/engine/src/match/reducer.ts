@@ -158,8 +158,15 @@ function attack(
 	const spec = getAnimal(inFront(state, side).speciesId);
 	const refusal = attackRefusal(spec, attackIndex, level);
 	if (refusal !== null) return reject(state, refusal);
-	const puzzle = attackPuzzle(new Rng(hashInts(seed, state.step)), spec, attackIndex, level);
-	return accept(state, { phase: { kind: 'solving', side, attackIndex, level, puzzle } }, [
+	const puzzle = attackPuzzle(
+		new Rng(hashInts(seed, state.step)),
+		spec,
+		attackIndex,
+		level,
+		state.asked?.[side]
+	);
+	const asked = { ...state.asked, [side]: puzzle.prompt };
+	return accept(state, { asked, phase: { kind: 'solving', side, attackIndex, level, puzzle } }, [
 		{ type: 'puzzle-shown', side, attackIndex, level, puzzle: shownPuzzle(puzzle) }
 	]);
 }
