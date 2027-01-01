@@ -1941,6 +1941,28 @@ puzzle:
       count: How many ice blocks are there?
       box: How many ice blocks are in the stack, with the ones you can't see?
       high: The stack has {total} ice blocks. How many layers high is it?
+    glyphs:
+      read: What number do the signs show?
+      missing: The stone must show {total}. How much is missing?
+    route:
+      only: How many km is it to the oasis?
+      shortest: How many km is the shortest way to the oasis?
+      gap: How many km longer is the longest way than the shortest?
+    pyramid:
+      rule: Two stones added together make the stone above.
+      ask: What number goes here?
+    coords:
+      walk: The camel walks {way}. What number does it reach?
+      right: '{n} to the right'
+      left: '{n} to the left'
+      up: '{n} up'
+      down: '{n} down'
+      both: '{along} and {up}'
+      place: What number is at {place}?
+      tip: (First along, then up.)
+      go: Start at {place}. Go {way}. What number do you reach?
+      mirror: Mirror {place} in the red line. What number is there?
+      corner: '{a}, {b} and {c} are three corners of a rectangle. What number is at the fourth?'
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -2319,6 +2341,10 @@ battle:
     balance: balancing
     clock: telling the time
     blocks: ice blocks
+    glyphs: Egyptian numbers
+    route: the shortest way
+    pyramid: number pyramids
+    coords: places on a grid
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -4340,6 +4366,106 @@ badges:
         supercolony:
           name: 'Supercolony'
           line: 'Many colonies joined into one giant.'
+    glyphs:
+      title: 'Tracks in the sand'
+      about: 'A track in the sand is a sign. Learn the signs, and you know who walked by.'
+      goal:
+        one: 'Read your first Egyptian number'
+        other: 'Solve {count} puzzles with Egyptian numbers'
+      badges:
+        beetle-track:
+          name: 'Beetle track'
+          line: 'Two rows of tiny dots.'
+        bird-track:
+          name: 'Bird track'
+          line: 'Three toes in front, one behind.'
+        snake-track:
+          name: 'Snake track'
+          line: 'A wavy line, and no feet at all.'
+        paw-print:
+          name: 'Paw print'
+          line: 'Four toes and a pad: a fox went by.'
+        camel-track:
+          name: 'Camel track'
+          line: 'Two big toes, side by side.'
+        tracker:
+          name: 'Tracker'
+          line: 'Reads the whole story in the sand.'
+    route:
+      title: 'Finding the way'
+      about: 'Animals are good at finding the short way home.'
+      goal:
+        one: 'Find your first way to the oasis'
+        other: 'Find {count} ways to the oasis'
+      badges:
+        footprints:
+          name: 'Footprints'
+          line: 'Follow your own steps back home.'
+        landmark:
+          name: 'Landmark'
+          line: 'A big rock that is easy to know again.'
+        desert-ant:
+          name: 'Desert ant'
+          line: 'Counts her steps, then runs straight home.'
+        dung-beetle:
+          name: 'Dung beetle'
+          line: 'Steers by the Milky Way.'
+        homing-pigeon:
+          name: 'Homing pigeon'
+          line: 'Finds home from far, far away.'
+        elephant:
+          name: 'Elephant'
+          line: 'The oldest one remembers where the water is.'
+    pyramid:
+      title: 'The food pyramid'
+      about: 'Many plants feed some plant eaters, and they feed a few hunters: life is a pyramid.'
+      goal:
+        one: 'Solve your first number pyramid'
+        other: 'Solve {count} number pyramids'
+      badges:
+        sunlight:
+          name: 'Sunlight'
+          line: 'All the energy starts here.'
+        plant:
+          name: 'Plant'
+          line: 'Makes its own food from sunlight.'
+        plant-eater:
+          name: 'Plant eater'
+          line: 'Needs a whole lot of plants.'
+        hunter:
+          name: 'Hunter'
+          line: 'Needs a whole lot of plant eaters.'
+        top-hunter:
+          name: 'Top of the pyramid'
+          line: 'So few at the top: nobody hunts a lion.'
+        recycler:
+          name: 'Recycler'
+          line: 'Turns what is left into new soil.'
+    coords:
+      title: 'Home ground'
+      about: 'An animal knows every place in its home ground.'
+      goal:
+        one: 'Find your first place on a grid'
+        other: 'Find {count} places on a grid'
+      badges:
+        burrow:
+          name: 'Burrow'
+          line: 'Home is a hole with many ways out.'
+        lookout:
+          name: 'Lookout'
+          line: 'A high rock to see everything from.'
+        scent-mark:
+          name: 'Scent mark'
+          line: 'A smell that says: I live here.'
+        waterhole:
+          name: 'Waterhole'
+          line: 'Everyone in the area knows this place.'
+        territory:
+          name: 'Territory'
+          line: 'A whole area of your own.'
+        mental-map:
+          name: 'Map in the head'
+          line: 'Every place is remembered, even in the dark.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'
@@ -4367,7 +4493,7 @@ badges:
           line: 'The biggest animal that ever lived.'
     senses:
       title: 'Super senses'
-      about: 'Every new kind of puzzle is a new sense. Ten kinds are in Nordland; the rest wait in the Arctic.'
+      about: 'Every new kind of puzzle is a new sense. Ten kinds are in Nordland; the rest wait in other lands.'
       goal:
         one: 'Solve one kind of puzzle'
         other: 'Solve {count} kinds of puzzle'

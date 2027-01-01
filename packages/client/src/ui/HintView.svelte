@@ -12,7 +12,9 @@
 	 *   or `a` with the last `b` crossed out, taken away;
 	 * - a number pattern's jumps over its numbers: the prompt itself, each
 	 *   jump ("+5") in small type on a little arc over the comma between two
-	 *   numbers, the last one "+?". `numbers` are the pattern's numbers.
+	 *   numbers, the last one "+?". `numbers` are the pattern's numbers;
+	 * - the ways through a map, each on a line of its own as the lengths to
+	 *   add up, all on one pale pill, in the map's order.
 	 * A screen reader reads the hint as its signs and numbers ("? = (10 × 8)
 	 * + (3 × 8)"); the drawing itself is not read.
 	 */
@@ -51,7 +53,9 @@
 			? hint.tokens.map(shown).join(' ').replace(/\( /g, '(').replace(/ \)/g, ')')
 			: hint.form === 'dots'
 				? [hint.a, hint.take ? '−' : '+', hint.b].join(' ')
-				: [...hint.gaps.map((g) => (g < 0 ? `−${-g}` : `+${g}`)), '+?'].join(', ')
+				: hint.form === 'ways'
+					? hint.ways.map((way) => way.join(' + ')).join(', ')
+					: [...hint.gaps.map((g) => (g < 0 ? `−${-g}` : `+${g}`)), '+?'].join(', ')
 	);
 	/** A jump as it is written over the numbers: "+5", or "+?" for the one still to find. */
 	const jumps = $derived(
@@ -126,6 +130,13 @@
 				></span
 			>{/each}<span class="term">?</span></span
 	>
+{:else if hint.form === 'ways'}
+	<div class="hint ways" aria-hidden="true">
+		<WandIcon size={26} />
+		<div class="roads">
+			{#each hint.ways as way, i (i)}<span class="piece">{way.join(' + ')}</span>{/each}
+		</div>
+	</div>
 {:else}
 	<div class="hint" aria-hidden="true">
 		{#if hint.form === 'equation'}
@@ -204,6 +215,19 @@
 		border-radius: 10px;
 		background: color-mix(in srgb, var(--blue) 14%, var(--panel-cream));
 		white-space: nowrap;
+	}
+	/* The ways through a map, a line each: a list of sums, on one pill. */
+	.ways {
+		align-items: center;
+		gap: 8px;
+		line-height: 1.15;
+	}
+	.roads {
+		display: grid;
+		justify-items: start;
+		padding: 2px 12px;
+		border-radius: 10px;
+		background: color-mix(in srgb, var(--blue) 14%, var(--panel-cream));
 	}
 	/* A pill's brackets, where the order matters: close to what they hold. */
 	.bracket {

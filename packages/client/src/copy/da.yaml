@@ -1909,6 +1909,28 @@ puzzle:
       count: Hvor mange isblokke er der?
       box: Hvor mange isblokke er der i stablen, også dem du ikke kan se?
       high: Stablen har {total} isblokke. Hvor mange lag høj er den?
+    glyphs:
+      read: Hvilket tal viser tegnene?
+      missing: Stenen skal vise {total}. Hvor meget mangler der?
+    route:
+      only: Hvor mange km er der til oasen?
+      shortest: Hvor mange km er den korteste vej til oasen?
+      gap: Hvor mange km længere er den længste vej end den korteste?
+    pyramid:
+      rule: To sten lagt sammen giver stenen over.
+      ask: Hvilket tal skal der stå?
+    coords:
+      walk: Kamelen går {way}. Hvilket tal kommer den til?
+      right: '{n} til højre'
+      left: '{n} til venstre'
+      up: '{n} op'
+      down: '{n} ned'
+      both: '{along} og {up}'
+      place: Hvilket tal står ved {place}?
+      tip: (Først hen, så op.)
+      go: Start ved {place}. Gå {way}. Hvilket tal kommer du til?
+      mirror: Spejl {place} i den røde streg. Hvilket tal står der?
+      corner: '{a}, {b} og {c} er tre hjørner i et rektangel. Hvilket tal står ved det fjerde?'
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -2169,6 +2191,10 @@ battle:
     balance: ligevægt
     clock: klokken
     blocks: isblokke
+    glyphs: egyptiske tal
+    route: den korteste vej
+    pyramid: talpyramider
+    coords: koordinater
     units: enheder
   level:
     easy: let
@@ -3803,6 +3829,106 @@ badges:
         supercolony:
           name: 'Superkoloni'
           line: 'Mange kolonier slået sammen til én kæmpe.'
+    glyphs:
+      title: 'Spor i sandet'
+      about: 'Et spor i sandet er et tegn. Kender du tegnene, ved du, hvem der gik forbi.'
+      goal:
+        one: 'Læs dit første egyptiske tal'
+        other: 'Løs {count} opgaver med egyptiske tal'
+      badges:
+        beetle-track:
+          name: 'Billespor'
+          line: 'To rækker af bittesmå prikker.'
+        bird-track:
+          name: 'Fuglespor'
+          line: 'Tre tæer foran, én bagved.'
+        snake-track:
+          name: 'Slangespor'
+          line: 'En bølget streg og slet ingen fødder.'
+        paw-print:
+          name: 'Poteaftryk'
+          line: 'Fire tæer og en trædepude: her gik en ræv.'
+        camel-track:
+          name: 'Kamelspor'
+          line: 'To store tæer ved siden af hinanden.'
+        tracker:
+          name: 'Sporfinder'
+          line: 'Læser hele historien i sandet.'
+    route:
+      title: 'Find vej'
+      about: 'Dyr er gode til at finde den korte vej hjem.'
+      goal:
+        one: 'Find din første vej til oasen'
+        other: 'Find {count} veje til oasen'
+      badges:
+        footprints:
+          name: 'Fodspor'
+          line: 'Følg dine egne skridt tilbage.'
+        landmark:
+          name: 'Kendemærke'
+          line: 'En stor klippe, der er let at kende igen.'
+        desert-ant:
+          name: 'Ørkenmyre'
+          line: 'Tæller sine skridt og løber så lige hjem.'
+        dung-beetle:
+          name: 'Skarnbasse'
+          line: 'Styrer efter Mælkevejen.'
+        homing-pigeon:
+          name: 'Brevdue'
+          line: 'Finder hjem langt, langt væk fra.'
+        elephant:
+          name: 'Elefant'
+          line: 'Den ældste husker, hvor vandet er.'
+    pyramid:
+      title: 'Fødepyramiden'
+      about: 'Mange planter mætter nogle planteædere, og de mætter få rovdyr: livet er en pyramide.'
+      goal:
+        one: 'Løs din første talpyramide'
+        other: 'Løs {count} talpyramider'
+      badges:
+        sunlight:
+          name: 'Sollys'
+          line: 'Al energi begynder her.'
+        plant:
+          name: 'Plante'
+          line: 'Laver sin egen mad af sollys.'
+        plant-eater:
+          name: 'Planteæder'
+          line: 'Skal bruge en hel masse planter.'
+        hunter:
+          name: 'Rovdyr'
+          line: 'Skal bruge en hel masse planteædere.'
+        top-hunter:
+          name: 'Toppen af pyramiden'
+          line: 'Der er få på toppen: ingen jager en løve.'
+        recycler:
+          name: 'Nedbryder'
+          line: 'Laver resterne om til ny jord.'
+    coords:
+      title: 'Revir'
+      about: 'Et dyr kender hvert sted i sit revir.'
+      goal:
+        one: 'Find dit første sted på et gitter'
+        other: 'Find {count} steder på et gitter'
+      badges:
+        burrow:
+          name: 'Hule'
+          line: 'Hjemmet er et hul med mange udgange.'
+        lookout:
+          name: 'Udkigspost'
+          line: 'En høj sten, hvor man kan se det hele fra.'
+        scent-mark:
+          name: 'Duftmærke'
+          line: 'En lugt, der siger: her bor jeg.'
+        waterhole:
+          name: 'Vandhul'
+          line: 'Alle i området kender det sted.'
+        territory:
+          name: 'Territorium'
+          line: 'Et helt område for dig selv.'
+        mental-map:
+          name: 'Kort i hovedet'
+          line: 'Hvert sted huskes, selv i mørke.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'
@@ -3830,7 +3956,7 @@ badges:
           line: 'Det største dyr, der nogensinde har levet.'
     senses:
       title: 'Supersanser'
-      about: 'Hver ny slags opgave er en ny sans. Ti slags findes i Nordland. Resten venter i Arktis.'
+      about: 'Hver ny slags opgave er en ny sans. Ti slags findes i Nordland. Resten venter i andre lande.'
       goal:
         one: 'Løs én slags opgave'
         other: 'Løs {count} slags opgaver'

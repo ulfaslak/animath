@@ -2,6 +2,10 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	COORDS,
+	ROUTE,
+	ROUTE_MAPS,
+	GLYPHS,
 	DOUBLE,
 	SHAPE,
 	THERMOMETER,
@@ -113,6 +117,32 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 						: t('puzzle.ask.blocks.count');
 			return [{ text }];
 		}
+		case 'glyphs':
+			return [
+				{
+					text:
+						at(0) === GLYPHS.missing
+							? t('puzzle.ask.glyphs.missing', { total: at(5) })
+							: t('puzzle.ask.glyphs.read')
+				}
+			];
+		case 'pyramid':
+			return [
+				{ text: t('puzzle.ask.pyramid.rule'), aside: true },
+				{ text: ` ${t('puzzle.ask.pyramid.ask')}` }
+			];
+		case 'coords':
+			return coordsAsk(at);
+		case 'route': {
+			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
+			const text =
+				at(1) === ROUTE.gap
+					? t('puzzle.ask.route.gap')
+					: only
+						? t('puzzle.ask.route.only')
+						: t('puzzle.ask.route.shortest');
+			return [{ text }];
+		}
 		default:
 			return null;
 	}
@@ -198,6 +228,49 @@ export function wordedSum(face: PuzzleFace): string | null {
 					});
 	// The question mark stays with the unit it asks for: "? minutes".
 	return sum.replace('? ', '?\u00a0');
+}
+
+/** What a `coords` face asks: a walk, a place by its two numbers, a walk from one, a mirror or a corner. */
+function coordsAsk(at: (i: number) => number): QuestionPart[] {
+	const how = at(0);
+	const middle = how >= COORDS.placeInFour ? 3 : 0;
+	// Each on one line: "(3, −2)", "2 to the right".
+	const line = (text: string) => text.replaceAll(' ', '\u00a0');
+	const place = (x: number, y: number) =>
+		line(`(${[x, y].map((v) => String(v - middle).replace('-', '−')).join(', ')})`);
+	const [dx, dy] = [at(3) - 4, at(4) - 4];
+	const along =
+		dx && line(t(`puzzle.ask.coords.${dx > 0 ? 'right' : 'left'}`, { n: Math.abs(dx) }));
+	const up = dy && line(t(`puzzle.ask.coords.${dy > 0 ? 'up' : 'down'}`, { n: Math.abs(dy) }));
+	const way = along && up ? t('puzzle.ask.coords.both', { along, up }) : along || up;
+	const here = place(at(1), at(2));
+	switch (how) {
+		case COORDS.walk:
+			return [{ text: t('puzzle.ask.coords.walk', { way }) }];
+		case COORDS.place:
+			return [
+				{ text: t('puzzle.ask.coords.place', { place: here }) },
+				{ text: ` ${t('puzzle.ask.coords.tip')}`, aside: true }
+			];
+		case COORDS.go:
+		case COORDS.goInFour:
+			return [{ text: t('puzzle.ask.coords.go', { place: here, way }) }];
+		case COORDS.mirrorUpright:
+		case COORDS.mirrorLevel:
+			return [{ text: t('puzzle.ask.coords.mirror', { place: here }) }];
+		case COORDS.corner:
+			return [
+				{
+					text: t('puzzle.ask.coords.corner', {
+						a: here,
+						b: place(at(1), at(4)),
+						c: place(at(3), at(4))
+					})
+				}
+			];
+		default:
+			return [{ text: t('puzzle.ask.coords.place', { place: here }) }];
+	}
 }
 
 /** A number and its unit, kept on one line: "2 hours", "35 cm". */

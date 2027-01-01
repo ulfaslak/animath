@@ -100,7 +100,21 @@ describe('a puzzle and its face', () => {
 			[{ kind: 'blocks', numbers: [0, 4, 1, 1] }, 'blocks(0, 4, 1, 1)'],
 			[{ kind: 'blocks', numbers: [0, 9, 5, 1] }, 'blocks(0, 9, 5, 1)'],
 			[{ kind: 'blocks', numbers: [0, 4, 3, 2] }, 'blocks(0, 4, 3, 2)'],
-			[{ kind: 'blocks', numbers: [1, 6, 5, 270] }, 'blocks(1, 6, 5, 270)']
+			[{ kind: 'blocks', numbers: [1, 6, 5, 270] }, 'blocks(1, 6, 5, 270)'],
+			[{ kind: 'glyphs', numbers: [0, 0, 3, 0, 4, 0] }, 'glyphs(0, 0, 3, 0, 4, 0)'],
+			[{ kind: 'glyphs', numbers: [1, 0, 4, 12, 4, 600] }, 'glyphs(1, 0, 4, 12, 4, 600)'],
+			[
+				{ kind: 'route', numbers: [4, 0, 3, 9, 8, 4, 2, 0, 0, 0] },
+				'route(4, 0, 3, 9, 8, 4, 2, 0, 0, 0)'
+			],
+			[
+				{ kind: 'pyramid', numbers: [3, 1, 0, 0, 9, 12, 0, 24] },
+				'pyramid(3, 1, 0, 0, 9, 12, 0, 24)'
+			],
+			[
+				{ kind: 'coords', numbers: [0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860] },
+				'coords(0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'
+			]
 		];
 		for (const [face, prompt] of cases) {
 			expect(facePrompt(face)).toBe(prompt);
@@ -245,6 +259,45 @@ describe('a puzzle and its face', () => {
 			// A number bigger than doubling's ladder shows.
 			['double', 'double(0, 1000)'],
 			['double', 'double(1, 1000)'],
+			// Egyptian signs no stone has: none, two kinds left out, nine arches with no gap or coil,
+			// a total on a stone that is only read, and totals not the next whole hundred or two.
+			['glyphs', 'glyphs(0, 0, 0, 0, 0, 0)'],
+			['glyphs', 'glyphs(0, 2, 0, 0, 3, 0)'],
+			['glyphs', 'glyphs(0, 0, 0, 9, 3, 0)'],
+			['glyphs', 'glyphs(0, 0, 0, 2, 5, 100)'],
+			['glyphs', 'glyphs(1, 0, 4, 3, 4, 434)'],
+			['glyphs', 'glyphs(1, 0, 4, 3, 4, 700)'],
+			['glyphs', 'glyphs(1, 2, 4, 3, 4, 2500)'],
+			['glyphs', 'glyphs(2, 0, 4, 3, 4, 500)'],
+			// A map there is not, a leg its map has not, one with no length, two ways as short, one way
+			// shorter at a glance, the longest asked where the ladder does not, and fives with a 7.
+			['route', 'route(6, 0, 3, 4, 0, 0, 0, 0, 0, 0)'],
+			['route', 'route(0, 0, 3, 4, 2, 0, 0, 0, 0, 0)'],
+			['route', 'route(0, 0, 3, 0, 0, 0, 0, 0, 0, 0)'],
+			['route', 'route(2, 0, 3, 4, 2, 5, 0, 0, 0, 0)'],
+			['route', 'route(2, 0, 3, 3, 9, 9, 0, 0, 0, 0)'],
+			['route', 'route(2, 1, 3, 4, 5, 6, 0, 0, 0, 0)'],
+			['route', 'route(4, 0, 45, 60, 37, 90, 15, 0, 0, 0)'],
+			// A pyramid of four rows, one with a third stone in two rows, one that tells the stone it
+			// asks, one with too few told, a middle stone that is no whole number, and a stone that
+			// is not the two under it.
+			['pyramid', 'pyramid(4, 5, 1, 2, 3, 0, 0, 0)'],
+			['pyramid', 'pyramid(2, 3, 4, 3, 2, 0, 0, 0)'],
+			['pyramid', 'pyramid(2, 3, 4, 3, 0, 7, 0, 0)'],
+			['pyramid', 'pyramid(3, 1, 0, 0, 0, 12, 0, 24)'],
+			['pyramid', 'pyramid(3, 1, 4, 0, 5, 0, 0, 20)'],
+			['pyramid', 'pyramid(3, 1, 0, 0, 20, 12, 0, 24)'],
+			// A way to ask there is not, a walk off the grid, one that stands still, no stone where it
+			// ends, a stone under the camel, two stones on a crossing, two with a digit, and their
+			// digits out of order.
+			['coords', 'coords(8, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 5, 1, 6, 7, 100, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 3, 4, 4, 4, 100, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 100, 235, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 111, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 134, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 100, 134, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 234, 100, 321, 543, 766, 860)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

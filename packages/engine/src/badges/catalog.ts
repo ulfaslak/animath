@@ -390,6 +390,58 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'glyphs',
+		kind: 'ladder',
+		count: 'topic:glyphs',
+		badges: [
+			{ id: 'glyphs.beetle-track', at: 1 },
+			{ id: 'glyphs.bird-track', at: 10 },
+			{ id: 'glyphs.snake-track', at: 50 },
+			{ id: 'glyphs.paw-print', at: 100 },
+			{ id: 'glyphs.camel-track', at: 500 },
+			{ id: 'glyphs.tracker', at: 1000 }
+		]
+	},
+	{
+		id: 'route',
+		kind: 'ladder',
+		count: 'topic:route',
+		badges: [
+			{ id: 'route.footprints', at: 1 },
+			{ id: 'route.landmark', at: 10 },
+			{ id: 'route.desert-ant', at: 50 },
+			{ id: 'route.dung-beetle', at: 100 },
+			{ id: 'route.homing-pigeon', at: 500 },
+			{ id: 'route.elephant', at: 1000 }
+		]
+	},
+	{
+		id: 'pyramid',
+		kind: 'ladder',
+		count: 'topic:pyramid',
+		badges: [
+			{ id: 'pyramid.sunlight', at: 1 },
+			{ id: 'pyramid.plant', at: 10 },
+			{ id: 'pyramid.plant-eater', at: 50 },
+			{ id: 'pyramid.hunter', at: 100 },
+			{ id: 'pyramid.top-hunter', at: 500 },
+			{ id: 'pyramid.recycler', at: 1000 }
+		]
+	},
+	{
+		id: 'coords',
+		kind: 'ladder',
+		count: 'topic:coords',
+		badges: [
+			{ id: 'coords.burrow', at: 1 },
+			{ id: 'coords.lookout', at: 10 },
+			{ id: 'coords.scent-mark', at: 50 },
+			{ id: 'coords.waterhole', at: 100 },
+			{ id: 'coords.territory', at: 500 },
+			{ id: 'coords.mental-map', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',
