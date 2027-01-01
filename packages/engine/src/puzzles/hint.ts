@@ -11,6 +11,7 @@ import { DOUBLE } from './generators/double.js';
 import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
 import { MIRROR, mirrorTiles, type MirrorTiles } from './generators/mirror.js';
 import { PERCENT } from './generators/percent.js';
+import { CHANCE } from './generators/chance.js';
 import { ROUTE_MAPS } from './generators/route.js';
 
 /**
@@ -97,6 +98,8 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return mirrorHint(at(0), mirrorTiles(face.numbers));
 		case 'percent':
 			return percentHint(at(0), at(1), at(2));
+		case 'chance':
+			return chanceHint(at(0), at(1), at(2), at(3), at(4));
 		case 'coords':
 		case 'barchart':
 		case 'clock':
@@ -577,4 +580,38 @@ function percentHint(how: number, p: number, amount: number): PuzzleHint {
 	const easy = p === 50 ? 50 : p % 25 === 0 ? 25 : p % 10 === 0 ? 10 : 5;
 	const one: HintToken[] = [amount, '÷', 100 / easy];
 	return same(p === easy ? one : ['(', ...one, ')', '×', p / easy]);
+}
+
+/**
+ * Chance: every stone that is not a circle added up (6 + 5), less the
+ * circles there are already (7 + 5) − 2, or with the ones to be sure of
+ * (3 + 8) + 2, the worst luck first; how many times the bag is gone through,
+ * or what one stone is in percent, times the circles ((36 ÷ 6) × 4). The
+ * chances out of a bag are counted: no hint.
+ */
+function chanceHint(
+	how: number,
+	circles: number,
+	triangles: number,
+	squares: number,
+	n: number
+): PuzzleHint | null {
+	const rest: HintToken[] = squares > 0 ? [triangles, '+', squares] : [triangles];
+	const grouped = joined([rest], '+');
+	const total = circles + triangles + squares;
+	switch (how) {
+		case CHANCE.not:
+			return same(rest);
+		case CHANCE.even:
+			return same([...grouped, '−', circles]);
+		case CHANCE.sure:
+			return same([...grouped, '+', n]);
+		case CHANCE.expect:
+		case CHANCE.percent: {
+			const one: HintToken[] = [how === CHANCE.expect ? n : 100, '÷', total];
+			return same(circles === 1 ? one : ['(', ...one, ')', '×', circles]);
+		}
+		default:
+			return null;
+	}
 }

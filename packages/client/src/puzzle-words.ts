@@ -2,6 +2,7 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	CHANCE,
 	PERCENT,
 	MIRROR,
 	COORDS,
@@ -150,6 +151,8 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 			const p = t('puzzle.picture.percent', { n: at(1) }).replace(' ', '\u00a0');
 			return [{ text: t('puzzle.ask.percent.part', { p, amount: at(2) }) }];
 		}
+		case 'chance':
+			return cut(chanceAsk(at), { who: 0, other: 1 });
 		case 'route': {
 			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
 			const text =
@@ -287,6 +290,27 @@ function coordsAsk(at: (i: number) => number): QuestionPart[] {
 			];
 		default:
 			return [{ text: t('puzzle.ask.coords.place', { place: here }) }];
+	}
+}
+
+/** What a `chance` face asks of a bag's circles (`WHO`), and its triangles (`OTHER`). */
+function chanceAsk(at: (i: number) => number): string {
+	const total = at(1) + at(2) + at(3);
+	switch (at(0)) {
+		case CHANCE.chances:
+			return t('puzzle.ask.chance.chances', { total, who: WHO });
+		case CHANCE.not:
+			return t('puzzle.ask.chance.not', { total, who: WHO });
+		case CHANCE.even:
+			return at(3) === 0
+				? t('puzzle.ask.chance.even', { who: WHO, other: OTHER })
+				: t('puzzle.ask.chance.half', { who: WHO });
+		case CHANCE.expect:
+			return t('puzzle.ask.chance.expect', { n: at(4), who: WHO });
+		case CHANCE.sure:
+			return t('puzzle.ask.chance.sure', { n: at(4), who: WHO });
+		default:
+			return t('puzzle.ask.chance.percent', { who: WHO });
 	}
 }
 

@@ -1364,6 +1364,14 @@ puzzle:
       flowers: What percent of the squares have flowers?
       bare: What percent of the squares have no flowers?
       part: What is {p} of {amount}?
+    chance:
+      chances: You take one stone without looking. How many chances out of {total} do you have for {who}?
+      not: You take one stone without looking. How many chances out of {total} do you have of not getting {who}?
+      even: How many {who} must go in before {who} and {other} are equally likely?
+      half: How many {who} must go in before {who} is as likely as all the rest together?
+      expect: Take a stone and put it back, {n} times. How many {who} can you expect?
+      sure: How many stones must you take without looking to be sure of {n} {who}?
+      percent: You take one stone without looking. What is the chance of {who}, in percent?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1749,6 +1757,7 @@ battle:
     coords: places on a grid
     mirror: mirror patterns
     percent: percent
+    chance: chance
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3857,6 +3866,31 @@ badges:
         jellyfish:
           name: 'Jellyfish'
           line: 'About 95% water and no bones at all.'
+    chance:
+      title: 'Turtle hatchlings'
+      about: 'Baby turtles are many, because the chance is small for each.'
+      goal:
+        one: 'Solve your first chance puzzle'
+        other: 'Solve {count} chance puzzles'
+      badges:
+        egg:
+          name: 'Egg'
+          line: 'A turtle lays about a hundred in the sand.'
+        hatchling:
+          name: 'Hatchling'
+          line: 'Most eggs hatch, if no fox finds them.'
+        dash:
+          name: 'Dash to the sea'
+          line: 'Out at night, when fewer birds are watching.'
+        first-swim:
+          name: 'First swim'
+          line: 'Swim all night and day, away from the shore.'
+        seaweed:
+          name: 'Floating seaweed'
+          line: 'A good place to hide for some years.'
+        grown-turtle:
+          name: 'Grown turtle'
+          line: 'Only about one egg in a thousand gets here.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

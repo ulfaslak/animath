@@ -10,6 +10,7 @@
 	import CoordGrid from './CoordGrid.svelte';
 	import MirrorRug from './MirrorRug.svelte';
 	import PercentPicture from './PercentPicture.svelte';
+	import StoneBag from './StoneBag.svelte';
 	import IceBlocks from './IceBlocks.svelte';
 	import Money from './Money.svelte';
 	import NumberLine from './NumberLine.svelte';
@@ -42,6 +43,8 @@
 	<NumberLine numbers={face.numbers} />
 {:else if face.kind === 'blocks'}
 	<IceBlocks numbers={face.numbers} />
+{:else if face.kind === 'chance'}
+	<StoneBag numbers={face.numbers} />
 {:else if face.kind === 'percent'}
 	<PercentPicture numbers={face.numbers} />
 {:else if face.kind === 'mirror'}

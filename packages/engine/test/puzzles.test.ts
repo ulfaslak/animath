@@ -344,6 +344,26 @@ function solvePicture(prompt: string): number | null {
 			for (let given = 0; given < p; given += 5) part += amount / 20;
 			return Math.round(part * 1e6) / 1e6;
 		}
+		case 'chance': {
+			const [how, o, rest, draws] = [at(0), at(1), at(2) + at(3), at(4)];
+			const bag = [...Array<0>(rest).fill(0), ...Array<1>(o).fill(1)];
+			if (how === 0) return bag.filter((s) => s === 1).length;
+			if (how === 1) return bag.filter((s) => s === 0).length;
+			if (how === 2) {
+				let more = 0;
+				while (o + more < rest) more++;
+				return more;
+			}
+			if (how === 4) {
+				// The worst luck there is: every other stone comes out first.
+				let [got, taken] = [0, 0];
+				while (got < draws) got += bag[taken++]!;
+				return taken;
+			}
+			// Each stone comes up as often as the next: go round and round the bag.
+			const times = how === 5 ? 100 : draws;
+			return Array.from({ length: times }, (_, i) => bag[i % bag.length]!).filter(Boolean).length;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }

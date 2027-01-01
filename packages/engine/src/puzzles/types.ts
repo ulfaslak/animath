@@ -39,7 +39,8 @@ export type PictureKind =
 	| 'pyramid'
 	| 'coords'
 	| 'mirror'
-	| 'percent';
+	| 'percent'
+	| 'chance';
 
 export const PICTURE_KINDS: readonly PictureKind[] = [
 	'thermometer',
@@ -55,7 +56,8 @@ export const PICTURE_KINDS: readonly PictureKind[] = [
 	'pyramid',
 	'coords',
 	'mirror',
-	'percent'
+	'percent',
+	'chance'
 ];
 
 export function isPictureKind(kind: PuzzleKind): kind is PictureKind {
@@ -129,6 +131,7 @@ export type PuzzleTopic =
 	| 'coords'
 	| 'mirror'
 	| 'percent'
+	| 'chance'
 	| 'units';
 
 export const ALL_PUZZLE_TOPICS: readonly PuzzleTopic[] = [
@@ -157,6 +160,7 @@ export const ALL_PUZZLE_TOPICS: readonly PuzzleTopic[] = [
 	'coords',
 	'mirror',
 	'percent',
+	'chance',
 	'units'
 ];
 

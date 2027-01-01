@@ -468,6 +468,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'chance',
+		kind: 'ladder',
+		count: 'topic:chance',
+		badges: [
+			{ id: 'chance.egg', at: 1 },
+			{ id: 'chance.hatchling', at: 10 },
+			{ id: 'chance.dash', at: 50 },
+			{ id: 'chance.first-swim', at: 100 },
+			{ id: 'chance.seaweed', at: 500 },
+			{ id: 'chance.grown-turtle', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

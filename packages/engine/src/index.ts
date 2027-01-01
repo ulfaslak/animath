@@ -104,6 +104,7 @@ export { ROUTE, ROUTE_MAPS } from './puzzles/generators/route.js';
 export { COORDS } from './puzzles/generators/coords.js';
 export { MIRROR } from './puzzles/generators/mirror.js';
 export { PERCENT } from './puzzles/generators/percent.js';
+export { CHANCE } from './puzzles/generators/chance.js';
 export { SHAPE } from './puzzles/generators/shape.js';
 
 export type {

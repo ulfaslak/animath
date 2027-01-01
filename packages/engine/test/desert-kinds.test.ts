@@ -16,6 +16,7 @@ import {
 	mirrorTiles
 } from '../src/puzzles/generators/mirror.js';
 import { PERCENT_LADDER, percentMakes } from '../src/puzzles/generators/percent.js';
+import { CHANCE_LADDER, chanceMakes } from '../src/puzzles/generators/chance.js';
 import { puzzleHint } from '../src/puzzles/hint.js';
 import { getGenerator } from '../src/puzzles/registry.js';
 import type { PuzzleKind } from '../src/puzzles/types.js';
@@ -73,7 +74,8 @@ const KINDS: readonly {
 	{ kind: 'pyramid', makes: (d, n) => pyramidMakes(PYRAMID_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'coords', makes: (d, n) => coordsMakes(COORDS_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'mirror', makes: (d, n) => mirrorMakes(MIRROR_LADDER[d - 1]!, n), shared: 0.35 },
-	{ kind: 'percent', makes: (d, n) => percentMakes(PERCENT_LADDER[d - 3]!, n), shared: 0.35 }
+	{ kind: 'percent', makes: (d, n) => percentMakes(PERCENT_LADDER[d - 3]!, n), shared: 0.35 },
+	{ kind: 'chance', makes: (d, n) => chanceMakes(CHANCE_LADDER[d - 1]!, n), shared: 0.35 }
 ];
 
 describe('every step of a desert ladder', () => {
@@ -360,5 +362,38 @@ describe('percent', () => {
 		expect(hintText('percent', [3, 75, 40])).toBe('? = ( 40 ÷ 4 ) × 3');
 		expect(hintText('percent', [3, 30, 60])).toBe('? = ( 60 ÷ 10 ) × 3');
 		expect(hintText('percent', [3, 35, 80])).toBe('? = ( 80 ÷ 20 ) × 7');
+	});
+});
+
+describe('chance', () => {
+	it('climb within a skill, and bag sizes come as often as each other where they are drawn first', () => {
+		for (const pair of [
+			[6, 8],
+			[7, 9]
+		])
+			expect(falls(pair, (d) => CHANCE_LADDER[d - 1]!.circles)).toEqual([]);
+		const bad: string[] = [];
+		for (const d of [1, 6, 8, 10]) {
+			const sizes = new Map<number, number>();
+			for (const n of faces('chance', d)) {
+				const total = n[1]! + n[2]! + n[3]!;
+				sizes.set(total, (sizes.get(total) ?? 0) + 1);
+			}
+			const totals = CHANCE_LADDER[d - 1]!.totals!;
+			if (sizes.size !== totals.length || [...sizes.values()].some((c) => c < 600 / totals.length))
+				bad.push(`d${d}: ${[...sizes]}`);
+		}
+		expect(bad).toEqual([]);
+	});
+
+	it('has a hint that adds up the others first, or finds what one stone is worth', () => {
+		expect(hintText('chance', [1, 3, 6, 5, 0])).toBe('? = 6 + 5');
+		expect(hintText('chance', [2, 3, 7, 0, 0])).toBe('? = 7 − 3');
+		expect(hintText('chance', [2, 2, 7, 5, 0])).toBe('? = ( 7 + 5 ) − 2');
+		expect(hintText('chance', [3, 1, 2, 0, 30])).toBe('? = 30 ÷ 3');
+		expect(hintText('chance', [3, 4, 1, 1, 36])).toBe('? = ( 36 ÷ 6 ) × 4');
+		expect(hintText('chance', [4, 4, 3, 7, 2])).toBe('? = ( 3 + 7 ) + 2');
+		expect(hintText('chance', [5, 3, 8, 9, 0])).toBe('? = ( 100 ÷ 20 ) × 3');
+		expect(hintText('chance', [0, 3, 2, 0, 0])).toBeNull();
 	});
 });

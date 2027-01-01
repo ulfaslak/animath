@@ -1332,6 +1332,14 @@ puzzle:
       flowers: Hvor mange procent af felterne har blomster?
       bare: Hvor mange procent af felterne er uden blomster?
       part: Hvad er {p} af {amount}?
+    chance:
+      chances: Du tager én sten uden at kigge. Hvor mange chancer ud af {total} har du for {who}?
+      not: Du tager én sten uden at kigge. Hvor mange chancer ud af {total} har du for ikke at få {who}?
+      even: Hvor mange {who} skal der i, før {who} og {other} er lige sandsynlige?
+      half: Hvor mange {who} skal der i, før {who} er lige så sandsynlig som resten tilsammen?
+      expect: Træk en sten og læg den tilbage, {n} gange. Hvor mange {who} kan du forvente?
+      sure: Hvor mange sten skal du tage uden at kigge for at være sikker på {n} {who}?
+      percent: Du tager én sten uden at kigge. Hvor stor er chancen for {who} i procent?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1599,6 +1607,7 @@ battle:
     coords: koordinater
     mirror: spejlmønstre
     percent: procent
+    chance: chance
     units: enheder
   level:
     easy: let
@@ -3320,6 +3329,31 @@ badges:
         jellyfish:
           name: 'Vandmand'
           line: 'Cirka 95 % vand og slet ingen knogler.'
+    chance:
+      title: 'Skildpaddeunger'
+      about: 'Skildpadder får mange unger, for chancen er lille for hver af dem.'
+      goal:
+        one: 'Løs din første opgave om chance'
+        other: 'Løs {count} opgaver om chance'
+      badges:
+        egg:
+          name: 'Æg'
+          line: 'En skildpadde lægger omkring hundrede i sandet.'
+        hatchling:
+          name: 'Unge'
+          line: 'De fleste æg klækkes, hvis ingen ræv finder dem.'
+        dash:
+          name: 'Løbet mod havet'
+          line: 'Ud om natten, når færre fugle kigger.'
+        first-swim:
+          name: 'Den første svømmetur'
+          line: 'Svøm hele natten og dagen, væk fra kysten.'
+        seaweed:
+          name: 'Flydende tang'
+          line: 'Et godt gemmested i nogle år.'
+        grown-turtle:
+          name: 'Voksen skildpadde'
+          line: 'Kun omkring ét æg ud af tusind når hertil.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'
