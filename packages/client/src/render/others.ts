@@ -58,6 +58,7 @@ import {
 	SKI_SECONDS,
 	SLIDE_SECONDS,
 	STEP_SECONDS,
+	walkSeconds,
 	slidesBetween,
 	strideOnto,
 	trainerPose,
@@ -836,7 +837,11 @@ export class OtherPlayers {
 		// On skis they come quickly, as fast as a skier at speed, while more tiles wait.
 		const fast = other.skis !== null || other.items.includes('buggy');
 		const skiing = fast && !this.waterAt(next.pos) && other.queue.length > 0;
-		const base = swing ? BOAT_SWING_SECONDS : skiing ? SKI_SECONDS[2]! : STEP_SECONDS;
+		// A tile quicker than a step is drawn as a drive for one with the buggy, so their walk is even.
+		const walking = other.items.includes('buggy')
+			? STEP_SECONDS
+			: walkSeconds(this.seed, other.from, next.pos, other.follower.mounted);
+		const base = swing ? BOAT_SWING_SECONDS : skiing ? SKI_SECONDS[2]! : walking;
 		other.stepSeconds = other.queue.length >= CATCH_UP ? base / 2 : base;
 		other.follower.follow(other.from, other.to);
 	}

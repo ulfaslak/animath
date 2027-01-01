@@ -60,8 +60,6 @@ function setup(startingParty: string, saved?: SavedGame) {
 		setTug() {},
 		mirage: { clarity: 0 },
 		setSled() {},
-		setTug() {},
-		mirage: { clarity: 0 },
 		setBoard() {},
 		setDriving() {},
 		setLeg() {},

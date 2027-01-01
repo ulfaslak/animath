@@ -185,8 +185,6 @@ describe('the explore screen on skis', () => {
 			setTug() {},
 			mirage: { clarity: 0 },
 			setSled() {},
-			setTug() {},
-			mirage: { clarity: 0 },
 			setBoard() {},
 			setDriving() {},
 			setLeg() {},
