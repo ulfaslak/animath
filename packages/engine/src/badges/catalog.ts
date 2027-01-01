@@ -90,7 +90,7 @@ export type BadgeFamily =
 /**
  * The firsts the authority catches as they happen: nothing in a save proves
  * them afterwards. The other firsts (`imprinting`, `latin-name`, `tundra`,
- * `food-chain`) are read from the game's state like any ladder.
+ * `food-chain`, `oasis`) are read from the game's state like any ladder.
  */
 export type BadgeMoment =
 	| 'firsts.social-animal'
@@ -100,7 +100,10 @@ export type BadgeMoment =
 	| 'firsts.thermal'
 	| 'firsts.symbiosis'
 	| 'firsts.kingfisher'
-	| 'firsts.ant-strength';
+	| 'firsts.ant-strength'
+	| 'firsts.sandfish'
+	| 'firsts.flea'
+	| 'firsts.digging-claws';
 
 export const BADGE_MOMENTS: readonly BadgeMoment[] = [
 	'firsts.social-animal',
@@ -110,7 +113,10 @@ export const BADGE_MOMENTS: readonly BadgeMoment[] = [
 	'firsts.thermal',
 	'firsts.symbiosis',
 	'firsts.kingfisher',
-	'firsts.ant-strength'
+	'firsts.ant-strength',
+	'firsts.sandfish',
+	'firsts.flea',
+	'firsts.digging-claws'
 ];
 
 /** Every family, in the order the kid's page shows them, each family's badges easiest first. */
@@ -986,7 +992,11 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			{ id: 'firsts.kingfisher' },
 			{ id: 'firsts.tundra' },
 			{ id: 'firsts.ant-strength' },
-			{ id: 'firsts.food-chain' }
+			{ id: 'firsts.food-chain' },
+			{ id: 'firsts.oasis' },
+			{ id: 'firsts.sandfish' },
+			{ id: 'firsts.flea' },
+			{ id: 'firsts.digging-claws' }
 		]
 	}
 ];

@@ -366,7 +366,7 @@ export type GameEvent =
 	| { type: 'starter-refused'; reason: 'not-wanted' | 'not-a-starter' | 'not-text' }
 	/**
 	 * The lands unlocked grew (`unlockLands`): the kid caught the last kind
-	 * a land asked for. The whole list, in unlock order. Sent right after the
+	 * a land asks for (`opensAt`). The whole list, in unlock order. Sent right after the
 	 * `book-changed` that did it.
 	 */
 	| { type: 'unlocked-changed'; unlocked: string[] }

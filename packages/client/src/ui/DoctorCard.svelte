@@ -299,7 +299,7 @@
 		return lines;
 	}
 
-	/** A land not unlocked yet: how many of the land before it are caught, of all; null when it is open. */
+	/** A land not unlocked yet: how many of the land before it are caught, of those it asks for; null when it is open. */
 	function lockOf(land: LandId) {
 		return doctor.unlocked.includes(land) ? null : unlockProgress(land, game.caught);
 	}
@@ -1104,7 +1104,10 @@
 				<div class="ware-name">{t('doctor.fly.title', { land: t(`lands.${land}.inLine`) })}</div>
 				{#if lock}
 					<div class="detail strong">
-						{t('doctor.fly.how', { of: lock.of, from: t(`lands.${lock.from}.inLine`) })}
+						{t(lock.all ? 'doctor.fly.how' : 'doctor.fly.howSome', {
+							of: lock.of,
+							from: t(`lands.${lock.from}.inLine`)
+						})}
 					</div>
 					<div class="tally">
 						<Tick size={24} />

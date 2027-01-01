@@ -13,6 +13,7 @@ import {
 	type GameEvent,
 	type InviteEnd,
 	type ItemId,
+	type LandId,
 	type Line as MessageLine,
 	type PartyEvent,
 	type Realm,
@@ -93,6 +94,13 @@ const BUMPS: Partial<Record<TileKind, Bump>> = {
 	vent: 'otherWay'
 };
 
+/** What the message line says once the first animal of a land is picked: the first fun to be had there. */
+const ARRIVAL_HOW: Readonly<Record<LandId, 'desertHow' | null>> = {
+	nordland: null,
+	arctic: null,
+	desert: 'desertHow'
+};
+
 /** A line on the message line, as data. */
 export type Said =
 	/** The authority's `message`: a copy key and its values, as it sent them. */
@@ -115,6 +123,7 @@ export type Said =
 				| 'tooFar'
 				| 'rideBig'
 				| 'skiHow'
+				| 'desertHow'
 				| 'boardHow'
 				| 'buggyHow'
 				| Bump
@@ -196,6 +205,7 @@ export function saidWords(said: Said): string {
 	if (said.explore === 'tooFar') return t('explore.tooFar');
 	if (said.explore === 'rideBig') return t('explore.rideBig');
 	if (said.explore === 'skiHow') return t('explore.skiHow');
+	if (said.explore === 'desertHow') return t('explore.desertHow');
 	if (said.explore === 'boardHow') return t('explore.boardHow');
 	if (said.explore === 'buggyHow') return t('explore.buggyHow');
 	if (said.explore === 'tooSteep') return t('explore.tooSteep');
@@ -390,6 +400,8 @@ class HudView {
 	 * screen started (`welcome`): a bump says it once, not every time.
 	 */
 	private toolHints = new Set<ToolTarget>();
+	/** The land whose first animal the kid is picking; its party changes once they have. */
+	private picking: LandId | null = null;
 	/** The bumps into the Desert's ground said in this game. */
 	private bumps = new Set<Bump>();
 	/** The key of the talk on its way to the authority (`talked`): a tap of Space, or Enter. */
@@ -546,6 +558,10 @@ class HudView {
 				this.#fresh = false;
 				this.toolHints.clear();
 				this.bumps.clear();
+				this.picking = null;
+				break;
+			case 'starter-wanted':
+				this.picking = event.land;
 				break;
 			case 'message':
 				this.say({ line: event.line });
@@ -610,6 +626,12 @@ class HudView {
 				// about who goes first may no longer hold. The doctor's own events
 				// replace it with their line above.
 				if (this.#said && 'party' in this.#said) this.#said = null;
+				// The first animal of a land picked: what to do first there.
+				if (this.picking !== null && event.party.length > 0) {
+					const how = ARRIVAL_HOW[this.picking];
+					this.picking = null;
+					if (how !== null) this.say({ explore: how });
+				}
 				break;
 		}
 	}

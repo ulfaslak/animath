@@ -163,6 +163,11 @@ export function groupCaught(group: BadgeGroup, caught: readonly string[]): boole
 	return groupNeeds(group).every((any) => any.some((id) => have.has(id)));
 }
 
+/** Whether the kid is in `land`, or has been. */
+function beenTo(progress: BadgeProgress, land: LandId): boolean {
+	return progress.land === land || progress.lands.some((l) => l.land === land);
+}
+
 /** The firsts the game's state proves, whenever it is read. */
 function firstHolds(id: string, progress: BadgeProgress): boolean {
 	switch (id) {
@@ -171,7 +176,9 @@ function firstHolds(id: string, progress: BadgeProgress): boolean {
 		case 'firsts.latin-name':
 			return progress.party.some((a) => a.nickname !== undefined && a.nickname !== '');
 		case 'firsts.tundra':
-			return progress.land === 'arctic' || progress.lands.some((l) => l.land === 'arctic');
+			return beenTo(progress, 'arctic');
+		case 'firsts.oasis':
+			return beenTo(progress, 'desert');
 		case 'firsts.food-chain': {
 			const tiers = new Set<number>(progress.party.map((a) => getAnimal(a.speciesId).tier));
 			return [1, 2, 3, 4, 5].every((t) => tiers.has(t));

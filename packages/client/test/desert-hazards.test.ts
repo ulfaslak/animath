@@ -61,7 +61,9 @@ function play(game: SavedGame) {
 		fresh: () => events.splice(0, events.length)
 	};
 }
-const types = (events: GameEvent[]) => events.map((e) => e.type);
+/** The events' types but for the badges': they follow whatever counts for one. */
+const types = (events: GameEvent[]) =>
+	events.filter((e) => e.type !== 'badges-changed').map((e) => e.type);
 
 describe('a cactus, walked into', () => {
 	const cactus = around('cactus').find((p) => isWalkable(kindAt(step(p, 'down'))))!;
@@ -215,6 +217,16 @@ describe('digging', () => {
 		expect(types(events)).toEqual(['tile-cleared', 'dug-up']);
 		expect(events[1]).toMatchObject({ ranOff: true });
 		expect(tired.authority.snapshot().tokens).toBe(0);
+	});
+
+	it('gives Digging claws for the first thing dug up, never for trying without the shovel', () => {
+		const given = (items: string[]) => {
+			const p = play(desertGame({ pos: opalSpot, items }));
+			p.authority.dispatch({ type: 'interact' });
+			return p.events.flatMap((e) => (e.type === 'badges-changed' ? e.fresh : []));
+		};
+		expect(given(['shovel'])).toContain('firsts.digging-claws');
+		expect(given([])).not.toContain('firsts.digging-claws');
 	});
 
 	it('takes the shovel: Enter says so, and it stays buried', () => {

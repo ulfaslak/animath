@@ -2,10 +2,13 @@ import {
 	ANIMALS,
 	EMPTY_BOOK,
 	getAnimal,
+	getLand,
 	hashString,
 	newGame,
 	type AnimalInstance,
 	type Direction,
+	type GameEvent,
+	type LandId,
 	type SavedGame
 } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
@@ -286,6 +289,25 @@ describe('the explore message line', () => {
 		expect(game.party).toEqual([]);
 		expect(hud.tired).toBe(false);
 		expect(hud.hint).not.toBe(t('explore.tired'));
+	});
+
+	it('a first arrival in the Desert says what to do first once its animal is picked, and once only', () => {
+		const first = (land: LandId) => {
+			const s = setup({ ...newGame(1, testStarter()), land, pos: { x: 5, y: 9 }, party: [] });
+			expect(hud.message).toBe('');
+			const speciesId = getLand(land).starters[0]!;
+			s.authority.dispatch({ type: 'pick-starter', speciesId });
+			expect(game.party).toHaveLength(1);
+			s.tick(0.1);
+			return hud.message;
+		};
+		expect(first('desert')).toBe(t('explore.desertHow'));
+		expect(first('arctic')).toBe('');
+		// A game picked up with its team, and the healing after: nothing.
+		setup({ ...newGame(1, testStarter()), land: 'desert', pos: { x: 5, y: 9 } });
+		hud.apply({ type: 'party-changed', party: game.party } as GameEvent);
+		hud.tick(0.1);
+		expect(hud.message).toBe('');
 	});
 
 	it('out on the water only a team with nobody standing at all is tired: a walker in the boat can still battle on land', () => {

@@ -2068,6 +2068,7 @@ explore:
   mapHowTouch: Dit kort er i hjørnet. Tryk på det for at se det hele!
   noMap: Du har ikke et kort endnu. Druiden sælger et!
   skiHow: Hold en pil nede og kør hurtigere og hurtigere på sneen. Slip, så glider du videre!
+  desertHow: Glid ned ad en klit! Druiden sælger et sandbræt for dine opaler.
   boardHow: Gå ud over toppen af en klit. Du glider ned og langt videre!
   buggyHow: Hold en pil nede og kør hurtigere og hurtigere. Kør ud over toppen af en klit, så flyver du!
   tooSteep: Det er for stejlt! Gå uden om klitten.
@@ -2339,12 +2340,14 @@ doctor:
   fly:
     intro: Vil du flyve et nyt sted hen? Hver tur koster én opgave.
     locked: For at flyve til {land} skal du fange mindst ét af hvert af de {of} dyr fra {from}. Du har {caught} indtil nu!
+    lockedSome: For at flyve til {land} skal du fange {of} forskellige dyr i {from}. Du har {caught} indtil nu!
     count: Løs den her, så flyver du til {land}!
     progress: '{caught} / {of}'
     open: Én opgave
     story: Flyet til {land} koster én opgave!
     title: Flyv til {land}!
     how: Fang mindst ét af hvert af de {of} dyr fra {from}, så kan du flyve derhen.
+    howSome: Fang {of} forskellige dyr i {from}, så kan du flyve derhen.
     soFar: '{caught} / {of} fanget'
     fare: Turen koster én opgave.
     stays: Dine dyr og ting her venter på dig, til du kommer tilbage.
@@ -2353,6 +2356,7 @@ doctor:
     touch: Tryk på et land for at flyve derhen
   surprise:
     line: Wow! Du har udforsket hele {from} og fanget ét af hvert dyr. Jeg har en overraskelse til dig!
+    lineSome: Wow! Du har fanget så mange forskellige dyr i {from}. Jeg har en overraskelse til dig!
     question: Vil du flyve til {land}?
     detail: Flyet er min gave. Ingen opgave denne gang!
     notNow: Ikke nu
@@ -3072,6 +3076,7 @@ lands:
 surprise:
   hooray: Hurra!
   caughtAll: Du har fanget alle dyrene i {from}!
+  caughtSome: Du har fanget {of} forskellige dyr i {from}!
 book:
   title: Dyrebog
   row: '{caught}/{all}'
@@ -4682,6 +4687,22 @@ badges:
           name: 'Fødekæde'
           line: 'Små, mellem, store: alle har en plads.'
           goal: 'Hav et dyr i hver størrelse på dit hold, fra de mindste til de største'
+        oasis:
+          name: 'Oase'
+          line: 'Et grønt sted i ørkenen, hvor der er vand.'
+          goal: 'Flyv til ørkenen for første gang'
+        sandfish:
+          name: 'Sandfisk'
+          line: 'Et firben, der svømmer gennem sandet.'
+          goal: 'Din første glidetur ned ad en klit'
+        flea:
+          name: 'Loppe'
+          line: 'En loppe hopper mere end 100 gange sin egen længde.'
+          goal: 'Dit første hop på en gejser'
+        digging-claws:
+          name: 'Graveklør'
+          line: 'Lange, stærke kløer er de bedste skovle.'
+          goal: 'Grav noget op med skovlen'
 
 skins:
   title: Skins
@@ -4886,6 +4907,8 @@ tips:
     birds: Med en fugl på holdet kan en vild fugl følge efter dig, når du flyver. Kamp i luften!
     jet: Tag din jetpack på og flyv! Du er superhurtig. Ingen fugl kan indhente dig.
     dunes: Gå op på en klit og glid ned ad den stejle side!
+    sandboard: Med et sandbræt fra druiden glider du meget længere ned ad klitterne!
+    shovel: Stikker der et hjørne op af jorden? Grav det op med en skovl fra druiden!
     geyser: Kan du se en gejser ved lavaen? Træd op på den, så kaster den dig over på den anden side!
     buggy: Hold en pil nede i din strandbuggy. Jo mere fart, jo længere hopper du!
     cactus: Gå uden om kaktusserne. De stikker dit aktive dyr!
@@ -4912,7 +4935,7 @@ tips:
       keys: Du får mærker, mens du spiller. Tryk på Esc og så på Mine mærker for at se dem alle!
       touch: Du får mærker, mens du spiller. Tryk på mærkerne øverst til højre for at se dem alle!
     arctic: Fang et dyr af hver slags i Nordland, så har druiden en stor overraskelse til dig!
-    desert: Fang et dyr af hver slags i Arktis, så har druiden en ny overraskelse til dig!
+    desert: Bliv ved med at fange nye dyr i Arktis, så har druiden en overraskelse til dig!
     lands: Vælg Flyv hos druiden for at flyve til et andet land. Dine dyr venter på dig!
 
 ideas:

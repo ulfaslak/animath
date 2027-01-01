@@ -202,6 +202,10 @@ describe('the tips', () => {
 		expect(fitting(at({ ...flyer, outfit: { back: 'jetpack' } }))).toContain('jet');
 	});
 
+	it('leads a kid new in the Desert to a dune and the sandboard right after the scrub', () => {
+		expect(round(at({ land: 'desert' })).slice(0, 3)).toEqual(['scrub', 'dunes', 'sandboard']);
+	});
+
 	it('keeps to each condition', () => {
 		const nordland = [...getLand('nordland').species];
 		// Each tip with a condition: a kid it applies to, and one it doesn't.
@@ -241,6 +245,14 @@ describe('the tips', () => {
 			],
 			harness: [{ items: ['harness'] }, { items: ['glider'] }],
 			dunes: [{ land: 'desert' }, { land: 'arctic' }],
+			sandboard: [
+				{ land: 'desert', items: [] },
+				{ land: 'desert', items: ['sandboard'] }
+			],
+			shovel: [
+				{ land: 'desert', items: [] },
+				{ land: 'desert', items: ['shovel'] }
+			],
 			geyser: [{ land: 'desert' }, { land: 'arctic' }],
 			buggy: [
 				{ land: 'desert', items: ['buggy'] },

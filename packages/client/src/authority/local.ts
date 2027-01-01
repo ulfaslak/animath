@@ -89,6 +89,7 @@ import {
 	availableLands,
 	fly,
 	landSeed,
+	moveMoments,
 	needsStarter,
 	getLand,
 	shopFor,
@@ -1120,6 +1121,7 @@ export class LocalAuthority implements Authority {
 			const ride = rideMoment({ items: this.items }, this.party);
 			if (ride) this.moments.push(ride);
 		}
+		this.movedOver(path);
 		const tiles = path.length > 1 ? { tiles: path.length } : {};
 		const board = path.length > stepped.path.length ? { board: true as const } : {};
 		this.emit({
@@ -1138,6 +1140,12 @@ export class LocalAuthority implements Authority {
 		// rolled once, on the tile it ends on (the ice it crosses starts nothing).
 		if (!isEncounterTile(tile.kind)) return;
 		this.rollAt(tile, next);
+	}
+
+	/** The badges a move along `path` is a first of: a dune's steep side, a geyser's throw. */
+	private movedOver(path: readonly GridPos[], jumped = false): void {
+		const kinds = path.map(({ x, y }) => editedTileAt(this.seed, this.edits, x, y).kind);
+		this.moments.push(...moveMoments(kinds, jumped));
 	}
 
 	/** The kid has come to stand where they are, however they got there: quicksand there takes hold of them. */
@@ -1249,6 +1257,7 @@ export class LocalAuthority implements Authority {
 		this.pos = next;
 		this.steps += path.length;
 		this.ski = moved.ski;
+		this.movedOver(path, 'jump' in moved);
 		this.emit({
 			type: 'player-moved',
 			playerId: this.playerId,
@@ -1956,6 +1965,7 @@ export class LocalAuthority implements Authority {
 			return;
 		}
 		this.steps += 1;
+		this.moments.push('firsts.digging-claws');
 		const find = findAt(this.seed, pos, this.spawn);
 		const regrown = this.clearOwn(pos);
 		this.emit({

@@ -58,7 +58,7 @@ export type DoctorPhase =
 	| { kind: 'opening-door'; door: number; puzzle: Puzzle }
 	/**
 	 * The druid offers a trip to `land`, a surprise with no fare, for
-	 * catching one of every animal of `from` (`surpriseLand`): `accept-offer`
+	 * catching as many kinds of `from` as it asks for (`surpriseLand`): `accept-offer`
 	 * flies there, `back` says not now, `leave` says bye; nothing else is taken.
 	 */
 	| { kind: 'offering'; land: LandId; from: LandId }

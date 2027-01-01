@@ -15,7 +15,7 @@ import {
 } from '../src/badges/earn.js';
 import { battleMoment, catchMoments, rideMoment, tripMoment } from '../src/badges/moments.js';
 import { EMPTY_TALLY, addToTally, tallyDay, type Tally } from '../src/badges/tally.js';
-import { LAND_IDS } from '../src/lands/ids.js';
+import { LAND_IDS, type LandId } from '../src/lands/ids.js';
 import { getLand, shopFor } from '../src/lands/lands.js';
 import { ALL_PUZZLE_TOPICS } from '../src/puzzles/types.js';
 import { Rng } from '../src/rng.js';
@@ -54,8 +54,8 @@ const fresh = (): SavedGame => newGame(7, starter());
 const ladders = BADGE_FAMILIES.flatMap((f) => (f.kind === 'ladder' ? [f] : []));
 
 describe('the catalogue', () => {
-	it('holds the 325 badges, each id once, each a family and a name joined by a dot', () => {
-		expect(BADGE_IDS).toHaveLength(325);
+	it('holds the 329 badges, each id once, each a family and a name joined by a dot', () => {
+		expect(BADGE_IDS).toHaveLength(329);
 		expect(new Set(BADGE_IDS).size).toBe(BADGE_IDS.length);
 		const bad = BADGE_FAMILIES.flatMap((f) =>
 			f.badges
@@ -206,12 +206,50 @@ describe('earning', () => {
 		const p = progressOf(fresh());
 		const nordland = shopFor('nordland');
 		const arctic = shopFor('arctic');
+		// Every land open today past the first, each with all its tools.
+		const away = LAND_IDS.filter((l) => l !== 'nordland' && getLand(l).available);
 		const home = { ...p, items: nordland };
 		expect(badgeCount(home, 'tools')).toBe(nordland.length);
 		expect(badgesHeld(home)).not.toContain('tools.toolmaker');
 		const both = { ...home, lands: [{ land: 'arctic' as const, items: arctic, worlds: [] }] };
 		expect(badgeCount(both, 'tools')).toBe(nordland.length + arctic.length);
-		expect(badgesHeld(both)).toContain('tools.toolmaker');
+		const all = {
+			...home,
+			lands: away.map((land) => ({ land, items: shopFor(land), worlds: [] }))
+		};
+		expect(badgesHeld(all)).toContain('tools.toolmaker');
+	});
+
+	it('keeps Toolmaker once earned when a new land opens with tools of its own', () => {
+		const desert = getLand('desert') as { available: boolean };
+		const was = desert.available;
+		try {
+			const own = (...lands: LandId[]) => ({
+				...progressOf(fresh()),
+				items: shopFor('nordland'),
+				lands: lands.map((land) => ({ land, items: shopFor(land), worlds: [] }))
+			});
+			desert.available = false;
+			const before = own('arctic');
+			expect(badgesHeld(before)).toContain('tools.toolmaker');
+			const { earned } = earnBadges([], before);
+			desert.available = true;
+			expect(badgesHeld(before)).not.toContain('tools.toolmaker');
+			expect(earnBadges(earned, before).earned).toContain('tools.toolmaker');
+			expect(earnBadges([], own('arctic', 'desert')).earned).toContain('tools.toolmaker');
+		} finally {
+			desert.available = was;
+		}
+	});
+
+	it('gives Oasis for being in the Desert or having been, and Tundra alone for The Arctic', () => {
+		const p = progressOf(fresh());
+		expect(badgesHeld(p)).not.toContain('firsts.oasis');
+		expect(badgesHeld({ ...p, land: 'arctic' })).not.toContain('firsts.oasis');
+		expect(badgesHeld({ ...p, land: 'desert' })).toContain('firsts.oasis');
+		const home = { ...p, lands: [{ land: 'desert' as const, items: [], worlds: [] }] };
+		expect(badgesHeld(home)).toContain('firsts.oasis');
+		expect(badgesHeld(home)).not.toContain('firsts.tundra');
 	});
 
 	it('counts the kinds of puzzle solved, and the fewest right answers of any kind', () => {

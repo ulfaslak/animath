@@ -51,7 +51,13 @@ export {
 	type BadgeCounts,
 	type BadgeProgress
 } from './badges/earn.js';
-export { battleMoment, catchMoments, rideMoment, tripMoment } from './badges/moments.js';
+export {
+	battleMoment,
+	catchMoments,
+	moveMoments,
+	rideMoment,
+	tripMoment
+} from './badges/moments.js';
 export {
 	EMPTY_TALLY,
 	addToTally,
@@ -395,7 +401,8 @@ export {
 	priceIn,
 	shopFor,
 	unlockLands,
-	unlockProgress
+	unlockProgress,
+	type UnlockProgress
 } from './lands/lands.js';
 export type { CurrencyId, FlyRefusal, LandSpec, TrainerLook } from './lands/lands.js';
 export { fly } from './lands/fly.js';
