@@ -4575,8 +4575,8 @@ badges:
       title: 'Redskaber'
       about: 'Nogle dyr bruger også redskaber.'
       goal:
-        one: 'Få dit første redskab'
-        other: 'Få {count} redskaber'
+        one: 'Få dit første redskab i Nordland eller Arktis'
+        other: 'Få {count} redskaber i Nordland og Arktis'
       badges:
         twig:
           name: 'Kvist'
@@ -4589,7 +4589,17 @@ badges:
           line: 'En krage bøjer en pind til en krog.'
         toolmaker:
           name: 'Redskabsmager'
-          line: 'Alle redskaber i alle lande.'
+          line: 'Alle redskaber i Nordland og Arktis.'
+    desert-tools:
+      title: 'Ørkenens redskaber'
+      about: 'Druiden i ørkenen sælger sine egne redskaber.'
+      goal:
+        one: 'Få {count} redskab i ørkenen'
+        other: 'Få alle {count} redskaber i ørkenen'
+      badges:
+        egg-cracker:
+          name: 'Æggeknækker'
+          line: 'En ådselgrib knækker strudseæg med en sten.'
     clearing:
       title: 'Skovens arbejdere'
       about: 'Dyr, der forandrer en skov.'

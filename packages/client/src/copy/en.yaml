@@ -5135,8 +5135,8 @@ badges:
       title: 'Tool users'
       about: 'Some animals use tools too.'
       goal:
-        one: 'Own your first tool'
-        other: 'Own {count} tools'
+        one: 'Own your first tool in Nordland or the Arctic'
+        other: 'Own {count} tools in Nordland and the Arctic'
       badges:
         twig:
           name: 'Twig'
@@ -5149,7 +5149,17 @@ badges:
           line: 'A crow bends a stick into a hook.'
         toolmaker:
           name: 'Toolmaker'
-          line: 'Every tool in every land.'
+          line: 'Every tool in Nordland and the Arctic.'
+    desert-tools:
+      title: 'Tools of the Desert'
+      about: 'The druid in the Desert sells tools of its own.'
+      goal:
+        one: 'Own {count} tool in the Desert'
+        other: 'Own all {count} tools in the Desert'
+      badges:
+        egg-cracker:
+          name: 'Egg cracker'
+          line: 'An Egyptian vulture cracks ostrich eggs with a stone.'
     clearing:
       title: 'Forest workers'
       about: 'Animals that change a forest.'

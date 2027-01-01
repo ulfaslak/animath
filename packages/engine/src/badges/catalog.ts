@@ -42,8 +42,9 @@ export type BadgeCount =
 	| 'visits'
 	/** Worlds been to, in every land. */
 	| 'worlds'
-	/** Tools owned, in every land. */
+	/** Tools owned, each land's apart: Nordland's and The Arctic's together, and the Desert's. */
 	| 'tools'
+	| 'desert-tools'
 	/** The tally (`Tally`): leash throws that caught, wild battles won, friendly matches played, tiles cleared, days played. */
 	| 'catches'
 	| 'wins'
@@ -64,10 +65,13 @@ export type BadgeGroup =
 	| { readonly realm: 'sea' }
 	| { readonly land: LandId };
 
-/** A ladder's step: the number it asks for, or `'all'`, every one there is (every tool of every land). */
+/**
+ * A ladder's step: the number it asks for. Written out, never "every one there
+ * is": that would move a kid's goal away with each new land.
+ */
 export interface LadderBadge {
 	readonly id: string;
-	readonly at: number | 'all';
+	readonly at: number;
 }
 
 export type BadgeFamily =
@@ -946,8 +950,16 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			{ id: 'tools.twig', at: 1 },
 			{ id: 'tools.stone', at: 3 },
 			{ id: 'tools.hook', at: 5 },
-			{ id: 'tools.toolmaker', at: 'all' }
+			// Every tool of Nordland and The Arctic.
+			{ id: 'tools.toolmaker', at: 14 }
 		]
+	},
+	{
+		id: 'desert-tools',
+		kind: 'ladder',
+		count: 'desert-tools',
+		// Every tool of the Desert.
+		badges: [{ id: 'desert-tools.egg-cracker', at: 7 }]
 	},
 	{
 		id: 'clearing',

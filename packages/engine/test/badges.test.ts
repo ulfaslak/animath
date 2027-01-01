@@ -6,7 +6,6 @@ import { BADGE_FAMILIES, BADGE_IDS, BADGE_MOMENTS, isBadgeId } from '../src/badg
 import {
 	badgeCount,
 	badgeCounts,
-	badgeTarget,
 	badgesHeld,
 	earnBadges,
 	groupCaught,
@@ -57,8 +56,8 @@ const fresh = (): SavedGame => newGame(7, starter());
 const ladders = BADGE_FAMILIES.flatMap((f) => (f.kind === 'ladder' ? [f] : []));
 
 describe('the catalogue', () => {
-	it('holds the 335 badges, each id once, each a family and a name joined by a dot', () => {
-		expect(BADGE_IDS).toHaveLength(335);
+	it('holds the 336 badges, each id once, each a family and a name joined by a dot', () => {
+		expect(BADGE_IDS).toHaveLength(336);
 		expect(new Set(BADGE_IDS).size).toBe(BADGE_IDS.length);
 		const bad = BADGE_FAMILIES.flatMap((f) =>
 			f.badges
@@ -80,22 +79,17 @@ describe('the catalogue', () => {
 		expect([...topics].sort()).toEqual([...ALL_PUZZLE_TOPICS].sort());
 	});
 
-	it('asks more of each badge of a ladder than of the one before it, and every tool of every land last', () => {
+	it('asks more of each badge of a ladder than of the one before it', () => {
 		const bad: string[] = [];
 		for (const f of ladders) {
-			const targets = f.badges.map(badgeTarget);
+			const targets = f.badges.map((b) => b.at);
 			if (targets[0]! < 1) bad.push(`${f.id} starts below 1`);
 			for (let i = 1; i < targets.length; i++) {
 				if (targets[i]! <= targets[i - 1]!)
 					bad.push(`${f.badges[i]!.id} asks no more than the one before`);
 			}
-			f.badges.forEach((b, i) => {
-				if (b.at === 'all' && i !== f.badges.length - 1) bad.push(`${b.id} is 'all' but not last`);
-			});
 		}
 		expect(bad).toEqual([]);
-		const everyTool = LAND_IDS.filter((l) => getLand(l).available).flatMap(shopFor).length;
-		expect(badgeTarget({ id: 'tools.toolmaker', at: 'all' })).toBe(everyTool);
 	});
 
 	it("asks every collection for animals of this build's catalogue, at least two kinds each", () => {
@@ -115,7 +109,7 @@ describe('the catalogue', () => {
 		expect(bad).toEqual([]);
 	});
 
-	it('asks no more of a collection than when it came out: a new land brings its own', () => {
+	it('asks no more of a collection, or of the tools, than when it came out: a new land brings its own', () => {
 		// Each list as kids got it, before the Desert: written out here and never added to, so
 		// that a kid who had all but one still needs that one.
 		const AS_RELEASED: Record<string, readonly string[]> = {
@@ -301,6 +295,11 @@ describe('the catalogue', () => {
 			).toBe(true);
 			expect(asked.flat().sort(), name).toEqual([...ids].sort());
 		}
+		// The tools' badges: the numbers they came out with, and the tools they count.
+		const steps = (id: string) => ladders.find((f) => f.id === id)!.badges.map((b) => b.at);
+		expect(steps('tools')).toEqual([1, 3, 5, 14]);
+		expect(shopFor('nordland').length + shopFor('arctic').length).toBe(14);
+		expect(steps('desert-tools')).toEqual([shopFor('desert').length]);
 		// Every other collection that asks for an animal of the Desert asks for nothing else.
 		const desert = new Set(getLand('desert').species);
 		for (const { id, group } of collections) {
@@ -341,7 +340,7 @@ describe('earning', () => {
 		const bad: string[] = [];
 		for (const f of ladders) {
 			for (const b of f.badges) {
-				const at = badgeTarget(b);
+				const at = b.at;
 				const below = withCount(f.count, at - 1);
 				const on = withCount(f.count, at);
 				if (!below || !on) continue;
@@ -403,44 +402,32 @@ describe('earning', () => {
 		expect(badgeCount({ ...p, world: 5, worlds: [], lands: [arctic] }, 'worlds')).toBe(3);
 	});
 
-	it('counts the tools of each land on their own, and every tool of every land is Toolmaker', () => {
-		const p = progressOf(fresh());
-		const nordland = shopFor('nordland');
-		const arctic = shopFor('arctic');
-		// Every land open today past the first, each with all its tools.
-		const away = LAND_IDS.filter((l) => l !== 'nordland' && getLand(l).available);
-		const home = { ...p, items: nordland };
-		expect(badgeCount(home, 'tools')).toBe(nordland.length);
-		expect(badgesHeld(home)).not.toContain('tools.toolmaker');
-		const both = { ...home, lands: [{ land: 'arctic' as const, items: arctic, worlds: [] }] };
-		expect(badgeCount(both, 'tools')).toBe(nordland.length + arctic.length);
-		const all = {
-			...home,
-			lands: away.map((land) => ({ land, items: shopFor(land), worlds: [] }))
-		};
-		expect(badgesHeld(all)).toContain('tools.toolmaker');
-	});
-
-	it('keeps Toolmaker once earned when a new land opens with tools of its own', () => {
-		const desert = getLand('desert') as { available: boolean };
-		const was = desert.available;
-		try {
-			const own = (...lands: LandId[]) => ({
-				...progressOf(fresh()),
-				items: shopFor('nordland'),
-				lands: lands.map((land) => ({ land, items: shopFor(land), worlds: [] }))
-			});
-			desert.available = false;
-			const before = own('arctic');
-			expect(badgesHeld(before)).toContain('tools.toolmaker');
-			const { earned } = earnBadges([], before);
-			desert.available = true;
-			expect(badgesHeld(before)).not.toContain('tools.toolmaker');
-			expect(earnBadges(earned, before).earned).toContain('tools.toolmaker');
-			expect(earnBadges([], own('arctic', 'desert')).earned).toContain('tools.toolmaker');
-		} finally {
-			desert.available = was;
-		}
+	it("counts the tools of each land on their own: Toolmaker is Nordland's and The Arctic's, and the Desert's have a badge of their own", () => {
+		const owning = (...lands: LandId[]) => ({
+			...progressOf(fresh()),
+			items: lands.includes('nordland') ? shopFor('nordland') : [],
+			lands: lands
+				.filter((l) => l !== 'nordland')
+				.map((land) => ({ land, items: shopFor(land), worlds: [] }))
+		});
+		const read = (p: BadgeProgress) => [
+			badgeCount(p, 'tools'),
+			badgeCount(p, 'desert-tools'),
+			...badgesHeld(p).filter((id) => ['tools.toolmaker', 'desert-tools.egg-cracker'].includes(id))
+		];
+		expect(read(owning('nordland'))).toEqual([6, 0]);
+		expect(read(owning('nordland', 'arctic'))).toEqual([14, 0, 'tools.toolmaker']);
+		// 13 tools, but the Arctic's are missing: the Desert's never stand in for them.
+		expect(read(owning('nordland', 'desert'))).toEqual([6, 7, 'desert-tools.egg-cracker']);
+		expect(read(owning('nordland', 'arctic', 'desert'))).toEqual([
+			14,
+			7,
+			'tools.toolmaker',
+			'desert-tools.egg-cracker'
+		]);
+		// In the Desert, with the others left behind.
+		const there = { ...owning('arctic'), land: 'desert' as const, items: shopFor('desert') };
+		expect(read(there)).toEqual([8, 7, 'desert-tools.egg-cracker']);
 	});
 
 	it('gives Oasis for being in the Desert or having been, and Tundra alone for The Arctic', () => {
@@ -571,18 +558,22 @@ function withCount(count: string, n: number): BadgeProgress | null {
 				)
 			};
 		case 'tools': {
-			const every = LAND_IDS.filter((l) => getLand(l).available).flatMap((land) =>
-				shopFor(land).map((item) => ({ land, item }))
-			);
-			if (n > every.length || n < 0) return null;
-			const chosen = every.slice(0, n);
-			const own = (land: string) => chosen.filter((t) => t.land === land).map((t) => t.item);
+			const nordland = shopFor('nordland');
+			const arctic = shopFor('arctic');
+			if (n > nordland.length + arctic.length || n < 0) return null;
+			const items = arctic.slice(0, Math.max(0, n - nordland.length));
 			return {
 				...p,
-				items: own('nordland'),
-				lands: [{ land: 'arctic', items: own('arctic'), worlds: [] }]
+				items: nordland.slice(0, n),
+				lands: [{ land: 'arctic', items, worlds: [] }]
 			};
 		}
+		case 'desert-tools':
+			if (n > shopFor('desert').length || n < 0) return null;
+			return {
+				...p,
+				lands: [{ land: 'desert', items: shopFor('desert').slice(0, n), worlds: [] }]
+			};
 		default:
 			return null;
 	}
