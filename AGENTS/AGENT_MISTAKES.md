@@ -704,6 +704,13 @@ Flying three times as fast broke four things that only worked at the old speed, 
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
 
+### 2027-01-01 — feat/desert-hazards — a new kind of clearing counted by everything that counted the old ones [not codified]
+
+- **Pulling up a cactus earned the Woodpecker badge** ("Chop a tree or break a rock"): the tally counted every `clearTile`, and two new clearable kinds joined it unseen. Found by reading the frame after the first cactus. Fixed: the tally leaves the cactus out, with a test.
+- **The designed finds paid up to twice what the fastest small-animal farming does**: 1.0 to 1.4 opals a minute, and 2.5 with a tired team, found by simulating before the finds were fixed. Fixed: smaller finds, more animals ([[PRODUCT]] §4).
+
+To become `[learned]`: in CLAUDE.md Phase 2's "Duplicated rosters", that a new `ClearableKind` also greps for who counts `tile-cleared`.
+
 ### 2026-12-31 — feat/desert-ground — One land's rule asked of every land's tiles [not codified]
 
 `isMassif` (a rock that is ground risen, in The Desert) asked a rock's height and not its land, and `groundColor` and the map's `mapColor` call it for every land: Nordland's mountains and the Arctic's fells came out in red sandstone. Every test, the type check and every picture taken (all of The Desert) passed. Found by comparing checksums of the old lands' drawn chunks with the build before. Fixed with `biomeLand`, and `desert-look.test.ts` holds the old lands' rocks to their own colours.

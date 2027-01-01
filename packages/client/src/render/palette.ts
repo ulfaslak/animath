@@ -88,9 +88,9 @@ export const DESERT_COLORS = {
 	cactusLight: 0x74b062,
 	prickle: 0xf4ecc8,
 	flower: 0xff6fa3,
-	twig: 0xa67c42,
 	/** The bottom of a hole dug with the shovel. */
 	dug: 0x6f4c30,
+	twig: 0xa67c42,
 	box: 0x8b5a3c,
 	gold: 0xffc94d
 } as const;

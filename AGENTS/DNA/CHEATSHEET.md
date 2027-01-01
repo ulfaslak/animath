@@ -291,6 +291,14 @@ Everything below is a click with a mouse or a tap with a finger, and each is the
 - **Dog sled**: put a reindeer or an Arctic wolf first (a number key, a card) and you stand on a wooden sled with it in front, pulling, at once; nothing to press. Face a tent, a tree or the water and it steps out of the traces to stand beside you. Any other lead walks behind you as before. A look only: as fast as on foot (or as on skis, which the sled replaces on screen while it is pulled), the same animals jump out. In the boat it waits; friends see your sled too. Quick look: `?land=arctic&items=sled,skis&party=reindeer,arctic-wolf`, then 1 and 2.
 - **Fishing**: face a fishing hole with the rod, Enter (Touch: Fish). The rod swings, the line flies out, the red bobber bobs in the hole; 2 casts in 5 something bites where something lives there, the bobber goes under with a splash and a battle in the water starts, fought only by your swimmers. Otherwise the line is reeled in: "Nothing bit this time. Try again!". With nobody in the team who can swim, nothing bites at all and the line says so. Every cast counts as a step, so casting again is a fresh roll.
 
+**In the Desert** (not open yet: `?land=desert` starts a throwaway game there, `?land=desert&items=gloves,shovel,saddle` with the tools). In World 1, by the engine's coordinates `?debug` shows:
+
+- **Cactus**: walk into the one at (11, 6) from (11, 7). The active animal loses 5% of its HP, once until you take a step, never its last. With the gloves: Enter (Touch: Pull up) pulls it up.
+- **Quicksand**: nearest at (3, −9). Three tugs any way and the next press walks out; holding the arrow does it all. With a dromedary or an elephant active, one tug.
+- **Dig** (the shovel): Enter (Touch: Dig) facing something buried, or standing on it. (9, 8) is an animal in every world; (5, −1) is an opal.
+- **Mirage**: walk up from (54, 21). It is gone 4 tiles off, and 2 opals lie where it stood, at (54, 12).
+- **Saddle**: make a big animal active and you ride it, uphill at the pace of the flat.
+
 ## Birds in the air
 
 - **Only with a bird in the team.** With a bird standing (the first bird in your team order is your lead in the air), every tile you fly over has a 1-in-20 chance that a wild bird notices you: about once in 20 tiles, at most once a flight. With no bird standing (a squirrel and an otter, say, or a tired robin), nothing up there ever notices you.

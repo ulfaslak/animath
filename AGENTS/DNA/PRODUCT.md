@@ -421,7 +421,7 @@ Two players can battle each other, just for fun. A match changes nothing: every 
 
 ### Knock-out and healing
 
-- An animal at 0 HP is **knocked out** and can't battle until healed.
+- An animal at 0 HP is **knocked out** and can't battle until healed. Only a battle knocks one out: a cactus, the one other thing that takes HP, always leaves at least 1 ("The Desert's cacti, quicksand and buried things").
 - **Talking to the druid**: stand on a tile next to a tent, face it and interact. Walking into a tent turns you to face it. Standing beside it without facing it is not enough.
 - The druid helps any animal below full HP, knocked out or only hurt.
 - The druid heals a whole species in exchange for a solved puzzle: pick an animal, solve its puzzle, and it and every other hurt animal of its species in the team are back to full HP. Difficulty scales with the tier (`base[tier] + 1`: every small animal 2, the squirrel, the rabbit and the frog among them, every tier-2 animal 3, the fox and the otter among them, every tier-3 animal 5, the red deer among them, every tier-4 animal 6, the wolf among them, every tier-5 animal 8, the bear among them), so healing bears is harder than healing squirrels, and it is the same for one bear as for three. The puzzle's kind is one the animal's own attacks ask, so a kid meets the kind of sum they already know from battle.
@@ -622,6 +622,15 @@ The Desert's worlds are its own. The land is not open yet.
 - **Mirages** lie on the salt pan, something buried in the middle of each.
 - **Tents and the trail.** A druid's tent on every spot of the tents' lattice, each in a 5×5 clearing, and a winding trail of bare ground from each to the next one along, and from every second one to the one below.
 - **The spawn** of every Desert world is (5, 9), two steps below the tent at (5, 7). In sight of it in every world: a pool, scrub, a cactus, something buried, and straight below it a dune of 5 levels to slide down.
+
+### The Desert's cacti, quicksand and buried things
+
+- **Cacti.** Walking into a cactus pricks the lead on land: it loses 5% of its full HP (rounded, at least 1), and never its last HP, so a prick tires nobody out. This is the only HP an animal loses outside a battle. It pricks once per stop: an arrow held against it, or a second cactus beside the same tile, does nothing until the kid has taken a step. With the **gloves** nothing pricks, and Enter facing a cactus pulls it up, leaving bare ground. The glider never comes down on one.
+- **Quicksand** holds a kid who stops on it, also one who lands or reloads there: a move only tugs, whichever way, the third tug frees them, and the next move goes. A lead big enough to carry a kid (`carries`) pulls them out with one tug, without the saddle too. It costs nothing but the tugs, and it always lets go.
+- **Buried things.** With the **shovel**, Enter facing something buried, or standing on it, digs it up and leaves a hole. What is there is fixed by the world and the tile, so a reload never changes it and every kid finds the same: under a mirage always **2 opals**; anywhere else an animal 85 times in 100, and **1 opal** otherwise. The animal is small, from what lives on that ground near a small lead, and its battle starts at once. With nobody standing who can fight on land it runs off, and pays nothing. The thing beside the first tent is an animal in every world. A hole is a clearing like any other, so a friend sees it, and finds nothing there.
+- **Mirages.** An oasis over something buried on the salt: clear from 8 tiles away, gone at 4, and back when the kid walks off, until somebody digs there. It blocks nothing.
+- **What digging pays** (a model over 48,000 tiles in 12 worlds: a kid who walks to everything buried they can see, 105 tiles a find): at a 7-year-old's pace 0.67 opals a minute fighting everything that comes, catches counted, and 0.76 running from it all; 1.39 with a whole team left tired, which meets no battles. An ordinary small lead earns about 0.6 a minute battling and one farming small animals 1.2–1.4 ("Tokens and the druid's shop"), so nobody digs to get rich.
+- **The saddle** is the Desert's harness: a lead that `carries` carries the kid on land. Walking up a dune takes 0.24 s a tile and down it 0.14 s (0.18 s on the flat, and in every other land); on a lead's back uphill takes 0.18 s. Pace on screen only.
 
 ### The Arctic's shop
 

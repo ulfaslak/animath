@@ -441,8 +441,8 @@ export class GameRenderer {
 		this.others.setWorld(seed);
 		this.fights.setWorld(seed);
 		this.butterflies.setWorld(seed);
-		this.tumbleweed.setWorld(seed);
 		this.mirage.setWorld(seed, edits);
+		this.tumbleweed.setWorld(seed);
 	}
 
 	/**
