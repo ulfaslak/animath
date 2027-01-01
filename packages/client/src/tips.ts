@@ -79,6 +79,13 @@ interface LandTips {
 	money: string;
 }
 
+/** What to do first in a land with something new to do: right after where its animals hide. */
+const FIRST_FUN: readonly Tip[] = [
+	{ id: 'dunes', when: (c) => c.land === 'desert' },
+	{ id: 'sandboard', when: (c) => c.land === 'desert' && !owns(c, 'sandboard') },
+	{ id: 'shovel', when: (c) => c.land === 'desert' && !owns(c, 'shovel') }
+];
+
 /** The land no other comes after. */
 type LastLand = typeof LAND_IDS extends readonly [...LandId[], infer L] ? L : never;
 
@@ -101,6 +108,7 @@ const LAND_TIPS: {
  */
 export const TIPS: readonly Tip[] = [
 	...LAND_IDS.map((land): Tip => ({ id: LAND_TIPS[land].wild, when: (c) => c.land === land })),
+	...FIRST_FUN,
 	{ id: 'druid' },
 	{ id: 'christmas', when: (c) => c.festival === 'christmas' },
 	{ id: 'fastelavn', when: (c) => c.festival === 'fastelavn' },
@@ -140,7 +148,6 @@ export const TIPS: readonly Tip[] = [
 		when: (c) => owns(c, 'glider') && c.skins.includes('jetpack')
 	},
 	{ id: 'harness', when: (c) => owns(c, 'harness') },
-	{ id: 'dunes', when: (c) => c.land === 'desert' },
 	{ id: 'geyser', when: (c) => c.land === 'desert' },
 	{ id: 'buggy', when: (c) => owns(c, 'buggy') },
 	{ id: 'cactus', when: (c) => c.land === 'desert' && !owns(c, 'gloves') },

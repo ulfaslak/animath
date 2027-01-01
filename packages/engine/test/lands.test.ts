@@ -27,7 +27,7 @@ import {
 } from '../src/lands/lands.js';
 import { STARTERS, STARTER_TIER } from '../src/party/starters.js';
 import { answerText, checkAnswer } from '../src/puzzles/registry.js';
-import { ALL_PUZZLE_KINDS } from '../src/puzzles/types.js';
+import { ALL_PUZZLE_KINDS, type PuzzleKind } from '../src/puzzles/types.js';
 import { Rng, hashInts } from '../src/rng.js';
 import { biomeLand } from '../src/world/biomes.js';
 import { EDITS_BUDGET, WorldEdits } from '../src/world/edits.js';
@@ -137,7 +137,17 @@ describe('the land registry', () => {
 	});
 
 	it("the Desert's animals each ask one of its own kinds, each kind by two animals of every tier or more (percent and chance from tier 3)", () => {
-		const own = getLand('desert').travelKinds;
+		// Every kind of its own: the flight there asks three of them (`travelKinds`).
+		const own: PuzzleKind[] = [
+			'glyphs',
+			'route',
+			'pyramid',
+			'coords',
+			'mirror',
+			'percent',
+			'chance'
+		];
+		expect(own).toEqual(expect.arrayContaining([...getLand('desert').travelKinds]));
 		const askers = new Map<string, Set<string>>();
 		const bad: string[] = [];
 		for (const id of getLand('desert').species) {
@@ -273,7 +283,7 @@ describe("the lands' seeds", () => {
 describe('unlocking a land', () => {
 	const nordland = getLand('nordland').species;
 
-	it('opens the next land once every species of the one before is caught, and never before', () => {
+	it('opens The Arctic once every species of Nordland is caught, and never before', () => {
 		expect(unlockLands([], [])).toEqual(['nordland']);
 		expect(unlockLands([], nordland.slice(1))).toEqual(['nordland']);
 		expect(unlockLands([], nordland.slice(0, -1))).toEqual(['nordland']);
@@ -323,15 +333,58 @@ describe('the way to a land: how many of the land before it are caught', () => {
 	const nordland = getLand('nordland').species;
 
 	it('counts the land before its species caught, of all of them, whatever else is caught', () => {
-		expect(unlockProgress('arctic', [])).toEqual({ from: 'nordland', caught: 0, of: 50 });
+		expect(unlockProgress('arctic', [])).toEqual({
+			from: 'nordland',
+			caught: 0,
+			of: 50,
+			all: true
+		});
 		const arctic = getLand('arctic').species;
 		// Another land's animals, an unknown id and one twice count nothing more.
 		const some = [...nordland.slice(0, 37), nordland[0]!, ...arctic, 'savannah-lion'];
-		expect(unlockProgress('arctic', some)).toEqual({ from: 'nordland', caught: 37, of: 50 });
-		expect(unlockProgress('arctic', nordland)).toEqual({ from: 'nordland', caught: 50, of: 50 });
+		expect(unlockProgress('arctic', some)).toEqual({
+			from: 'nordland',
+			caught: 37,
+			of: 50,
+			all: true
+		});
+		expect(unlockProgress('arctic', nordland)).toEqual({
+			from: 'nordland',
+			caught: 50,
+			of: 50,
+			all: true
+		});
 	});
 
-	it('agrees with the unlock rule: all of them, and only then, opens the land', () => {
+	it('opens the Desert at 25 kinds of The Arctic, whichever they are, and counts no further', () => {
+		const arctic = getLand('arctic').species;
+		const rng = new Rng(25);
+		for (let i = 0; i < 50; i++) {
+			const some = rng.shuffle([...arctic]);
+			expect(unlockLands(['nordland', 'arctic'], some.slice(0, 24))).not.toContain('desert');
+			expect(unlockLands(['nordland', 'arctic'], some.slice(0, 25))).toContain('desert');
+		}
+		const told = (n: number) => unlockProgress('desert', arctic.slice(0, n));
+		expect(told(12)).toEqual({ from: 'arctic', caught: 12, of: 25, all: false });
+		expect(told(50)).toEqual({ from: 'arctic', caught: 25, of: 25, all: false });
+		// Nordland's animals count for The Arctic alone.
+		expect(unlockLands(['nordland', 'arctic'], [...nordland, ...arctic.slice(0, 24)])).toEqual([
+			'nordland',
+			'arctic'
+		]);
+	});
+
+	it('asks for no more kinds than the land before has, so every land can be reached', () => {
+		for (const land of LANDS.slice(1)) {
+			const before = LANDS[land.order - 1]!.species;
+			const progress = unlockProgress(land.id, before)!;
+			expect(progress.of, land.id).toBeGreaterThan(0);
+			expect(progress.caught, land.id).toBe(progress.of);
+			if (land.opensAt !== 'all') expect(land.opensAt).toBeLessThanOrEqual(before.length);
+		}
+	});
+
+	it('agrees with the unlock rule: as many as it asks for, and only then, opens the land', () => {
 		const rng = new Rng(191);
 		for (let i = 0; i < 200; i++) {
 			const caught = nordland.filter(() => rng.chance(0.97));

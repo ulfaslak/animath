@@ -2153,6 +2153,8 @@ explore:
   noMap: You have no map yet. The druid sells one!
   # Leaving the druid's card just after buying the skis: how to ski.
   skiHow: Hold an arrow to go faster and faster on the snow. Let go and you glide on!
+  # The first time in the desert, once the first animal there is picked.
+  desertHow: Slide down a dune! The druid sells a sandboard for your opals.
   # Leaving the druid's card just after buying the sandboard, and the dune buggy: how to use them.
   boardHow: Walk off the top of a dune. You slide down and a long way on!
   buggyHow: Hold an arrow to go faster and faster. Drive off the top of a dune and you fly!
@@ -2570,8 +2572,10 @@ doctor:
   fly:
     # What the druid says on the tab.
     intro: Want to fly somewhere new? Every trip costs one puzzle.
-    # The druid's line when a land still locked is picked.
+    # The druid's line when a land still locked is picked: one that asks for every animal of the
+    # land before it, and one that asks for some of them ({of} different ones).
     locked: To fly to {land}, catch at least one of each of the {of} animals of {from}. You have {caught} so far!
+    lockedSome: To fly to {land}, catch {of} different animals in {from}. You have {caught} so far!
     # The fare's puzzle is up.
     count: Solve this, and off you fly to {land}!
     # Beside a locked land's row: how far the kid is.
@@ -2583,6 +2587,7 @@ doctor:
     # The right-hand side, about the lit land.
     title: Fly to {land}!
     how: Catch at least one of each of the {of} animals of {from} to fly there.
+    howSome: Catch {of} different animals in {from} to fly there.
     soFar: '{caught} / {of} caught'
     fare: The trip costs one puzzle.
     stays: Your animals and things here wait for you until you come back.
@@ -2590,12 +2595,13 @@ doctor:
     pick: Where do you want to fly?
     keys: ↑ ↓ choose · ← → tabs · Enter fly · Esc bye
     touch: Tap a land to fly there
-  # The surprise: a kid who caught one of every animal of a land is offered a trip to the next
-  # one, with no puzzle, as the card opens, until they go. {from} is the land they stand in,
+  # The surprise: a kid who caught enough of the animals of a land is offered a trip to the next
+  # one, with no puzzle, as the card opens, until they go. {from} is the land of those animals,
   # {land} the land offered, both as a sentence names them (lands.*.inLine).
   surprise:
-    # The druid's line.
+    # The druid's line: for one of every animal, and for a good many of them.
     line: Wow! You explored all of {from} and caught one of every animal. I have a surprise for you!
+    lineSome: Wow! You caught so many different animals in {from}. I have a surprise for you!
     question: Do you want to fly to {land}?
     detail: The plane is my gift. No puzzle this time!
     notNow: Not now
@@ -3556,12 +3562,13 @@ lands:
   desert:
     name: The Desert
     inLine: the desert
-# The druid's surprise party: the catch that completed a land. {from} is the land as a
-# sentence names it (lands.*.inLine).
+# The druid's surprise party: the catch that opened the next land. {from} is the land of the
+# catch as a sentence names it (lands.*.inLine), {of} how many different animals it took.
 surprise:
   # In big letters, over the rays.
   hooray: Hooray!
   caughtAll: You caught every animal in {from}!
+  caughtSome: You caught {of} different animals in {from}!
 book:
   # The animal book: a card for every kind of animal there is, a "?" for the ones not met yet.
   # The pause menu's row that opens it (on the menu's title line), and the book's own title.
@@ -5240,6 +5247,22 @@ badges:
           name: 'Food chain'
           line: 'Small, medium, big: everyone has a place.'
           goal: 'Have an animal of every size on your team, from the smallest to the biggest'
+        oasis:
+          name: 'Oasis'
+          line: 'A green place in the desert, where there is water.'
+          goal: 'Fly to the desert for the first time'
+        sandfish:
+          name: 'Sandfish'
+          line: 'A lizard that swims through the sand.'
+          goal: 'Your first slide down a dune'
+        flea:
+          name: 'Flea'
+          line: 'A flea jumps more than 100 times its own length.'
+          goal: 'Your first jump on a geyser'
+        digging-claws:
+          name: 'Digging claws'
+          line: 'Long, strong claws are the best shovels.'
+          goal: 'Dig something up with the shovel'
 
 # Skins ([[PRODUCT]] §4 "Skins"): things the trainer wears, won as prizes. The
 # pause menu's tile on its title line, beside "My badges", opens the page of
@@ -5497,9 +5520,11 @@ tips:
     birds: With a bird in your team, a wild bird may follow you when you fly. A battle in the air!
     # With the paraglider, and the jetpack won.
     jet: Put your jetpack on and fly! You go super fast, and no bird can catch you.
-    # With the harness.
     # The desert only: a dune's steep side, and the two geysers on each side of a field of lava.
     dunes: Walk up a dune and slide down the steep side!
+    # The desert, before the sandboard, and before the shovel.
+    sandboard: With a sandboard from the druid, you slide much further down the dunes!
+    shovel: A corner sticking out of the ground? Dig it up with a shovel from the druid!
     geyser: See a geyser by the lava? Step on it, and it throws you over to the other side!
     # The desert, with the dune buggy.
     buggy: In the dune buggy, hold an arrow to speed up. The faster you go, the further you jump!
@@ -5511,6 +5536,7 @@ tips:
     mirage: Did an oasis disappear when you came close? Look for something buried there!
     # The desert, with the saddle.
     saddle: With the saddle you can ride a dromedary or an elephant. Make one your active animal!
+    # With the harness.
     harness: With the harness you can ride a red deer, a wolf or a bear. Make one your active animal!
     # The Arctic only.
     slide: Ice is slippery! On the ice you slide until something stops you.
@@ -5541,7 +5567,7 @@ tips:
     # In Nordland, before the Arctic is unlocked. It tells of a surprise, never which.
     arctic: Catch one of every animal in Nordland, and the druid has a big surprise for you!
     # In the Arctic, once the game flies to the desert, before it is unlocked. Never which surprise.
-    desert: Catch one of every animal in the Arctic, and the druid has a new surprise for you!
+    desert: Keep catching new animals in the Arctic, and the druid has a surprise for you!
     # Once another land is unlocked.
     lands: Pick Fly at the druid's to fly to another land. Your animals wait until you come back.
 

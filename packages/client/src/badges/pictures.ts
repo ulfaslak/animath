@@ -329,7 +329,11 @@ export const BADGE_PICTURES: Readonly<Record<string, string>> = {
 	'firsts.kingfisher': '🎣',
 	'firsts.tundra': '🧊',
 	'firsts.ant-strength': '🐜',
-	'firsts.food-chain': '🔗'
+	'firsts.food-chain': '🔗',
+	'firsts.oasis': '🏝️',
+	'firsts.sandfish': '🦎',
+	'firsts.flea': '♨️',
+	'firsts.digging-claws': '🐾'
 };
 
 /** A badge's picture: a medal with none (a badge a newer build has) shows a star. */

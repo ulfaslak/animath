@@ -96,6 +96,29 @@ function play(items: string[], pos: GridPos) {
 }
 
 describe('the Desert’s rides through the authority', () => {
+	it('gives Sandfish for the first slide, on foot or on the board, and Flea for a geyser’s throw: a jump in the buggy is no slide', () => {
+		const { crest: top } = crest(LEVEL_RUNS[3]!);
+		const start = down(top, -LEVEL_RUNS[3]!);
+		const given = (p: ReturnType<typeof play>) =>
+			p.events.flatMap((e) => (e.type === 'badges-changed' ? e.fresh : []));
+		for (const items of [[], ['sandboard']]) {
+			const s = play(items, start);
+			s.go('down', LEVEL_RUNS[3]!);
+			expect(given(s)).not.toContain('firsts.sandfish');
+			s.go('down');
+			expect(given(s)).toContain('firsts.sandfish');
+			expect(given(s)).not.toContain('firsts.flea');
+		}
+		const jumped = play(['buggy'], start);
+		jumped.go('down', LEVEL_RUNS[3]! + 1);
+		expect(jumped.moved().at(-1)).toMatchObject({ jump: true });
+		expect(given(jumped)).not.toContain('firsts.sandfish');
+		const { from, dir } = geysers();
+		const thrown = play([], from);
+		thrown.go(dir);
+		expect(given(thrown)).toContain('firsts.flea');
+	});
+
 	it('slides to the foot on foot, and with the sandboard on past it, saying so', () => {
 		const { crest: from, foot } = crest(7);
 		const walked = play([], from);

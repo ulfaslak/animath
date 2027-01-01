@@ -242,7 +242,9 @@ export class DoctorController {
 		}
 		// A land caught open and never visited: the druid's surprise comes first.
 		if (state.phase.kind === 'offering') {
-			this.said = { say: 'surprise', from: state.phase.from };
+			const { land, from } = state.phase;
+			const all = unlockProgress(land, game.caught)?.all ?? true;
+			this.said = { say: 'surprise', from, all };
 			doctor.confirm = 1;
 		}
 		this.showQuest(state);
@@ -643,7 +645,7 @@ export class DoctorController {
 				return;
 			case 'land': {
 				// A land still locked gives a little shake, and the druid says how to open it:
-				// one of each animal of the land before it caught, and how many are so far.
+				// how many animals of the land before it to catch, and how many are so far.
 				const progress = unlockProgress(row.land, game.caught);
 				if (row.land !== FIRST_LAND && !doctor.unlocked.includes(row.land) && progress) {
 					this.shakeRow(doctor.cursor);
