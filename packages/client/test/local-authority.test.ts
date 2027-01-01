@@ -1275,14 +1275,19 @@ describe('LocalAuthority: the doctor', () => {
 			shop: [
 				'axe',
 				'arctic-axe',
+				'sandboard',
+				'gloves',
 				'pickaxe',
 				'ice-pick',
+				'shovel',
 				'map',
 				'boat',
 				'fishing-rod',
+				'buggy',
 				'glider',
 				'harness',
 				'skis',
+				'saddle',
 				'sled'
 			]
 		});

@@ -5,7 +5,8 @@
 	 * A picture of a shop item, flat and chunky like the world's props: the
 	 * axe, the pickaxe, the boat, the paraglider, the harness, and The Arctic's
 	 * axe (a red handle and a blue blade, never Nordland's), ice pick, fishing
-	 * rod, skis and dog sled, and every land's map. Always beside the item's
+	 * rod, skis and dog sled, the Desert's sandboard, gloves, shovel, buggy and
+	 * saddle, and every land's map. Always beside the item's
 	 * name, so it is decoration (`aria-hidden`). The colours are the world's
 	 * own (DESIGN § Palette): the trees' trunk brown, the rocks' grey, the
 	 * water's blue, the trainer's coral, the figures' cream.
@@ -99,6 +100,48 @@
 		<rect class="wood" x="5" y="10" width="2.5" height="15" rx="1" />
 		<rect class="wood" x="4" y="9" width="7" height="2.5" rx="1" />
 		<path class="wood-line" d="M10 21v4M17 21v4M23 21v4" />
+	{:else if id === 'sandboard'}
+		<!-- A short coral board, its nose turned up, a cream stripe along it and two straps. -->
+		<g transform="rotate(-32 16 16)">
+			<rect class="sail" x="2" y="11" width="28" height="10" rx="5" />
+			<rect class="cream" x="5" y="15" width="22" height="2" rx="1" />
+			<rect class="metal" x="9" y="10.5" width="3" height="11" rx="1" />
+			<rect class="metal" x="19" y="10.5" width="3" height="11" rx="1" />
+		</g>
+	{:else if id === 'gloves'}
+		<!-- A pair of thick leather gloves, a coral cuff on each. -->
+		<path
+			class="wood"
+			d="M3 21V9.5a2 2 0 0 1 4 0V7.2a2 2 0 0 1 4 0v8l1.4-1.6c1.6-1.4 3.4.4 2.3 2L11 21Z"
+		/>
+		<rect class="sail" x="2.2" y="21" width="9.6" height="6" rx="1.5" />
+		<path
+			class="wood"
+			d="M29 23V11.5a2 2 0 0 0-4 0V9.2a2 2 0 0 0-4 0v8l-1.4-1.6c-1.6-1.4-3.4.4-2.3 2L21 23Z"
+		/>
+		<rect class="sail" x="20.2" y="23" width="9.6" height="6" rx="1.5" />
+	{:else if id === 'shovel'}
+		<!-- A wooden shaft with a handle across its top, and a broad steel blade. -->
+		<g transform="rotate(28 16 16)">
+			<rect class="wood" x="14.5" y="4" width="3" height="17" rx="1" />
+			<rect class="wood" x="11" y="1.5" width="10" height="3.2" rx="1.6" />
+			<path class="steel" d="M10.5 18.5h11v6c0 3.4-3 5.3-5.5 6.5-2.5-1.2-5.5-3.1-5.5-6.5Z" />
+		</g>
+	{:else if id === 'buggy'}
+		<!-- A little open car from the side: fat wheels, a coral body, a bar over the seat. -->
+		<path class="pole" d="M9 17 12 7h9l3 10" />
+		<path class="sail" d="M3 16h19l7 3v4H3Z" />
+		<rect class="cream" x="11" y="13" width="7" height="3.5" rx="1" />
+		<circle class="tyre" cx="8.5" cy="24" r="5" />
+		<circle class="tyre" cx="23.5" cy="24" r="5" />
+		<circle class="cream" cx="8.5" cy="24" r="2" />
+		<circle class="cream" cx="23.5" cy="24" r="2" />
+	{:else if id === 'saddle'}
+		<!-- The Desert's saddle: a high seat on a blue striped blanket with tassels. -->
+		<path class="steel" d="M3 14h26l-2 10H5Z" />
+		<path class="cream" d="M4 17h24l-.5 2.4h-23Z" />
+		<path class="wood" d="M6 15c-1-5 0-9 2.5-9 2 0 2 4 4 5h7c2-1 2-5 4-5 2.5 0 3.5 4 2.5 9Z" />
+		<path class="tassel" d="M7 24v4M13 24v4M19 24v4M25 24v4" />
 	{:else if id === 'map'}
 		<!-- A map folded in three: green land, a blue lake, a dashed way to a red cross. -->
 		<path class="paper" d="M2.5 7.5 11 4.5l10 3 8.5-3v20l-8.5 3-10-3-8.5 3Z" />
@@ -206,6 +249,15 @@
 		fill: none;
 		stroke: #7a4b2a;
 		stroke-width: 1.5;
+	}
+	.tyre {
+		fill: #3a3f4a;
+	}
+	.tassel {
+		fill: none;
+		stroke: var(--coral);
+		stroke-width: 2;
+		stroke-linecap: round;
 	}
 	.pole {
 		fill: none;
