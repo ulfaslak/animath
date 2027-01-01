@@ -371,6 +371,8 @@ export class LocalAuthority implements Authority {
 	private chest: { visit: number; state: ChestState } | null = null;
 	/** Visits to chests this page has seen begin: what numbers them. */
 	private chestVisits = 0;
+	/** The prompt the last chest visited asked, which the next one tried first does not ask again. */
+	private chestAsked: string | undefined;
 	/** What the player cleared with a tool in this world. Saved with the game. */
 	private mine = WorldEdits.none;
 	/** What others cleared here, as the server said (`share-clearings`), without the player's own. */
@@ -1717,7 +1719,8 @@ export class LocalAuthority implements Authority {
 		// The name too, so two kids who walked as far to the same chest get puzzles of their own.
 		const kid = hashString(this.name ?? '');
 		const seed = hashInts(this.seed, CHEST_SALT, chest.x, chest.y, this.steps, kid);
-		const state = startChestVisit(chest, fate, seed, this.puzzles);
+		const state = startChestVisit(chest, fate, seed, this.puzzles, this.chestAsked);
+		this.chestAsked = state.puzzle.prompt;
 		this.chestVisits += 1;
 		this.chest = { visit: this.chestVisits, state };
 		this.chests = markChest(this.chests, chest, {

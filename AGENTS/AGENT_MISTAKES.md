@@ -718,12 +718,13 @@ Seven kinds were built one after another from the same pattern. What self-testin
 - **A new case put between a case and the return it falls through to.** The mirror's hint was put in under `case 'coords':`, so a place on a grid got a rug's hint. `hint.test.ts` caught it, and caught it again at the next kind, put in by the same script.
 - **Words measured in one language.** "100 %" has a space in Danish and was cut at the picture's edge; the English question about not getting a circle was a line too long for a phone, where the Danish one fitted.
 - **A card passed by eye, failed by the repo's own measure.** The grid's side numbers were 15.3 px on a phone, under the 16 px `scripts/doctor-fit.mjs` asks for. The preview page has no such rule.
+- **A class name the card styles from outside.** The percent picture's ring was `.ask`, the question line's own class. `picture-classes.test.ts` caught it in the full run, two kinds later; the short runs had left that file out.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a new kind's ladder is tested for what its puzzles turn on (which way is best, which side is whole), not only for its numbers, and that its `doctor-fit.mjs` cases are run as soon as it has a picture.
 
 ### 2027-01-01 — feat/desert-animals — a figure right on its own sheet, wrong where a kid meets it `[not codified]`
 
-Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, five were still wrong:
+Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, some were still wrong:
 
 - **The kid's own long animals ran off the screen.** The crocodile's and the Nile monitor's tails were cut by the left edge: no test measures how long a figure may be, only how tall.
 - **A hat hid the whole animal.** The bullfrog's hat anchor was a ball as wide as its body.

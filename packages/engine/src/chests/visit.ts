@@ -2,6 +2,7 @@ import type { PuzzleRecord } from '../puzzles/record.js';
 import { puzzleTopic } from '../puzzles/record.js';
 import { checkAnswer } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind, PuzzleTopic } from '../puzzles/types.js';
+import { hashInts } from '../rng.js';
 import { editedTileAt, type WorldEdits } from '../world/edits.js';
 import { step, type Direction, type GridPos } from '../world/types.js';
 import { CHEST_CHANCES, type ChestFate, type ChestPuzzle, type ChestRef } from './marks.js';
@@ -48,18 +49,25 @@ export function chestAhead(
 	return editedTileAt(seed, edits, front.x, front.y).kind === 'chest' ? front : null;
 }
 
+/** How often a first visit draws again before it gives in. */
+const REDRAWS = 8;
+
 /**
  * The kid turns to `chest`: the puzzle it asked before, with the chances
- * left (`fate`), or on a first visit a new one, drawn from `seed`.
+ * left (`fate`), or on a first visit a new one, drawn from `seed`, with
+ * another prompt than `avoid`, the last chest's, when a few redraws find one.
  */
 export function startChestVisit(
 	chest: ChestRef,
 	fate: ChestFate | null,
 	seed: number,
-	record: PuzzleRecord
+	record: PuzzleRecord,
+	avoid?: string
 ): ChestState {
 	const kept = fate?.state === 'trying' ? fate : null;
-	const drawn = kept?.puzzle ?? drawChestPuzzle(seed, record, chest.land);
+	let drawn = kept?.puzzle ?? drawChestPuzzle(seed, record, chest.land);
+	for (let i = 1; !kept && i <= REDRAWS && chestPuzzle(drawn).prompt === avoid; i++)
+		drawn = drawChestPuzzle(hashInts(seed, i), record, chest.land);
 	return {
 		chest,
 		drawn,

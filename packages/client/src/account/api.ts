@@ -610,11 +610,11 @@ export function accountSaveServer(session: SessionCheck, base = '/api'): SaveSer
 			const answer = await session.check();
 			if (answer === 'ended') return { kind: 'logged-out' };
 			if (answer === 'offline') return { kind: 'offline' };
+			const sent = keepalive ? closing(doc) : { body: JSON.stringify(doc), keepalive };
 			const res = await send(`${base}/account/save`, {
 				method: 'PUT',
-				keepalive,
 				headers: { ...JSON_TYPE, ...naming(session.name) },
-				body: keepalive ? closingBody(doc) : JSON.stringify(doc)
+				...sent
 			});
 			if (!res) return { kind: 'offline' };
 			const error = errorOf(res.body);
@@ -637,13 +637,20 @@ export function accountSaveServer(session: SessionCheck, base = '/api'): SaveSer
 /** What a browser lets the requests sent as a page closes carry, all together, with some to spare. */
 const CLOSING_BYTES = 63 * 1024;
 
+const fitsClosing = (body: string) => new TextEncoder().encode(body).length <= CLOSING_BYTES;
+
 /**
- * A save as text for a page that is closing. One too big to go that way goes
- * with only the tiles the kid stands on of what others cleared
- * (`withLeastShared`): the rest is a copy of what the server knows.
+ * How a page that is hidden or closing sends a save: with `keepalive`, so the
+ * request outlives the page. One too big for that goes with only the tiles
+ * the kid stands on of what others cleared (`withLeastShared`): the rest is a
+ * copy of what the server knows. One still too big goes whole and without
+ * `keepalive`, which a browser would refuse at once: a page only hidden
+ * usually sees it through, and where a closing one does not, this browser's
+ * copy is the newer on the next visit and is sent then.
  */
-function closingBody(doc: SaveWrite): string {
+function closing(doc: SaveWrite): { body: string; keepalive: boolean } {
 	const whole = JSON.stringify(doc);
-	if (new TextEncoder().encode(whole).length <= CLOSING_BYTES) return whole;
-	return JSON.stringify(withLeastShared(doc));
+	if (fitsClosing(whole)) return { body: whole, keepalive: true };
+	const least = JSON.stringify(withLeastShared(doc));
+	return fitsClosing(least) ? { body: least, keepalive: true } : { body: whole, keepalive: false };
 }
