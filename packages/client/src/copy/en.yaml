@@ -1275,6 +1275,613 @@ species:
       spotty-sneak: Spotty Sneak
       wide-jaws: Wide Jaws
       ice-edge-lunge: Ice-Edge Lunge
+  fennec-fox:
+    name: Fennec fox
+    a: a Fennec fox
+    the: the Fennec fox
+    wild: wild Fennec fox
+    aWild: a wild Fennec fox
+    theWild: the wild Fennec fox
+    bare: Fennec fox
+    attacks:
+      ear-twitch: Ear Twitch
+      sand-dig: Sand Dig
+      night-pounce: Night Pounce
+  jerboa:
+    name: Jerboa
+    a: a Jerboa
+    the: the Jerboa
+    wild: wild Jerboa
+    aWild: a wild Jerboa
+    theWild: the wild Jerboa
+    bare: Jerboa
+    attacks:
+      tail-balance: Tail Balance
+      kangaroo-hop: Big Hop
+  thorny-devil:
+    name: Thorny devil
+    a: a Thorny devil
+    the: the Thorny devil
+    wild: wild Thorny devil
+    aWild: a wild Thorny devil
+    theWild: the wild Thorny devil
+    bare: Thorny devil
+    attacks:
+      ant-snack: Ant Snack
+      wobble-walk: Wobble Walk
+      spike-bump: Spike Bump
+  meerkat:
+    name: Meerkat
+    a: a Meerkat
+    the: the Meerkat
+    wild: wild Meerkat
+    aWild: a wild Meerkat
+    theWild: the wild Meerkat
+    bare: Meerkat
+    attacks:
+      lookout: Lookout
+      quick-dig: Quick Dig
+      gang-rush: Gang Rush
+  bilby:
+    name: Bilby
+    a: a Bilby
+    the: the Bilby
+    wild: wild Bilby
+    aWild: a wild Bilby
+    theWild: the wild Bilby
+    bare: Bilby
+    attacks:
+      nose-poke: Nose Poke
+      burrow-spin: Burrow Spin
+  budgie:
+    name: Budgie
+    a: a Budgie
+    the: the Budgie
+    wild: wild Budgie
+    aWild: a wild Budgie
+    theWild: the wild Budgie
+    bare: Budgie
+    aGrumpy: a grumpy Budgie
+    attacks:
+      chatter: Chatter
+      seed-crack: Seed Crack
+      flock-swirl: Flock Swirl
+  scarab:
+    name: Scarab
+    a: a Scarab
+    the: the Scarab
+    wild: wild Scarab
+    aWild: a wild Scarab
+    theWild: the wild Scarab
+    bare: Scarab
+    attacks:
+      ball-roll: Ball Roll
+      head-shovel: Head Shovel
+      dung-bowl: Dung Bowl
+  desert-locust:
+    name: Desert locust
+    a: a Desert locust
+    the: the Desert locust
+    wild: wild Desert locust
+    aWild: a wild Desert locust
+    theWild: the wild Desert locust
+    bare: Desert locust
+    attacks:
+      leaf-munch: Leaf Munch
+      spring-kick: Spring Kick
+      swarm-buzz: Swarm Buzz
+  peacock-spider:
+    name: Peacock spider
+    a: a Peacock spider
+    the: the Peacock spider
+    wild: wild Peacock spider
+    aWild: a wild Peacock spider
+    theWild: the wild Peacock spider
+    bare: Peacock spider
+    attacks:
+      leg-wave: Leg Wave
+      big-leap: Big Leap
+      rainbow-dance: Rainbow Dance
+  marsupial-mole:
+    name: Marsupial mole
+    a: a Marsupial mole
+    the: the Marsupial mole
+    wild: wild Marsupial mole
+    aWild: a wild Marsupial mole
+    theWild: the wild Marsupial mole
+    bare: Marsupial mole
+    attacks:
+      sand-swim: Sand Swim
+      shovel-paw: Shovel Paw
+      pop-up: Pop Up
+  desert-tree-frog:
+    name: Tree frog
+    a: a Tree frog
+    the: the Tree frog
+    wild: wild Tree frog
+    aWild: a wild Tree frog
+    theWild: the wild Tree frog
+    bare: Tree frog
+    attacks:
+      throat-puff: Throat Puff
+      toe-stick: Toe Stick
+      puddle-plop: Puddle Plop
+  rock-hyrax:
+    name: Rock hyrax
+    a: a Rock hyrax
+    the: the Rock hyrax
+    wild: wild Rock hyrax
+    aWild: a wild Rock hyrax
+    theWild: the wild Rock hyrax
+    bare: Rock hyrax
+    attacks:
+      sunbathe: Sunbathe
+      rock-hop: Rock Hop
+      loud-trill: Loud Trill
+  naked-mole-rat:
+    name: Naked mole-rat
+    a: a Naked mole-rat
+    the: the Naked mole-rat
+    wild: wild Naked mole-rat
+    aWild: a wild Naked mole-rat
+    theWild: the wild Naked mole-rat
+    bare: Naked mole-rat
+    attacks:
+      tooth-dig: Tooth Dig
+      back-up: Back Up
+      tunnel-train: Tunnel Train
+  sand-cat:
+    name: Sand cat
+    a: a Sand cat
+    the: the Sand cat
+    wild: wild Sand cat
+    aWild: a wild Sand cat
+    theWild: the wild Sand cat
+    bare: Sand cat
+    attacks:
+      silent-step: Silent Step
+      ear-tune: Ear Tune
+      night-jump: Night Jump
+  echidna:
+    name: Echidna
+    a: an Echidna
+    the: the Echidna
+    wild: wild Echidna
+    aWild: a wild Echidna
+    theWild: the wild Echidna
+    bare: Echidna
+    attacks:
+      tongue-zip: Tongue Zip
+      spiky-ball: Spiky Ball
+      ground-sink: Ground Sink
+  wombat:
+    name: Wombat
+    a: a Wombat
+    the: the Wombat
+    wild: wild Wombat
+    aWild: a wild Wombat
+    theWild: the wild Wombat
+    bare: Wombat
+    attacks:
+      cube-drop: Cube Drop
+      belly-slide: Belly Slide
+      bum-block: Bum Block
+  bearded-dragon:
+    name: Bearded dragon
+    a: a Bearded dragon
+    the: the Bearded dragon
+    wild: wild Bearded dragon
+    aWild: a wild Bearded dragon
+    theWild: the wild Bearded dragon
+    bare: Bearded dragon
+    attacks:
+      sun-soak: Sun Soak
+      beard-puff: Beard Puff
+      tail-whip: Tail Whip
+  horned-viper:
+    name: Horned viper
+    a: a Horned viper
+    the: the Horned viper
+    wild: wild Horned viper
+    aWild: a wild Horned viper
+    theWild: the wild Horned viper
+    bare: Horned viper
+    attacks:
+      sand-hide: Sand Hide
+      sidewind: Sidewind
+      scale-rasp: Scale Rasp
+  woma-python:
+    name: Woma python
+    a: a Woma python
+    the: the Woma python
+    wild: wild Woma python
+    aWild: a wild Woma python
+    theWild: the wild Woma python
+    bare: Woma python
+    attacks:
+      tail-wiggle: Tail Wiggle
+      hot-step: Hot Step
+      big-squeeze: Big Squeeze
+  sandgrouse:
+    name: Sandgrouse
+    a: a Sandgrouse
+    the: the Sandgrouse
+    wild: wild Sandgrouse
+    aWild: a wild Sandgrouse
+    theWild: the wild Sandgrouse
+    bare: Sandgrouse
+    aGrumpy: a grumpy Sandgrouse
+    attacks:
+      pebble-peck: Pebble Peck
+      wing-clap: Wing Clap
+      water-drop: Water Drop
+  rock-wallaby:
+    name: Rock wallaby
+    a: a Rock wallaby
+    the: the Rock wallaby
+    wild: wild Rock wallaby
+    aWild: a wild Rock wallaby
+    theWild: the wild Rock wallaby
+    bare: Rock wallaby
+    attacks:
+      cliff-hop: Cliff Hop
+      tail-swing: Tail Swing
+      cave-dash: Cave Dash
+  fat-tailed-scorpion:
+    name: Scorpion
+    a: a Scorpion
+    the: the Scorpion
+    wild: wild Scorpion
+    aWild: a wild Scorpion
+    theWild: the wild Scorpion
+    bare: Scorpion
+    attacks:
+      claw-snap: Claw Snap
+      moon-glow: Moon Glow
+      tail-tap: Tail Tap
+  namaqua-chameleon:
+    name: Chameleon
+    a: a Chameleon
+    the: the Chameleon
+    wild: wild Chameleon
+    aWild: a wild Chameleon
+    theWild: the wild Chameleon
+    bare: Chameleon
+    attacks:
+      eye-roll: Eye Roll
+      colour-swap: Colour Swap
+      tongue-shot: Tongue Shot
+  african-bullfrog:
+    name: Bullfrog
+    a: a Bullfrog
+    the: the Bullfrog
+    wild: wild Bullfrog
+    aWild: a wild Bullfrog
+    theWild: the wild Bullfrog
+    bare: Bullfrog
+    attacks:
+      big-gulp: Big Gulp
+      belly-flop: Belly Flop
+      deep-croak: Deep Croak
+  dorcas-gazelle:
+    name: Dorcas gazelle
+    a: a Dorcas gazelle
+    the: the Dorcas gazelle
+    wild: wild Dorcas gazelle
+    aWild: a wild Dorcas gazelle
+    theWild: the wild Dorcas gazelle
+    bare: Dorcas gazelle
+    attacks:
+      tail-twitch: Tail Twitch
+      zigzag-run: Zigzag Run
+      bouncy-leap: Bouncy Leap
+  emu:
+    name: Emu
+    a: an Emu
+    the: the Emu
+    wild: wild Emu
+    aWild: a wild Emu
+    theWild: the wild Emu
+    bare: Emu
+    attacks:
+      stone-swallow: Stone Swallow
+      drum-call: Drum Call
+      long-stride: Long Stride
+  flamingo:
+    name: Flamingo
+    a: a Flamingo
+    the: the Flamingo
+    wild: wild Flamingo
+    aWild: a wild Flamingo
+    theWild: the wild Flamingo
+    bare: Flamingo
+    aGrumpy: a grumpy Flamingo
+    attacks:
+      one-leg-stand: One-Leg Stand
+      pink-parade: Pink Parade
+      beak-sweep: Beak Sweep
+  pelican:
+    name: Pelican
+    a: a Pelican
+    the: the Pelican
+    wild: wild Pelican
+    aWild: a wild Pelican
+    theWild: the wild Pelican
+    bare: Pelican
+    aGrumpy: a grumpy Pelican
+    attacks:
+      pouch-scoop: Pouch Scoop
+      wide-glide: Wide Glide
+      splash-down: Splash Down
+  dingo:
+    name: Dingo
+    a: a Dingo
+    the: the Dingo
+    wild: wild Dingo
+    aWild: a wild Dingo
+    theWild: the wild Dingo
+    bare: Dingo
+    attacks:
+      paw-twist: Paw Twist
+      pack-run: Pack Run
+      long-howl: Long Howl
+  caracal:
+    name: Caracal
+    a: a Caracal
+    the: the Caracal
+    wild: wild Caracal
+    aWild: a wild Caracal
+    theWild: the wild Caracal
+    bare: Caracal
+    attacks:
+      ear-flick: Ear Flick
+      rock-stalk: Rock Stalk
+      sky-leap: Sky Leap
+  honey-badger:
+    name: Honey badger
+    a: a Honey badger
+    the: the Honey badger
+    wild: wild Honey badger
+    aWild: a wild Honey badger
+    theWild: the wild Honey badger
+    bare: Honey badger
+    attacks:
+      honey-raid: Honey Raid
+      skin-twist: Skin Twist
+      brave-charge: Brave Charge
+  aardvark:
+    name: Aardvark
+    a: an Aardvark
+    the: the Aardvark
+    wild: wild Aardvark
+    aWild: a wild Aardvark
+    theWild: the wild Aardvark
+    bare: Aardvark
+    attacks:
+      snout-sniff: Snout Sniff
+      sticky-lick: Sticky Lick
+      power-dig: Power Dig
+  hamadryas-baboon:
+    name: Baboon
+    a: a Baboon
+    the: the Baboon
+    wild: wild Baboon
+    aWild: a wild Baboon
+    theWild: the wild Baboon
+    bare: Baboon
+    attacks:
+      big-yawn: Big Yawn
+      cliff-climb: Cliff Climb
+      troop-shout: Troop Shout
+  inland-taipan:
+    name: Inland taipan
+    a: an Inland taipan
+    the: the Inland taipan
+    wild: wild Inland taipan
+    aWild: a wild Inland taipan
+    theWild: the wild Inland taipan
+    bare: Inland taipan
+    attacks:
+      shy-slide: Shy Slide
+      coat-change: Coat Change
+      lightning-nip: Lightning Nip
+  spurred-tortoise:
+    name: Tortoise
+    a: a Tortoise
+    the: the Tortoise
+    wild: wild Tortoise
+    aWild: a wild Tortoise
+    theWild: the wild Tortoise
+    bare: Tortoise
+    attacks:
+      shell-tuck: Shell Tuck
+      slow-push: Slow Push
+      bulldozer: Bulldozer
+  cheetah:
+    name: Cheetah
+    a: a Cheetah
+    the: the Cheetah
+    wild: wild Cheetah
+    aWild: a wild Cheetah
+    theWild: the wild Cheetah
+    bare: Cheetah
+    attacks:
+      tail-steer: Tail Steer
+      bird-chirp: Bird Chirp
+      top-speed: Top Speed
+  perentie:
+    name: Perentie
+    a: a Perentie
+    the: the Perentie
+    wild: wild Perentie
+    aWild: a wild Perentie
+    theWild: the wild Perentie
+    bare: Perentie
+    attacks:
+      tongue-taste: Tongue Taste
+      stand-tall: Stand Tall
+      tail-lash: Tail Lash
+  wedge-tailed-eagle:
+    name: Wedge-tailed eagle
+    a: a Wedge-tailed eagle
+    the: the Wedge-tailed eagle
+    wild: wild Wedge-tailed eagle
+    aWild: a wild Wedge-tailed eagle
+    theWild: the wild Wedge-tailed eagle
+    bare: Wedge-tailed eagle
+    aGrumpy: a grumpy Wedge-tailed eagle
+    attacks:
+      high-circle: High Circle
+      wind-ride: Wind Ride
+      wedge-dive: Wedge Dive
+  scimitar-oryx:
+    name: Scimitar oryx
+    a: a Scimitar oryx
+    the: the Scimitar oryx
+    wild: wild Scimitar oryx
+    aWild: a wild Scimitar oryx
+    theWild: the wild Scimitar oryx
+    bare: Scimitar oryx
+    attacks:
+      hoof-scrape: Hoof Scrape
+      white-dash: White Dash
+      horn-sweep: Horn Sweep
+  barbary-sheep:
+    name: Barbary sheep
+    a: a Barbary sheep
+    the: the Barbary sheep
+    wild: wild Barbary sheep
+    aWild: a wild Barbary sheep
+    theWild: the wild Barbary sheep
+    bare: Barbary sheep
+    attacks:
+      beard-shake: Beard Shake
+      cliff-jump: Cliff Jump
+      horn-clash: Horn Clash
+  wild-donkey:
+    name: Wild donkey
+    a: a Wild donkey
+    the: the Wild donkey
+    wild: Wild donkey
+    aWild: a Wild donkey
+    theWild: the Wild donkey
+    bare: Wild donkey
+    attacks:
+      loud-bray: Loud Bray
+      stone-trot: Stone Trot
+      back-kick: Back Kick
+  egyptian-cobra:
+    name: Egyptian cobra
+    a: an Egyptian cobra
+    the: the Egyptian cobra
+    wild: wild Egyptian cobra
+    aWild: a wild Egyptian cobra
+    theWild: the wild Egyptian cobra
+    bare: Egyptian cobra
+    attacks:
+      slow-sway: Slow Sway
+      loud-hiss: Loud Hiss
+      hood-strike: Hood Strike
+  nile-monitor:
+    name: Nile monitor
+    a: a Nile monitor
+    the: the Nile monitor
+    wild: wild Nile monitor
+    aWild: a wild Nile monitor
+    theWild: the wild Nile monitor
+    bare: Nile monitor
+    attacks:
+      river-glide: River Glide
+      claw-climb: Claw Climb
+      tail-crack: Tail Crack
+  dromedary:
+    name: Dromedary
+    a: a Dromedary
+    the: the Dromedary
+    wild: wild Dromedary
+    aWild: a wild Dromedary
+    theWild: the wild Dromedary
+    bare: Dromedary
+    attacks:
+      lip-flap: Lip Flap
+      sand-stomp: Sand Stomp
+      hump-bump: Hump Bump
+      desert-march: Desert March
+  red-kangaroo:
+    name: Red kangaroo
+    a: a Red kangaroo
+    the: the Red kangaroo
+    wild: wild Red kangaroo
+    aWild: a wild Red kangaroo
+    theWild: the wild Red kangaroo
+    bare: Red kangaroo
+    attacks:
+      forearm-lick: Forearm Lick
+      boxing-jab: Boxing Jab
+      giant-leap: Giant Leap
+  ostrich:
+    name: Ostrich
+    a: an Ostrich
+    the: the Ostrich
+    wild: wild Ostrich
+    aWild: a wild Ostrich
+    theWild: the wild Ostrich
+    bare: Ostrich
+    attacks:
+      big-blink: Big Blink
+      feather-dance: Feather Dance
+      sprint-kick: Sprint Kick
+  desert-elephant:
+    name: Desert elephant
+    a: a Desert elephant
+    the: the Desert elephant
+    wild: wild Desert elephant
+    aWild: a wild Desert elephant
+    theWild: the wild Desert elephant
+    bare: Desert elephant
+    attacks:
+      dust-bath: Dust Bath
+      well-dig: Well Dig
+      trunk-swing: Trunk Swing
+      earth-shake: Earth Shake
+  lion:
+    name: Lion
+    a: a Lion
+    the: the Lion
+    wild: wild Lion
+    aWild: a wild Lion
+    theWild: the wild Lion
+    bare: Lion
+    attacks:
+      lazy-stretch: Lazy Stretch
+      mane-shake: Mane Shake
+      pride-run: Pride Run
+      mighty-roar: Mighty Roar
+  desert-crocodile:
+    name: Crocodile
+    a: a Crocodile
+    the: the Crocodile
+    wild: wild Crocodile
+    aWild: a wild Crocodile
+    theWild: the wild Crocodile
+    bare: Crocodile
+    attacks:
+      still-float: Still Float
+      cave-wait: Cave Wait
+      jaw-snap: Jaw Snap
+  black-rhino:
+    name: Black rhino
+    a: a Black rhino
+    the: the Black rhino
+    wild: wild Black rhino
+    aWild: a wild Black rhino
+    theWild: the wild Black rhino
+    bare: Black rhino
+    attacks:
+      mud-roll: Mud Roll
+      lip-grab: Lip Grab
+      horn-push: Horn Push
+      rhino-rush: Rhino Rush
 
 puzzle:
   # Under a puzzle until it is answered.
@@ -1493,6 +2100,39 @@ explore:
   fishPrompt: Press Enter to fish
   # The same, with the touch controls on; "Fish" is explore.fish.
   fishPromptTouch: Tap Fish to fish
+  # Under the latest message while the player faces a cactus and owns the gloves.
+  pullUpPrompt: Press Enter to pull up the cactus
+  # The same, with the touch controls on; "Pull up" is explore.pullUp.
+  pullUpPromptTouch: Tap Pull up to pull up the cactus
+  # The touch controls' round button (explore.talk) at a cactus.
+  pullUp: Pull up
+  # Under the latest message while something is buried in front of the player, or under
+  # their feet, and they own the shovel.
+  digPrompt: Press Enter to dig
+  # The same, with the touch controls on; "Dig" is explore.dig.
+  digPromptTouch: Tap Dig to dig
+  # The touch controls' round button (explore.talk) where something is buried.
+  dig: Dig
+  # Enter facing a cactus without the gloves (walking into it pricks, and says so instead).
+  needGloves: Cacti are prickly! Get gloves from the druid to pull them up.
+  # The first buried thing the player reaches without the shovel, and Enter there.
+  needShovel: Something is buried here! The druid sells a shovel.
+  # The player walked into a cactus: their active animal lost a few HP.
+  pricked: 'Ouch! The cactus pricked {animal.name}.'
+  # Under the latest message while quicksand holds the player: every press is a tug.
+  sunk: Quicksand! Press an arrow to pull yourself free.
+  # The same, with the touch controls on.
+  sunkTouch: Quicksand! Tap an arrow to pull yourself free.
+  # A big active animal (a camel, an elephant…) pulled the player out of the quicksand at once.
+  pulledOut: '{animal.name} pulled you out!'
+  # The shovel dug up money.
+  dugMoney:
+    one: You dug up {count} {money.word}!
+    other: You dug up {count} {money.words}!
+  # The shovel dug up an animal that was hiding in the ground; its battle starts.
+  dugAnimal: 'You dug up {animal.aWild}!'
+  # The same, with no animal in the team able to battle: it got away.
+  dugRanOff: 'You dug up {animal.aWild}, and it ran off!'
   # The touch controls' round button (explore.talk) while it fishes at a hole.
   fish: Fish
   # A cast at a fishing hole, and nothing bit.
@@ -1513,6 +2153,14 @@ explore:
   noMap: You have no map yet. The druid sells one!
   # Leaving the druid's card just after buying the skis: how to ski.
   skiHow: Hold an arrow to go faster and faster on the snow. Let go and you glide on!
+  # Leaving the druid's card just after buying the sandboard, and the dune buggy: how to use them.
+  boardHow: Walk off the top of a dune. You slide down and a long way on!
+  buggyHow: Hold an arrow to go faster and faster. Drive off the top of a dune and you fly!
+  # The first bump into a dune's steep side from below or beside it, into lava, and into a
+  # geyser from a side it throws nobody from.
+  tooSteep: Too steep! Walk round the dune.
+  hotLava: Hot, hot, hot! You can't walk on lava.
+  otherWay: This geyser can't throw you that way. Try from another side!
   # The first bump into an ice block without the ice pick, and Enter facing one.
   needIcePick: You need an ice pick to break ice blocks. The druid sells one!
   # Enter facing a fishing hole without the fishing rod.
@@ -3112,6 +3760,56 @@ about:
   elephant-seal: 'It has a floppy nose like a little elephant trunk. It can hold its breath for over an hour!'
   blue-whale: 'It is blue-grey with pale spots. It is the biggest animal that has ever lived!'
   leopard-seal: 'It has spots like a leopard and a big wide mouth. It sings long songs under water.'
+  fennec-fox: 'It is the smallest fox in the world, but it has huge ears. They help it keep cool.'
+  jerboa: 'It hops on two long back legs like a tiny kangaroo. Its long tail helps it balance.'
+  thorny-devil: 'It is a small lizard with spikes all over. It loves to eat ants.'
+  meerkat: 'It stands up on its back legs to look out for danger. It lives with its big family.'
+  bilby: 'It has long ears like a rabbit and a long, pointed nose. It carries its baby in a pouch.'
+  budgie: 'It is a little green and yellow parrot. In Australia it flies wild in big flocks.'
+  scarab: 'It is a shiny black beetle. It rolls dung into a ball and pushes it along.'
+  desert-locust: 'It is a big grasshopper that can fly very far. Sometimes millions of them fly together.'
+  peacock-spider: 'It is as small as a grain of rice. The male has a rainbow fan and does a little dance.'
+  marsupial-mole: 'It has soft golden fur and no eyes you can see. It swims through the sand.'
+  desert-tree-frog: 'It is a tiny frog with sticky toes. It lives in the desert and comes out when it rains.'
+  rock-hyrax: 'It looks like a big guinea pig. It sits in the sun on the rocks to get warm.'
+  naked-mole-rat: 'It has almost no hair and two big teeth. It lives in long tunnels under the ground.'
+  sand-cat: 'It is a small wild cat that lives in the desert. It has fur under its paws, like slippers.'
+  echidna: 'It has spikes like a hedgehog and a long, thin nose. It licks up ants with its tongue.'
+  wombat: 'It is round and strong and digs long tunnels. It sleeps in them when it is hot.'
+  bearded-dragon: 'It is a lizard with a spiky beard. It puffs the beard out to look big.'
+  horned-viper: 'It is a snake with two little horns. It hides in the sand with only its head out.'
+  woma-python: 'It is a snake with stripes and no venom. It comes out at night.'
+  sandgrouse: 'It looks a bit like a pigeon and lives in the desert. Every day it flies to find water.'
+  rock-wallaby: 'It is a small kangaroo that hops on steep rocks. Its long tail helps it balance.'
+  fat-tailed-scorpion: 'It has two claws and a thick tail with a sting. It hides between the rocks all day.'
+  namaqua-chameleon: 'It walks on the ground in the desert. It catches beetles with its long tongue.'
+  african-bullfrog: 'It is a giant frog with a giant mouth. It sleeps under the ground until the rain comes.'
+  dorcas-gazelle: 'It is a small gazelle with curved horns. It can run very fast.'
+  emu: 'It is a big bird that cannot fly, but it can run fast. Its feathers look like hair.'
+  flamingo: 'It is pink and has very long legs. It often stands on only one leg.'
+  pelican: 'It has a giant beak with a bag of skin under it. It uses the bag like a fishing net.'
+  dingo: 'It is a wild dog with ginger fur and white paws. It howls a lot, but it hardly ever barks.'
+  caracal: 'It is a cat with long black tufts on its ears. It can jump very high.'
+  honey-badger: 'It is small but very brave. It is black below and white on top.'
+  aardvark: 'It has ears like a rabbit and a nose like a pig. It digs at night to find ants.'
+  hamadryas-baboon: 'The male has a big silver cape of fur. They live together in big groups.'
+  inland-taipan: 'It has the strongest venom of all snakes, but it is very shy. It hides from people.'
+  spurred-tortoise: 'It is one of the biggest tortoises in the world. It can weigh more than most grown-ups!'
+  cheetah: 'It is the fastest animal on land. It has black lines like tears on its face.'
+  perentie: 'It is the biggest lizard in Australia. It can grow as long as a sofa.'
+  wedge-tailed-eagle: 'It is the biggest bird of prey in Australia. Its tail is shaped like a wedge.'
+  scimitar-oryx: 'It is white and brown and has very long, curved horns. It lives in hot, dry places.'
+  barbary-sheep: 'It has big curved horns and long hair on its throat and chest. It climbs steep rocks.'
+  wild-donkey: 'It has stripes on its legs, just like a zebra. It can walk on hard, sharp rocks.'
+  egyptian-cobra: 'It can lift its head up high and spread its neck out wide. Then it looks very big.'
+  nile-monitor: 'It is a giant lizard that is very good at swimming. It has yellow spots and a long tail.'
+  dromedary: 'It is a camel with one hump. It can walk for days in the hot desert.'
+  red-kangaroo: 'It is the biggest kangaroo of all. It hops very fast on its strong back legs.'
+  ostrich: 'It is the biggest bird in the world. It cannot fly, but it runs very fast.'
+  desert-elephant: 'It is an elephant that lives in the desert. It walks very far to find water.'
+  lion: 'The male has a big mane round his head. Lions live together in a family group.'
+  desert-crocodile: 'This crocodile can live in the desert. It hides in a cave when there is no water.'
+  black-rhino: 'It has two horns on its nose. It loves to roll in the mud.'
 # Something amazing about the animal behind each door of the druid's Christmas calendar
 # (doctor.calendar), true of the real animal, and never what about.* says already.
 facts:
@@ -4229,7 +4927,7 @@ badges:
         dog-family:
           name: 'Dog family'
           line: 'Foxes and wolves are cousins of your dog.'
-          goal: 'Catch every fox and wolf'
+          goal: 'Catch every fox and wolf, and the dingo'
         parliament-of-owls:
           name: 'Parliament of owls'
           line: 'A group of owls is called a parliament.'
@@ -4241,7 +4939,7 @@ badges:
         weasel-family:
           name: 'Weasel family'
           line: 'Long bodies, short legs, lots of courage.'
-          goal: 'Catch the otter, badger, pine marten, stoat and wolverine'
+          goal: 'Catch the otter, badger, pine marten, stoat, wolverine and honey badger'
         rodent:
           name: 'Rodent'
           line: 'Their front teeth never stop growing. (Rabbits are not rodents!)'
@@ -4276,7 +4974,7 @@ badges:
           goal: 'Catch every seal and the walrus'
         no-backbone:
           name: 'No backbone'
-          line: 'Crabs, jellyfish and octopuses have no bones at all.'
+          line: 'Crabs, beetles, spiders and octopuses have no bones at all.'
           goal: 'Catch every animal without a backbone'
         apex-predator:
           name: 'Apex predator'
@@ -4288,7 +4986,7 @@ badges:
           goal: 'Catch every one of the biggest animals'
         ornithologist:
           name: 'Ornithologist'
-          line: 'A bird scientist. 28 kinds of bird!'
+          line: 'A bird scientist. 35 kinds of bird!'
           goal: 'Catch every bird'
         marine-biologist:
           name: 'Marine biologist'
@@ -4302,6 +5000,10 @@ badges:
           name: 'Fauna of the Arctic'
           line: 'Every animal of the ice and the cold sea.'
           goal: 'Catch every kind of animal in the Arctic'
+        fauna-of-the-desert:
+          name: 'Fauna of the Desert'
+          line: 'Every animal of the sand, the rocks and the lava.'
+          goal: 'Catch every kind of animal in the Desert'
     steps:
       title: 'Great journeys'
       about: 'The animals that travel furthest, from a snail to the Arctic tern.'
@@ -4796,6 +5498,19 @@ tips:
     # With the paraglider, and the jetpack won.
     jet: Put your jetpack on and fly! You go super fast, and no bird can catch you.
     # With the harness.
+    # The desert only: a dune's steep side, and the two geysers on each side of a field of lava.
+    dunes: Walk up a dune and slide down the steep side!
+    geyser: See a geyser by the lava? Step on it, and it throws you over to the other side!
+    # The desert, with the dune buggy.
+    buggy: In the dune buggy, hold an arrow to speed up. The faster you go, the further you jump!
+    # The desert only, before the gloves.
+    cactus: Walk round the cacti. They prick your active animal!
+    # The desert only.
+    quicksand: Stuck in quicksand? Keep pulling! A big active animal pulls you out at once.
+    # The desert only.
+    mirage: Did an oasis disappear when you came close? Look for something buried there!
+    # The desert, with the saddle.
+    saddle: With the saddle you can ride a dromedary or an elephant. Make one your active animal!
     harness: With the harness you can ride a red deer, a wolf or a bear. Make one your active animal!
     # The Arctic only.
     slide: Ice is slippery! On the ice you slide until something stops you.

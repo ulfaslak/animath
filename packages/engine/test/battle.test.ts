@@ -25,10 +25,28 @@ describe('animal catalog', () => {
 		}
 	});
 
-	it('only a big land animal carries a kid, and only for a kid with the harness', () => {
+	it('only a big land animal carries a kid, and only for a kid with the harness or the saddle', () => {
 		const carriers = ANIMALS.filter((a) => a.carries).map((a) => a.id);
 		expect(carriers.sort()).toEqual(
-			['bear', 'deer', 'european-bison', 'moose', 'wild-boar', 'wolf'].sort()
+			[
+				'bear',
+				'deer',
+				'european-bison',
+				'moose',
+				'wild-boar',
+				'wolf',
+				// The Desert's.
+				'barbary-sheep',
+				'black-rhino',
+				'desert-elephant',
+				'dromedary',
+				'lion',
+				'ostrich',
+				'red-kangaroo',
+				'scimitar-oryx',
+				'spurred-tortoise',
+				'wild-donkey'
+			].sort()
 		);
 		for (const a of ANIMALS) {
 			if (a.carries) {
@@ -36,6 +54,7 @@ describe('animal catalog', () => {
 				expect(a.realms, a.id).toContain('land');
 			}
 			expect(canRide({ items: ['harness'] }, a.id), a.id).toBe(a.carries === true);
+			expect(canRide({ items: ['saddle'] }, a.id), a.id).toBe(a.carries === true);
 			expect(canRide({ items: ['boat', 'glider'] }, a.id), a.id).toBe(false);
 		}
 	});

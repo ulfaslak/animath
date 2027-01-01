@@ -704,6 +704,13 @@ Flying three times as fast broke four things that only worked at the old speed, 
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
 
+### 2027-01-01 — feat/desert-hazards — a new kind of clearing counted by everything that counted the old ones [not codified]
+
+- **Pulling up a cactus earned the Woodpecker badge** ("Chop a tree or break a rock"): the tally counted every `clearTile`, and two new clearable kinds joined it unseen. Found by reading the frame after the first cactus. Fixed: the tally leaves the cactus out, with a test.
+- **The designed finds paid up to twice what the fastest small-animal farming does**: 1.0 to 1.4 opals a minute, and 2.5 with a tired team, found by simulating before the finds were fixed. Fixed: smaller finds, more animals ([[PRODUCT]] §4).
+
+To become `[learned]`: in CLAUDE.md Phase 2's "Duplicated rosters", that a new `ClearableKind` also greps for who counts `tile-cleared`.
+
 ### 2026-12-31 — feat/desert-ground — One land's rule asked of every land's tiles [not codified]
 
 `isMassif` (a rock that is ground risen, in The Desert) asked a rock's height and not its land, and `groundColor` and the map's `mapColor` call it for every land: Nordland's mountains and the Arctic's fells came out in red sandstone. Every test, the type check and every picture taken (all of The Desert) passed. Found by comparing checksums of the old lands' drawn chunks with the build before. Fixed with `biomeLand`, and `desert-look.test.ts` holds the old lands' rocks to their own colours.
@@ -723,3 +730,15 @@ Seven kinds were built one after another from the same pattern. What self-testin
 - **A class name the card styles from outside.** The percent picture's ring was `.ask`, the question line's own class. `picture-classes.test.ts` caught it in the full run, two kinds later; the short runs had left that file out.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a new kind's ladder is tested for what its puzzles turn on (which way is best, which side is whole), not only for its numbers, and that its `doctor-fit.mjs` cases are run as soon as it has a picture.
+
+### 2027-01-01 — feat/desert-animals — a figure right on its own sheet, wrong where a kid meets it `[not codified]`
+
+Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, five were still wrong:
+
+- **The kid's own long animals ran off the screen.** The crocodile's and the Nile monitor's tails were cut by the left edge: no test measures how long a figure may be, only how tall.
+- **A hat hid the whole animal.** The bullfrog's hat anchor was a ball as wide as its body.
+- **A limit made up from a look.** Three figures stood up to an eighth over the moose, "as tall as a battle shows", judged from screenshots with no hat and no leash. Hats went 57 px over the top and the leash popped off at the edge: `battle-scene.test.ts` had the limit all along, and only the tests named after figures had been run.
+- **A horn went through the rider**, and a tail's brush hung free of its tail.
+- **A balance number on the edge passed by its seeds.** In a friendly match tier 3 beat tier 4 in 8.2% of 12,000 matches, against a limit of 8.3%, and the pinned test's 1,000 matches gave 8.6%. Fixed by more health for tier 4, not by other seeds.
+
+To become `[learned]`: a test that every species, as the kid's own, is inside the picture through the battle's own camera at 1024×768 (its length alone does not say: the elephant is longer than the crocodile was).

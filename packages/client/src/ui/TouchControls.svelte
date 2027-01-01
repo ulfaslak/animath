@@ -191,9 +191,13 @@
 			? t('explore.break')
 			: hud.action === 'fish'
 				? t('explore.fish')
-				: hud.action === 'open'
-					? t('explore.open')
-					: t('explore.talk')}
+				: hud.action === 'pullUp'
+					? t('explore.pullUp')
+					: hud.action === 'dig'
+						? t('explore.dig')
+						: hud.action === 'open'
+							? t('explore.open')
+							: t('explore.talk')}
 </button>
 
 <!-- Space, held while the finger stays: the glider takes off after a moment and flies until it lifts. -->

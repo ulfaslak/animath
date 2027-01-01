@@ -54,6 +54,11 @@ describe('a move', () => {
 		const row = (between: number) => drawn([`.o${'%'.repeat(between)}o.`]);
 		expect(travel(row(VENT_REACH - 1), 0, 0, 'right')).toBe(VENT_REACH + 2);
 		expect(travel(row(VENT_REACH), 0, 0, 'right')).toBe(0);
+		// A tile of ground beside each is theirs; more, or no lava, and the other geyser is another pair's.
+		expect(travel(drawn(['.o.%%.o.']), 0, 0, 'right')).toBe(7);
+		for (const other of ['.o..%%.o.', '.o.%%..o.', '.o...o.', '.oo.', '.o%.%o.']) {
+			expect(travel(drawn([other]), 0, 0, 'right'), other).toBe(0);
+		}
 		// One geyser alone, or none to stand on behind the next: it can't be stepped onto.
 		expect(travel(drawn(['.o...']), 0, 0, 'right')).toBe(0);
 		expect(travel(drawn(['.o%o#']), 0, 0, 'right')).toBe(0);

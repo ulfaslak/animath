@@ -51,7 +51,7 @@ Two modes only, borrowed from the Game Boy games: **Explore** and **Battle**. Fi
 - Attacks are ordered weakest to strongest, n = 1..N. Each attack can be used at level 1, 2 or 3.
 - **Damage** grows with both: `damage(n, level) = power_n × [1, 1.6, 2.4][level]`, rounded. Attack N at level 3 is the species' hardest hit; attack 1 at level 1 its softest. Within a species `power` strictly increases with n. In a wild battle a right answer's hit is also multiplied by its puzzle's **topic bonus** (§4 "Puzzles"), and rounded once, after it: a kid's hit of a topic they find hard lands harder, one they always get right softer, so attack N can out-hit attack N + 1 when their topics differ. A friendly match has no bonus.
 - **Puzzle difficulty** grows the same way. An attack's easy level asks `base[tier] + 0.75·(n−1)`, rounded, with `base = [1, 2, 4, 5, 7]` for tiers 1–5, but never more than 8; each level up asks exactly one more: `difficulty(tier, n, level) = min(round(base[tier] + 0.75·(n−1)), 8) + (level−1)`. So a squirrel asks difficulty 1–4 and a bear 7–10, and every level of an attack asks one difficulty more than the one below it, all the way to 10: medium and hard never ask at the same difficulty. Neighbouring difficulties can still share a puzzle now and then ("Puzzles" below promises bigger numbers two difficulties apart in adding and taking away, and in the other kinds never an easier skill and never the same step twice), so a harder level asks harder sums on average, not every time. The cap of 8 only reaches the third and fourth attacks of tier-5 animals: the bear's Maul and Crush, which ask 8, 9 and 10; the moose's Antler Shove, the European bison's Head Butt and Stampede, and at sea the humpback whale's Spout and Big Wave and the orca's Tail Slap and Wave Wash ask the same. Four attacks in the bear's four difficulties must share ladders. Roar, Maul and Crush all ask 8, 9 and 10, so at a given difficulty only the kind of sum and the damage set them apart, and Crush hits hardest; so do the bison's, the humpback whale's and the orca's last three attacks, and the moose's last two.
-- Tier ladder: squirrel, rabbit, frog, shrew, wood mouse, brown rat, hedgehog, mole, common lizard, common toad, robin, stag beetle (1) · fox, otter, roe deer, badger, pine marten, stoat, adder, grey heron, tawny owl, raccoon, beaver, buzzard (2) · red deer, wild boar, mute swan, eagle-owl (3) · wolf, lynx, wolverine, golden eagle, sea eagle (4) · bear, moose, European bison (5). Don't face a bear with a squirrel. At sea: crab, starfish, moon jellyfish, plaice (1) · turtle, lion's mane, lobster (2) · dolphin, harbour seal, porpoise (3) · octopus, grey seal (4) · humpback whale, orca (5); don't face a whale with a crab. In The Arctic: Arctic fox, Arctic hare, puffin, Arctic lemming, snow bunting, rock ptarmigan, waxwing, Adélie penguin, snow petrel (1) · Arctic tern, king eider, raven, barnacle goose, gentoo penguin, chinstrap (2) · reindeer, snowy owl, great grey owl, glaucous gull, giant petrel, king penguin (3) · Arctic wolf, gyrfalcon, emperor penguin, albatross (4) · polar bear, musk ox (5); at its seas: sea angel, polar cod, Antarctic krill (1) · Arctic char, lumpsucker, ringed seal, icefish (2) · harp seal, wolffish, snow crab, Weddell seal (3) · beluga, hooded seal, minke whale, toothfish, crabeater seal (4) · walrus, bowhead whale, Greenland shark, narwhal, elephant seal, blue whale, leopard seal (5).
+- Tier ladder: squirrel, rabbit, frog, shrew, wood mouse, brown rat, hedgehog, mole, common lizard, common toad, robin, stag beetle (1) · fox, otter, roe deer, badger, pine marten, stoat, adder, grey heron, tawny owl, raccoon, beaver, buzzard (2) · red deer, wild boar, mute swan, eagle-owl (3) · wolf, lynx, wolverine, golden eagle, sea eagle (4) · bear, moose, European bison (5). Don't face a bear with a squirrel. At sea: crab, starfish, moon jellyfish, plaice (1) · turtle, lion's mane, lobster (2) · dolphin, harbour seal, porpoise (3) · octopus, grey seal (4) · humpback whale, orca (5); don't face a whale with a crab. In The Arctic: Arctic fox, Arctic hare, puffin, Arctic lemming, snow bunting, rock ptarmigan, waxwing, Adélie penguin, snow petrel (1) · Arctic tern, king eider, raven, barnacle goose, gentoo penguin, chinstrap (2) · reindeer, snowy owl, great grey owl, glaucous gull, giant petrel, king penguin (3) · Arctic wolf, gyrfalcon, emperor penguin, albatross (4) · polar bear, musk ox (5); at its seas: sea angel, polar cod, Antarctic krill (1) · Arctic char, lumpsucker, ringed seal, icefish (2) · harp seal, wolffish, snow crab, Weddell seal (3) · beluga, hooded seal, minke whale, toothfish, crabeater seal (4) · walrus, bowhead whale, Greenland shark, narwhal, elephant seal, blue whale, leopard seal (5). In the Desert: fennec fox, thorny devil, budgie, jerboa, meerkat, bilby, scarab, desert locust, peacock spider, marsupial mole, tree frog, rock hyrax, naked mole-rat (1) · sand cat, echidna, wombat, bearded dragon, horned viper, woma python, sandgrouse, rock wallaby, scorpion, chameleon, bullfrog, Dorcas gazelle (2) · emu, flamingo, pelican, dingo, caracal, honey badger, aardvark, baboon, inland taipan, tortoise (3) · cheetah, perentie, wedge-tailed eagle, scimitar oryx, Barbary sheep, wild donkey, Egyptian cobra, Nile monitor (4) · dromedary, red kangaroo, ostrich, desert elephant, lion, crocodile, black rhino (5).
 - **The animals of the Nordic countryside**: every animal lives wild in temperate Northern Europe or on both sides of the North Atlantic (the raccoon came from North America and lives wild in Europe now too), is named by its everyday name, the species a kid can learn, and is sized and placed as in nature. Within a tier the numbers stay inside the band the prototype animals set (tier 1: 18–26 HP, a catch rate of 0.8–0.9, 2–3 attacks of power 3–8; tier 2: 30–36 HP, 0.6–0.7, 2–3 attacks of power 5–12; tier 3: 46–56 HP, 0.45–0.5, 2 attacks of power 8–13; tier 4: 66–72 HP, 0.3–0.35, 3 attacks of power 10–19; tier 5: 105–110 HP, 0.2, 3–4 attacks of power 12–27, which the bear and the humpback whale, at 100 HP and 28, stay outside of), so the balance promises below hold; each animal's character is in the shape of its numbers: the hedgehog is a tank with a weak first attack, the shrew a glass cannon, the wolverine the toughest of its tier and the hardest to catch, and the moose has the most HP of all but three attacks, where the bison has four. Tier-1 animals ask sums, number patterns and number lines, and doubling, halving and times tables only on a second or third attack, as the frog does; nothing asks sharing (division) or square roots below tier 3 ([[DECISIONS]] § Gameplay). The big ones ask times tables first, then patterns, and sharing and square roots on their strongest attacks, as the red deer, the wolf and the bear do.
 
   The table holds every animal of the land and the air, the prototype's eight (squirrel, rabbit, frog, fox, otter, red deer, wolf, bear) first in their tiers.
@@ -211,6 +211,116 @@ Two modes only, borrowed from the Game Boy games: **Explore** and **Battle**. Fi
   | polar bear | water | it hunts seals at the edge of the water |
   | musk ox | open | it grazes the open tundra in herds |
 
+- **The Desert's animals**: 50 species of the world's deserts, each a real species by its everyday name: 31 from the deserts of Africa and Asia, 19 from Australia, placed in the biome nearest to where it lives in nature. The dunes, the salt pan, the lava field and the canyon mix what a real map keeps apart (a lion and a kangaroo meet here), because a land has room for one desert. Every species walks on land; the tree frog, the bullfrog, the pelican, the Nile monitor and the crocodile swim too, and the budgie, the sandgrouse, the flamingo, the pelican and the wedge-tailed eagle fly. None lives in the water alone: a kid meets them all without a boat. The emu and the ostrich are birds that run and never fly. Their HP are about three times a Nordland animal's of their tier, one and a half times an Arctic one's, and their powers rise with them (tier 1: 66–78 HP, attacks of power 11–26; tier 2: 105–120 HP, 18–42; tier 3: 150–168 HP, 24–49; tier 4: 212–230 HP, 32–64; tier 5: 300–315 HP, 38–79), so a fight takes as many hits as in the other lands; the catch rates are Nordland's (0.8–0.9, 0.6–0.7, 0.45–0.5, 0.3–0.35, 0.2). Every animal asks at least one of the Desert's seven kinds (§4 "Puzzles"), always in an attack of its own, and its other attacks ask kinds from the lands before; half of them ask a desert kind first. Each desert kind is asked by at least two animals of every tier, percent and chance from tier 3 (`lands.test.ts`). The three **starters** are the fennec fox, the thorny devil and the budgie: a mammal, a reptile and a bird, from both ends of the world.
+
+  | animal | tier | HP | catch rate | lives in | attacks, power: what they ask |
+  | --- | --- | --- | --- | --- | --- |
+  | fennec fox (starter) | 1 | 72 | 0.9 | dunes | Ear Twitch 12: Egyptian numbers · Sand Dig 17: adding, taking away · Night Pounce 24: places on a grid |
+  | thorny devil (starter) | 1 | 72 | 0.85 | outback, dunes | Ant Snack 12: the shortest way · Wobble Walk 17: adding, number lines · Spike Bump 23: number pyramids |
+  | budgie (starter; flies) | 1 | 67 | 0.9 | outback, oasis (flies out over the canyon) | Chatter 13: number pyramids · Seed Crack 18: adding, taking away · Flock Swirl 25: mirror patterns |
+  | jerboa | 1 | 66 | 0.9 | dunes, lava field | Tail Balance 13: adding, doubling, halving · Big Hop 25: the shortest way |
+  | meerkat | 1 | 72 | 0.85 | salt pan, outback, canyon | Lookout 12: adding, taking away · Quick Dig 17: places on a grid · Gang Rush 24: number pyramids |
+  | bilby | 1 | 70 | 0.85 | outback | Nose Poke 12: the shortest way · Burrow Spin 24: taking away, doubling, halving |
+  | scarab | 1 | 78 | 0.85 | dunes, oasis | Ball Roll 11: Egyptian numbers · Head Shovel 16: adding, missing numbers · Dung Bowl 22: the shortest way |
+  | desert locust | 1 | 67 | 0.9 | dunes, oasis | Leaf Munch 13: taking away, doubling, halving · Spring Kick 18: places on a grid · Swarm Buzz 25: Egyptian numbers |
+  | peacock spider | 1 | 66 | 0.9 | salt pan, outback | Leg Wave 13: adding, doubling, halving · Big Leap 19: places on a grid · Rainbow Dance 26: mirror patterns |
+  | marsupial mole | 1 | 74 | 0.8 | dunes, outback | Sand Swim 12: adding, number lines · Shovel Paw 16: the shortest way · Pop Up 23: places on a grid |
+  | tree frog (swims) | 1 | 70 | 0.85 | oasis, outback | Throat Puff 12: number pyramids · Toe Stick 17: taking away, number lines · Puddle Plop 24: mirror patterns |
+  | rock hyrax | 1 | 78 | 0.85 | canyon, lava field | Sunbathe 11: mirror patterns · Rock Hop 16: adding, number lines · Loud Trill 22: number pyramids |
+  | naked mole-rat | 1 | 66 | 0.9 | lava field | Tooth Dig 13: places on a grid · Back Up 18: taking away, missing numbers · Tunnel Train 25: the shortest way |
+  | sand cat | 2 | 108 | 0.65 | dunes, lava field | Silent Step 20: adding, taking away · Ear Tune 29: places on a grid · Night Jump 41: the shortest way |
+  | echidna | 2 | 120 | 0.6 | outback, canyon | Tongue Zip 18: the shortest way · Spiky Ball 27: times tables, missing numbers · Ground Sink 37: places on a grid |
+  | wombat | 2 | 120 | 0.6 | outback | Cube Drop 18: number pyramids · Belly Slide 26: taking away, number lines · Bum Block 36: mirror patterns |
+  | bearded dragon | 2 | 111 | 0.65 | outback, canyon | Sun Soak 19: adding, patterns · Beard Puff 28: number pyramids · Tail Whip 39: mirror patterns |
+  | horned viper | 2 | 105 | 0.65 | dunes, oasis | Sand Hide 20: Egyptian numbers · Sidewind 30: taking away, patterns · Scale Rasp 42: mirror patterns |
+  | woma python | 2 | 111 | 0.65 | outback, dunes | Tail Wiggle 19: times tables, patterns · Hot Step 28: the shortest way · Big Squeeze 39: number pyramids |
+  | sandgrouse (flies) | 2 | 105 | 0.7 | salt pan, oasis, dunes (flies out over the canyon, lava field, outback) | Pebble Peck 21: number pyramids · Wing Clap 30: adding, doubling, halving · Water Drop 42: the shortest way |
+  | rock wallaby | 2 | 108 | 0.65 | canyon | Cliff Hop 20: adding, number lines · Tail Swing 29: mirror patterns · Cave Dash 40: places on a grid |
+  | scorpion | 2 | 114 | 0.6 | lava field, canyon, dunes | Claw Snap 19: mirror patterns · Moon Glow 28: times tables, sharing · Tail Tap 38: Egyptian numbers |
+  | chameleon | 2 | 108 | 0.65 | dunes, salt pan | Eye Roll 20: places on a grid · Colour Swap 29: doubling, halving, missing numbers · Tongue Shot 41: mirror patterns |
+  | bullfrog (swims) | 2 | 120 | 0.6 | oasis | Big Gulp 18: Egyptian numbers · Belly Flop 26: times tables, sharing · Deep Croak 36: number pyramids |
+  | Dorcas gazelle | 2 | 108 | 0.65 | lava field, salt pan, oasis | Tail Twitch 20: the shortest way · Zigzag Run 29: taking away, number lines · Bouncy Leap 40: Egyptian numbers |
+  | emu | 3 | 168 | 0.45 | outback, oasis | Stone Swallow 24: taking away, sharing · Drum Call 37: percent · Long Stride 47: places on a grid |
+  | flamingo (flies) | 3 | 159 | 0.5 | salt pan, oasis (flies out over the lava field) | One-Leg Stand 25: mirror patterns · Pink Parade 39: times tables, patterns · Beak Sweep 49: percent |
+  | pelican (swims, flies) | 3 | 162 | 0.5 | oasis (flies out over the salt pan, outback, dunes, canyon) | Pouch Scoop 25: adding, bar chart · Wide Glide 38: the shortest way · Splash Down 48: places on a grid |
+  | dingo | 3 | 162 | 0.5 | outback, dunes, canyon | Paw Twist 25: chance · Pack Run 38: times tables, sharing · Long Howl 48: number pyramids |
+  | caracal | 3 | 159 | 0.5 | canyon, lava field | Ear Flick 25: times tables, missing numbers · Rock Stalk 39: places on a grid · Sky Leap 49: chance |
+  | honey badger | 3 | 165 | 0.45 | dunes, canyon, salt pan | Honey Raid 24: percent · Skin Twist 38: adding, floors and fences · Brave Charge 48: the shortest way |
+  | aardvark | 3 | 168 | 0.45 | outback | Snout Sniff 24: the shortest way · Sticky Lick 37: times tables, sharing · Power Dig 47: Egyptian numbers |
+  | baboon | 3 | 165 | 0.45 | lava field, canyon | Big Yawn 24: times tables, patterns · Cliff Climb 38: number pyramids · Troop Shout 47: Egyptian numbers |
+  | inland taipan | 3 | 150 | 0.5 | outback | Shy Slide 26: taking away, number lines · Coat Change 39: mirror patterns · Lightning Nip 49: chance |
+  | tortoise | 3 | 168 | 0.45 | oasis, dunes | Shell Tuck 24: number pyramids · Slow Push 36: times tables, floors and fences · Bulldozer 46: percent |
+  | cheetah | 4 | 212 | 0.35 | salt pan, lava field, dunes | Tail Steer 33: times tables, sharing · Bird Chirp 48: chance · Top Speed 64: the shortest way |
+  | perentie | 4 | 227 | 0.3 | canyon, outback | Tongue Taste 32: missing numbers, square roots · Stand Tall 46: number pyramids · Tail Lash 61: places on a grid |
+  | wedge-tailed eagle (flies) | 4 | 215 | 0.35 | outback, canyon (flies out over the dunes) | High Circle 33: places on a grid · Wind Ride 47: times tables, number lines · Wedge Dive 63: percent |
+  | scimitar oryx | 4 | 224 | 0.3 | dunes, oasis | Hoof Scrape 32: times tables, taking away · White Dash 47: mirror patterns · Horn Sweep 62: Egyptian numbers |
+  | Barbary sheep | 4 | 230 | 0.3 | canyon, lava field | Beard Shake 32: number pyramids · Cliff Jump 46: sharing, missing numbers · Horn Clash 60: mirror patterns |
+  | wild donkey | 4 | 227 | 0.3 | lava field, salt pan | Loud Bray 32: times tables, kroner · Stone Trot 46: the shortest way · Back Kick 61: chance |
+  | Egyptian cobra | 4 | 215 | 0.35 | oasis | Slow Sway 33: Egyptian numbers · Loud Hiss 47: patterns, doubling, halving · Hood Strike 63: percent |
+  | Nile monitor (swims) | 4 | 218 | 0.35 | oasis | River Glide 33: sharing, square roots · Claw Climb 47: Egyptian numbers · Tail Crack 63: chance |
+  | dromedary | 5 | 315 | 0.2 | dunes, salt pan, outback | Lip Flap 38: times tables, kroner · Sand Stomp 50: number pyramids · Hump Bump 66: percent · Desert March 77: the shortest way |
+  | red kangaroo | 5 | 300 | 0.2 | outback | Forearm Lick 40: chance · Boxing Jab 53: times tables, doubling, halving · Giant Leap 70: places on a grid |
+  | ostrich | 5 | 300 | 0.2 | salt pan, dunes | Big Blink 40: patterns, square roots · Feather Dance 53: mirror patterns · Sprint Kick 71: the shortest way |
+  | desert elephant | 5 | 315 | 0.2 | dunes, canyon, oasis | Dust Bath 38: sharing, bar chart · Well Dig 49: places on a grid · Trunk Swing 65: percent · Earth Shake 76: number pyramids |
+  | lion | 5 | 303 | 0.2 | salt pan, dunes | Lazy Stretch 39: missing numbers, floors and fences · Mane Shake 52: mirror patterns · Pride Run 67: chance · Mighty Roar 79: Egyptian numbers |
+  | crocodile (swims) | 5 | 312 | 0.2 | oasis | Still Float 38: sharing, number lines · Cave Wait 50: Egyptian numbers · Jaw Snap 67: chance |
+  | black rhino | 5 | 315 | 0.2 | lava field, canyon | Mud Roll 38: times tables, square roots · Lip Grab 49: percent · Horn Push 65: mirror patterns · Rhino Rush 76: the shortest way |
+
+  Some are a group's or a short name: the scarab is the sacred scarab (*Scarabaeus sacer*), the peacock spider one of many in Australia, the marsupial mole the southern one, the rock wallaby the yellow-footed one, the sandgrouse the one of southern Africa, the tree frog the desert tree frog, the scorpion the fat-tailed one, the chameleon the Namaqua chameleon, the bullfrog the African one, the baboon the hamadryas and the tortoise the spurred one; the long names would not fit a card. The **desert elephant** and the **crocodile** (*ørkenkrokodille* in Danish) are an African elephant and a West African crocodile of the herds and pools that live in the desert. The **scimitar oryx** was gone from the wild and lives there again. The **wild donkey** is the African wild ass, which every tame donkey comes from. Ten carry a kid with the harness (§4 "World", riding): the tortoise, the scimitar oryx, the Barbary sheep, the wild donkey, the dromedary, the red kangaroo, the ostrich, the desert elephant, the lion and the black rhino. The dingo, the wild donkey, the dromedary, the ostrich and the desert elephant could pull a sled.
+
+  | animal | favours | because |
+  | --- | --- | --- |
+  | fennec fox | open | it digs its den in the open sand |
+  | thorny devil | open | it walks slowly over open sandy ground, looking for ants |
+  | budgie | trees | it nests in holes in gum trees |
+  | jerboa | open | it hops over open sand and gravel at night |
+  | meerkat | rocks | it stands guard where it can see far |
+  | bilby | open | it digs deep burrows in open sandy ground |
+  | scarab | open | it rolls its ball over open ground |
+  | desert locust | open | it swarms over open land |
+  | peacock spider | open | it dances on the ground among low plants |
+  | marsupial mole | open | it swims through loose sand, where no rock stops it |
+  | tree frog | water | it lays its eggs in the water the rain leaves |
+  | rock hyrax | rocks | it lives in cracks between the rocks, as its name says |
+  | naked mole-rat | open | it digs its tunnels under open dry ground |
+  | sand cat | open | it hunts over the open sand at night |
+  | echidna | rocks | it shelters from the heat under rocks |
+  | wombat | open | it grazes open grassland and digs big burrows there |
+  | bearded dragon | rocks | it warms itself on top of a rock |
+  | horned viper | open | it buries itself in loose sand with only its eyes out |
+  | woma python | open | it hunts on open sandy plains |
+  | sandgrouse | water | it flies to water every day, and carries some home in its feathers |
+  | rock wallaby | rocks | it jumps from ledge to ledge on the cliffs |
+  | scorpion | rocks | it hides in cracks between the stones by day |
+  | chameleon | open | it lives on the ground of the open desert, not up in a tree |
+  | bullfrog | water | it waits for the rain and breeds in the pools |
+  | Dorcas gazelle | open | it runs on the open plains |
+  | emu | open | it walks far across open country |
+  | flamingo | water | it feeds in shallow salty lakes |
+  | pelican | water | it scoops up fish from the water |
+  | dingo | open | it trots far across open country |
+  | caracal | rocks | it hunts on dry, rocky hills |
+  | honey badger | rocks | it dens in holes among the rocks |
+  | aardvark | open | it digs for termites on the open plains |
+  | baboon | rocks | it sleeps on cliffs, safe from big cats |
+  | inland taipan | open | it lives in the deep cracks of open clay plains |
+  | tortoise | open | it digs its burrow in open sandy ground |
+  | cheetah | open | it needs open ground to run |
+  | perentie | rocks | it lives among the rocks and ledges |
+  | wedge-tailed eagle | rocks | it glides on the warm air that rises along the cliffs |
+  | scimitar oryx | open | it wandered the open grass at the edge of the Sahara |
+  | Barbary sheep | rocks | it climbs on steep rocky mountains |
+  | wild donkey | rocks | it lives in stony hills |
+  | Egyptian cobra | water | it likes to be near water, and swims well |
+  | Nile monitor | water | it lives along rivers and swims with its flat tail |
+  | dromedary | open | its wide feet walk on open sand |
+  | red kangaroo | open | it grazes the open plains |
+  | ostrich | open | it runs on the open plains |
+  | desert elephant | water | it digs wells in dry rivers to drink |
+  | lion | open | it hunts on the open plains |
+  | crocodile | water | it lives in the last pools of the Sahara |
+  | black rhino | rocks | it lives on stony desert hills |
+
 ### Wild encounters
 
 - Each step that lands on **tall grass**, or out at sea on **deep water**, has a **1-in-10** chance of starting a wild battle: one encounter per ten such steps on average, whichever animal leads the party and wherever it is, since animals live in every tall grass and every deep water: no grass is ever quiet. No other tile ever starts one: not the shallows along a shore, so crossing a river in the boat is always peaceful.
@@ -311,7 +421,7 @@ Two players can battle each other, just for fun. A match changes nothing: every 
 
 ### Knock-out and healing
 
-- An animal at 0 HP is **knocked out** and can't battle until healed.
+- An animal at 0 HP is **knocked out** and can't battle until healed. Only a battle knocks one out: a cactus, the one other thing that takes HP, always leaves at least 1 ("The Desert's cacti, quicksand and buried things").
 - **Talking to the druid**: stand on a tile next to a tent, face it and interact. Walking into a tent turns you to face it. Standing beside it without facing it is not enough.
 - The druid helps any animal below full HP, knocked out or only hurt.
 - The druid heals a whole species in exchange for a solved puzzle: pick an animal, solve its puzzle, and it and every other hurt animal of its species in the team are back to full HP. Difficulty scales with the tier (`base[tier] + 1`: every small animal 2, the squirrel, the rabbit and the frog among them, every tier-2 animal 3, the fox and the otter among them, every tier-3 animal 5, the red deer among them, every tier-4 animal 6, the wolf among them, every tier-5 animal 8, the bear among them), so healing bears is harder than healing squirrels, and it is the same for one bear as for three. The puzzle's kind is one the animal's own attacks ask, so a kid meets the kind of sum they already know from battle.
@@ -513,6 +623,28 @@ The Desert's worlds are its own. The land is not open yet.
 - **Tents and the trail.** A druid's tent on every spot of the tents' lattice, each in a 5×5 clearing, and a winding trail of bare ground from each to the next one along, and from every second one to the one below.
 - **The spawn** of every Desert world is (5, 9), two steps below the tent at (5, 7). In sight of it in every world: a pool, scrub, a cactus, something buried, and straight below it a dune of 5 levels to slide down.
 
+### The Desert's cacti, quicksand and buried things
+
+- **Cacti.** Walking into a cactus pricks the lead on land: it loses 5% of its full HP (rounded, at least 1), and never its last HP, so a prick tires nobody out. This is the only HP an animal loses outside a battle. It pricks once per stop: an arrow held against it, or a second cactus beside the same tile, does nothing until the kid has taken a step. With the **gloves** nothing pricks, and Enter facing a cactus pulls it up, leaving bare ground. The glider never comes down on one.
+- **Quicksand** holds a kid who stops on it, also one who lands or reloads there: a move only tugs, whichever way, the third tug frees them, and the next move goes. A lead big enough to carry a kid (`carries`) pulls them out with one tug, without the saddle too. It costs nothing but the tugs, and it always lets go.
+- **Buried things.** With the **shovel**, Enter facing something buried, or standing on it, digs it up and leaves a hole. What is there is fixed by the world and the tile, so a reload never changes it and every kid finds the same: under a mirage always **2 opals**; anywhere else an animal 85 times in 100, and **1 opal** otherwise. The animal is small, from what lives on that ground near a small lead, and its battle starts at once. With nobody standing who can fight on land it runs off, and pays nothing. The thing beside the first tent is an animal in every world. A hole is a clearing like any other, so a friend sees it, and finds nothing there.
+- **Mirages.** An oasis over something buried on the salt: clear from 8 tiles away, gone at 4, and back when the kid walks off, until somebody digs there. It blocks nothing.
+- **What digging pays** (a model over 48,000 tiles in 12 worlds: a kid who walks to everything buried they can see, 105 tiles a find): at a 7-year-old's pace 0.67 opals a minute fighting everything that comes, catches counted, and 0.76 running from it all; 1.39 with a whole team left tired, which meets no battles. An ordinary small lead earns about 0.6 a minute battling and one farming small animals 1.2–1.4 ("Tokens and the druid's shop"), so nobody digs to get rich.
+- **The saddle** is the Desert's harness: a lead that `carries` carries the kid on land. Walking up a dune takes 0.24 s a tile and down it 0.14 s (0.18 s on the flat, and in every other land); on a lead's back uphill takes 0.18 s. Pace on screen only.
+
+### The Desert's shop and rides
+
+- **Prices**, in opals: sandboard 8, gloves 8, shovel 13, the map 13, dune buggy 21, saddle 34, paraglider 55. A kid's first arrival gives them **10 opals**, once: enough for the sandboard at once, by the land's first sum, 10 − 8.
+- **The sandboard.** A slide down a dune's steep side runs on past its foot: a tile for every level it dropped, 8 at most, over bare ground and scrub alone. A level climbed on the way takes one more. Without it a slide ends at the foot.
+- **The dune buggy** is driven whenever the kid stands on the Desert's ground, and builds speed as the skis do (walk, then level 1 after 2 tiles, 2 after 4, 3 after 7; a tap is one tile; let go and it rolls on a tile a level; a quarter turn costs a level, right round or anything in the way stops it).
+  - **Uphill** it goes at the pace of one level less, and still gathers speed, so a climb ends in a jump.
+  - **Jumps.** At level 2 or 3 it leaves a crest and lands as many tiles past the foot as its level, one more from a crest 5 levels high or higher, sooner where something is in the way; on bare ground it lands at the speed it left with. Slower than that it slides down and stands still, or runs on with the sandboard.
+  - **At top speed** it crosses two tiles of scrub or quicksand in a row with no animal and no sinking; the third slows it to a walk. Slower, both are as on foot.
+  - **With the saddle too**, the kid rides the lead at a walk and is in the buggy from the first quick tile until they stand still.
+- **A geyser** throws a kid in the buggy as it does one on foot, and ends the speed.
+- Every ride is one move: every tile a step, and only the last rolls an encounter.
+
+
 ### The Arctic's shop
 
 The Arctic's druid sells its own tools, priced in **ice dollars** (Danish **iskroner**), the land's money. Ice dollars are earned as tokens are, the same **2, 6, 12, 20, 30** for an animal of tier 1 to 5 set free, and every one that changes hands is a sum, as with tokens. On screen they are their own coin ([[DESIGN]] § Palette) and word, on the HUD, on the druid's card and in every sum ("You have 40 ice dollars. The arctic axe costs 8. How many will you have left?").
@@ -561,7 +693,7 @@ The human's words: "let's also introduce a thing where kids can see which animal
 
 The human's words: "let's make some badges to celebrate that kids reach certain stats milestones (total puzzles solved, number of puzzles solved of different kinds, etc). … there needs to be badges for early efforts and also large late efforts. ideally badge names that relate to the functions and such within biology and animal sciences", and of the catalogue of 282 drafted for it: "these are fantastic. add them as are" (2026-11-25).
 
-- **324 badges in 46 families**, each named after a piece of biology with a line that says what it is ("Atom: The tiniest bit of everything."), in English and Danish, and drawn as a gold medal with a picture once earned. The ids, families and numbers are the engine's catalogue (`badges/catalog.ts`); the names and lines are the copy files'.
+- **325 badges in 46 families**, each named after a piece of biology with a line that says what it is ("Atom: The tiniest bit of everything."), in English and Danish, and drawn as a gold medal with a picture once earned. The ids, families and numbers are the engine's catalogue (`badges/catalog.ts`); the names and lines are the copy files'.
 - **For pride only.** A badge gives nothing: no tokens, no animal, no change to the game. It is never taken back: once earned it is the kid's for good, whatever happens after (a smaller team, an animal set free).
 - **Only what the kid did counts**: right answers, kinds met and caught, catches, wins, steps, visits, worlds, tools, tiles cleared, friendly matches played, days played. Never a try, a miss, an accuracy, a speed, a hint or a streak: no badge can be lost or missed by a bad day. A day counts however far apart the days are, on the kid's own calendar; a day before the latest one counted counts nothing, so a device whose clock is a day off never counts a day twice.
 - **Ladders** (37 families): each reads one number and gives a badge at each step it reaches, a small first step for an early effort and a big last one for a late effort:
@@ -614,7 +746,7 @@ The human's words: "let's make some badges to celebrate that kids reach certain 
 | Nature's calendar | days | days | 2, 7, 14, 30, 100, 365 |
 
   `solved` is the puzzles solved (§4 "Puzzles"); `topic:<kind>` the right answers of that kind in the puzzle record; `kinds` the kinds of puzzle with a right answer; `every-kind` the fewest right answers of any kind the animals ask in the lands the kid has unlocked and can fly to (so it waits for the last of them tried, and goes down when a new land brings kinds of its own; a badge earned stays); `seen`, `caught`, `freed` and `told` the animal book's kinds; `team` the animals on the team in the land the kid is in; `catches` the leash throws that caught; `wins` the wild battles won; `steps` and `visits` the game's own counts; `worlds` the worlds been to, each land's apart (World 5 in Nordland and in the Arctic are two), as far as the game remembers them (100 a land, §4 "World"); `tools` the shop's tools owned, each land's apart, and "every tool" is every tool every land's druid sells; `cleared` the trees, rocks and ice blocks cleared with a tool (not a landing that clears one); `matches` the friendly matches played to their end, however they ended; `days` the days a puzzle was solved on, by the browser's own calendar (a day before the latest counted counts nothing).
-- **Collections** (23 badges): catch every kind of a group, from two kinds (the frog and the common toad) to all 50 of a land. Some groups are named kinds, one asks for at least one of each of two lists (a polar bear and any penguin), and others are every kind of a size, every sea animal (one that lives in the water alone) or every kind of a land.
+- **Collections** (24 badges): catch every kind of a group, from two kinds (the frog and the common toad) to all 50 of a land. Some groups are named kinds, one asks for at least one of each of two lists (a polar bear and any penguin), and others are every kind of a size, every sea animal (one that lives in the water alone) or every kind of a land.
 - **Firsts** (12 badges): the first animal (a starter counts); a nickname given; another player met in the kid's world; back to the home world from another; a battle out on the water; a battle up in the air; a flight with the paraglider; a ride on a big animal's back with the harness (not the sled); an animal caught from a fishing hole; a flight to the Arctic; a catch two sizes or more bigger than the animal that threw the leash; an animal of every size on the team.
 - **Earned when it happens.** A badge is earned at the moment its number is reached or its first happens, wherever the kid is. Its note waits for the world (§5, "A new badge"). A game from before badges gets every badge it already holds the first time it is played, without a note each: one line says how many ("You have earned 23 badges! Look in the menu.").
 - **A secret until earned.** A badge not earned yet is a grey medal with a question mark, its name and its line hidden ("???"): only what it asks for and how far the kid has come show, so there is something to aim for and a surprise at the end. The human's words: "badges you havent earned should not be named and visible … shown as a gray badge with a ? mark so kids can get excited" (2026-11-26).
@@ -691,7 +823,7 @@ Treasure chests stand out in the world, because the human asked for them: a rare
 - **One landscape.** What one player clears (a tree, a rock, an ice block, with a tool or by landing on it) is cleared for everyone in that land of that world: those there see it fall at once and can walk through, and whoever comes later finds it cleared, also when the one who did it is long gone. Maps show it. Clearings made without a connection, and those in games from before the landscape was shared, join it when the game next connects. The badges count only what the kid cleared.
 - **Finding each other.** Worlds are endless and friends can be hundreds of tiles apart. Arrows at the edge of the screen point the way to the players you can't see, the four nearest ways: friends who are one way share an arrow with all their names beside it (four, or three and "+2 more"; on a phone two), and no arrow or name is ever hidden under a button or a corner's panel. The list's "Go to <name>" takes you next to them at once, in a poof, however far: to the nearest tile beside them you could stand on yourself and walk on from (never boxed in: never on an island or in a nook of trees you couldn't get off, however big, and on land when there is land as near as the water), facing them. When there is nowhere near them to stand (they are out at sea, or on an island, and you have no boat), you stay where you are and the message line says so. Going is not walking: no step is taken and nothing jumps out of the grass. Only while exploring.
 - **Once.** You are in the world once, however many windows you have open: the one you play in is the one the others see, and one you left says "You're playing in another window."
-- **What the others know of you.** Your name, your world, where you stand and which way you face, the animal following you, the skins you wear, whether you have a boat, a harness, skis or a dog sled, and whether you are busy (gliding and taking the plane included); and while you are in a battle, the players near you see how it goes: your animal in front and the one it fights, by their kinds (never the names you gave them), their HP, the hat the wild one wears, the puzzle you are working out and whether you got it right, never what you typed. Not your team (a friendly match shows the other player the animals you bring to it, and nothing else of it), not your tokens, not where in the world you have been. There is no chat.
+- **What the others know of you.** Your name, your world, where you stand and which way you face, the animal following you, the skins you wear, whether you have a boat, a harness, skis, a dog sled, a sandboard or a dune buggy, and whether you are busy (gliding and taking the plane included); and while you are in a battle, the players near you see how it goes: your animal in front and the one it fights, by their kinds (never the names you gave them), their HP, the hat the wild one wears, the puzzle you are working out and whether you got it right, never what you typed. Not your team (a friendly match shows the other player the animals you bring to it, and nothing else of it), not your tokens, not where in the world you have been. There is no chat.
 - **Seen by nobody**: a game that is not under way (the title), a practice game (`?new` and the other throwaway games), a window behind another, and a game without a name.
 - **Without the server** the game plays exactly as it does alone, and the others come back by themselves when it does. When the server is updated, everyone moves to the new one in a blink nobody sees: the others stay where they are on screen, and nobody is said to have gone home. A game too old for the server reloads itself once, into the new version, at a calm moment while you are exploring. You land on the title screen, and Continue puts you back where you were.
 

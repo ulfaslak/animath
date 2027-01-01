@@ -97,8 +97,8 @@ export interface SkiMoved {
 	roll: boolean;
 }
 
-/** The kid on skis before a step: the speed they carry into it after a turn. */
-function carried(ski: Ski | null, dir: Direction): { run: number; deep: number } {
+/** The kid on skis (or in the buggy, `buggy.ts`) before a step: the speed they carry into it after a turn. */
+export function carried(ski: Ski | null, dir: Direction): { run: number; deep: number } {
 	if (!ski) return { run: 0, deep: 0 };
 	if (ski.dir === dir) return { run: ski.run, deep: ski.deep };
 	if (OPPOSITE[ski.dir] === dir) return { run: 0, deep: 0 };
@@ -139,26 +139,40 @@ export function coast(
 	ski: Ski | null,
 	gear: Gear = NO_GEAR
 ): SkiMoved | null {
+	return coastWith(from, ski, (at, slower) =>
+		glide(seed, edits, at, slower.dir, skiLevel(slower), slower.run, slower.deep, gear, false)
+	);
+}
+
+/**
+ * The glide after letting go, on skis or in the buggy: `onward` a tile for
+ * each level of `ski`, each a level slower, joined into one move. What the
+ * last of them was besides (`SkiMoved`'s own) is the whole move's.
+ */
+export function coastWith<M extends SkiMoved>(
+	from: GridPos,
+	ski: Ski | null,
+	onward: (at: GridPos, slower: Ski) => M | null
+): M | null {
 	const level = skiLevel(ski);
 	if (!ski || level === 0) return null;
 	const path: GridPos[] = [];
 	const speeds: number[] = [];
 	let at = from;
 	let deep = ski.deep;
-	let last: SkiMoved | null = null;
+	let last: M | null = null;
 	for (let l = level; l >= 1; l--) {
-		const moved = glide(seed, edits, at, ski.dir, l, LEVEL_RUNS[l]!, deep, gear, false);
+		const moved = onward(at, { dir: ski.dir, run: LEVEL_RUNS[l]!, deep });
 		if (!moved) break;
 		path.push(...moved.path);
 		speeds.push(...moved.speeds);
 		last = moved;
 		at = moved.path[moved.path.length - 1]!;
-		// A slide, a skim, a step into the boat or a slow step onto deep snow ends the coast.
+		// A slide, a jump, a step into the boat or a slow step onto deep snow ends the coast.
 		if (!moved.ski || moved.roll) break;
 		deep = moved.ski.deep;
 	}
-	if (!last) return null;
-	return { path, speeds, tile: last.tile, ski: null, roll: last.roll };
+	return last && { ...last, path, speeds, ski: null };
 }
 
 /**

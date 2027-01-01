@@ -61,9 +61,11 @@ export type IceBlockGround = 'snow' | 'ice' | 'water';
 
 /**
  * The tiles a tool can clear: a tree (the axe, The Arctic's arctic axe), a
- * rock (the pickaxe) and an ice block (the ice pick). See `world/edits.ts`.
+ * rock (the pickaxe) and an ice block (the ice pick); in the Desert a cactus
+ * (the gloves) and something buried (the shovel: `world/digging.ts`). See
+ * `world/edits.ts`.
  */
-export type ClearableKind = 'tree' | 'rock' | 'iceblock';
+export type ClearableKind = 'tree' | 'rock' | 'iceblock' | 'cactus' | 'buried';
 
 export interface Tile {
 	kind: TileKind;
@@ -71,9 +73,9 @@ export interface Tile {
 	/** Ground height in tile units; water, shallow or deep, is 0, hills rise above. Purely visual for now. */
 	height: number;
 	/**
-	 * What a tool took from this tile: a tree chopped down, a rock broken or an
-	 * ice block broken (`world/edits.ts`). A tree or a rock leaves plain ground
-	 * (`grass`, The Arctic's `snow`); an ice block what it stood on (`under`).
+	 * What a tool took from this tile: a tree chopped down, a rock or an ice
+	 * block broken, a cactus pulled up or something dug up (`world/edits.ts`).
+	 * All but the ice block leave plain ground (`PLAIN_GROUND`); an ice block what it stood on (`under`).
 	 * This says what the renderer draws there: a stump, gravel, a few chips of
 	 * ice. Absent on every tile of the seeded world itself.
 	 */
