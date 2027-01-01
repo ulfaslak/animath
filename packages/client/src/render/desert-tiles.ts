@@ -60,7 +60,7 @@ export const decorateDesert: Decorate = (props, _group, rng, tile, x, z, top, ne
 			vent(props, rng, x, z, top);
 			return true;
 		case 'rock':
-			if (isMassif(tile)) massif(props, rng, tile, x, z, top);
+			if (isMassif(tile)) massif(props, rng, tile, x, z, top, around);
 			else if (tile.biome === 'lava-field') basalt(props, rng, x, z, top, near);
 			else termites(props, rng, x, z, top);
 			return true;
@@ -456,11 +456,30 @@ const BANDS = [
  * as red sandstone is, or dark and streaked with old lava. Nothing stands on
  * top, and the bands run on from tile to tile.
  */
-function massif(props: Props, rng: Rng, tile: Tile, x: number, z: number, top: number): void {
+function massif(
+	props: Props,
+	rng: Rng,
+	tile: Tile,
+	x: number,
+	z: number,
+	top: number,
+	around: Around
+): void {
 	const high = tile.height * 0.25;
 	const base = top - high;
 	if (tile.biome === 'lava-field') {
-		if (rng.chance(0.5)) {
+		// Lava over the crater's rim, running down the sides the camera sees.
+		let up = 1;
+		while (up < 3 && around(0, -up)?.kind === 'rock') up++;
+		const crater = around(0, -up);
+		if (crater?.kind === 'lava' && crater.height > 1) {
+			const fall = ((around(0, -1)?.height ?? tile.height) - tile.height) * 0.25;
+			const wide = 0.42 - up * 0.09;
+			props.add('lava', x, top, z - 0.04, DESERT_COLORS.lava, [wide, 0.04, 0.94]);
+			if (fall > 0) {
+				props.add('lava', x, top + fall / 2, z - 0.49, DESERT_COLORS.lava, [wide, fall, 0.04]);
+			}
+		} else if (rng.chance(0.5)) {
 			const r = 0.12 + rng.next() * 0.1;
 			props.add(
 				'rock',

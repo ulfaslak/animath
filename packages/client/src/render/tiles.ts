@@ -217,7 +217,12 @@ export function groundColor(tile: Tile): number {
 
 /** A tile's colour where it is the land's own rock risen (`isMassif`): red stone, or a volcano's black. */
 function massifColor(tile: Tile): number {
-	return tile.biome === 'lava-field' ? DESERT_COLORS.volcano : DESERT_COLORS.wall;
+	if (tile.biome !== 'lava-field') return DESERT_COLORS.wall;
+	// A volcano redder and paler towards its top, so it stands out of the black field round it.
+	return shade
+		.setHex(DESERT_COLORS.basalt[1]!)
+		.lerp(VOLCANO, Math.min(1, tile.height / 6))
+		.getHex();
 }
 
 /** The ground a little paler with every level of a dune, so its height reads from above too. */
@@ -227,6 +232,7 @@ function duneColor(color: number, tile: Tile): number {
 	return shade.setHex(color).lerp(CREST, up).getHex();
 }
 const shade = new THREE.Color();
+const VOLCANO = new THREE.Color(DESERT_COLORS.volcano);
 const CREST = new THREE.Color(DESERT_COLORS.crest);
 
 /**
