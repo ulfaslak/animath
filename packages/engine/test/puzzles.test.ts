@@ -210,6 +210,21 @@ function solvePicture(prompt: string): number | null {
 			}
 			return left === 0 ? layers : NaN;
 		}
+		case 'glyphs': {
+			// Count the stone sign by sign, as money; what is missing is counted on up to the total.
+			let shown = 0;
+			for (let k = 0; k < at(1); k++) shown += 1000;
+			for (let k = 0; k < at(2); k++) shown += 100;
+			for (let k = 0; k < at(3); k++) shown += 10;
+			for (let k = 0; k < at(4); k++) shown += 1;
+			if (at(0) === 0) return at(5) === 0 ? shown : NaN;
+			let missing = 0;
+			while (shown < at(5)) {
+				shown++;
+				missing++;
+			}
+			return missing;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }

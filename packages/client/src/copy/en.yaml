@@ -1334,6 +1334,9 @@ puzzle:
       count: How many ice blocks are there?
       box: How many ice blocks are in the stack, with the ones you can't see?
       high: The stack has {total} ice blocks. How many layers high is it?
+    glyphs:
+      read: What number do the signs show?
+      missing: The stone must show {total}. How much is missing?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1712,6 +1715,7 @@ battle:
     balance: balancing
     clock: telling the time
     blocks: ice blocks
+    glyphs: Egyptian numbers
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3670,6 +3674,31 @@ badges:
         supercolony:
           name: 'Supercolony'
           line: 'Many colonies joined into one giant.'
+    glyphs:
+      title: 'Tracks in the sand'
+      about: 'A track in the sand is a sign. Learn the signs, and you know who walked by.'
+      goal:
+        one: 'Read your first Egyptian number'
+        other: 'Solve {count} puzzles with Egyptian numbers'
+      badges:
+        beetle-track:
+          name: 'Beetle track'
+          line: 'Two rows of tiny dots.'
+        bird-track:
+          name: 'Bird track'
+          line: 'Three toes in front, one behind.'
+        snake-track:
+          name: 'Snake track'
+          line: 'A wavy line, and no feet at all.'
+        paw-print:
+          name: 'Paw print'
+          line: 'Four toes and a pad: a fox went by.'
+        camel-track:
+          name: 'Camel track'
+          line: 'Two big toes, side by side.'
+        tracker:
+          name: 'Tracker'
+          line: 'Reads the whole story in the sand.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'
@@ -3697,7 +3726,7 @@ badges:
           line: 'The biggest animal that ever lived.'
     senses:
       title: 'Super senses'
-      about: 'Every new kind of puzzle is a new sense. Ten kinds are in Nordland; the rest wait in the Arctic.'
+      about: 'Every new kind of puzzle is a new sense. Ten kinds are in Nordland; the rest wait in other lands.'
       goal:
         one: 'Solve one kind of puzzle'
         other: 'Solve {count} kinds of puzzle'

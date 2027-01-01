@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+import { puzzleFace, type PuzzleFace } from '../src/puzzles/face.js';
+import {
+	GLYPHS,
+	GLYPHS_LADDER,
+	GLYPH_WORTH,
+	glyphsMakes
+} from '../src/puzzles/generators/glyphs.js';
+import { puzzleHint } from '../src/puzzles/hint.js';
+import { getGenerator } from '../src/puzzles/registry.js';
+import type { PuzzleKind } from '../src/puzzles/types.js';
+import { Rng } from '../src/rng.js';
+
+/**
+ * The desert's puzzle kinds: each climbs its own ladder, and a face is one
+ * its ladder could ask, step by step (`<kind>Makes`, which `faceFits` reads
+ * a face off the wire with). Their answers against an independent solver are
+ * in `puzzles.test.ts`, and their hints' truth in `hint.test.ts`.
+ */
+
+type Band = readonly [number, number];
+
+/** Where a band's end falls from one step to the next, over the difficulties given. */
+function falls(ds: readonly number[], band: (d: number) => Band): string[] {
+	const bad: string[] = [];
+	for (let i = 1; i < ds.length; i++) {
+		const [lo, hi] = band(ds[i]!);
+		const [plo, phi] = band(ds[i - 1]!);
+		if (lo < plo || hi < phi) bad.push(`d${ds[i]}: [${lo}, ${hi}] after [${plo}, ${phi}]`);
+	}
+	return bad;
+}
+
+/** The numbers of `count` puzzles of a kind at a difficulty, the answer last. */
+function faces(kind: PuzzleKind, d: number, count = 1000): number[][] {
+	const rng = new Rng(5000 + 100 * d);
+	return Array.from({ length: count }, () => {
+		const p = getGenerator(kind).generate(rng, d);
+		const face = puzzleFace(p);
+		if (!face) throw new Error(`no face for ${p.prompt}`);
+		return [...face.numbers, p.answer];
+	});
+}
+
+/** A hint's sum as text, or the hint itself when it is no sum. */
+function hintText(kind: PuzzleFace['kind'], numbers: number[]): unknown {
+	const hint = puzzleHint({ kind, numbers });
+	return hint?.form === 'equation' ? hint.tokens.join(' ') : hint;
+}
+
+/**
+ * Each kind's steps, as "could step d ask these numbers", and the most of a
+ * step's puzzles the step below it could ask too: a harder level that asks
+ * the same is no harder.
+ */
+const KINDS: readonly {
+	kind: PuzzleKind;
+	makes: (d: number, n: readonly number[]) => boolean;
+	shared: number;
+}[] = [{ kind: 'glyphs', makes: (d, n) => glyphsMakes(GLYPHS_LADDER[d - 1]!, n), shared: 0.35 }];
+
+describe('every step of a desert ladder', () => {
+	for (const { kind, makes, shared } of KINDS) {
+		const { minDifficulty: from, maxDifficulty: to } = getGenerator(kind);
+		it(`${kind}: could ask each puzzle it asks, and the step below it could ask few of them`, () => {
+			expect(to).toBe(10);
+			const bad: string[] = [];
+			for (let d = from; d <= to; d++) {
+				const all = faces(kind, d).map((n) => n.slice(0, -1));
+				for (const n of all) if (!makes(d, n)) bad.push(`d${d}: ${n}`);
+				if (d === from) continue;
+				const below = all.filter((n) => makes(d - 1, n)).length / all.length;
+				if (below > shared) bad.push(`d${d}: ${Math.round(100 * below)}% are also at ${d - 1}`);
+			}
+			expect(bad.slice(0, 20)).toEqual([]);
+		});
+	}
+});
+
+describe('Egyptian numbers', () => {
+	it('climb by skill: tens, hundreds, a gap, thousands, more than nine, what is missing', () => {
+		for (const skill of [
+			[1, 2],
+			[6, 7],
+			[8, 9]
+		])
+			for (const sign of [0, 1, 2])
+				expect(falls(skill, (d) => GLYPHS_LADDER[d - 1]!.signs[sign]!)).toEqual([]);
+		expect(GLYPHS_LADDER.map((s) => s.upTo ?? 0)).toEqual([0, 0, 0, 0, 0, 0, 0, 100, 100, 1000]);
+		// Ten or more of a sign, which is one of the next, only from 6.
+		expect(GLYPHS_LADDER.map((s) => s.signs.some(([, most]) => most > 9))).toEqual([
+			...Array(5).fill(false),
+			true,
+			true,
+			false,
+			true,
+			false
+		]);
+	});
+
+	it('leave a place empty in every puzzle at 4 and in half of them at 5, never the biggest', () => {
+		const gaps = (d: number) =>
+			faces('glyphs', d).filter((n) => {
+				const signs = n.slice(1, 5);
+				return signs.slice(signs.findIndex((c) => c > 0)).includes(0);
+			}).length / 1000;
+		expect([1, 2, 3, 4].map(gaps)).toEqual([0, 0, 0, 1]);
+		expect(gaps(5)).toBeGreaterThan(0.45);
+		expect(gaps(5)).toBeLessThan(0.55);
+	});
+
+	it('never ask for a number the stone shows: a count of signs, or the stone itself', () => {
+		const bad: string[] = [];
+		for (let d = 1; d <= 10; d++)
+			for (const n of faces('glyphs', d)) {
+				const signs = n.slice(1, 5);
+				const answer = n[6]!;
+				const value = signs.reduce((sum, c, i) => sum + c * GLYPH_WORTH[i]!, 0);
+				if (n[0] === GLYPHS.read && answer === signs.reduce((a, b) => a + b))
+					bad.push(`d${d}: ${n}`);
+				if (n[0] === GLYPHS.missing && (answer < 1 || answer > 2 * GLYPHS_LADDER[d - 1]!.upTo!))
+					bad.push(`d${d}: ${answer} missing from ${value} to ${n[5]}`);
+			}
+		expect(bad.slice(0, 20)).toEqual([]);
+	});
+
+	it('have a hint that writes each sign as its worth', () => {
+		expect(hintText('glyphs', [0, 0, 3, 2, 4, 0])).toBe('? = ( 3 × 100 ) + ( 2 × 10 ) + 4');
+		// One of a sign is its worth, never "1 ×"; a sign left out is not there.
+		expect(hintText('glyphs', [0, 1, 3, 0, 4, 0])).toBe('? = 1000 + ( 3 × 100 ) + 4');
+		expect(hintText('glyphs', [1, 0, 4, 12, 4, 600])).toBe('? = 600 − 400 − 120 − 4');
+	});
+});

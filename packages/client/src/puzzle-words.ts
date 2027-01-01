@@ -2,6 +2,7 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	GLYPHS,
 	DOUBLE,
 	SHAPE,
 	THERMOMETER,
@@ -113,6 +114,15 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 						: t('puzzle.ask.blocks.count');
 			return [{ text }];
 		}
+		case 'glyphs':
+			return [
+				{
+					text:
+						at(0) === GLYPHS.missing
+							? t('puzzle.ask.glyphs.missing', { total: at(5) })
+							: t('puzzle.ask.glyphs.read')
+				}
+			];
 		default:
 			return null;
 	}

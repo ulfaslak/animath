@@ -1302,6 +1302,9 @@ puzzle:
       count: Hvor mange isblokke er der?
       box: Hvor mange isblokke er der i stablen, også dem du ikke kan se?
       high: Stablen har {total} isblokke. Hvor mange lag høj er den?
+    glyphs:
+      read: Hvilket tal viser tegnene?
+      missing: Stenen skal vise {total}. Hvor meget mangler der?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1562,6 +1565,7 @@ battle:
     balance: ligevægt
     clock: klokken
     blocks: isblokke
+    glyphs: egyptiske tal
     units: enheder
   level:
     easy: let
@@ -3133,6 +3137,31 @@ badges:
         supercolony:
           name: 'Superkoloni'
           line: 'Mange kolonier slået sammen til én kæmpe.'
+    glyphs:
+      title: 'Spor i sandet'
+      about: 'Et spor i sandet er et tegn. Kender du tegnene, ved du, hvem der gik forbi.'
+      goal:
+        one: 'Læs dit første egyptiske tal'
+        other: 'Løs {count} opgaver med egyptiske tal'
+      badges:
+        beetle-track:
+          name: 'Billespor'
+          line: 'To rækker af bittesmå prikker.'
+        bird-track:
+          name: 'Fuglespor'
+          line: 'Tre tæer foran, én bagved.'
+        snake-track:
+          name: 'Slangespor'
+          line: 'En bølget streg og slet ingen fødder.'
+        paw-print:
+          name: 'Poteaftryk'
+          line: 'Fire tæer og en trædepude: her gik en ræv.'
+        camel-track:
+          name: 'Kamelspor'
+          line: 'To store tæer ved siden af hinanden.'
+        tracker:
+          name: 'Sporfinder'
+          line: 'Læser hele historien i sandet.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'
@@ -3160,7 +3189,7 @@ badges:
           line: 'Det største dyr, der nogensinde har levet.'
     senses:
       title: 'Supersanser'
-      about: 'Hver ny slags opgave er en ny sans. Ti slags findes i Nordland. Resten venter i Arktis.'
+      about: 'Hver ny slags opgave er en ny sans. Ti slags findes i Nordland. Resten venter i andre lande.'
       goal:
         one: 'Løs én slags opgave'
         other: 'Løs {count} slags opgaver'

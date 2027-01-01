@@ -99,6 +99,7 @@ export type { HintToken, PuzzleHint } from './puzzles/hint.js';
 export { BARCHART } from './puzzles/generators/barchart.js';
 export { CLOCK } from './puzzles/generators/clock.js';
 export { DOUBLE } from './puzzles/generators/double.js';
+export { GLYPHS, GLYPH_WORTH } from './puzzles/generators/glyphs.js';
 export { SHAPE } from './puzzles/generators/shape.js';
 
 export type {

@@ -8,6 +8,7 @@ import {
 	type PuzzleFace
 } from './face.js';
 import { DOUBLE } from './generators/double.js';
+import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
 
 /**
  * One piece of a hint's sum: a number, a sign, the unknown (`?`, or `□` on
@@ -80,6 +81,8 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return unitsHint(at(0), at(1), at(2), at(3));
 		case 'blocks':
 			return blocksHint(at(0), at(1), at(2), at(3));
+		case 'glyphs':
+			return glyphsHint(at(0), face.numbers.slice(1, 5), at(5));
 		case 'barchart':
 		case 'clock':
 			return null;
@@ -472,5 +475,25 @@ function blocksHint(how: number, l: number, w: number, n: number): PuzzleHint | 
 	const [count, each] = w <= l ? [w, l] : [l, w];
 	return same(
 		Array.from({ length: count }, () => each).flatMap((x, i) => (i > 0 ? ['+', x] : [x]))
+	);
+}
+
+/**
+ * Egyptian signs as their worth, the biggest first: 2 coils, 12 arches and
+ * 4 strokes are (2 × 100) + (12 × 10) + 4, a sign there is one of its worth
+ * alone. What is missing up to a total is the total with each of them taken
+ * away: 500 − 300 − 40 − 2.
+ */
+function glyphsHint(how: number, signs: readonly number[], total: number): PuzzleHint | null {
+	const there = signs.flatMap((n, i) => (n > 0 ? [{ n, worth: GLYPH_WORTH[i]! }] : []));
+	if (how === GLYPHS.missing)
+		return same([total, ...there.flatMap(({ n, worth }): HintToken[] => ['−', n * worth])]);
+	return same(
+		joined(
+			there.map(({ n, worth }): HintToken[] =>
+				worth === 1 ? [n] : n === 1 ? [worth] : [n, '×', worth]
+			),
+			'+'
+		)
 	);
 }

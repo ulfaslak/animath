@@ -100,7 +100,9 @@ describe('a puzzle and its face', () => {
 			[{ kind: 'blocks', numbers: [0, 4, 1, 1] }, 'blocks(0, 4, 1, 1)'],
 			[{ kind: 'blocks', numbers: [0, 9, 5, 1] }, 'blocks(0, 9, 5, 1)'],
 			[{ kind: 'blocks', numbers: [0, 4, 3, 2] }, 'blocks(0, 4, 3, 2)'],
-			[{ kind: 'blocks', numbers: [1, 6, 5, 270] }, 'blocks(1, 6, 5, 270)']
+			[{ kind: 'blocks', numbers: [1, 6, 5, 270] }, 'blocks(1, 6, 5, 270)'],
+			[{ kind: 'glyphs', numbers: [0, 0, 3, 0, 4, 0] }, 'glyphs(0, 0, 3, 0, 4, 0)'],
+			[{ kind: 'glyphs', numbers: [1, 0, 4, 12, 4, 600] }, 'glyphs(1, 0, 4, 12, 4, 600)']
 		];
 		for (const [face, prompt] of cases) {
 			expect(facePrompt(face)).toBe(prompt);
@@ -245,6 +247,16 @@ describe('a puzzle and its face', () => {
 			// A number bigger than doubling's ladder shows.
 			['double', 'double(0, 1000)'],
 			['double', 'double(1, 1000)'],
+			// Egyptian signs no stone has: none, two kinds left out, nine arches with no gap or coil,
+			// a total on a stone that is only read, and totals not the next whole hundred or two.
+			['glyphs', 'glyphs(0, 0, 0, 0, 0, 0)'],
+			['glyphs', 'glyphs(0, 2, 0, 0, 3, 0)'],
+			['glyphs', 'glyphs(0, 0, 0, 9, 3, 0)'],
+			['glyphs', 'glyphs(0, 0, 0, 2, 5, 100)'],
+			['glyphs', 'glyphs(1, 0, 4, 3, 4, 434)'],
+			['glyphs', 'glyphs(1, 0, 4, 3, 4, 700)'],
+			['glyphs', 'glyphs(1, 2, 4, 3, 4, 2500)'],
+			['glyphs', 'glyphs(2, 0, 4, 3, 4, 500)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

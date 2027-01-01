@@ -390,6 +390,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'glyphs',
+		kind: 'ladder',
+		count: 'topic:glyphs',
+		badges: [
+			{ id: 'glyphs.beetle-track', at: 1 },
+			{ id: 'glyphs.bird-track', at: 10 },
+			{ id: 'glyphs.snake-track', at: 50 },
+			{ id: 'glyphs.paw-print', at: 100 },
+			{ id: 'glyphs.camel-track', at: 500 },
+			{ id: 'glyphs.tracker', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

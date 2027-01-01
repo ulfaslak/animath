@@ -1,4 +1,5 @@
 import { DOUBLE } from './generators/double.js';
+import { GLYPHS_LADDER, glyphsMakes } from './generators/glyphs.js';
 import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
 
 /**
@@ -52,7 +53,11 @@ import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
  *     blocks `l` long, `w` deep and `n` layers high, counted (`how` 0: a
  *     row when `w` and `n` are 1, a flat layer when `n` is 1, else a box);
  *     or a box with a bottom layer `l` by `w` holding `n` blocks, how many
- *     layers high it is (1).
+ *     layers high it is (1);
+ *   - `glyphs`: `[how, flowers, coils, arches, strokes, total]`, `how` one
+ *     of `GLYPHS`: how many of each Egyptian sign the stone has, 1000, 100,
+ *     10 and 1 each (`GLYPH_WORTH`); what number they are (`how` 0, `total`
+ *     0), or how much is missing up to `total` (1).
  * - `units`, a kind of words with no picture: `[how, pair, a, b]`, of the
  *   pair of units `UNIT_PAIRS[pair]` and `how` one of `UNITS`: `a` big
  *   units in small ones ("3 m = ? cm"), `a` big and `b` small in small
@@ -85,6 +90,7 @@ export const FACE_NUMBERS: Readonly<Record<PuzzleKind, number>> = {
 	clock: 5,
 	numberline: 6,
 	blocks: 4,
+	glyphs: 6,
 	balance: 4,
 	units: 4
 };
@@ -267,6 +273,7 @@ export function facePrompt(face: PuzzleFace): string {
 		case 'clock':
 		case 'numberline':
 		case 'blocks':
+		case 'glyphs':
 		case 'units':
 			return `${face.kind}(${face.numbers.join(', ')})`;
 	}
@@ -455,6 +462,8 @@ function faceFits(face: PuzzleFace): boolean {
 			const layers = n / (l * w);
 			return Number.isInteger(layers) && layers >= MAX_BLOCKS.fewest && layers <= MAX_BLOCKS.layers;
 		}
+		case 'glyphs':
+			return GLYPHS_LADDER.some((step) => glyphsMakes(step, n));
 		case 'units': {
 			const [how, pair, a, b] = [at(0), at(1), at(2), at(3)];
 			const per = UNIT_PAIRS[pair]?.per;
