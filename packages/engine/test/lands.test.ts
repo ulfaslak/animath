@@ -136,14 +136,21 @@ describe('the land registry', () => {
 		expect(bad).toEqual([]);
 	});
 
-	it("the animals that could pull The Arctic's dog sled are the reindeer and the Arctic wolf, both walking there (#192)", () => {
-		expect(ANIMALS.filter((a) => a.pulls).map((a) => a.id)).toEqual(['reindeer', 'arctic-wolf']);
-		for (const a of ANIMALS.filter((a) => a.pulls)) {
-			expect(getLand('arctic').species, a.id).toContain(a.id);
-			expect(canFightIn(a.id, 'land'), a.id).toBe(true);
-			// A sled runs on snow: no animal that flies or swims pulls one.
-			expect(a.realms, a.id).toEqual(['land']);
-		}
+	it("the animals that could pull a sled are two of The Arctic's and five of the Desert's, all walking there (#192)", () => {
+		const pullers = ANIMALS.filter((a) => a.pulls);
+		const of = (land: LandId) =>
+			pullers.map((a) => a.id).filter((id) => getLand(land).species.includes(id));
+		expect(of('nordland')).toEqual([]);
+		expect(of('arctic')).toEqual(['reindeer', 'arctic-wolf']);
+		expect(of('desert')).toEqual([
+			'dingo',
+			'wild-donkey',
+			'dromedary',
+			'ostrich',
+			'desert-elephant'
+		]);
+		// A sled runs on the ground: no animal that flies or swims pulls one.
+		for (const a of pullers) expect(a.realms, a.id).toEqual(['land']);
 	});
 
 	it('every species is of one land, and lives and flies only there; in The Arctic on one pole, but the Arctic tern (#192)', () => {

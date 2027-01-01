@@ -104,10 +104,31 @@ describe('figures', () => {
 		expect(volumes.get('white-tailed-eagle')!).toBeGreaterThan(volumes.get('golden-eagle')!);
 		expect(volumes.get('eagle-owl')!).toBeGreaterThan(volumes.get('tawny-owl')!);
 		expect(volumes.get('bear')! / squirrel).toBeGreaterThan(5);
-		// The moose stands tallest on land, over the bear and the red deer's antlers.
+		// The moose stands tallest on land, over the bear and the red deer's antlers, but for
+		// the Desert's three giants: the elephant the tallest, then the dromedary and the ostrich.
+		// None stands more than an eighth over the moose: a battle's view shows that much.
+		const GIANTS = ['desert-elephant', 'dromedary', 'ostrich'];
 		const height = (id: string) => bounds(buildAnimalMesh(id)).getSize(new THREE.Vector3()).y;
 		for (const { id } of onLand)
-			if (id !== 'moose') expect(height(id), `${id} vs moose`).toBeLessThan(height('moose'));
+			if (id !== 'moose' && !GIANTS.includes(id))
+				expect(height(id), `${id} vs moose`).toBeLessThan(height('moose'));
+		expect([...GIANTS].sort((a, b) => height(b) - height(a))).toEqual(GIANTS);
+		for (const id of GIANTS) {
+			expect(height(id), `${id} vs moose`).toBeGreaterThan(height('moose'));
+			expect(height(id), `${id} vs moose`).toBeLessThan(height('moose') * 1.125);
+		}
+		// And the elephant is the biggest animal on land.
+		expect(bySize.at(-1)!.id).toBe('desert-elephant');
+		for (const [big, small] of [
+			['red-kangaroo', 'rock-wallaby'],
+			['rock-wallaby', 'jerboa'],
+			['ostrich', 'emu'],
+			['perentie', 'bearded-dragon'],
+			['lion', 'caracal'],
+			['caracal', 'sand-cat'],
+			['fox', 'fennec-fox']
+		] as const)
+			expect(volumes.get(big)!, `${big} vs ${small}`).toBeGreaterThan(volumes.get(small)!);
 		// At sea the blue whale is the biggest, the biggest animal there has ever been, and the
 		// humpback the biggest of Nordland's sea.
 		const blue = volumes.get('blue-whale')!;
@@ -178,7 +199,13 @@ describe('figures', () => {
 			'glaucous-gull',
 			'giant-petrel',
 			'gyrfalcon',
-			'albatross'
+			'albatross',
+			// The Desert's; its emu and its ostrich run, and have no wings to hang.
+			'budgie',
+			'sandgrouse',
+			'flamingo',
+			'pelican',
+			'wedge-tailed-eagle'
 		];
 		// Every bird flies, and only birds (the engine's realms).
 		expect(ANIMALS.filter((a) => a.realms.includes('air')).map((a) => a.id)).toEqual(birds);

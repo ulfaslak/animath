@@ -36,6 +36,7 @@ import { release } from './merge';
 import { OtherPlayers } from './others';
 import { airEffect } from './power-looks';
 import { SetAura, effectSamples } from './set-effects';
+import { Mirage } from './mirage';
 import { outfitKey } from './skins';
 import { COLORS, GLIDER_COLORS, PLAYER_LOOK } from './palette';
 import { SIT_DROP, poseRider } from './mount';
@@ -49,7 +50,8 @@ import {
 	trainerPose,
 	trainerStep,
 	worldOf,
-	type WorldAt
+	type WorldAt,
+	QUICK_DEPTH
 } from './trainer';
 
 /**
@@ -167,6 +169,9 @@ export interface PlaneOnScreen {
 	ride: number;
 }
 
+/** The top of ground at height 0, which a mirage floats over. */
+const GROUND_TOP = 0.5;
+
 /**
  * Owns the Three.js scene: a fixed-angle orthographic camera (no zoom, no
  * rotation — the world reads like a diorama), flat-shaded low-poly meshes,
@@ -282,6 +287,10 @@ export class GameRenderer {
 	private poofs = new Poofs(this.scene);
 	/** Which druids are greeting the trainer, who came near them. */
 	private greetings = new Greetings();
+	/** The mirage nearest the trainer, in the Desert (`mirage.ts`). */
+	readonly mirage = new Mirage();
+	/** Quicksand under the trainer, as `setTug` last had it. */
+	private tug = { free: 0, sway: 0 };
 	/** Draws the animal book's pictures, made the first time the book asks for one. */
 	private studio: PortraitStudio | null = null;
 	/** The other players in view, each with their lead (`others.ts`). */
@@ -301,6 +310,7 @@ export class GameRenderer {
 		this.scene.fog = new THREE.Fog(COLORS.sky, 40, 70);
 
 		this.scene.add(this.camera);
+		this.scene.add(this.mirage.mesh);
 
 		// The world's only lights, always the same two: a campfire's glow is painted (`campfire.ts`).
 		const hemi = new THREE.HemisphereLight(WORLD_LIGHT.sky, WORLD_LIGHT.bounce, WORLD_LIGHT.fill);
@@ -389,6 +399,8 @@ export class GameRenderer {
 				.catch(() => undefined)
 				.finally(() => disposeChunkGroup(props));
 		}
+		// Hidden things are passed over by a compile of the scene: the mirage by itself.
+		this.renderer.compileAsync(this.mirage.mesh, this.camera, this.scene).catch(() => undefined);
 		this.renderer.compileAsync(this.scene, this.camera).catch(() => undefined);
 	}
 
@@ -402,6 +414,7 @@ export class GameRenderer {
 			if (sameEdits(edits, this.edits)) return;
 			this.edits = edits;
 			this.chunks.reset(seed, edits);
+			this.mirage.setWorld(seed, edits);
 			return;
 		}
 		this.seed = seed;
@@ -415,6 +428,7 @@ export class GameRenderer {
 		this.others.setWorld(seed);
 		this.fights.setWorld(seed);
 		this.butterflies.setWorld(seed);
+		this.mirage.setWorld(seed, edits);
 	}
 
 	/**
@@ -503,6 +517,7 @@ export class GameRenderer {
 		this.edits = edits;
 		const chunk = { cx: Math.floor(pos.x / CHUNK_SIZE), cy: Math.floor(pos.y / CHUNK_SIZE) };
 		this.chunks.setEdits(edits, [chunk, ...regrown]);
+		this.mirage.setWorld(this.seed, edits);
 		const now = performance.now() / 1000;
 		this.clearings.play(tileAtWorld(this.seed, pos.x, pos.y), pos, facing, now);
 		this.startSwing(tool, now);
@@ -515,6 +530,7 @@ export class GameRenderer {
 	othersCleared(edits: WorldEdits, chunks: readonly ChunkRef[]): void {
 		this.edits = edits;
 		this.chunks.setEdits(edits, chunks, true);
+		this.mirage.setWorld(this.seed, edits);
 	}
 
 	/** The treasure chests on `changed` went (or one came back): the world is as `edits` leave it. */
@@ -589,6 +605,14 @@ export class GameRenderer {
 	/** The skis are the kid's (or no longer): on their feet whenever they stand on the ground. */
 	setSkis(owned: boolean): void {
 		this.skisOwned = owned;
+	}
+
+	/**
+	 * The quicksand under the trainer has let go `free` of the way, 0 (as deep as it holds) to 1:
+	 * they stand that much higher in it, and `sway` of a tug under way (-1 to 1) leans them.
+	 */
+	setTug(free: number, sway: number): void {
+		this.tug = { free, sway };
 	}
 
 	/** The lead pulls the trainer's sled (its harness `reach` ahead, `height` up), or not (null). */
@@ -671,6 +695,8 @@ export class GameRenderer {
 		);
 		const { x, z } = pose;
 		let { y, afloat } = pose;
+		// Tugging free of quicksand: higher in it with every tug.
+		y += QUICK_DEPTH * this.tug.free * (1 - lift);
 		if (skim === 'board') {
 			// The skim's last tile: the boat swings in under them as they glide onto it.
 			afloat = motion.reduced ? (progress < 0.5 ? 0 : 1) : progress;
@@ -942,6 +968,7 @@ export class GameRenderer {
 		this.fights.setCentre(centre);
 		this.fights.update(t, dt);
 		this.poofs.update(t);
+		this.mirage.update(this.playerAt.x, this.playerAt.z, GROUND_TOP, t, dt, motion.reduced);
 		for (const f of this.figures) animateIdle(f, t, this.camera);
 		this.animateDoctors(t);
 		this.lastT = t;
@@ -1027,7 +1054,7 @@ export class GameRenderer {
 			});
 		}
 		const flying = lift > 0 && !calm;
-		this.player.rotation.z = flying ? Math.sin(t * 1.3) * 0.05 * lift : 0;
+		this.player.rotation.z = flying ? Math.sin(t * 1.3) * 0.05 * lift : this.tug.sway;
 		// Up in the air the boat rides on the back, so nothing else moves the trainer up or down.
 		if (flying) this.player.position.y = this.playerAt.y + Math.sin(t * 2.2) * 0.03 * lift;
 		for (const [name, side] of [

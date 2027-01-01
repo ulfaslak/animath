@@ -87,6 +87,14 @@ function wrong(face: PuzzleFace, answer: number, hint: PuzzleHint): string | nul
 			}
 			return (hint.take ? hint.a - hint.b : hint.a + hint.b) === answer ? null : 'dots';
 		}
+		case 'ways': {
+			// Every way worked out: the shortest, or how much longer the longest is, is the answer.
+			if (hint.ways.length < 2) return 'nothing to compare';
+			if (hint.ways.flat().some((leg) => leg < 1)) return 'a leg worth nothing';
+			const long = hint.ways.map((way) => way.reduce((sum, leg) => sum + leg, 0));
+			const best = Math.min(...long);
+			return (face.numbers[1] === 1 ? Math.max(...long) - best : best) === answer ? null : 'ways';
+		}
 		case 'equation': {
 			const tokens = hint.tokens;
 			const eq = tokens.indexOf('=');
@@ -219,9 +227,13 @@ describe('puzzleHint', () => {
 		// Every kind with sums has a hint for most puzzles at every difficulty (the fewest at
 		// difficulty 2, where a 10 makes about a third of the sums freebies: 10 + 7, 17 − 10); a
 		// clock and a bar chart ask the kid to read a picture, and a row of ice blocks to count
-		// it, which no sum makes easier.
+		// it, which no sum makes easier; a map of eight ways has too many to write out; a place on a grid is read too.
 		const read = (key: string) =>
-			key.startsWith('clock') || key.startsWith('barchart') || key === 'blocks 1';
+			key.startsWith('clock') ||
+			key.startsWith('barchart') ||
+			key === 'blocks 1' ||
+			key === 'route 10' ||
+			key.startsWith('coords');
 		const few = Object.entries(shown).filter(([key, share]) =>
 			read(key) ? share !== 0 : share < 0.6
 		);

@@ -17,7 +17,7 @@ import { appearScale, recallScale, smoothstep } from './ease';
 import { SADDLE } from './mount';
 import { SLED_FRONT } from './sled';
 import { WATER_TOP, groundTop } from './tiles';
-import { AHEAD, FACING_ANGLE } from './trainer';
+import { AHEAD, FACING_ANGLE, QUICK_DEPTH } from './trainer';
 
 /**
  * The lead animal walking one tile behind the trainer, as in the Game Boy
@@ -780,7 +780,9 @@ export class Follower {
 	 */
 	private standAt(p: GridPos): number {
 		const tile = editedTileAt(this.seed, this.edits, p.x, p.y);
-		return groundTop(tile) + (isWater(tile.kind) ? BOAT_STAND : 0);
+		// Carrying the trainer it is as deep in quicksand as they are; on its own feet, a little.
+		const sunk = tile.kind === 'quicksand' ? QUICK_DEPTH * (this.riding === 'mount' ? 1 : 0.3) : 0;
+		return groundTop(tile) - sunk + (isWater(tile.kind) ? BOAT_STAND : 0);
 	}
 }
 

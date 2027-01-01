@@ -20,7 +20,17 @@ export const SADDLE: Readonly<Record<string, { y: number; z: number }>> = {
 	wolf: { y: 0.58, z: -0.06 },
 	bear: { y: 0.88, z: -0.08 },
 	moose: { y: 1.1, z: -0.12 },
-	'european-bison': { y: 0.87, z: -0.3 }
+	'european-bison': { y: 0.87, z: -0.3 },
+	'spurred-tortoise': { y: 0.543, z: -0.03 },
+	'scimitar-oryx': { y: 0.725, z: -0.05 },
+	'barbary-sheep': { y: 0.679, z: -0.06 },
+	'wild-donkey': { y: 0.77, z: -0.06 },
+	dromedary: { y: 1.173, z: -0.3 },
+	'red-kangaroo': { y: 0.808, z: -0.12 },
+	ostrich: { y: 1.047, z: -0.1 },
+	'desert-elephant': { y: 1.36, z: -0.2 },
+	lion: { y: 0.875, z: -0.1 },
+	'black-rhino': { y: 1.001, z: -0.2 }
 };
 
 /** How far below the seat the trainer's feet are when they sit: the hips (`HIP_Y`), sunk a little into the fur. */

@@ -1,4 +1,8 @@
 import { DOUBLE } from './generators/double.js';
+import { GLYPHS_LADDER, glyphsMakes } from './generators/glyphs.js';
+import { ROUTE_LADDER, routeMakes } from './generators/route.js';
+import { PYRAMID_LADDER, pyramidMakes } from './generators/pyramid.js';
+import { COORDS_LADDER, coordsMakes } from './generators/coords.js';
 import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
 
 /**
@@ -52,7 +56,21 @@ import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
  *     blocks `l` long, `w` deep and `n` layers high, counted (`how` 0: a
  *     row when `w` and `n` are 1, a flat layer when `n` is 1, else a box);
  *     or a box with a bottom layer `l` by `w` holding `n` blocks, how many
- *     layers high it is (1).
+ *     layers high it is (1);
+ *   - `glyphs`: `[how, flowers, coils, arches, strokes, total]`, `how` one
+ *     of `GLYPHS`: how many of each Egyptian sign the stone has, 1000, 100,
+ *     10 and 1 each (`GLYPH_WORTH`); what number they are (`how` 0, `total`
+ *     0), or how much is missing up to `total` (1);
+ *   - `route`: `[map, how, l1 … l8]`: one of the maps `ROUTE_MAPS`, its
+ *     legs' lengths in their order (the rest 0); how long the shortest way
+ *     through it is, or how much longer the longest is (`how`, `ROUTE`);
+ *   - `pyramid`: `[rows, asked, s1 … s6]`: a number pyramid of 2 rows or 3,
+ *     the stone asked by its place, and each stone's number (0 where it is
+ *     not told), three at the bottom, two over them and the top one;
+ *   - `coords`: `[how, x, y, dx, dy, s1 … s6]`: what is asked (`how`,
+ *     `COORDS`) from the crossing (x, y), by a walk kept as 0 to 8 for −4 to
+ *     4 or to the corner opposite (0 where there is neither), and six stones,
+ *     each its digit × 100 + its x × 10 + its y.
  * - `units`, a kind of words with no picture: `[how, pair, a, b]`, of the
  *   pair of units `UNIT_PAIRS[pair]` and `how` one of `UNITS`: `a` big
  *   units in small ones ("3 m = ? cm"), `a` big and `b` small in small
@@ -85,6 +103,10 @@ export const FACE_NUMBERS: Readonly<Record<PuzzleKind, number>> = {
 	clock: 5,
 	numberline: 6,
 	blocks: 4,
+	glyphs: 6,
+	route: 10,
+	pyramid: 8,
+	coords: 11,
 	balance: 4,
 	units: 4
 };
@@ -267,6 +289,10 @@ export function facePrompt(face: PuzzleFace): string {
 		case 'clock':
 		case 'numberline':
 		case 'blocks':
+		case 'glyphs':
+		case 'route':
+		case 'pyramid':
+		case 'coords':
 		case 'units':
 			return `${face.kind}(${face.numbers.join(', ')})`;
 	}
@@ -455,6 +481,14 @@ function faceFits(face: PuzzleFace): boolean {
 			const layers = n / (l * w);
 			return Number.isInteger(layers) && layers >= MAX_BLOCKS.fewest && layers <= MAX_BLOCKS.layers;
 		}
+		case 'glyphs':
+			return GLYPHS_LADDER.some((step) => glyphsMakes(step, n));
+		case 'route':
+			return ROUTE_LADDER.some((step) => routeMakes(step, n));
+		case 'pyramid':
+			return PYRAMID_LADDER.some((step) => pyramidMakes(step, n));
+		case 'coords':
+			return COORDS_LADDER.some((step) => coordsMakes(step, n));
 		case 'units': {
 			const [how, pair, a, b] = [at(0), at(1), at(2), at(3)];
 			const per = UNIT_PAIRS[pair]?.per;

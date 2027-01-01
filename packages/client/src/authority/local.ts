@@ -44,6 +44,7 @@ import {
 	badgeCounts,
 	battleMoment,
 	bookOf,
+	buriedNear,
 	bundled,
 	canTalkToDoctor,
 	careFor,
@@ -77,7 +78,11 @@ import {
 	glideOn,
 	hasItem,
 	hashInts,
+	findAt,
 	holeAhead,
+	prickAhead,
+	sinkInto,
+	tug,
 	hashString,
 	isEncounterTile,
 	isMatchId,
@@ -434,6 +439,10 @@ export class LocalAuthority implements Authority {
 	 * stands them still.
 	 */
 	private ski: Ski | null = null;
+	/** How many more tugs the quicksand under the kid takes (`world/quicksand.ts`), 0 when they are free. Never saved. */
+	private sunk = 0;
+	/** The step count when a cactus last pricked the lead: none pricks again until it has moved on. Never saved. */
+	private prickedAt: number | null = null;
 	/**
 	 * The wild bird following the flight down (`bird-follows`), whose battle in
 	 * the air starts as the kid lands; at most one a flight. Never saved as
@@ -610,6 +619,9 @@ export class LocalAuthority implements Authority {
 			quest: this.quest,
 			chart: [...this.chart.encode()]
 		});
+		// On quicksand it holds as deep as ever: a reload is no way out of it, nor a trap.
+		this.prickedAt = null;
+		this.sinkHere();
 		if (game.battle) {
 			// The battle's seed is the one it started with: the steps have not moved since
 			// (or `catchUp` moved it with them).
@@ -1048,12 +1060,17 @@ export class LocalAuthority implements Authority {
 	private move(dir: Direction): void {
 		// Walked, slid or blocked, the player turns to face the way they tried to go.
 		this.facing = dir;
+		if (this.sunk > 0) {
+			this.tugFree(dir);
+			return;
+		}
 		if (this.onSkis()) {
 			const moved = skiMove(this.seed, this.edits, this.pos, dir, this.ski, this.gear());
 			if (!moved) {
 				// Anything in the way stops a kid on skis dead.
 				this.ski = null;
 				this.emit({ type: 'player-blocked', playerId: this.playerId, dir });
+				this.pricked(dir);
 				return;
 			}
 			this.skied(moved, dir, false);
@@ -1084,6 +1101,7 @@ export class LocalAuthority implements Authority {
 		const stepped = moveFrom(this.seed, this.edits, this.pos, dir, gearOf({ items: this.items }));
 		if (!stepped) {
 			this.emit({ type: 'player-blocked', playerId: this.playerId, dir });
+			this.pricked(dir);
 			return;
 		}
 		// Down a dune's steep side with the sandboard, it runs on past the foot.
@@ -1108,12 +1126,50 @@ export class LocalAuthority implements Authority {
 			...board
 		});
 		this.chartAlong(path);
+		this.sinkHere();
 
 		// Only an encounter tile can start a battle, and the engine draws nothing
 		// on any other: the ground around one is read only there. A slide is
 		// rolled once, on the tile it ends on (the ice it crosses starts nothing).
 		if (!isEncounterTile(tile.kind)) return;
 		this.rollAt(tile, next);
+	}
+
+	/** The kid has come to stand where they are, however they got there: quicksand there takes hold of them. */
+	private sinkHere(): void {
+		const { kind } = editedTileAt(this.seed, this.edits, this.pos.x, this.pos.y);
+		this.sunk = sinkInto(kind);
+		if (this.sunk > 0) this.emit({ type: 'sank', playerId: this.playerId, tugs: this.sunk });
+	}
+
+	/** A move in quicksand: a tug, and no step. At none left the next move goes. */
+	private tugFree(dir: Direction): void {
+		const { left, carrier } = tug(this.sunk, this.party);
+		this.sunk = left;
+		const by = carrier === undefined ? {} : { carrier };
+		this.emit({ type: 'sand-tugged', playerId: this.playerId, dir, left, ...by });
+	}
+
+	/**
+	 * Walked into something, `dir`: a cactus pricks the lead (the engine's
+	 * `prickAhead`), once until the kid takes another step.
+	 */
+	private pricked(dir: Direction): void {
+		if (this.prickedAt === this.steps) return;
+		const prick = prickAhead(
+			this.seed,
+			this.edits,
+			this.pos,
+			dir,
+			{ items: this.items },
+			this.party
+		);
+		if (!prick) return;
+		this.prickedAt = this.steps;
+		this.party = prick.party;
+		const { animalId, lost, hp } = prick;
+		this.emit({ type: 'cactus-pricked', playerId: this.playerId, animalId, lost, hp });
+		this.emit({ type: 'party-changed', party: this.partyCopy() });
 	}
 
 	/** One encounter roll for a step that ended on `tile` at `pos`. */
@@ -1228,6 +1284,7 @@ export class LocalAuthority implements Authority {
 			dir: arrival.facing
 		});
 		this.chartAlong([this.pos]);
+		this.sinkHere();
 		this.careForTeam();
 	}
 
@@ -1305,6 +1362,7 @@ export class LocalAuthority implements Authority {
 			firstVisit: trip.firstVisit,
 			chart: [...this.chart.encode()]
 		});
+		this.sinkHere();
 		this.careForTeam();
 	}
 
@@ -1402,6 +1460,7 @@ export class LocalAuthority implements Authority {
 			const { pos, was, tool } = cleared;
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
 		}
+		this.sinkHere();
 		if (bird) this.beginBattle(bird, 'air');
 	}
 
@@ -1613,6 +1672,11 @@ export class LocalAuthority implements Authority {
 		const hole = holeAhead(this.seed, this.edits, this.pos, this.facing);
 		if (hole) {
 			this.fish(hole);
+			return;
+		}
+		const mound = buriedNear(this.seed, this.edits, this.pos, this.facing);
+		if (mound) {
+			this.dig(mound);
 			return;
 		}
 		const player = { pos: this.pos, facing: this.facing, items: this.items };
@@ -1870,6 +1934,47 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
+	 * Enter at something buried: without the shovel, say it takes one; with it,
+	 * up it comes (the engine's `findAt`, the same for whoever digs there and
+	 * after any reload). A dig is a step of the count, as a cast is. Opals are
+	 * the kid's at once, and an animal's battle starts at once; with nobody in
+	 * the team to fight it, it only runs off.
+	 */
+	private dig(pos: GridPos): void {
+		if (!hasItem({ items: this.items }, 'shovel')) {
+			this.emit({ type: 'tool-needed', playerId: this.playerId, kind: 'buried', tool: 'shovel' });
+			return;
+		}
+		this.steps += 1;
+		const find = findAt(this.seed, pos, this.spawn);
+		const regrown = this.clearOwn(pos);
+		this.emit({
+			type: 'tile-cleared',
+			playerId: this.playerId,
+			pos,
+			was: 'buried',
+			tool: 'shovel',
+			regrown
+		});
+		const ranOff = find.what === 'animal' && leadIndex(this.party, 'land') < 0;
+		this.emit({
+			type: 'dug-up',
+			playerId: this.playerId,
+			pos,
+			find,
+			...(ranOff ? { ranOff: true as const } : {})
+		});
+		if (find.what === 'opals') {
+			this.tokens += find.opals;
+			this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
+			return;
+		}
+		if (ranOff) return;
+		const { speciesId } = find;
+		this.beginBattle({ speciesId, hp: getAnimal(speciesId).maxHp, id: mintId() }, 'land');
+	}
+
+	/**
 	 * Enter facing a fishing hole: without the fishing rod, say it takes one;
 	 * with it, cast a line (the engine's `castLine`). A cast is a step of the
 	 * count, so every cast rolls on a stream of its own, keyed like an
@@ -2111,6 +2216,7 @@ export class LocalAuthority implements Authority {
 			firstVisit: trip.firstVisit,
 			chart: [...this.chart.encode()]
 		});
+		this.sinkHere();
 		this.emit({ type: 'party-changed', party: this.partyCopy() });
 		this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
 		this.askStarter();

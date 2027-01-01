@@ -36,6 +36,9 @@ export function tileIn(world: WorldAt, x: number, y: number): Tile {
 		: editedTileAt(world.seed, world.edits, x, y);
 }
 
+/** How deep a trainer stands in quicksand: to the waist. */
+export const QUICK_DEPTH = 0.34;
+
 /** Seconds a trainer takes for one step, tile to tile (Game Boy pace is ~0.25). */
 export const STEP_SECONDS = 0.18;
 /**
@@ -72,7 +75,7 @@ const CALM_HOP = 0.05;
  * Where a trainer is `progress` (0..1) of the way through a step from one
  * tile to the next in world `seed`, and how far their boat is under them
  * (`afloat`: 0 on their back, 1 afloat; always 0 without a boat). The feet
- * are on the ground, or out on the water on the boat's floor; a step hops,
+ * are on the ground, waist-deep in quicksand, or out on the water on the boat's floor; a step hops,
  * higher into the boat or out of it, and out on the water they glide. On a
  * mount's back (`ride`, how far they sit there, 0 to 1) the mount does the
  * hopping, so they don't. On skis at speed (`glide`) they glide as on the
@@ -96,7 +99,8 @@ export function trainerStep(
 	const z = from.y + (to.y - from.y) * t;
 	const groundAt = (p: GridPos) => {
 		const tile = tileIn(world, p.x, p.y);
-		return groundTop(tile) + (boatOwned && isWater(tile.kind) ? BOAT_STAND : 0);
+		const sunk = tile.kind === 'quicksand' && !glide ? QUICK_DEPTH : 0;
+		return groundTop(tile) - sunk + (boatOwned && isWater(tile.kind) ? BOAT_STAND : 0);
 	};
 	const yFrom = groundAt(from);
 	const y = yFrom + (groundAt(to) - yFrom) * t;

@@ -129,6 +129,10 @@ export const TIPS: readonly Tip[] = [
 		when: (c) => owns(c, 'glider') && c.skins.includes('jetpack')
 	},
 	{ id: 'harness', when: (c) => owns(c, 'harness') },
+	{ id: 'cactus', when: (c) => c.land === 'desert' && !owns(c, 'gloves') },
+	{ id: 'quicksand', when: (c) => c.land === 'desert' },
+	{ id: 'mirage', when: (c) => c.land === 'desert' },
+	{ id: 'saddle', when: (c) => owns(c, 'saddle') },
 	{ id: 'slide', when: (c) => c.land === 'arctic' },
 	{ id: 'fishing', when: (c) => c.land === 'arctic' && owns(c, 'ice-pick') },
 	{ id: 'skis', when: (c) => c.land === 'arctic' && owns(c, 'skis') },

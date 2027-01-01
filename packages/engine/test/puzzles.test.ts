@@ -210,6 +210,106 @@ function solvePicture(prompt: string): number | null {
 			}
 			return left === 0 ? layers : NaN;
 		}
+		case 'glyphs': {
+			// Count the stone sign by sign, as money; what is missing is counted on up to the total.
+			let shown = 0;
+			for (let k = 0; k < at(1); k++) shown += 1000;
+			for (let k = 0; k < at(2); k++) shown += 100;
+			for (let k = 0; k < at(3); k++) shown += 10;
+			for (let k = 0; k < at(4); k++) shown += 1;
+			if (at(0) === 0) return at(5) === 0 ? shown : NaN;
+			let missing = 0;
+			while (shown < at(5)) {
+				shown++;
+				missing++;
+			}
+			return missing;
+		}
+		case 'route': {
+			// Walk the map a crossroads at a time, never back to one, and add up every way there is.
+			const roads: [string, string][][] = [
+				[
+					['camel', 'a'],
+					['a', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'b'],
+					['b', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'oasis'],
+					['camel', 'b'],
+					['b', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'oasis'],
+					['camel', 'b'],
+					['b', 'oasis'],
+					['camel', 'c'],
+					['c', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'oasis'],
+					['camel', 'b'],
+					['b', 'oasis'],
+					['a', 'b']
+				],
+				[
+					['camel', 'a'],
+					['a', 'b'],
+					['b', 'oasis'],
+					['camel', 'c'],
+					['c', 'd'],
+					['d', 'oasis'],
+					['a', 'c'],
+					['b', 'd']
+				]
+			];
+			const ways: number[] = [];
+			const walk = (here: string, been: string[], long: number) => {
+				if (here === 'oasis') ways.push(long);
+				else
+					roads[at(0)]!.forEach(([p, q], i) => {
+						const next = p === here ? q : q === here ? p : null;
+						if (next && !been.includes(next)) walk(next, [...been, next], long + at(i + 2));
+					});
+			};
+			walk('camel', ['camel'], 0);
+			return at(1) === 1 ? Math.max(...ways) - Math.min(...ways) : Math.min(...ways);
+		}
+		case 'pyramid': {
+			// Try every bottom row: the one whose pyramid has every number told, and only one may.
+			const told = n.slice(2);
+			const upTo = Array.from({ length: Math.max(...told) }, (_, i) => i + 1);
+			const tries = (stone: number) => (told[stone] ? [told[stone]] : upTo);
+			const found = new Set<number>();
+			for (const a of tries(0))
+				for (const b of tries(1))
+					for (const c of at(0) === 2 ? [0] : tries(2)) {
+						const stones = [a, b, c, a + b, b + c, a + b + b + c];
+						if (told.every((x, i) => x === 0 || x === stones[i])) found.add(stones[at(1)]!);
+					}
+			return found.size === 1 ? [...found][0]! : NaN;
+		}
+		case 'coords': {
+			// Go there a step at a time, then look for the one stone lying there.
+			const [how, x, y, dx, dy] = [at(0), at(1), at(2), at(3), at(4)];
+			let [X, Y] = [x, y];
+			if (how === 0 || how === 2 || how === 4) {
+				for (let i = 4; i < dx; i++) X++;
+				for (let i = 4; i > dx; i--) X--;
+				for (let i = 4; i < dy; i++) Y++;
+				for (let i = 4; i > dy; i--) Y--;
+			} else if (how === 5) X = [6, 5, 4, 3, 2, 1, 0][x]!;
+			else if (how === 6) Y = [6, 5, 4, 3, 2, 1, 0][y]!;
+			else if (how === 7) X = dx;
+			const there = n.slice(5).filter((s) => String(s).slice(-2) === `${X}${Y}`);
+			return there.length === 1 ? Number(String(there[0])[0]) : NaN;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }
@@ -946,7 +1046,8 @@ describe('difficulty mapping', () => {
 	// A step below more than half of whose 4,000 differ is too big for any sample: there only a
 	// check of the kind's own table finds a step inside it. `UNSAMPLED` lists those steps, so a
 	// ladder change that adds one shows here; shape, ice blocks, units and the number line have a
-	// table check (`puzzle-kinds.test.ts`), the kinds in `UNSAMPLED` have none yet. Neither check
+	// table check (`puzzle-kinds.test.ts`), and so have the desert's, step by step
+	// (`desert-kinds.test.ts`); the other kinds in `UNSAMPLED` have none yet. Neither check
 	// sees one form of a step inside the step below's beside a new form (ice blocks' 9: its own).
 	// Cost: about 2 s alone at a load of 6 to 10, nearly all of it the first 4,000 draws at each of
 	// some 150 steps: about 47 s at a load of 150, scaled from 1.4 s alone at 4.6. Async, a turn between
@@ -958,6 +1059,9 @@ describe('difficulty mapping', () => {
 		'kroner 9,10',
 		'barchart 3,4,5,6,7,8,9,10',
 		'clock 9,10',
+		'route 4,5,6,7,8,9,10',
+		'pyramid 7,8,9',
+		'coords 2,3,4,5,6,7,8,9,10',
 		'balance 5,6,7,8,9,10'
 	];
 	it('every kind: each difficulty asks a puzzle the one below never does', async () => {

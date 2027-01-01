@@ -102,8 +102,10 @@ import { readFightEvents, readFightView, type FightEvent, type FightView } from 
  * Version 21: wild animals in hats: a `battle` and a `fight` carry the hat
  * the wild animal wears (`hat`), which a version 20 server, reading a fight
  * field by field, drops on its way to the others.
+ * Version 22: the desert's puzzle kinds and animals, which a version 21 page
+ * has no generator, figure, words or picture for.
  */
-export const PROTOCOL_VERSION = 21;
+export const PROTOCOL_VERSION = 22;
 
 /**
  * The most a message may take on the wire, in bytes (the server closes a

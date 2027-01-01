@@ -99,6 +99,9 @@ export type { HintToken, PuzzleHint } from './puzzles/hint.js';
 export { BARCHART } from './puzzles/generators/barchart.js';
 export { CLOCK } from './puzzles/generators/clock.js';
 export { DOUBLE } from './puzzles/generators/double.js';
+export { GLYPHS, GLYPH_WORTH } from './puzzles/generators/glyphs.js';
+export { ROUTE, ROUTE_MAPS } from './puzzles/generators/route.js';
+export { COORDS } from './puzzles/generators/coords.js';
 export { SHAPE } from './puzzles/generators/shape.js';
 
 export type {
@@ -473,6 +476,13 @@ export type { Ski, SkiMoved } from './world/skis.js';
 export { BOARD_MOST, boardOn, wentDownSlip } from './world/board.js';
 export { HIGH_CREST, JUMP_LEVEL, ROUGH_CARRY, buggyCoast, buggyMove } from './world/buggy.js';
 export type { BuggyMoved } from './world/buggy.js';
+export { PRICK_SHARE, prickAhead, prickLoss } from './world/cactus.js';
+export type { Prick } from './world/cactus.js';
+export { TUGS, sinkInto, tug } from './world/quicksand.js';
+export type { Tug } from './world/quicksand.js';
+export { ANIMAL_SHARE, MIRAGE_OPALS, MOST_OPALS, buriedNear, findAt } from './world/digging.js';
+export type { Find } from './world/digging.js';
+export { MIRAGE_FULL, MIRAGE_GONE, isMirage, mirageShows, nearestMirage } from './world/mirage.js';
 export { BITE_CHANCE, castLine, holeAhead, holeTable, rollCast } from './world/fishing.js';
 export type { CastSite, Catch } from './world/fishing.js';
 export type { ClearRejection, ClearStep, Clearable, Cleared, Clearer } from './world/clearing.js';
