@@ -98,6 +98,11 @@ const TEAMS: Partial<Record<LandId, string[][]>> = {
 		['arctic-fox'],
 		['arctic-fox', 'reindeer', 'puffin'],
 		['musk-ox', 'arctic-wolf', 'king-eider', 'emperor-penguin', 'polar-cod']
+	],
+	desert: [
+		['fennec-fox'],
+		['budgie', 'wombat', 'dingo', 'desert-tree-frog'],
+		['desert-elephant', 'nile-monitor', 'pelican', 'echidna', 'scarab']
 	]
 };
 
