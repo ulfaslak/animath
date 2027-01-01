@@ -700,6 +700,23 @@ describe('fly', () => {
 		expect(home.place.worlds.find((w) => w.world === 7)?.edits).toEqual([...here.edits.encode()]);
 	});
 
+	it('a first arrival in the Desert comes with its gift of opals, and no later one does', () => {
+		const here = nordlandAt(3);
+		const tent = (p: LandPlace) => step(p.pos, p.facing);
+		const out = fly(here, tent(here), 'desert', 3);
+		if (!out.ok) throw new Error('flies');
+		expect(out.place.tokens).toBe(getLand('desert').arrivalMoney);
+		expect(out.place.tokens).toBeGreaterThanOrEqual(getLand('desert').shop.sandboard!);
+		// Spent to the last one, away and back again: still nothing, and the other land's money its own.
+		const spent = { ...out.place, tokens: 0 };
+		const home = fly(spent, tent(spent), 'nordland', 3);
+		if (!home.ok) throw new Error('flies');
+		expect(home.place.tokens).toBe(here.tokens);
+		const again = fly(home.place, tent(home.place), 'desert', 3);
+		if (!again.ok) throw new Error('flies');
+		expect(again.place.tokens).toBe(0);
+	});
+
 	it('over random flights and trips: each land once, never the one the player is in, things never lost or mixed, the budget kept', () => {
 		for (let run = 0; run < 40; run++) {
 			const rng = new Rng(hashInts(71, run));
