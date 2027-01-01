@@ -1354,7 +1354,7 @@ describe('flying from the druid', () => {
 	it('a land still locked is listed, greyed, and picking it says how far the kid is: no fare, no flight', () => {
 		const nordland = getLand('nordland').species;
 		const t = flyer(nordland.slice(0, 37), ['nordland']);
-		expect(doctor.lands).toEqual(['arctic']);
+		expect(doctor.lands).toEqual(['arctic', 'desert']);
 		expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
 		t.press('ArrowLeft');
 		expect(doctor.tab).toBe('fly');

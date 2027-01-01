@@ -8,7 +8,8 @@
 	 * token: a gold coin with a cream heart, the druid's thank-you. The
 	 * Arctic's ice dollar: a six-sided coin of pale ice blue with a white
 	 * snowflake, another shape as well as another colour (#191: "it looks
-	 * different on screen"). The land on screen's by default.
+	 * different on screen"). The Desert's opal: a milky oval stone with glints of
+	 * three colours. The land on screen's by default.
 	 */
 	let { size = 22, currency }: { size?: number; currency?: CurrencyId } = $props();
 	const kind = $derived(currency ?? currencyOf());
@@ -35,6 +36,13 @@
 				</g>
 			{/each}
 		</g>
+	{:else if kind === 'opals'}
+		<!-- A polished stone, wider than it is high, with glints of green, pink and blue. -->
+		<ellipse class="opal-face" cx="12" cy="12" rx="11" ry="8.6" />
+		<path class="opal-green" d="M5.4 12.6 9.2 7.4l2.6 3.4-2.4 4.4Z" />
+		<path class="opal-pink" d="m12 15.6 2.2-4.2 3.8 1.4-2.4 3.6Z" />
+		<path class="opal-blue" d="m13 10.2 1.6-3.4 3.8 2.6-1.4 2Z" />
+		<ellipse class="opal-shine" cx="8.6" cy="7.4" rx="2.4" ry="1" transform="rotate(-18 8.6 7.4)" />
 	{:else if kind === 'tokens'}
 		<circle class="face" cx="12" cy="12" r="10.5" />
 		<circle class="inner" cx="12" cy="12" r="7.5" />
@@ -65,6 +73,23 @@
 	}
 	.heart {
 		fill: var(--panel-cream);
+	}
+	.opal-face {
+		fill: #f3eef8;
+		stroke: #8d78b5;
+		stroke-width: 1.5;
+	}
+	.opal-green {
+		fill: #7fe0b4;
+	}
+	.opal-pink {
+		fill: #ff9fc4;
+	}
+	.opal-blue {
+		fill: #7cc4ff;
+	}
+	.opal-shine {
+		fill: #ffffff;
 	}
 	.ice-face {
 		fill: #9fdcf5;

@@ -1,6 +1,7 @@
 import {
 	FIRST_WORLD,
 	ITEM_IDS,
+	LAND_IDS,
 	RARITIES,
 	SKIN_IDS,
 	getAnimal,
@@ -134,7 +135,7 @@ describe('URL switches', () => {
 		expect(arctic).toMatchObject({
 			land: 'arctic',
 			world: FIRST_WORLD,
-			unlocked: ['nordland', 'arctic']
+			unlocked: [...LAND_IDS]
 		});
 		expect(arctic.pos).toEqual(spawnPoint(landSeed('arctic', FIRST_WORLD)));
 		expect(arctic.party.map((a) => a.speciesId)).toEqual(['arctic-fox']);

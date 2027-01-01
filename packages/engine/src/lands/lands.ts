@@ -19,13 +19,13 @@ import { FIRST_LAND, LAND_IDS, isLandId, type LandId } from './ids.js';
  */
 
 /** What a land pays in, by id: the words and the look are the client's (`currency.<id>.*`). */
-export type CurrencyId = 'tokens' | 'ice-dollars';
+export type CurrencyId = 'tokens' | 'ice-dollars' | 'opals';
 
 /**
  * How the trainer looks in a land, by key, for the client's figure and for
- * other players (step 4 of #191 draws the warm hat): `bare` is today's trainer.
+ * other players (the warm hat of The Arctic, the sun hat of the Desert): `bare` is Nordland's trainer.
  */
-export type TrainerLook = 'bare' | 'warm-hat';
+export type TrainerLook = 'bare' | 'warm-hat' | 'sun-hat';
 
 export interface LandSpec {
 	id: LandId;
@@ -117,6 +117,22 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 			'blocks'
 		],
 		look: 'warm-hat'
+	},
+	// Being built: its animals, tools and puzzles come in waves, and no flight goes there until
+	// they are all in.
+	desert: {
+		id: 'desert',
+		order: 2,
+		available: false,
+		species: speciesOf('desert'),
+		// Named with the first wave of its animals.
+		starters: [],
+		// The map and the paraglider, as every land sells them; its own tools come with what they do.
+		shop: { map: 13, glider: 55 },
+		currency: 'opals',
+		// Its own kinds are not built yet.
+		travelKinds: ['mul'],
+		look: 'sun-hat'
 	}
 };
 

@@ -1,6 +1,7 @@
 import type { Biome, LandId, TrainerLook as LandLook, Outfit, TileKind } from '@mathgame/engine';
 import { ARCTIC_ANIMAL_COLORS, ARCTIC_DETAILS } from './figures/arctic-colors';
 import type { SpeciesColors } from './figures/colors';
+import { DESERT_ANIMAL_COLORS, DESERT_DETAILS } from './figures/desert/colors';
 import { NORDLAND_COLORS } from './figures/nordland-colors';
 
 /** Flat, saturated, cheerful. Hex values mirror AGENTS/DNA/DESIGN.md § Palette. */
@@ -23,8 +24,27 @@ export const TILE_COLORS: Record<TileKind, number> = {
 	deepsnow: 0xd6e5f0,
 	ice: 0xaee4f4,
 	iceblock: 0xeef4f8,
-	hole: 0xaee4f4
+	hole: 0xaee4f4,
+	// The Desert: its ground is its biome's (`BIOME_LOOK`), so these are the sand sea's, and
+	// what is the same in every biome.
+	bare: 0xf0cf8e,
+	scrub: 0xd9bb72,
+	slip: 0xd9a75f,
+	quicksand: 0x9c7445,
+	cactus: 0xf0cf8e,
+	lava: 0xff6a1f,
+	vent: 0x4a3f44,
+	buried: 0xf0cf8e
 };
+
+/** The Desert's own colours ([[DESIGN]] § Palette, "The Desert"). */
+export const DESERT_COLORS = {
+	water: 0x4cc4cf,
+	rockGround: 0xb5623c,
+	rock: 0xa4512f,
+	palm: 0x4f9a3c,
+	cactus: 0x5f9a4b
+} as const;
 
 /**
  * The Arctic's own colours ([[DESIGN]] § Palette, "The Arctic"): its water a
@@ -78,8 +98,9 @@ export const COLORS = {
 /**
  * What a trainer wears that tells one from another: the shirt, and the cap.
  * `wears` is how the land they are in dresses them (`LandSpec.look`): the cap
- * (`bare`, when left out), or in The Arctic the `warm-hat`, a knitted hat of
- * the cap's colour, a white cuff and a bobble on top.
+ * (`bare`, when left out), in The Arctic the `warm-hat`, a knitted hat of
+ * the cap's colour, a white cuff and a bobble on top, or in the Desert the
+ * `sun-hat`, a wide brim with a cloth over the neck.
  */
 export interface TrainerLook {
 	shirt: number;
@@ -172,7 +193,13 @@ export const BIOME_LOOK: Record<Biome, BiomeLook> = {
 		ground: ARCTIC_COLORS.deepwater,
 		tallgrass: ARCTIC_COLORS.deepwater,
 		blade: ARCTIC_COLORS.water
-	}
+	},
+	dunes: { ground: TILE_COLORS.bare, tallgrass: TILE_COLORS.scrub, blade: 0xa98a3f },
+	outback: { ground: 0xd07a4a, tallgrass: 0xb9733d, blade: 0xa8953f },
+	canyon: { ground: 0xd9936a, tallgrass: 0xb9804f, blade: 0x8c8a3c },
+	oasis: { ground: 0xe6cf8a, tallgrass: 0x93b453, blade: 0x5c9436 },
+	'salt-pan': { ground: 0xf4eee2, tallgrass: 0xd5d3bd, blade: 0x8f9c7c },
+	'lava-field': { ground: 0x5d5257, tallgrass: 0x6d5f4c, blade: 0xb09a55 }
 };
 
 /**
@@ -355,7 +382,8 @@ export const SPARKLE_COLORS: readonly number[] = [0xf5b83d, 0x56c271, 0xfff4e6];
 /** Each land's species' colours, a file per land (`figures/<land>-colors.ts`). */
 const LAND_COLORS: Readonly<Record<LandId, Readonly<Record<string, SpeciesColors>>>> = {
 	nordland: NORDLAND_COLORS,
-	arctic: ARCTIC_ANIMAL_COLORS
+	arctic: ARCTIC_ANIMAL_COLORS,
+	desert: DESERT_ANIMAL_COLORS
 };
 
 /**
@@ -373,4 +401,4 @@ export const ANIMAL_COLORS: Readonly<Record<string, SpeciesColors>> = Object.ass
  * ([[DESIGN]] § Palette). Keyed by the engine's species id, as
  * `ANIMAL_COLORS` is. Nordland's species have none.
  */
-export const ANIMAL_DETAILS = { ...ARCTIC_DETAILS };
+export const ANIMAL_DETAILS = { ...ARCTIC_DETAILS, ...DESERT_DETAILS };

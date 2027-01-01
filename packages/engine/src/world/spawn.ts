@@ -1,8 +1,9 @@
+import { DESERT_ORIGIN } from './desert.js';
 import { landOfSeed, type LandId } from '../lands/ids.js';
 import { TENT_LATTICE, onTentLattice, tileAtWorld, travelKindAt } from './generate.js';
 import { nearestTent } from './tents.js';
-import { MAX_SLIDE } from './slide.js';
-import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } from './types.js';
+import { DELTA, travel } from './travel.js';
+import { isPlainGround, isWalkable, step, type Direction, type GridPos } from './types.js';
 
 /**
  * Where a world begins ([[PRODUCT]] §4 "World"): the spawn, where a new game
@@ -27,7 +28,8 @@ export const ARCTIC_ORIGIN: GridPos = { x: 5, y: 9 };
 /** Where the spawn is looked for from, land by land. */
 const ORIGINS: Readonly<Record<LandId, Readonly<GridPos>>> = {
 	nordland: { x: 0, y: 0 },
-	arctic: ARCTIC_ORIGIN
+	arctic: ARCTIC_ORIGIN,
+	desert: DESERT_ORIGIN
 };
 
 /** A doctor's tent is at most this many steps from the spawn, on foot. */
@@ -171,11 +173,11 @@ function grassNear(seed: number, land: LandId, tent: GridPos): GridPos[] {
 /**
  * Whether at least `SPAWN_ROOM` places, `pos` among them, can be reached
  * from `pos` on foot, a move at a time as a kid moves: onto the ice a move is
- * the whole slide (as `moveFrom` slides), so only the places a slide stops
+ * the whole slide (`travel`), so only the places a slide stops
  * on count, and a lake a kid can only slide across is no room.
  */
 function* hasRoom(seed: number, pos: GridPos): Search<boolean> {
-	const kindAt = (p: GridPos) => travelKindAt(seed, p.x, p.y);
+	const kindAt = (x: number, y: number) => travelKindAt(seed, x, y);
 	const seen = new Set<string>([`${pos.x},${pos.y}`]);
 	let edge: GridPos[] = [pos];
 	let reached = 1;
@@ -185,13 +187,10 @@ function* hasRoom(seed: number, pos: GridPos): Search<boolean> {
 		for (const p of edge) {
 			if (++looked % STRETCH === 0) yield;
 			for (const dir of DIRECTIONS) {
-				let n = step(p, dir);
-				if (!isWalkable(kindAt(n))) continue;
-				for (let tiles = 1; isIce(kindAt(n)) && tiles < MAX_SLIDE; tiles++) {
-					const on = step(n, dir);
-					if (!isWalkable(kindAt(on))) break;
-					n = on;
-				}
+				const tiles = travel(kindAt, p.x, p.y, dir);
+				if (tiles === 0) continue;
+				const d = DELTA[dir];
+				const n = { x: p.x + d.x * tiles, y: p.y + d.y * tiles };
 				const key = `${n.x},${n.y}`;
 				if (seen.has(key)) continue;
 				seen.add(key);
