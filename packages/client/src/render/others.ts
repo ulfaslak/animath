@@ -46,7 +46,16 @@ import {
 } from './plane';
 import { TRAINER_LOOKS, type TrainerLook } from './palette';
 import type { Poofs } from './poof';
-import { airborne, legHeight, legLean, legSeconds, legSpin, legsOf, type Leg } from './rides';
+import {
+	BODY_LEAN,
+	airborne,
+	legHeight,
+	legLean,
+	legSeconds,
+	legSpin,
+	legsOf,
+	type Leg
+} from './rides';
 import { Skis } from './skis';
 import { WATER_TOP } from './tiles';
 import { SLED_STAND, Sled } from './sled';
@@ -176,6 +185,8 @@ interface Other {
 	stepSeconds: number;
 	/** How the tile under way is crossed on a slide, a jump or a throw (`rides.ts`). */
 	leg: Leg | null;
+	/** Seconds left in the buggy since they last went faster than a walk: their page tells each step apart. */
+	rolling: number;
 	/** Tiles they reached that are still to walk (or glide), in order. */
 	queue: Reached[];
 	/** Up in the air as drawn: the tiles now being walked were flown. */
@@ -424,11 +435,12 @@ export class OtherPlayers {
 			// In their buggy, unless they ride their lead (the saddle) at a walk.
 			const leg = other.leg;
 			const quick = other.stepSeconds < STEP_SECONDS && other.progress < 1;
+			other.rolling = quick ? ROLLING_SECONDS : Math.max(0, other.rolling - dt);
 			const drives =
 				other.items.includes('buggy') &&
 				lift === 0 &&
 				leg?.way !== 'throw' &&
-				(quick || seat.weight === 0);
+				(other.rolling > 0 || seat.weight === 0);
 			const sitting = drives ? 1 : seat.weight * (1 - lift);
 			// On their dog sled, pulled by their lead (a look only): on its runners, gliding, the skis off.
 			const pull = other.follower.pulling;
@@ -476,7 +488,9 @@ export class OtherPlayers {
 			);
 			other.figure.rotation.y =
 				FACING_ANGLE[way] + joy.turn + (leg ? legSpin(leg, other.progress, calm) : 0);
-			other.figure.rotation.x = leg ? legLean(leg, other.progress, calm) : 0;
+			const lean = leg ? legLean(this.seed, leg, other.progress, calm) : 0;
+			const body = drives ? 1 : BODY_LEAN;
+			other.figure.rotation.x = lean * body;
 			const whole = other.opacity >= 1;
 			if (drives && !other.buggy) other.figure.add((other.buggy = new Buggy()).group);
 			if (other.buggy) {
@@ -484,6 +498,7 @@ export class OtherPlayers {
 				other.buggy.update(drives && whole, quick ? 0.7 : 0, moving, airborne(leg), t, calm);
 			}
 			if (boards && !other.board) other.figure.add((other.board = new Sandboard()).group);
+			if (other.board) other.board.group.rotation.x = lean * (1 - body);
 			other.board?.update(boards && whole, t, calm);
 			const rig = other.figure.children[0];
 			if (other.boat) {
@@ -536,7 +551,7 @@ export class OtherPlayers {
 						? !canFightIn(other.lead, 'water') && !boarding
 							? 'boat'
 							: 'follows'
-						: canRide(other, other.lead) && !(quick && drives)
+						: canRide(other, other.lead) && !(other.rolling > 0 && drives)
 							? 'mount'
 							: canPull(other, other.lead) &&
 								  other.follower.roomToPull(other.to, other.facing, other.lead)
@@ -746,6 +761,7 @@ export class OtherPlayers {
 			progress: 1,
 			stepSeconds: STEP_SECONDS,
 			leg: null,
+			rolling: 0,
 			queue: [],
 			flying,
 			lift: flying ? 1 : 0,
@@ -1079,6 +1095,8 @@ function direction(from: GridPos, to: GridPos): Direction | null {
 const SKI_RUN = 9;
 /** The longest ride in the Desert told as one move: a geyser's throw, with a few tiles driven before and after. */
 const LONGEST_RIDE = 24;
+/** How long a friend with a saddle too stays in the buggy after their last quick step. */
+const ROLLING_SECONDS = 0.6;
 
 /** What another player owns, as the others see it: the harness, the skis and the sled. */
 function itemsOf(peer: PeerMessage): string[] {

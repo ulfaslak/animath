@@ -180,7 +180,7 @@ export class ExploreController {
 	/** How each tile in `ahead` is crossed on a slide, a jump or a throw (`rides.ts`), and the one under way. */
 	private legs: (Leg | null)[] = [];
 	private leg: Leg | null = null;
-	/** In the dune buggy, going faster than a walk. */
+	/** In the dune buggy, having picked up speed, until they stand still. */
 	private speeding = false;
 	/** The speed level the motor was last heard at. */
 	private revs = 0;
@@ -423,6 +423,8 @@ export class ExploreController {
 				if (event.playerId !== this.playerId) break;
 				// Stopped dead: nothing to coast on.
 				this.coastable = false;
+				this.speeding = false;
+				this.revs = 0;
 				// Turned where they stand: in the boat, a rider turns with it.
 				this.facing = event.dir;
 				this.follower?.face(event.dir);
@@ -499,7 +501,8 @@ export class ExploreController {
 			// The motor is heard as it picks up, higher at each speed.
 			if (speed > this.revs) sfx.play('motor', { pitch: 1 + speed * 0.18 });
 			this.revs = speed;
-			this.speeding = speed > 0 || leg?.way === 'jump';
+			// Until they stand still: uphill the buggy slows to a walk and is no less driven.
+			if (speed > 0) this.speeding = true;
 		}
 		const pace = leg && legSeconds(leg);
 		if (pace) {

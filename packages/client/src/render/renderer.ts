@@ -24,7 +24,7 @@ import { ChunkRing } from './chunks';
 import { ClearingEffects, SWING_SECONDS, SWING_STRIKE, animateSwing, buildTool } from './clearing';
 import { FishingEffect, type CastOutcome } from './fishing';
 import { Skis } from './skis';
-import { airborne, legHeight, legLean, legSpin, type Leg } from './rides';
+import { BODY_LEAN, airborne, legHeight, legLean, legSpin, type Leg } from './rides';
 import { BOARD_STAND, BUGGY_SEAT, Buggy, Jet, Sandboard } from './vehicles';
 import { SLED_STAND, Sled } from './sled';
 import { Greetings } from './doctor';
@@ -725,7 +725,11 @@ export class GameRenderer {
 		this.player.position.copy(this.playerAt);
 		// Figures face +z at rest, which is grid "down" (toward the camera).
 		this.player.rotation.y = FACING_ANGLE[dir] + (leg ? legSpin(leg, progress, motion.reduced) : 0);
-		this.player.rotation.x = leg ? legLean(leg, progress, motion.reduced) : 0;
+		// On their feet a trainer stands nearly straight, and the board tips with the slope.
+		const lean = leg ? legLean(this.world(), leg, progress, motion.reduced) : 0;
+		const body = drives ? 1 : BODY_LEAN;
+		this.player.rotation.x = lean * body;
+		this.board.group.rotation.x = lean * (1 - body);
 		this.cameraTarget.set(x, 0, z);
 		// Every step lands on the other foot: x + y changes by one each step. Up in the air
 		// nobody walks, and on the ice nobody does either: they slide, feet together.
