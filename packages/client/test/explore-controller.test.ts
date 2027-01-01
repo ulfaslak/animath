@@ -57,6 +57,8 @@ function setup(startingParty: string, saved?: SavedGame) {
 		castPlaying: false,
 		setSkis() {},
 		setSkiing() {},
+		setTug() {},
+		mirage: { clarity: 0 },
 		setSled() {},
 		fish() {},
 		setLandingSpot(at: GridPos | null, tool: string | null = null) {

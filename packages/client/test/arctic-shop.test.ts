@@ -107,6 +107,8 @@ function setup(start: SavedGame) {
 		castPlaying: false,
 		setSkis() {},
 		setSkiing() {},
+		setTug() {},
+		mirage: { clarity: 0 },
 		setSled() {},
 		fish(hole: GridPos, outcome: string) {
 			casts.push({ hole, outcome });

@@ -2039,7 +2039,7 @@ explore:
     one: Du gravede {count} {money.word} op!
     other: Du gravede {count} {money.words} op!
   dugAnimal: 'Du gravede {animal.aWild} op!'
-  dugRanOff: 'Du gravede {animal.aWild} op, og så løb dyret sin vej!'
+  dugRanOff: 'Du gravede {animal.aWild} op, men dyret løb sin vej!'
   fish: Fisk
   caughtNothing: Der var ikke noget, der bed. Prøv igen!
   noSwimmer: Der er ikke noget, der bider, for ingen af dine dyr kan svømme. Tag et dyr med, der kan svømme!
@@ -4785,7 +4785,7 @@ tips:
     birds: Med en fugl på holdet kan en vild fugl følge efter dig, når du flyver. Kamp i luften!
     jet: Tag din jetpack på og flyv! Du er superhurtig. Ingen fugl kan indhente dig.
     cactus: Gå uden om kaktusserne. De stikker dit aktive dyr!
-    quicksand: Sidder du fast i kviksand? Bliv ved med at hive! Et stort aktivt dyr hiver dig op med det samme.
+    quicksand: Sidder du fast i kviksand? Bliv ved med at hive! Et stort dyr hiver dig op i et hug.
     mirage: Forsvandt en oase, da du kom tæt på? Kig efter noget, der er begravet der!
     saddle: Med sadlen kan du ride på en dromedar eller en elefant, når den er aktiv!
     harness: Med seletøjet kan du ride på en kronhjort, en ulv eller en bjørn, når den er aktiv!

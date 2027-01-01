@@ -182,6 +182,8 @@ describe('the explore screen on skis', () => {
 			setGlider() {},
 			setSkis() {},
 			setSkiing() {},
+			setTug() {},
+			mirage: { clarity: 0 },
 			setSled() {},
 			castPlaying: false,
 			fish() {},

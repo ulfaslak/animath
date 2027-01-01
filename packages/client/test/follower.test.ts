@@ -67,6 +67,8 @@ function setup(party: string, game0?: SavedGame) {
 		castPlaying: false,
 		setSkis() {},
 		setSkiing() {},
+		setTug() {},
+		mirage: { clarity: 0 },
 		setSled() {},
 		fish() {},
 		setLandingSpot() {},
