@@ -703,3 +703,10 @@ Flying three times as fast broke four things that only worked at the old speed, 
 - **A rule changed by what is worn, told only where it is chosen** (cold review): a won skin is put on at once, so a kid stopped meeting birds with nothing on the prize card saying why, and a tip still promised them. Fixed: the prize card and the set's card say what the skin does, and the tip asks the same `traitsOf`.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
+
+### 2027-01-01 — feat/desert-hazards — a new kind of clearing counted by everything that counted the old ones [not codified]
+
+- **Pulling up a cactus earned the Woodpecker badge** ("Chop a tree or break a rock"): the tally counted every `clearTile`, and two new clearable kinds joined it unseen. Found by reading the frame after the first cactus. Fixed: the tally leaves the cactus out, with a test.
+- **The designed finds paid up to twice what the fastest small-animal farming does**: 1.0 to 1.4 opals a minute, and 2.5 with a tired team, found by simulating before the finds were fixed. Fixed: smaller finds, more animals ([[PRODUCT]] §4).
+
+To become `[learned]`: in CLAUDE.md Phase 2's "Duplicated rosters", that a new `ClearableKind` also greps for who counts `tile-cleared`.
