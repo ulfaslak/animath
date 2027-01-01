@@ -4912,7 +4912,8 @@ tips:
       keys: Du får mærker, mens du spiller. Tryk på Esc og så på Mine mærker for at se dem alle!
       touch: Du får mærker, mens du spiller. Tryk på mærkerne øverst til højre for at se dem alle!
     arctic: Fang et dyr af hver slags i Nordland, så har druiden en stor overraskelse til dig!
-    lands: Vælg Flyv hos druiden for at flyve til det andet land. Dine dyr venter på dig!
+    desert: Fang et dyr af hver slags i Arktis, så har druiden en ny overraskelse til dig!
+    lands: Vælg Flyv hos druiden for at flyve til et andet land. Dine dyr venter på dig!
 
 ideas:
   button: Idéer

@@ -54,7 +54,7 @@
 		<text x={LEFT - 10} y={BOTTOM} class="end left">{t('puzzle.picture.percent', { n: 0 })}</text>
 		<text x={RIGHT + 10} y={TOP} class="end">{amount}</text>
 		<text x={RIGHT + 10} y={BOTTOM} class="end">0</text>
-		<circle cx={(LEFT + RIGHT) / 2} cy={ask} r="23" class="ask" />
+		<circle cx={(LEFT + RIGHT) / 2} cy={ask} r="23" class="badge-ring" />
 		<text x={(LEFT + RIGHT) / 2} y={ask} class="mystery">{t('puzzle.picture.missing')}</text>
 	</svg>
 {:else}
@@ -107,7 +107,7 @@
 		stroke: var(--panel-ink);
 		stroke-width: 3;
 	}
-	.ask {
+	.badge-ring {
 		fill: white;
 		stroke: var(--accent);
 		stroke-width: 5;

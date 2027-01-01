@@ -24,7 +24,7 @@ export type LandId = 'nordland' | 'arctic' | 'desert';
  * then The Arctic, then the Desert. A land's place here is its place in the seeds too
  * (`landSeed`), so a land is only ever added at the end.
  */
-export const LAND_IDS: readonly LandId[] = ['nordland', 'arctic', 'desert'];
+export const LAND_IDS = ['nordland', 'arctic', 'desert'] as const satisfies readonly LandId[];
 
 /** The land every game starts in, open to everyone: Nordland. */
 export const FIRST_LAND: LandId = 'nordland';

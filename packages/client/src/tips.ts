@@ -1,6 +1,7 @@
 import {
 	FIRST_LAND,
 	LAND_IDS,
+	availableLands,
 	canFightIn,
 	festivalUp,
 	getLand,
@@ -43,6 +44,8 @@ export interface TipContext {
 	told: readonly string[];
 	/** The lands unlocked. */
 	unlocked: readonly string[];
+	/** The lands the game flies to (`availableLands`): one still being built is not among them. */
+	open: readonly LandId[];
 	/** The world the kid is in, and the one their game began in. */
 	world: number;
 	home: number;
@@ -74,13 +77,21 @@ interface LandTips {
 	wild: string;
 	/** What its money is for. */
 	money: string;
-	/** That another land comes after it, until that one is unlocked; null while there is none to fly to. */
-	next: string | null;
 }
 
-const LAND_TIPS: Readonly<Record<LandId, LandTips>> = {
+/** The land no other comes after. */
+type LastLand = typeof LAND_IDS extends readonly [...LandId[], infer L] ? L : never;
+
+/**
+ * Each land's tips, with `next`: that another land comes after it, told once
+ * the game flies there and until it is unlocked. Only the last land has none,
+ * so the type check asks for one as soon as a land is added after it.
+ */
+const LAND_TIPS: {
+	readonly [L in LandId]: LandTips & { next: L extends LastLand ? null : string };
+} = {
 	nordland: { wild: 'grass', money: 'tokens', next: 'arctic' },
-	arctic: { wild: 'deepSnow', money: 'iceDollars', next: null },
+	arctic: { wild: 'deepSnow', money: 'iceDollars', next: 'desert' },
 	desert: { wild: 'scrub', money: 'opals', next: null }
 };
 
@@ -150,7 +161,9 @@ export const TIPS: readonly Tip[] = [
 		const { next } = LAND_TIPS[land];
 		const to = LAND_IDS[i + 1];
 		if (next === null || to === undefined) return [];
-		return [{ id: next, when: (c) => c.land === land && !c.unlocked.includes(to) }];
+		return [
+			{ id: next, when: (c) => c.land === land && c.open.includes(to) && !c.unlocked.includes(to) }
+		];
 	}),
 	{ id: 'lands', when: (c) => LAND_IDS.some((l) => l !== FIRST_LAND && c.unlocked.includes(l)) }
 ];
@@ -235,6 +248,7 @@ export function tipContext(): TipContext {
 		caught: game.caught,
 		told: game.told,
 		unlocked: game.unlocked,
+		open: availableLands(),
 		world: game.world,
 		home: game.home,
 		others: presence.roster.length,
