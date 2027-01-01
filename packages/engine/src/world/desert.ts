@@ -15,8 +15,8 @@ import { CHUNK_SIZE, type Chunk, type GridPos, type Tile, type TileKind } from '
  * - **Features** (`featureAt`): dunes, pools, volcanoes, geysers, red rocks
  *   and the places of mirages. Each stands on a stamp of ground of its own
  *   with a **ring** of ground a kid can stand on all round it. Candidates lie
- *   scattered, one in each `SITE` cell; one that would touch a tent's
- *   clearing is dropped, and of two that would touch each other the one of
+ *   scattered, one in each `SITE` cell; one that would stand in a tent's
+ *   clearing is made smaller or dropped, and of two that would touch each other the one of
  *   lower rank is. So no two stamps ever meet.
  * - **Dunes** have real height. A kid walks up from behind and from the sides,
  *   a level a tile; the steep side (`slip`) always faces down the screen, and
@@ -343,13 +343,17 @@ function startTile(x: number, y: number): TileKind | null {
 
 // --- where the features are --------------------------------------------------
 
-/** Whether a stamp touches the clearing of any tent. */
+/**
+ * Whether what stands on a stamp would stand in the clearing of any tent. Its
+ * ring may lie in one: both are flat ground a kid can stand on.
+ */
 function touchesTent(box: Box): boolean {
 	const { everyX, atX, everyY, atY } = TENT_LATTICE;
+	const near = CLEARING - 1;
 	const spot = (from: number, every: number, at: number) => from + mod(at - from, every);
 	return (
-		spot(box.x0 - CLEARING, everyX, atX) <= box.x1 + CLEARING &&
-		spot(box.y0 - CLEARING, everyY, atY) <= box.y1 + CLEARING
+		spot(box.x0 - near, everyX, atX) <= box.x1 + near &&
+		spot(box.y0 - near, everyY, atY) <= box.y1 + near
 	);
 }
 
