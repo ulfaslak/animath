@@ -211,7 +211,7 @@ function chooseAttack(
 	if (refusal !== null) return reject(state, refusal);
 
 	const draft = Draft.from(state, seed);
-	const puzzle = attackPuzzle(draft.rng, spec, attackIndex, level);
+	const puzzle = attackPuzzle(draft.rng, spec, attackIndex, level, state.asked);
 	draft.phase = { kind: 'solving', attackIndex, level, puzzle };
 	draft.events.push({ type: 'puzzle-shown', attackIndex, level, puzzle });
 	return draft.finish();
@@ -226,6 +226,7 @@ function answer(state: BattleState, seed: number, input: string): BattleStep {
 
 	const correct = checkAnswer(puzzle, input);
 	const topic = puzzleTopic(puzzle);
+	draft.asked = puzzle.prompt;
 	draft.events.push({
 		type: 'answer-judged',
 		input,
@@ -289,7 +290,8 @@ function flee(state: BattleState, seed: number): BattleStep {
 		draft.rng,
 		getAnimal(draft.opponent.speciesId),
 		getAnimal(draft.active().speciesId),
-		state.escapeFailed === true
+		state.escapeFailed === true,
+		state.asked
 	);
 	draft.phase = { kind: 'escaping', puzzle };
 	draft.events.push({ type: 'escape-shown', puzzle });
@@ -307,6 +309,7 @@ function answerEscape(state: BattleState, seed: number, input: string): BattleSt
 	const draft = Draft.from(state, seed);
 	const correct = checkAnswer(puzzle, input);
 	const topic = puzzleTopic(puzzle);
+	draft.asked = puzzle.prompt;
 	draft.events.push({
 		type: 'answer-judged',
 		input,
@@ -424,6 +427,7 @@ class Draft {
 	phase: BattlePhase;
 	turn: number;
 	escapeFailed: boolean;
+	asked: string | undefined;
 	readonly events: BattleEvent[] = [];
 
 	private constructor(
@@ -437,6 +441,7 @@ class Draft {
 		this.phase = base.phase;
 		this.turn = base.turn;
 		this.escapeFailed = base.escapeFailed === true;
+		this.asked = base.asked;
 	}
 
 	static from(state: BattleState, seed: number): Draft {
@@ -473,6 +478,7 @@ class Draft {
 				active: this.activeIndex,
 				opponent: this.opponent,
 				...(this.escapeFailed ? { escapeFailed: true as const } : {}),
+				...(this.asked === undefined ? {} : { asked: this.asked }),
 				phase: this.phase
 			},
 			events: this.events

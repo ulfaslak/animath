@@ -61,6 +61,8 @@ export interface MatchState {
 	teams: Readonly<Record<MatchSide, readonly AnimalInstance[]>>;
 	/** Index into each side's team of the animal in front. */
 	active: Readonly<Record<MatchSide, number>>;
+	/** The prompt of the last puzzle each side was asked: its next is another one (`freshPuzzle`). */
+	asked?: Readonly<Partial<Record<MatchSide, string>>>;
 	phase: MatchPhase;
 }
 

@@ -127,8 +127,8 @@
 	/* A phone's picture is half as big: the numbers keep a size a kid can read. */
 	@media (max-height: 560px) {
 		.label {
-			font-size: 29px;
-			letter-spacing: -2px;
+			font-size: 31px;
+			letter-spacing: -3px;
 		}
 		.digit {
 			font-size: 31px;

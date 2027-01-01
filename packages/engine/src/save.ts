@@ -26,6 +26,7 @@ import {
 	type SavedByDifficulty,
 	type TopicRecord
 } from './puzzles/record.js';
+import { MAX_PROMPT_LENGTH } from './puzzles/face.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
 import { fitChests, isChestsText } from './chests/marks.js';
 import {
@@ -1765,6 +1766,10 @@ export function readBattle(
 		realm,
 		...(bonus && Object.keys(bonus).length > 0 ? { bonus } : {}),
 		...(value.escapeFailed === true ? { escapeFailed: true as const } : {}),
+		// What was asked last only keeps it from being asked again: anything else is as good as none.
+		...(typeof value.asked === 'string' && value.asked.length <= MAX_PROMPT_LENGTH
+			? { asked: value.asked }
+			: {}),
 		phase: JSON.parse(JSON.stringify(phase)) as BattleState['phase']
 	};
 }
