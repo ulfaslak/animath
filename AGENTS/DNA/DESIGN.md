@@ -124,7 +124,7 @@ Each biome has its own ground and tall grass (`BIOME_LOOK` in `palette.ts`), so 
 | Ice sheet (S) | `#f6f9fc`, the brightest | `#dde8f2`, sparse | Nearly lifeless: a nunatak's rocks, a few ice blocks. |
 | Rookery (S)  | `#e4e2dd`, a warmer grey-white | `#d2d6db` | Pebbles (`#8d8a86`) and rock along the coast. |
 
-**The Desert** (closed while it is built, [[PRODUCT]] §6) keeps the grammar in sand, red earth and black rock. Its tall grass is dry scrub on a darker patch. Every ground colour stays clear of the furs of the animals that live on it (about 8 or more in OKLab × 100, the meerkat's brown on the red earth the nearest): check a new fur, or a new ground, against the other.
+**The Desert** keeps the grammar in sand, red earth and black rock. Its tall grass is dry scrub on a darker patch. Every ground colour stays clear of the furs of the animals that live on it (about 8 or more in OKLab × 100, the meerkat's brown on the red earth the nearest): check a new fur, or a new ground, against the other.
 
 | Biome | Ground | Scrub | What else grows or lies about |
 | ----- | ------ | ----- | ----------------------------- |
