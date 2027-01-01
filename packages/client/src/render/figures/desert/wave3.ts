@@ -335,7 +335,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 	// The biggest, tier 5. One great round hump, and its nose in the air.
 	dromedary: ({ fur, accent }) => {
 		const { tuft } = MORE.dromedary;
-		return [
+		return sized(0.955, [
 			...hoofed(0.5, 0.46, 0.9, 0.66, fur, fur),
 			ball(0.25, fur, 0, 1.07, -0.06, 0.95, 1.15, 1.05),
 			ball(0.12, tuft, 0, 1.26, -0.06, 0.95, 0.7, 1.1),
@@ -372,7 +372,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 			]),
 			rot(box(0.035, 0.3, 0.035, fur, 0, 0.74, -0.45), 0.12, 0, 0),
 			ball(0.055, tuft, 0, 0.56, -0.47, 0.8, 1.4, 0.8)
-		];
+		]);
 	},
 	// A boxer's chest and arms, and a baby looking out of its pouch.
 	'red-kangaroo': ({ fur, accent }) => {
@@ -413,7 +413,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 	// A puff of black with white plumes, on long bare pink legs, and the biggest eyes on land.
 	ostrich: ({ fur, accent }) => {
 		const { plume } = MORE.ostrich;
-		return [
+		return sized(0.975, [
 			...runningBird(1.06, 0.33, fur, accent),
 			...both((side) => [
 				ball(0.14, plume, side * 0.3, 0.72, -0.16, 0.45, 0.8, 1.7),
@@ -449,12 +449,12 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 				ball(0.012, COLORS.white, side * 0.098, 1.512, 0.495),
 				rot(box(0.045, 0.012, 0.06, fur, side * 0.095, 1.545, 0.45), 0, 0, side * 0.3)
 			])
-		];
+		]);
 	},
-	// The biggest of all on land: ears like sails, white tusks, and its trunk curled up high.
+	// The biggest of all on land, if not the tallest: ears like sails, white tusks, and its trunk curled up high.
 	'desert-elephant': ({ fur, accent }) => {
 		const { ear, nail } = MORE['desert-elephant'];
-		return [
+		return sized(0.94, [
 			ball(0.5, fur, 0, 0.88, -0.16, 0.92, 0.98, 1.3),
 			...both((side) =>
 				([0.24, -0.5] as const).flatMap((z) => [
@@ -510,7 +510,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 			ball(0.058, ear, 0, 1.57, 1.15, 1.1, 0.8, 1),
 			rot(box(0.035, 0.4, 0.035, fur, 0, 0.82, -0.82), 0.12, 0, 0),
 			ball(0.05, COLORS.dark, 0, 0.6, -0.85, 0.8, 1.5, 0.8)
-		];
+		]);
 	},
 	// A mane like a dark sun round its face, and its mouth open wide in a roar.
 	lion: ({ fur, accent }) => {

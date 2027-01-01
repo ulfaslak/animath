@@ -45,6 +45,7 @@ const FITS: Readonly<Record<string, Fit>> = {
 	'lions-mane-jellyfish': { size: 0.7, up: 0.03 },
 	// The tallest hat, the space helmet, would leave the top of the battle's picture.
 	bear: { size: 0.78 },
+	'desert-elephant': { size: 0.5 },
 	'bowhead-whale': { size: 0.85 },
 	lumpsucker: { size: 0.85 },
 	'stag-beetle': { size: 0.85 },

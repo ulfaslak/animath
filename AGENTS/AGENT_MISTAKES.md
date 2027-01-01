@@ -727,6 +727,7 @@ Fifty figures were drawn and checked on a sheet from the front, the side and beh
 
 - **The kid's own long animals ran off the screen.** The crocodile's and the Nile monitor's tails were cut by the left edge: no test measures how long a figure may be, only how tall.
 - **A hat hid the whole animal.** The bullfrog's hat anchor was a ball as wide as its body.
+- **A limit made up from a look.** Three figures stood up to an eighth over the moose, "as tall as a battle shows", judged from screenshots with no hat and no leash. Hats went 57 px over the top and the leash popped off at the edge: `battle-scene.test.ts` had the limit all along, and only the tests named after figures had been run.
 - **A horn went through the rider**, and a tail's brush hung free of its tail.
 - **A balance number on the edge passed by its seeds.** In a friendly match tier 3 beat tier 4 in 8.2% of 12,000 matches, against a limit of 8.3%, and the pinned test's 1,000 matches gave 8.6%. Fixed by more health for tier 4, not by other seeds.
 
