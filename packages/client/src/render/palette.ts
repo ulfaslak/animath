@@ -27,23 +27,69 @@ export const TILE_COLORS: Record<TileKind, number> = {
 	hole: 0xaee4f4,
 	// The Desert: its ground is its biome's (`BIOME_LOOK`), so these are the sand sea's, and
 	// what is the same in every biome.
-	bare: 0xf0cf8e,
-	scrub: 0xd9bb72,
-	slip: 0xd9a75f,
-	quicksand: 0x9c7445,
-	cactus: 0xf0cf8e,
+	bare: 0xf3dcb0,
+	scrub: 0xdcc084,
+	slip: 0xd79a55,
+	quicksand: 0xb08a58,
+	cactus: 0xf3dcb0,
 	lava: 0xff6a1f,
-	vent: 0x4a3f44,
-	buried: 0xf0cf8e
+	vent: 0x443d45,
+	buried: 0xf3dcb0
 };
 
-/** The Desert's own colours ([[DESIGN]] § Palette, "The Desert"). */
+/** The Desert's sun hat: its crown, and its brim a shade darker. */
+export const HAT_STRAW = { straw: 0xf3d58a, strawDark: 0xe6bf6c } as const;
+
+/**
+ * The Desert's own colours ([[DESIGN]] § Palette, "The Desert"): pools of a
+ * green blue, red sandstone in bands, basalt nearly black, lava the one thing
+ * that glows, and a dune's steep side darker than its back with pale streaks
+ * of sand running down it.
+ */
 export const DESERT_COLORS = {
-	water: 0x4cc4cf,
-	rockGround: 0xb5623c,
-	rock: 0xa4512f,
-	palm: 0x4f9a3c,
-	cactus: 0x5f9a4b
+	water: 0x3fbfc4,
+	crest: 0xfff6e2,
+	ripple: 0xe2c48f,
+	crack: 0xd6cfc8,
+	/** The trail on each biome's ground: paler than it, but on the pale sand and salt darker. */
+	trail: {
+		dunes: 0xe3c48f,
+		outback: 0xcf7e59,
+		canyon: 0xdd9c8b,
+		oasis: 0xe2d69e,
+		'salt-pan': 0xe2d8c8,
+		'lava-field': 0x6a5f66
+	},
+	slide: 0xd79a55,
+	streak: 0xf6dca8,
+	quickRing: 0x9a7446,
+	quickDeep: 0x7d5a34,
+	quickBubble: 0xc49a62,
+	wall: 0xb9603f,
+	wallTop: [0xe0a06f, 0xdb9a69, 0xe4a877] as readonly number[],
+	bandDark: 0x95452f,
+	bandPale: 0xe8b184,
+	rock: 0xa6492f,
+	mound: 0x8f3d26,
+	moundLight: 0xa54a2e,
+	basalt: [0x2f2930, 0x3a333b, 0x262128] as readonly number[],
+	volcano: 0x352e36,
+	lava: 0xff6a1f,
+	lavaBright: 0xffc23d,
+	sinter: 0xe9dcc4,
+	sinterDark: 0xcdbb9c,
+	hole: 0x2a4a52,
+	palm: [0x3f8f3a, 0x4fa044, 0x35823a] as readonly number[],
+	palmTrunk: 0x9a7148,
+	dates: 0xa8521f,
+	acacia: [0x7d9a45, 0x6f8c3e] as readonly number[],
+	acaciaTrunk: 0x6d4a35,
+	cactus: 0x5a9a52,
+	cactusLight: 0x74b062,
+	prickle: 0xf4ecc8,
+	flower: 0xff6fa3,
+	box: 0x8b5a3c,
+	gold: 0xffc94d
 } as const;
 
 /**
@@ -195,11 +241,11 @@ export const BIOME_LOOK: Record<Biome, BiomeLook> = {
 		blade: ARCTIC_COLORS.water
 	},
 	dunes: { ground: TILE_COLORS.bare, tallgrass: TILE_COLORS.scrub, blade: 0xa98a3f },
-	outback: { ground: 0xd07a4a, tallgrass: 0xb9733d, blade: 0xa8953f },
-	canyon: { ground: 0xd9936a, tallgrass: 0xb9804f, blade: 0x8c8a3c },
-	oasis: { ground: 0xe6cf8a, tallgrass: 0x93b453, blade: 0x5c9436 },
-	'salt-pan': { ground: 0xf4eee2, tallgrass: 0xd5d3bd, blade: 0x8f9c7c },
-	'lava-field': { ground: 0x5d5257, tallgrass: 0x6d5f4c, blade: 0xb09a55 }
+	outback: { ground: 0xb65636, tallgrass: 0x9f4c30, blade: 0xd8b24a },
+	canyon: { ground: 0xc9796a, tallgrass: 0xb06a58, blade: 0xa3a14a },
+	oasis: { ground: 0xcfc27e, tallgrass: 0x8fb050, blade: 0x4f8f38 },
+	'salt-pan': { ground: 0xf6f3ee, tallgrass: 0xd9dccb, blade: 0x8fa286 },
+	'lava-field': { ground: 0x443d45, tallgrass: 0x57503f, blade: 0xc4ab58 }
 };
 
 /**
