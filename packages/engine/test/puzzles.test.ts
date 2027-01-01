@@ -1114,7 +1114,7 @@ describe('difficulty mapping', () => {
 		'barchart 3,4,5,6,7,8,9,10',
 		'clock 9,10',
 		'route 4,5,6,7,8,9,10',
-		'pyramid 7,8,9',
+		'pyramid 7,9',
 		'coords 2,3,4,5,6,7,8,9,10',
 		'mirror 3,4,5,6,7,9,10',
 		'balance 5,6,7,8,9,10'

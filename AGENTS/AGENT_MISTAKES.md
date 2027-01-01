@@ -725,6 +725,8 @@ Seven kinds were built one after another from the same pattern. What self-testin
 - **A new case put between a case and the return it falls through to.** The mirror's hint was put in under `case 'coords':`, so a place on a grid got a rug's hint. `hint.test.ts` caught it, and caught it again at the next kind, put in by the same script.
 - **Words measured in one language.** "100 %" has a space in Danish and was cut at the picture's edge; the English question about not getting a circle was a line too long for a phone, where the Danish one fitted.
 - **A card passed by eye, failed by the repo's own measure.** The grid's side numbers were 15.3 px on a phone, under the 16 px `scripts/doctor-fit.mjs` asks for. The preview page has no such rule.
+- **A list that grew under a rule that asks for all of it** (cold review). The badges for some of every kind of puzzle read the whole list of topics, so seven topics no animal asked yet took a kid at 9 of 10 back to 0. The badge's own test solved every topic there is, so it could not see it.
+- **A test's exemption wider than its example** (cold review). `hint.test.ts` let any hint with a bracket of two different numbers show its answer, so (4 + 5) − 4 for 5 passed.
 - **A class name the card styles from outside.** The percent picture's ring was `.ask`, the question line's own class. `picture-classes.test.ts` caught it in the full run, two kinds later; the short runs had left that file out.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a new kind's ladder is tested for what its puzzles turn on (which way is best, which side is whole), not only for its numbers, and that its `doctor-fit.mjs` cases are run as soon as it has a picture.

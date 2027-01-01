@@ -50,6 +50,12 @@ function built(a: number, b: number, c: number): number[] {
 	return [a, b, c, a + b, b + c, a + 2 * b + c];
 }
 
+/**
+ * A corner asked for that is the same as the one that shows: the answer
+ * stands on the pyramid, and in the hint ((46 − 23) − (23 − 13)). Never asked.
+ */
+const givenAway = (step: PyramidStep, a: number, c: number) => step.asked === 2 && a === c;
+
 /** The bottom stones of a pyramid a step shows this way round, worked out from the ones with a number. */
 function bottomOf(step: PyramidStep, n: readonly number[]): [number, number, number] {
 	const at = (i: Stone) => n[i]!;
@@ -80,6 +86,7 @@ export function pyramidMakes(step: PyramidStep, numbers: readonly number[]): boo
 		const drawn = step.rows === 2 ? bottom.slice(0, 2) : bottom;
 		// Whole numbers from the step's band, and every stone that shows is the two under it.
 		return (
+			!givenAway(step, bottom[0], bottom[2]) &&
 			drawn.every((x) => Number.isInteger(x) && x >= lo && x <= hi) &&
 			step.shown.every((i) => built(...bottom)[i] === n[i])
 		);
@@ -99,7 +106,10 @@ export const pyramid: PuzzleGenerator = {
 	generate(rng: Rng, difficulty: number): Puzzle {
 		const step = PYRAMID_LADDER[difficulty - 1]!;
 		const draw = () => rng.int(...step.bottom);
-		const all = built(draw(), draw(), step.rows === 3 ? draw() : 0);
+		const [a, b] = [draw(), draw()];
+		let c = step.rows === 3 ? draw() : 0;
+		while (givenAway(step, a, c)) c = draw();
+		const all = built(a, b, c);
 		const turned = step.rows === 3 && rng.chance(0.5);
 		const shown = all.map((x, i) => (step.shown.includes(i as Stone) ? x : 0));
 		return {
