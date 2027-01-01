@@ -112,6 +112,10 @@ describe('a puzzle and its face', () => {
 				'pyramid(3, 1, 0, 0, 9, 12, 0, 24)'
 			],
 			[
+				{ kind: 'mirror', numbers: [0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0] },
+				'mirror(0, 4, 3, 1, 3, 0, 0, 0, 0, 0, 0)'
+			],
+			[
 				{ kind: 'coords', numbers: [0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860] },
 				'coords(0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'
 			]
@@ -298,6 +302,13 @@ describe('a puzzle and its face', () => {
 			['coords', 'coords(0, 1, 1, 6, 7, 134, 234, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 1, 1, 6, 7, 100, 134, 321, 543, 766, 860)'],
 			['coords', 'coords(0, 1, 1, 6, 7, 234, 100, 321, 543, 766, 860)'],
+			// A rug of another size, a tile past its edge, one below its last row, one of the other
+			// side there where the step leaves it empty, and a rug with nothing missing.
+			['mirror', 'mirror(0, 4, 4, 1, 3, 0, 0, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 17, 3, 0, 0, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 1, 3, 0, 1, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 1, 7, 0, 0, 0, 0, 0, 0)'],
+			['mirror', 'mirror(0, 4, 3, 9, 15, 0, 0, 0, 0, 0, 0)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

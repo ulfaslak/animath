@@ -3,6 +3,7 @@ import { GLYPHS_LADDER, glyphsMakes } from './generators/glyphs.js';
 import { ROUTE_LADDER, routeMakes } from './generators/route.js';
 import { PYRAMID_LADDER, pyramidMakes } from './generators/pyramid.js';
 import { COORDS_LADDER, coordsMakes } from './generators/coords.js';
+import { MIRROR_LADDER, mirrorMakes } from './generators/mirror.js';
 import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
 
 /**
@@ -70,7 +71,10 @@ import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
  *   - `coords`: `[how, x, y, dx, dy, s1 … s6]`: what is asked (`how`,
  *     `COORDS`) from the crossing (x, y), by a walk kept as 0 to 8 for −4 to
  *     4 or to the corner opposite (0 where there is neither), and six stones,
- *     each its digit × 100 + its x × 10 + its y.
+ *     each its digit × 100 + its x × 10 + its y;
+ *   - `mirror`: `[how, wide, high, r1 … r8]`: where the line is (`how`,
+ *     `MIRROR`), the rug's size in squares and its rows from the top, each
+ *     its tiles as 1, 2, 4 … from the left added up (the rest 0).
  * - `units`, a kind of words with no picture: `[how, pair, a, b]`, of the
  *   pair of units `UNIT_PAIRS[pair]` and `how` one of `UNITS`: `a` big
  *   units in small ones ("3 m = ? cm"), `a` big and `b` small in small
@@ -107,6 +111,7 @@ export const FACE_NUMBERS: Readonly<Record<PuzzleKind, number>> = {
 	route: 10,
 	pyramid: 8,
 	coords: 11,
+	mirror: 11,
 	balance: 4,
 	units: 4
 };
@@ -293,6 +298,7 @@ export function facePrompt(face: PuzzleFace): string {
 		case 'route':
 		case 'pyramid':
 		case 'coords':
+		case 'mirror':
 		case 'units':
 			return `${face.kind}(${face.numbers.join(', ')})`;
 	}
@@ -489,6 +495,8 @@ function faceFits(face: PuzzleFace): boolean {
 			return PYRAMID_LADDER.some((step) => pyramidMakes(step, n));
 		case 'coords':
 			return COORDS_LADDER.some((step) => coordsMakes(step, n));
+		case 'mirror':
+			return MIRROR_LADDER.some((step) => mirrorMakes(step, n));
 		case 'units': {
 			const [how, pair, a, b] = [at(0), at(1), at(2), at(3)];
 			const per = UNIT_PAIRS[pair]?.per;

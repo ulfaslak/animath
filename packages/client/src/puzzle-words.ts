@@ -2,6 +2,7 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	MIRROR,
 	COORDS,
 	ROUTE,
 	ROUTE_MAPS,
@@ -133,6 +134,12 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 			];
 		case 'coords':
 			return coordsAsk(at);
+		case 'mirror':
+			return [
+				{
+					text: at(0) === MIRROR.both ? t('puzzle.ask.mirror.lines') : t('puzzle.ask.mirror.line')
+				}
+			];
 		case 'route': {
 			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
 			const text =

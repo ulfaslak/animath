@@ -102,6 +102,7 @@ export { DOUBLE } from './puzzles/generators/double.js';
 export { GLYPHS, GLYPH_WORTH } from './puzzles/generators/glyphs.js';
 export { ROUTE, ROUTE_MAPS } from './puzzles/generators/route.js';
 export { COORDS } from './puzzles/generators/coords.js';
+export { MIRROR } from './puzzles/generators/mirror.js';
 export { SHAPE } from './puzzles/generators/shape.js';
 
 export type {

@@ -442,6 +442,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'mirror',
+		kind: 'ladder',
+		count: 'topic:mirror',
+		badges: [
+			{ id: 'mirror.ladybird', at: 1 },
+			{ id: 'mirror.leaf', at: 10 },
+			{ id: 'mirror.owl-face', at: 50 },
+			{ id: 'mirror.crab', at: 100 },
+			{ id: 'mirror.starfish', at: 500 },
+			{ id: 'mirror.snowflake', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

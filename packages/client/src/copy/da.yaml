@@ -1324,6 +1324,9 @@ puzzle:
       go: Start ved {place}. Gå {way}. Hvilket tal kommer du til?
       mirror: Spejl {place} i den røde streg. Hvilket tal står der?
       corner: '{a}, {b} og {c} er tre hjørner i et rektangel. Hvilket tal står ved det fjerde?'
+    mirror:
+      line: Stregen er et spejl. Hvor mange fliser mangler der?
+      lines: De to streger er spejle. Hvor mange fliser mangler der?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1588,6 +1591,7 @@ battle:
     route: den korteste vej
     pyramid: talpyramider
     coords: koordinater
+    mirror: spejlmønstre
     units: enheder
   level:
     easy: let
@@ -3259,6 +3263,31 @@ badges:
         mental-map:
           name: 'Kort i hovedet'
           line: 'Hvert sted huskes, selv i mørke.'
+    mirror:
+      title: 'Naturens mønstre'
+      about: 'Se efter spejle i naturen: mange dyr er ens på begge sider.'
+      goal:
+        one: 'Lav dit første spejlmønster færdigt'
+        other: 'Lav {count} spejlmønstre færdige'
+      badges:
+        ladybird:
+          name: 'Mariehøne'
+          line: 'De samme prikker på begge vinger.'
+        leaf:
+          name: 'Blad'
+          line: 'Fold det på midten: halvdelene passer.'
+        owl-face:
+          name: 'Ugle'
+          line: 'Et rundt ansigt, ens på begge sider.'
+        crab:
+          name: 'Krabbe'
+          line: 'Lige så mange ben til venstre som til højre.'
+        starfish:
+          name: 'Søstjerne'
+          line: 'Fem arme og fem spejllinjer.'
+        snowflake:
+          name: 'Snefnug'
+          line: 'Seks arme, der alle er ens.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'

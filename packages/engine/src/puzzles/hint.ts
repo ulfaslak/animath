@@ -9,6 +9,7 @@ import {
 } from './face.js';
 import { DOUBLE } from './generators/double.js';
 import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
+import { MIRROR, mirrorTiles, type MirrorTiles } from './generators/mirror.js';
 import { ROUTE_MAPS } from './generators/route.js';
 
 /**
@@ -91,6 +92,8 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return routeHint(at(0), face.numbers.slice(2));
 		case 'pyramid':
 			return pyramidHint(at(0), at(1), face.numbers.slice(2));
+		case 'mirror':
+			return mirrorHint(at(0), mirrorTiles(face.numbers));
 		case 'coords':
 		case 'barchart':
 		case 'clock':
@@ -541,4 +544,17 @@ function pyramidHint(rows: number, asked: number, stones: readonly number[]): Pu
 	const corner = l + r;
 	if (asked === 1) return same(['(', top, '−', under, ')', '−', corner]);
 	return same(['(', top, '−', under, ')', '−', '(', under, '−', corner, ')']);
+}
+
+/**
+ * A mirror pattern with one whole side: the other has as many fewer as are
+ * missing (8 − 5); the tiles on a slanted line are on neither. Two lines and
+ * one whole quarter: as many again in each of the others (4 + 4 + 4). An
+ * empty side, or holes on both, are counted: no hint.
+ */
+function mirrorHint(how: number, { whole, sides }: MirrorTiles): PuzzleHint | null {
+	if (!sides.includes(whole)) return null;
+	if (how === MIRROR.both) return same([whole, '+', whole, '+', whole]);
+	const other = Math.min(...sides);
+	return other === 0 ? null : same([whole, '−', other]);
 }

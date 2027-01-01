@@ -1356,6 +1356,9 @@ puzzle:
       go: Start at {place}. Go {way}. What number do you reach?
       mirror: Mirror {place} in the red line. What number is there?
       corner: '{a}, {b} and {c} are three corners of a rectangle. What number is at the fourth?'
+    mirror:
+      line: The line is a mirror. How many tiles are missing?
+      lines: The two lines are mirrors. How many tiles are missing?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1738,6 +1741,7 @@ battle:
     route: the shortest way
     pyramid: number pyramids
     coords: places on a grid
+    mirror: mirror patterns
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3796,6 +3800,31 @@ badges:
         mental-map:
           name: 'Map in the head'
           line: 'Every place is remembered, even in the dark.'
+    mirror:
+      title: 'Patterns in nature'
+      about: 'Look for mirrors outside: many animals are the same on both sides.'
+      goal:
+        one: 'Mend your first mirror pattern'
+        other: 'Mend {count} mirror patterns'
+      badges:
+        ladybird:
+          name: 'Ladybird'
+          line: 'The same spots on both wings.'
+        leaf:
+          name: 'Leaf'
+          line: 'Fold it down the middle: the halves match.'
+        owl-face:
+          name: 'Owl'
+          line: 'A round face, the same on both sides.'
+        crab:
+          name: 'Crab'
+          line: 'As many legs on the left as on the right.'
+        starfish:
+          name: 'Starfish'
+          line: 'Five arms, and five mirror lines.'
+        snowflake:
+          name: 'Snowflake'
+          line: 'Six arms, all alike.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

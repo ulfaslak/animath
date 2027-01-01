@@ -66,6 +66,8 @@ export function kindWord(topic: PuzzleTopic): string {
 			return t('battle.kinds.pyramid');
 		case 'coords':
 			return t('battle.kinds.coords');
+		case 'mirror':
+			return t('battle.kinds.mirror');
 		case 'units':
 			return t('battle.kinds.units');
 	}
@@ -129,6 +131,8 @@ export function kindGlyph(topic: PuzzleTopic): string {
 			return '△';
 		case 'coords':
 			return '3→2↑';
+		case 'mirror':
+			return '◣|◢';
 		// A kind of words: the sign of a unit on a ruler.
 		case 'units':
 			return 'cm';

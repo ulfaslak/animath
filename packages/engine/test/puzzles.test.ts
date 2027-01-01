@@ -310,6 +310,29 @@ function solvePicture(prompt: string): number | null {
 			const there = n.slice(5).filter((s) => String(s).slice(-2) === `${X}${Y}`);
 			return there.length === 1 ? Number(String(there[0])[0]) : NaN;
 		}
+		case 'mirror': {
+			// Lay a tile wherever a mirror shows one, until no mirror does; count the ones laid.
+			const [how, w, h] = [at(0), at(1), at(2)];
+			const rug = n.slice(3, 3 + h).map((row) => [...row.toString(2).padStart(w, '0')].reverse());
+			let laid = 0;
+			for (let more = true; more;) {
+				more = false;
+				for (let y = 0; y < h; y++)
+					for (let x = 0; x < w; x++) {
+						const shown = [
+							how === 0 || how === 2 ? rug[y]![w - 1 - x] : '0',
+							how === 1 || how === 2 ? rug[h - 1 - y]![x] : '0',
+							how === 3 ? rug[x]![y] : '0'
+						].includes('1');
+						if (shown && rug[y]![x] === '0') {
+							rug[y]![x] = '1';
+							laid++;
+							more = true;
+						}
+					}
+			}
+			return laid;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }
@@ -1062,6 +1085,7 @@ describe('difficulty mapping', () => {
 		'route 4,5,6,7,8,9,10',
 		'pyramid 7,8,9',
 		'coords 2,3,4,5,6,7,8,9,10',
+		'mirror 3,4,5,6,7,9,10',
 		'balance 5,6,7,8,9,10'
 	];
 	it('every kind: each difficulty asks a puzzle the one below never does', async () => {
