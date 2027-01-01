@@ -298,6 +298,9 @@ Everything below is a click with a mouse or a tap with a finger, and each is the
 - **Dig** (the shovel): Enter (Touch: Dig) facing something buried, or standing on it. (9, 8) is an animal in every world; (5, −1) is an opal.
 - **Mirage**: walk up from (54, 21). It is gone 4 tiles off, and 2 opals lie where it stood, at (54, 12).
 - **Saddle**: make a big animal active and you ride it, uphill at the pace of the flat.
+- **Dunes**: from the spawn hold Down: 6 steps up, and the 7th slides down the steep side. With `sandboard` it runs on past the foot.
+- **Dune buggy** (`buggy`): hold an arrow to speed up. From (6, 8) hold Down: you leave the crest at (6, 16) at top speed and land at (6, 23). From (6, 12) you jump a tile less.
+- **Geysers**: from (43, −26) walk down onto the one at (43, −24). It throws you over the lava to (43, −17); press Up to be thrown back.
 
 ## Birds in the air
 

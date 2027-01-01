@@ -390,6 +390,11 @@ In every world of The Arctic (`arctic.ts`) the tile on every spot of the tents' 
 
 From every place a kid reaches in a Desert world there is a way back to the spawn, with what can be cleared standing, half of it gone or all of it gone, and with the treasure chests in place. Three things keep it so: no two features' stamps meet (`standing` in `desert.ts`), each stamp has a ring of ground to stand on all round it, so a slide down a steep side is undone by walking round the dune; and a geyser's throw is undone by the throw back (`travel`). Two tiles a kid can stand on, side by side, never differ by more than one level, and nothing high hides one from the camera. Enforced by `desert.test.ts`, over 50 worlds (the chests over 12), and `travel.test.ts`.
 
+### Every ride in the Desert ends where a kid can walk back from
+
+Where a slide, a board's run, a jump or a throw ends is the engine's (`travel`, `boardOn`, `buggyMove`, `buggyCoast`), one move and never saved halfway. A ride leaves the ground only by a steep side or a geyser, passes the very tile a kid on foot comes down on, and from there goes on by steps a walker could take, no cliff among them. So it strands nobody a walk would not (§ "Nobody is ever stranded in The Desert"). Enforced by `rides.test.ts` in the engine (every crest within 60 tiles of the spawn in six worlds at every speed, and thousands of random moves) and in the client (the authority's events).
+
+
 ### A cactus never takes an animal's last HP, and quicksand always lets go
 
 `prickLoss` leaves at least 1 HP whatever the animal and its HP, and the authority lets a cactus prick once per step count, so no walk, held arrow or pair of cacti knocks an animal out: HP reaches 0 only in a battle. Quicksand holds for `TUGS` (3) tugs at most, whoever is in the team and whichever way the kid pulls, and a reload there starts again at 3, never more. Enforced by `desert-hazards.test.ts` in the engine (every species at every HP; every species as the lead in quicksand) and in the client (30 moves held against a cactus; every quicksand tile near a spawn, every open way, with and without a reload).
