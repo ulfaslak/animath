@@ -230,6 +230,7 @@ export const BADGE_PICTURES: Readonly<Record<string, string>> = {
 	'collections.marine-biologist': '🤿',
 	'collections.fauna-of-nordland': '🌲',
 	'collections.fauna-of-the-arctic': '🧊',
+	'collections.fauna-of-the-desert': '🐪',
 	'steps.snail': '🐌',
 	'steps.hedgehog': '🦔',
 	'steps.toad-migration': '🐸',

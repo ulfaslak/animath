@@ -545,7 +545,7 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			{ id: 'collections.antlers', group: { every: ['deer', 'roe-deer', 'moose', 'reindeer'] } },
 			{
 				id: 'collections.dog-family',
-				group: { every: ['fox', 'wolf', 'arctic-fox', 'arctic-wolf'] }
+				group: { every: ['fox', 'wolf', 'arctic-fox', 'arctic-wolf', 'fennec-fox', 'dingo'] }
 			},
 			{
 				id: 'collections.parliament-of-owls',
@@ -553,19 +553,58 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			},
 			{
 				id: 'collections.raptor',
-				group: { every: ['buzzard', 'golden-eagle', 'white-tailed-eagle', 'gyrfalcon'] }
+				group: {
+					every: [
+						'buzzard',
+						'golden-eagle',
+						'white-tailed-eagle',
+						'gyrfalcon',
+						'wedge-tailed-eagle'
+					]
+				}
 			},
 			{
 				id: 'collections.weasel-family',
-				group: { every: ['otter', 'badger', 'pine-marten', 'stoat', 'wolverine'] }
+				group: { every: ['otter', 'badger', 'pine-marten', 'stoat', 'wolverine', 'honey-badger'] }
 			},
 			{
 				id: 'collections.rodent',
-				group: { every: ['squirrel', 'wood-mouse', 'brown-rat', 'beaver', 'arctic-lemming'] }
+				group: {
+					every: [
+						'squirrel',
+						'wood-mouse',
+						'brown-rat',
+						'beaver',
+						'arctic-lemming',
+						'jerboa',
+						'naked-mole-rat'
+					]
+				}
 			},
 			{
 				id: 'collections.herpetologist',
-				group: { every: ['frog', 'common-toad', 'common-lizard', 'adder', 'turtle'] }
+				group: {
+					every: [
+						'frog',
+						'common-toad',
+						'common-lizard',
+						'adder',
+						'turtle',
+						'thorny-devil',
+						'desert-tree-frog',
+						'bearded-dragon',
+						'horned-viper',
+						'woma-python',
+						'namaqua-chameleon',
+						'african-bullfrog',
+						'inland-taipan',
+						'spurred-tortoise',
+						'perentie',
+						'egyptian-cobra',
+						'nile-monitor',
+						'desert-crocodile'
+					]
+				}
 			},
 			{
 				id: 'collections.waddle',
@@ -668,7 +707,11 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 						'lobster',
 						'sea-angel',
 						'antarctic-krill',
-						'snow-crab'
+						'snow-crab',
+						'scarab',
+						'desert-locust',
+						'peacock-spider',
+						'fat-tailed-scorpion'
 					]
 				}
 			},
@@ -686,7 +729,11 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 						'arctic-wolf',
 						'gyrfalcon',
 						'leopard-seal',
-						'greenland-shark'
+						'greenland-shark',
+						'dingo',
+						'wedge-tailed-eagle',
+						'lion',
+						'desert-crocodile'
 					]
 				}
 			},
@@ -722,13 +769,21 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 						'king-penguin',
 						'gyrfalcon',
 						'emperor-penguin',
-						'albatross'
+						'albatross',
+						'budgie',
+						'sandgrouse',
+						'emu',
+						'flamingo',
+						'pelican',
+						'wedge-tailed-eagle',
+						'ostrich'
 					]
 				}
 			},
 			{ id: 'collections.marine-biologist', group: { realm: 'sea' } },
 			{ id: 'collections.fauna-of-nordland', group: { land: 'nordland' } },
-			{ id: 'collections.fauna-of-the-arctic', group: { land: 'arctic' } }
+			{ id: 'collections.fauna-of-the-arctic', group: { land: 'arctic' } },
+			{ id: 'collections.fauna-of-the-desert', group: { land: 'desert' } }
 		]
 	},
 	{

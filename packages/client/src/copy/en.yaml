@@ -4637,7 +4637,7 @@ badges:
         dog-family:
           name: 'Dog family'
           line: 'Foxes and wolves are cousins of your dog.'
-          goal: 'Catch every fox and wolf'
+          goal: 'Catch every fox and wolf, and the dingo'
         parliament-of-owls:
           name: 'Parliament of owls'
           line: 'A group of owls is called a parliament.'
@@ -4649,7 +4649,7 @@ badges:
         weasel-family:
           name: 'Weasel family'
           line: 'Long bodies, short legs, lots of courage.'
-          goal: 'Catch the otter, badger, pine marten, stoat and wolverine'
+          goal: 'Catch the otter, badger, pine marten, stoat, wolverine and honey badger'
         rodent:
           name: 'Rodent'
           line: 'Their front teeth never stop growing. (Rabbits are not rodents!)'
@@ -4684,7 +4684,7 @@ badges:
           goal: 'Catch every seal and the walrus'
         no-backbone:
           name: 'No backbone'
-          line: 'Crabs, jellyfish and octopuses have no bones at all.'
+          line: 'Crabs, beetles, spiders and octopuses have no bones at all.'
           goal: 'Catch every animal without a backbone'
         apex-predator:
           name: 'Apex predator'
@@ -4696,7 +4696,7 @@ badges:
           goal: 'Catch every one of the biggest animals'
         ornithologist:
           name: 'Ornithologist'
-          line: 'A bird scientist. 28 kinds of bird!'
+          line: 'A bird scientist. 35 kinds of bird!'
           goal: 'Catch every bird'
         marine-biologist:
           name: 'Marine biologist'
@@ -4710,6 +4710,10 @@ badges:
           name: 'Fauna of the Arctic'
           line: 'Every animal of the ice and the cold sea.'
           goal: 'Catch every kind of animal in the Arctic'
+        fauna-of-the-desert:
+          name: 'Fauna of the Desert'
+          line: 'Every animal of the sand, the rocks and the lava.'
+          goal: 'Catch every kind of animal in the Desert'
     steps:
       title: 'Great journeys'
       about: 'The animals that travel furthest, from a snail to the Arctic tern.'

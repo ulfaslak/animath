@@ -20,6 +20,7 @@ import {
 	part,
 	rot,
 	runningBird,
+	sized,
 	spots,
 	stretched,
 	tube,
@@ -382,7 +383,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 	// A boxer's chest and arms, and a baby looking out of its pouch.
 	'red-kangaroo': ({ fur, accent }) => {
 		const { nose, baby } = MORE['red-kangaroo'];
-		return [
+		return sized(0.93, [
 			...hopper(1.12, fur, accent),
 			...both((side) => [
 				ball(0.1, fur, side * 0.2, 0.96, 0.14, 1, 1.15, 1),
@@ -413,7 +414,7 @@ export const WAVE_3_BUILDERS: Readonly<Record<string, Builder>> = {
 				fur,
 				{ taper: 1 }
 			)
-		];
+		]);
 	},
 	// A puff of black with white plumes, on long bare pink legs, and the biggest eyes on land.
 	ostrich: ({ fur, accent }) => {

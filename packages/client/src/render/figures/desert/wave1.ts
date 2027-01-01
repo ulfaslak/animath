@@ -12,6 +12,7 @@ import {
 	legs,
 	lizard,
 	part,
+	raised,
 	rot,
 	sized,
 	stretched,
@@ -176,25 +177,27 @@ export const WAVE_1_BUILDERS: Readonly<Record<string, Builder>> = {
 	],
 	// Black and shiny, a crown of teeth on its brow, and a ball of dung bigger than itself.
 	scarab: ({ fur, accent }) => [
-		ball(0.11, fur, 0, 0.1, 0.03, 1.05, 0.7, 1.15),
-		box(0.012, 0.012, 0.17, MORE.scarab.shine, 0, 0.176, 0.01),
-		ball(0.085, MORE.scarab.shine, 0, 0.105, 0.13, 1.1, 0.65, 0.7),
-		onHead(ball(0.06, fur, 0, 0.1, 0.19, 1.2, 0.6, 0.9)),
-		...([-0.9, -0.45, 0, 0.45, 0.9] as const).map((a) =>
-			rot(
-				cone(0.016, 0.06, fur, Math.sin(a) * 0.075, 0.1, 0.2 + Math.cos(a) * 0.055),
-				Math.PI / 2,
-				0,
-				-a
+		...raised(0.03, [
+			ball(0.11, fur, 0, 0.1, 0.03, 1.05, 0.7, 1.15),
+			box(0.012, 0.012, 0.17, MORE.scarab.shine, 0, 0.176, 0.01),
+			ball(0.085, MORE.scarab.shine, 0, 0.105, 0.13, 1.1, 0.65, 0.7),
+			onHead(ball(0.06, fur, 0, 0.1, 0.19, 1.2, 0.6, 0.9)),
+			...([-0.9, -0.45, 0, 0.45, 0.9] as const).map((a) =>
+				rot(
+					cone(0.016, 0.06, fur, Math.sin(a) * 0.075, 0.1, 0.2 + Math.cos(a) * 0.055),
+					Math.PI / 2,
+					0,
+					-a
+				)
+			),
+			...eyes(0.014, 0.05, 0.135, 0.215),
+			...both((side) =>
+				([0.13, 0.03, -0.07] as const).flatMap((z) => [
+					rot(box(0.1, 0.02, 0.022, fur, side * 0.145, 0.075, z), 0, 0, side * 0.3),
+					box(0.02, 0.09, 0.02, fur, side * 0.19, 0.015, z)
+				])
 			)
-		),
-		...eyes(0.014, 0.05, 0.135, 0.215),
-		...both((side) =>
-			([0.13, 0.03, -0.07] as const).flatMap((z) => [
-				rot(box(0.1, 0.02, 0.022, fur, side * 0.145, 0.075, z), 0, 0, side * 0.3),
-				box(0.02, 0.06, 0.02, fur, side * 0.19, 0.03, z)
-			])
-		),
+		]),
 		ball(0.165, accent, 0, 0.165, -0.2),
 		...([0, 1, 2, 3, 4] as const).map((i) =>
 			ball(
@@ -217,7 +220,7 @@ export const WAVE_1_BUILDERS: Readonly<Record<string, Builder>> = {
 			rot(box(0.01, 0.15, 0.01, accent, side * 0.045, 0.32, 0.23), 0.5, 0, -side * 0.35),
 			rot(box(0.035, 0.27, 0.05, fur, side * 0.1, 0.24, -0.13), -0.75, 0, side * 0.1),
 			ball(0.026, accent, side * 0.115, 0.335, -0.225),
-			rot(box(0.018, 0.34, 0.02, accent, side * 0.125, 0.18, -0.265), 0.22, 0, 0),
+			rot(box(0.018, 0.34, 0.02, accent, side * 0.125, 0.171, -0.265), 0.22, 0, 0),
 			box(0.03, 0.014, 0.07, accent, side * 0.125, 0.007, -0.28),
 			...([0.11, 0.01] as const).map((z) => box(0.016, 0.14, 0.016, accent, side * 0.085, 0.07, z))
 		])
@@ -259,10 +262,12 @@ export const WAVE_1_BUILDERS: Readonly<Record<string, Builder>> = {
 	},
 	// A golden sausage with no eyes at all: a horny nose, and two great claws to swim with.
 	'marsupial-mole': ({ fur, accent }) => [
-		ball(0.13, fur, 0, 0.135, -0.03, 1, 0.9, 1.6),
-		onHead(ball(0.1, fur, 0, 0.15, 0.14, 1, 0.9, 1)),
-		box(0.1, 0.06, 0.05, accent, 0, 0.15, 0.23),
-		box(0.07, 0.03, 0.04, accent, 0, 0.11, 0.235),
+		...raised(0.035, [
+			ball(0.13, fur, 0, 0.135, -0.03, 1, 0.9, 1.6),
+			onHead(ball(0.1, fur, 0, 0.15, 0.14, 1, 0.9, 1)),
+			box(0.1, 0.06, 0.05, accent, 0, 0.15, 0.23),
+			box(0.07, 0.03, 0.04, accent, 0, 0.11, 0.235)
+		]),
 		...both((side) => [
 			ball(0.05, fur, side * 0.12, 0.075, 0.1, 1, 0.9, 1),
 			...([-0.03, 0.025] as const).map((dx) =>
@@ -280,9 +285,9 @@ export const WAVE_1_BUILDERS: Readonly<Record<string, Builder>> = {
 					-side * 0.25
 				)
 			),
-			box(0.06, 0.06, 0.09, accent, side * 0.08, 0.03, -0.14)
+			box(0.06, 0.09, 0.09, accent, side * 0.08, 0.045, -0.14)
 		]),
-		rot(cone(0.035, 0.1, accent, 0, 0.1, -0.26), -Math.PI / 2, 0, 0)
+		rot(cone(0.035, 0.1, accent, 0, 0.13, -0.26), -Math.PI / 2, 0, 0)
 	],
 	// Pale and flat-headed, with eyes at its sides and a round sticky pad on every toe.
 	'desert-tree-frog': ({ fur, accent }) => {

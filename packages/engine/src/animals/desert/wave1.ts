@@ -18,20 +18,6 @@ export const WAVE_1: readonly AnimalSpec[] = [
 		]
 	},
 	{
-		// Jaculus jaculus. The Sahara, the Sahel and the Middle East, in sandy and rocky desert.
-		id: 'jerboa',
-		tier: 1,
-		maxHp: 66,
-		catchRate: 0.9,
-		habitats: ['dunes', 'lava-field'],
-		realms: ['land'],
-		favours: 'open',
-		attacks: [
-			{ id: 'tail-balance', kinds: ['add', 'double'], power: 13 },
-			{ id: 'kangaroo-hop', kinds: ['missing'], power: 25 }
-		]
-	},
-	{
 		// Moloch horridus. Deserts and dry scrub in central and western Australia.
 		id: 'thorny-devil',
 		tier: 1,
@@ -44,6 +30,36 @@ export const WAVE_1: readonly AnimalSpec[] = [
 			{ id: 'ant-snack', kinds: ['missing'], power: 12 },
 			{ id: 'wobble-walk', kinds: ['add', 'numberline'], power: 17 },
 			{ id: 'spike-bump', kinds: ['missing'], power: 23 }
+		]
+	},
+	{
+		// Melopsittacus undulatus. Dry scrub and grassland across inland Australia.
+		id: 'budgie',
+		tier: 1,
+		maxHp: 67,
+		catchRate: 0.9,
+		habitats: ['outback', 'oasis'],
+		realms: ['land', 'air'],
+		skies: ['outback', 'oasis', 'canyon'],
+		favours: 'trees',
+		attacks: [
+			{ id: 'chatter', kinds: ['missing'], power: 13 },
+			{ id: 'seed-crack', kinds: ['add', 'sub'], power: 18 },
+			{ id: 'flock-swirl', kinds: ['missing'], power: 25 }
+		]
+	},
+	{
+		// Jaculus jaculus. The Sahara, the Sahel and the Middle East, in sandy and rocky desert.
+		id: 'jerboa',
+		tier: 1,
+		maxHp: 66,
+		catchRate: 0.9,
+		habitats: ['dunes', 'lava-field'],
+		realms: ['land'],
+		favours: 'open',
+		attacks: [
+			{ id: 'tail-balance', kinds: ['add', 'double'], power: 13 },
+			{ id: 'kangaroo-hop', kinds: ['missing'], power: 25 }
 		]
 	},
 	{
@@ -73,22 +89,6 @@ export const WAVE_1: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'nose-poke', kinds: ['missing'], power: 12 },
 			{ id: 'burrow-spin', kinds: ['sub', 'double'], power: 24 }
-		]
-	},
-	{
-		// Melopsittacus undulatus. Dry scrub and grassland across inland Australia.
-		id: 'budgie',
-		tier: 1,
-		maxHp: 67,
-		catchRate: 0.9,
-		habitats: ['outback', 'oasis'],
-		realms: ['land', 'air'],
-		skies: ['outback', 'oasis', 'canyon'],
-		favours: 'trees',
-		attacks: [
-			{ id: 'chatter', kinds: ['missing'], power: 13 },
-			{ id: 'seed-crack', kinds: ['add', 'sub'], power: 18 },
-			{ id: 'flock-swirl', kinds: ['missing'], power: 25 }
 		]
 	},
 	{

@@ -4100,7 +4100,7 @@ badges:
         dog-family:
           name: 'Hundefamilien'
           line: 'Ræve og ulve er fætre til din hund.'
-          goal: 'Fang alle ræve og ulve'
+          goal: 'Fang alle ræve og ulve og dingoen'
         parliament-of-owls:
           name: 'Ugleråd'
           line: 'På engelsk kalder man en flok ugler et parlament.'
@@ -4112,7 +4112,7 @@ badges:
         weasel-family:
           name: 'Mårfamilien'
           line: 'Lang krop, korte ben og masser af mod.'
-          goal: 'Fang odderen, grævlingen, skovmåren, lækatten og jærven'
+          goal: 'Fang odderen, grævlingen, skovmåren, lækatten, jærven og honninggrævlingen'
         rodent:
           name: 'Gnaver'
           line: 'Deres fortænder holder aldrig op med at vokse. (Kaniner er ikke gnavere!)'
@@ -4159,7 +4159,7 @@ badges:
           goal: 'Fang alle de allerstørste dyr'
         ornithologist:
           name: 'Ornitolog'
-          line: 'En fugleforsker. 28 slags fugle!'
+          line: 'En fugleforsker. 35 slags fugle!'
           goal: 'Fang alle fuglene'
         marine-biologist:
           name: 'Havbiolog'
@@ -4173,6 +4173,10 @@ badges:
           name: 'Arktis’ fauna'
           line: 'Alle dyrene på isen og i det kolde hav.'
           goal: 'Fang alle slags dyr i Arktis'
+        fauna-of-the-desert:
+          name: 'Ørkenens fauna'
+          line: 'Alle dyrene i sandet, på klipperne og ved lavaen.'
+          goal: 'Fang alle slags dyr i ørkenen'
     steps:
       title: 'Store rejser'
       about: 'De dyr, der rejser længst, fra en snegl til havternen.'
