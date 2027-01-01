@@ -8,6 +8,7 @@ import { WorldEdits } from '../src/world/edits.js';
 import { generateChunk } from '../src/world/generate.js';
 import { isMirage, mirageShows, nearestMirage } from '../src/world/mirage.js';
 import { sinkInto, tug, TUGS } from '../src/world/quicksand.js';
+import { canEverClear } from '../src/world/shared.js';
 import { spawnPoint } from '../src/world/spawn.js';
 import {
 	CHUNK_SIZE,
@@ -140,6 +141,20 @@ describe('what is buried', () => {
 				expect(buriedNear(seed, WorldEdits.none, step(pos, back[dir]), dir)).toEqual(pos);
 			}
 			expect(buriedNear(seed, WorldEdits.none.with(pos), pos, 'up')).toBeNull();
+		}
+	});
+});
+
+describe('what the server shares', () => {
+	it('takes a cactus pulled up and a hole dug as clearings a kid can make, and quicksand as none', () => {
+		for (const [kind, ok] of [
+			['cactus', true],
+			['buried', true],
+			['quicksand', false]
+		] as const) {
+			const { seed, at } = tilesOf(3, kind);
+			expect(at.length, kind).toBeGreaterThan(5);
+			for (const pos of at) expect(canEverClear(seed, pos), kind).toBe(ok);
 		}
 	});
 });
