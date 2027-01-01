@@ -19,11 +19,16 @@ import { groundTop } from './tiles';
  * With reduced motion there are fewer, slower, and their wings beat slower
  * and shallower; one no longer wanted flies off screen before it goes.
  * "Off screen" is measured against the camera's own view, so it holds at
- * any width. The Arctic has none: no butterfly flies over the snow.
+ * any width. The Arctic and the Desert have none: no butterfly flies over
+ * the snow or the sand.
  */
 
 /** The lands they fly in. */
-const FLY_IN: Readonly<Record<LandId, boolean>> = { nordland: true, arctic: false };
+const FLY_IN: Readonly<Record<LandId, boolean>> = {
+	nordland: true,
+	arctic: false,
+	desert: false
+};
 
 const COUNT = 6;
 const REDUCED_COUNT = 2;

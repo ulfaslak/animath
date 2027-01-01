@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { motion } from '../motion';
 import { IDLE_DEPTH, animateIdle, buildAnimalMesh, disposeFigure } from './animals';
 import { WORLD_LIGHT } from './campfire';
-import { ARCTIC_COLORS, COLORS, TILE_COLORS } from './palette';
+import { ARCTIC_COLORS, BIOME_LOOK, COLORS, DESERT_COLORS, TILE_COLORS } from './palette';
 import type { Stage } from './renderer';
 
 /**
@@ -407,6 +407,13 @@ const STAGES: Readonly<Record<LandId, StageLook>> = {
 		bushes: [ARCTIC_COLORS.spruce[0]!, ARCTIC_COLORS.spruce[1]!],
 		cap: ARCTIC_COLORS.drift,
 		scatter: [ARCTIC_COLORS.drift, ARCTIC_COLORS.block, TILE_COLORS.deepsnow]
+	},
+	desert: {
+		ground: BIOME_LOOK.dunes.ground,
+		tuft: BIOME_LOOK.dunes.blade,
+		bushes: [DESERT_COLORS.cactus, DESERT_COLORS.cactusLight],
+		cap: null,
+		scatter: [DESERT_COLORS.rock, BIOME_LOOK.outback.ground, COLORS.white]
 	}
 };
 

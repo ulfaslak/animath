@@ -4,6 +4,7 @@ import { travelKindAt } from './generate.js';
 import { TENT_LATTICE, mod } from './lattice.js';
 import type { TileBox } from './chart.js';
 import { SEARCH_RADIUS, seekSpawn } from './spawn.js';
+import { travel } from './travel.js';
 import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } from './types.js';
 
 /**
@@ -25,7 +26,11 @@ import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } 
 const CHEST_SALT = hashString('chest');
 
 /** The side of a cell, in tiles, by land: 20 of the land's tents' share of the ground each. */
-export const CHEST_CELL: Readonly<Record<LandId, number>> = { nordland: 233, arctic: 93 };
+export const CHEST_CELL: Readonly<Record<LandId, number>> = {
+	nordland: 233,
+	arctic: 93,
+	desert: 93
+};
 
 /** Spots tried in a cell before it holds no chest (all sea, or all peaks). */
 const CHEST_TRIES = 60;
@@ -168,14 +173,14 @@ function* findChest(seed: number, i: number, j: number): Search {
 /**
  * Whether a chest can stand at `at`: plain ground with walkable ground on
  * all eight sides, none of it ice, so it can be reached from any side, never
- * shuts a way and never ends a slide; and clear of tents.
+ * shuts a way and never ends a slide; none of it quicksand; and clear of tents.
  */
 function standsClear(seed: number, at: GridPos): boolean {
 	if (!isPlainGround(landOfSeed(seed), travelKindAt(seed, at.x, at.y))) return false;
 	for (let dy = -1; dy <= 1; dy++) {
 		for (let dx = -1; dx <= 1; dx++) {
 			const kind = travelKindAt(seed, at.x + dx, at.y + dy);
-			if (!isWalkable(kind) || isIce(kind)) return false;
+			if (!isWalkable(kind) || isIce(kind) || kind === 'quicksand') return false;
 		}
 	}
 	for (let dy = -TENT_CLEAR; dy <= TENT_CLEAR; dy++) {
@@ -212,6 +217,7 @@ function* hasWay(seed: number, at: GridPos): Generator<undefined, boolean, undef
 	seen[index(at)] = 1;
 	let reached = 1;
 	let druid = false;
+	const kindAt = (x: number, y: number) => travelKindAt(seed, x, y);
 	/** The tiles beside `p` not seen before that a kid can stand on. */
 	const spread = (p: GridPos): GridPos[] => {
 		const out: GridPos[] = [];
@@ -223,7 +229,8 @@ function* hasWay(seed: number, at: GridPos): Generator<undefined, boolean, undef
 			seen[k] = 1;
 			const kind = travelKindAt(seed, n.x, n.y);
 			if (kind === 'tent') druid = true;
-			if (!isWalkable(kind) || isIce(kind)) continue;
+			// A step and nothing more: a way to a chest never takes a slide, nor stops on the ice.
+			if (isIce(kind) || travel(kindAt, p.x, p.y, dir) !== 1) continue;
 			reached++;
 			out.push(n);
 		}

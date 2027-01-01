@@ -11,7 +11,8 @@ import {
 /** What each land's money is called, in plain English. */
 const MONEY: Readonly<Record<CurrencyId, string>> = {
 	tokens: 'tokens',
-	'ice-dollars': 'ice dollars'
+	'ice-dollars': 'ice dollars',
+	opals: 'opals'
 };
 
 /**

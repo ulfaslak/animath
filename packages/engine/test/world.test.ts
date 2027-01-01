@@ -251,7 +251,15 @@ describe('getting about', () => {
 		'deepsnow',
 		'ice',
 		'iceblock',
-		'hole'
+		'hole',
+		'bare',
+		'scrub',
+		'slip',
+		'quicksand',
+		'cactus',
+		'lava',
+		'vent',
+		'buried'
 	];
 
 	it('on foot, only ground; with the boat, water of either depth too, and never rock, trees or a tent', () => {
@@ -268,7 +276,11 @@ describe('getting about', () => {
 			'deepwater',
 			'snow',
 			'deepsnow',
-			'ice'
+			'ice',
+			'bare',
+			'scrub',
+			'quicksand',
+			'buried'
 		]);
 	});
 

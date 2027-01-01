@@ -3,11 +3,12 @@ import * as THREE from 'three';
 import { motion } from '../motion';
 import { hatFor } from './animal-hats';
 import { ARCTIC_BUILDERS } from './figures/arctic';
+import { DESERT_BUILDERS } from './figures/desert';
 import { NORDLAND_BUILDERS } from './figures/nordland';
 import { box, type Builder, limb, mat, part } from './figures/parts';
 import { instantiate, release, takeShape } from './merge';
 import { outfitKey, outfitParts } from './skins';
-import { ANIMAL_COLORS, COLORS, PLAYER_LOOK, type TrainerLook } from './palette';
+import { ANIMAL_COLORS, COLORS, HAT_STRAW, PLAYER_LOOK, type TrainerLook } from './palette';
 
 /**
  * Crude but recognisable figures built from primitives: one per species in
@@ -55,7 +56,8 @@ import { ANIMAL_COLORS, COLORS, PLAYER_LOOK, type TrainerLook } from './palette'
 /** Each land's figures, a file per land (`figures/`). */
 const BUILDERS: Readonly<Record<LandId, Readonly<Record<string, Builder>>>> = {
 	nordland: NORDLAND_BUILDERS,
-	arctic: ARCTIC_BUILDERS
+	arctic: ARCTIC_BUILDERS,
+	desert: DESERT_BUILDERS
 };
 
 /** Every species' builder, by id. */
@@ -231,8 +233,27 @@ function cap(colour: number): THREE.Object3D[] {
 /** What a trainer wears on their head in a land of each look, in the colour of their own cap. */
 const LAND_HATS: Readonly<Record<LandLook, (colour: number) => THREE.Object3D[]>> = {
 	bare: cap,
-	'warm-hat': warmHat
+	'warm-hat': warmHat,
+	'sun-hat': sunHat
 };
+
+/**
+ * The Desert's sun hat (`sun-hat`): a wide straw brim and a straw crown, a
+ * band round it and a cloth over the neck in the cap's colour, so it reads as
+ * shade at a glance, and still as the trainer's own colour.
+ */
+function sunHat(colour: number): THREE.Object3D[] {
+	const { straw, strawDark } = HAT_STRAW;
+	const crown = new THREE.CylinderGeometry(0.115, 0.15, 0.13, 8);
+	const band = new THREE.CylinderGeometry(0.154, 0.158, 0.045, 8);
+	const brim = new THREE.CylinderGeometry(0.24, 0.27, 0.03, 12);
+	return [
+		part(brim, strawDark, 0, 0.715, 0),
+		part(crown, straw, 0, 0.79, 0),
+		part(band, colour, 0, 0.75, 0),
+		box(0.26, 0.17, 0.03, colour, 0, 0.62, -0.135)
+	];
+}
 
 /**
  * The Arctic's warm hat (#191: the land's `warm-hat` look): a knitted hat of

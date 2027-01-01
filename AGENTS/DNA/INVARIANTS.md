@@ -284,7 +284,7 @@ Before a page writes its first save over a document an older build wrote (one it
 
 ### A species that has shipped never leaves the catalog
 
-A save naming a species the catalog does not have reads as a newer build's (§ "A save a newer build wrote…"), which no build would ever load again: deleting one from `catalog.ts` would lock every kid holding one out of their game. A species therefore leaves the catalog only with a version bump and a `SAVE_UPGRADES` step that turns it into one still there. Enforced by `save.test.ts` ("still reads a party of any species that has shipped"), which reads a save of every species id that has ever shipped and fails when the catalog grows an id the list lacks. Incident: PR #21 proposed undoing the frog by deleting it from the catalog; its review showed what that does to every save holding one.
+A save naming a species the catalog does not have reads as a newer build's (§ "A save a newer build wrote…"), which no build would ever load again: deleting one from the catalog would lock every kid holding one out of their game. A species therefore leaves the catalog only with a version bump and a `SAVE_UPGRADES` step that turns it into one still there. Enforced by `save.test.ts` ("still reads a party of any species that has shipped"), which reads a save of every species id that has ever shipped and fails when the catalog grows an id the list lacks. Incident: PR #21 proposed undoing the frog by deleting it from the catalog; its review showed what that does to every save holding one.
 
 ### A page never writes over a save it has not seen
 
@@ -385,6 +385,10 @@ Every save written before numbered worlds holds a position in one world, the see
 ### Every spot of the tents' lattice in The Arctic is a tent a kid can walk to and away from
 
 In every world of The Arctic (`arctic.ts`) the tile on every spot of the tents' lattice (x mod 23 = 5, y mod 19 = 7) is a tent, and no other tile is; every tile within `TENT_CLEARING` (2) of it is snow, and no water but the open-sea band's lies within `LEAD_FREE` (6). So from Nordland to The Arctic and back the kid comes down at the tent they left (§ "A flight comes down beside a druid…"), and no tent stands on an island: from beside every tent a kid on foot reaches at least 300 places to stand, the way they really move (`moveFrom`, a slide being one move), and every move is undone by the move back (§ "A slide on the ice always ends…"), so they get back too. Enforced by `arctic.test.ts` ("puts a tent on every spot…": 169 spots and two far ones in five worlds, the clearing, the leads, no tent off the lattice; "lets a kid walk (and slide) away from every tent…": 83 tents in three worlds, by a flood fill over `moveFrom`) and `lands.test.ts` (every walkable-sided tent of five Nordland worlds to The Arctic and back to the same tent). Design-time (#191 step 4).
+
+### Nobody is ever stranded in The Desert
+
+From every place a kid reaches in a Desert world there is a way back to the spawn, with what can be cleared standing, half of it gone or all of it gone, and with the treasure chests in place. Three things keep it so: no two features' stamps meet (`standing` in `desert.ts`), each stamp has a ring of ground to stand on all round it, so a slide down a steep side is undone by walking round the dune; and a geyser's throw is undone by the throw back (`travel`). Two tiles a kid can stand on, side by side, never differ by more than one level, and nothing high hides one from the camera. Enforced by `desert.test.ts`, over 50 worlds (the chests over 12), and `travel.test.ts`.
 
 ### A slide on the ice always ends, is one move, and is undone by the move back
 

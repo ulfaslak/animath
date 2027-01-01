@@ -1,11 +1,12 @@
 import { hasItem } from '../items/catalog.js';
 import { LAND_IDS, type LandId } from '../lands/ids.js';
 import { ARCTIC_ANIMALS } from './arctic.js';
+import { DESERT_ANIMALS } from './desert/index.js';
 import { NORDLAND_ANIMALS } from './nordland.js';
 import type { AnimalSpec, Biome, Realm } from './types.js';
 
 /**
- * Each land's species, a file per land (`nordland.ts`, `arctic.ts`), in the
+ * Each land's species, a file per land (`nordland.ts`, `arctic.ts`, and `desert/`, a file per wave), in the
  * order the land's tab of the animal book lists them (`LandSpec.species`).
  * Ordering of `attacks` matters: index 1 is weakest.
  * Species and attacks have ids, never names: what a player calls them is in
@@ -15,7 +16,8 @@ import type { AnimalSpec, Biome, Realm } from './types.js';
  */
 export const LAND_ANIMALS: Readonly<Record<LandId, readonly AnimalSpec[]>> = {
 	nordland: NORDLAND_ANIMALS,
-	arctic: ARCTIC_ANIMALS
+	arctic: ARCTIC_ANIMALS,
+	desert: DESERT_ANIMALS
 };
 
 /** The species catalog: every land's species, in the order the lands unlock. */

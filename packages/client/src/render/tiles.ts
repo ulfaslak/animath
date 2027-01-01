@@ -21,8 +21,17 @@ import {
 	type GlowShape,
 	type GlowTriangles
 } from './campfire';
+import { decorateDesert, isMassif } from './desert-tiles';
 import { DOCTOR_GEOMETRIES, Druid } from './doctor';
-import { ARCTIC_COLORS, BIOME_LOOK, CANOPY, COLORS, PROP_COLORS, TILE_COLORS } from './palette';
+import {
+	ARCTIC_COLORS,
+	BIOME_LOOK,
+	CANOPY,
+	COLORS,
+	DESERT_COLORS,
+	PROP_COLORS,
+	TILE_COLORS
+} from './palette';
 
 /**
  * Turns a chunk into meshes. Ground tiles are merged into one instanced mesh
@@ -80,7 +89,11 @@ export const PROP_GEOMETRY = {
 	tent: new THREE.ConeGeometry(0.55, 0.8, 4),
 	door: new THREE.ConeGeometry(0.2, 0.4, 4),
 	/** A unit box: an ice block, each scaled to its own size, and the shine on the ice. */
-	slab: new THREE.BoxGeometry(1, 1, 1)
+	slab: new THREE.BoxGeometry(1, 1, 1),
+	/** Radius 1, a tile high: each scaled flat. The Desert's trodden trail, its quicksand's rings, crusts on lava. */
+	disc: new THREE.CylinderGeometry(1, 1, 1, 10),
+	/** A unit box of lava: a shape of its own, since it is drawn with a material of its own. */
+	lava: new THREE.BoxGeometry(1, 1, 1)
 } as const;
 
 /** Every geometry the chunks share; `disposeChunkGroup` leaves these alone. */
@@ -103,6 +116,9 @@ export const WATER_TOP = 0.2;
 
 /** The height of the ice of a frozen lake or the sea: over the water, a step below the snow. */
 export const ICE_TOP = 0.36;
+
+/** Lava lies this much lower than the ground round it. */
+const LAVA_SINK = -0.1;
 
 /** How a land draws what every land has: its water, the ground under its rocks, and what stands on its tiles. */
 interface LandTiles {
@@ -132,6 +148,14 @@ const LAND_TILES: Readonly<Record<LandId, LandTiles>> = {
 		rock: ARCTIC_COLORS.rockGround,
 		rockHigh: ARCTIC_COLORS.rockGround,
 		decorate: decorateArctic
+	},
+	desert: {
+		water: DESERT_COLORS.water,
+		deepwater: DESERT_COLORS.water,
+		// The Desert's rocks stand on their biome's own ground (`groundColor`); its walls are this.
+		rock: DESERT_COLORS.wall,
+		rockHigh: DESERT_COLORS.wall,
+		decorate: decorateDesert
 	}
 };
 
@@ -142,6 +166,7 @@ const LAND_TILES: Readonly<Record<LandId, LandTiles>> = {
  */
 export function groundTop(tile: Tile): number {
 	if (isWater(tile.kind) || tile.under === 'water') return WATER_TOP;
+	if (tile.kind === 'lava') return LAVA_SINK + 0.5 + tile.height * 0.25;
 	if (tile.kind === 'ice' || tile.kind === 'hole' || tile.under === 'ice') return ICE_TOP;
 	return 0.5 + tile.height * 0.25;
 }
@@ -160,14 +185,22 @@ export function groundColor(tile: Tile): number {
 	switch (tile.kind) {
 		case 'grass':
 		case 'snow':
+		case 'cactus':
+		case 'buried':
 		case 'tree':
 		case 'tent':
 		case 'chest':
 			return look.ground;
+		case 'bare':
+			return duneColor(look.ground, tile);
 		case 'tallgrass':
 		case 'deepsnow':
 			return look.tallgrass;
+		case 'scrub':
+			return duneColor(look.tallgrass, tile);
 		case 'rock':
+			if (isMassif(tile)) return massifColor(tile);
+			if (biomeLand(tile.biome) === 'desert') return look.ground;
 			return tile.height >= PEAK_HEIGHT ? land.rockHigh : land.rock;
 		case 'water':
 		case 'deepwater':
@@ -181,6 +214,20 @@ export function groundColor(tile: Tile): number {
 			return TILE_COLORS[tile.kind];
 	}
 }
+
+/** A tile's colour where it is the land's own rock risen (`isMassif`): red stone, or a volcano's black. */
+function massifColor(tile: Tile): number {
+	return tile.biome === 'lava-field' ? DESERT_COLORS.volcano : DESERT_COLORS.wall;
+}
+
+/** The ground a little paler with every level of a dune, so its height reads from above too. */
+function duneColor(color: number, tile: Tile): number {
+	const up = tile.biome === 'dunes' ? Math.min(tile.height, 8) * 0.08 : 0;
+	if (up === 0) return color;
+	return shade.setHex(color).lerp(CREST, up).getHex();
+}
+const shade = new THREE.Color();
+const CREST = new THREE.Color(DESERT_COLORS.crest);
 
 /**
  * Tiles of the world as the player left them, by grid position: what a
@@ -205,11 +252,18 @@ export function buildChunkGroup(chunk: Chunk, world?: WorldTiles, glow = true): 
 	const ox = chunk.cx * CHUNK_SIZE;
 	const oy = chunk.cy * CHUNK_SIZE;
 	const props = new Props();
+	const around: WorldTiles = (x, z) =>
+		x >= ox && x < ox + CHUNK_SIZE && z >= oy && z < oy + CHUNK_SIZE
+			? chunk.tiles[(z - oy) * CHUNK_SIZE + (x - ox)]
+			: world?.(x, z);
 
 	chunk.tiles.forEach((tile, i) => {
 		const x = ox + (i % CHUNK_SIZE);
 		const z = oy + Math.floor(i / CHUNK_SIZE);
-		const h = groundTop(tile) + 0.5; // the box's base is at y = -0.5
+		const top = groundTop(tile);
+		// The box's base is at y = -0.5. A dune's steep side is a ramp over it (`desert-tiles.ts`),
+		// so there it stays well under, and no step shows through.
+		const h = tile.kind === 'slip' ? 0.5 : top + 0.5;
 		m.makeScale(1, h, 1);
 		m.setPosition(x, h / 2 - 0.5, z);
 		// Nearest the camera first: the tiles run row by row, +x along a row, rows towards +z.
@@ -221,18 +275,14 @@ export function buildChunkGroup(chunk: Chunk, world?: WorldTiles, glow = true): 
 		color.offsetHSL(0, 0, jitter * 0.05);
 		ground.setColorAt(at, color);
 
-		decorate(props, group, tile, x, z, h - 0.5);
+		decorate(props, group, tile, x, z, top, around);
 	});
 	ground.instanceMatrix.needsUpdate = true;
 	if (ground.instanceColor) ground.instanceColor.needsUpdate = true;
 	group.add(ground);
 	for (const mesh of props.build()) group.add(mesh);
 	if (glow) {
-		paintGlows(group, (x, z) =>
-			x >= ox && x < ox + CHUNK_SIZE && z >= oy && z < oy + CHUNK_SIZE
-				? chunk.tiles[(z - oy) * CHUNK_SIZE + (x - ox)]
-				: world?.(x, z)
-		);
+		paintGlows(group, around);
 	}
 	return group;
 }
@@ -247,9 +297,10 @@ export function buildChunkGroup(chunk: Chunk, world?: WorldTiles, glow = true): 
 export function buildTileProps(tile: Tile, x: number, z: number): THREE.Group {
 	const group = new THREE.Group();
 	const props = new Props();
-	decorate(props, group, tile, x, z, groundTop(tile));
+	const alone: WorldTiles = (tx, tz) => (tx === x && tz === z ? tile : undefined);
+	decorate(props, group, tile, x, z, groundTop(tile), alone);
 	for (const mesh of props.build()) group.add(mesh);
-	paintGlows(group, (tx, tz) => (tx === x && tz === z ? tile : undefined));
+	paintGlows(group, alone);
 	return group;
 }
 
@@ -311,7 +362,7 @@ function* paintGlow(camp: THREE.Group, world: WorldTiles): Generator<void> {
 		for (let dx = -reach; dx <= reach; dx++) {
 			const tile = around(dx, dz);
 			if (!tile || tile.kind === 'tent') continue;
-			decorate(props, unused, tile, x + dx, z + dz, groundTop(tile));
+			decorate(props, unused, tile, x + dx, z + dz, groundTop(tile), world);
 		}
 	}
 	const fire = new THREE.Vector3(FIRE_AT[0], 0, FIRE_AT[1]);
@@ -390,14 +441,34 @@ const CASTS_SHADOW: Record<PropKind, boolean> = {
 	reed: false,
 	cattail: false,
 	ball: true,
-	slab: true
+	slab: true,
+	disc: false,
+	lava: false
 };
+/** Which lie so wide and flat on the ground that the shadows over it must fall on them too. */
+const TAKES_SHADOW: ReadonlySet<PropKind> = new Set<PropKind>(['disc']);
+
+/**
+ * Lava glows: the one prop no light shades, so it is as bright whichever way
+ * it faces. One material for all of it, which `glowLava` pulses.
+ */
+const lavaMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff });
+/** How much the glow dims at the bottom of its pulse, and how long a pulse takes, in seconds. */
+const LAVA_DIM = 0.16;
+const LAVA_PULSE = 4;
+
+/** All the lava in the world slowly brighter and dimmer, `t` in seconds; steady with reduced motion. */
+export function glowLava(t: number, reduced: boolean): void {
+	const dim = reduced ? 0 : LAVA_DIM * (0.5 - 0.5 * Math.cos((t / LAVA_PULSE) * Math.PI * 2));
+	// The green falls further than the red: dimmer lava is redder.
+	lavaMaterial.color.setRGB(1 - dim * 0.5, 1 - dim, 1 - dim);
+}
 
 /**
  * The props of one chunk, collected as it is built and turned into one
  * instanced mesh per shape at the end.
  */
-class Props {
+export class Props {
 	private placed = new Map<PropKind, { matrix: THREE.Matrix4; color: number }[]>();
 	private dummy = new THREE.Object3D();
 
@@ -432,7 +503,11 @@ class Props {
 		const out: THREE.InstancedMesh[] = [];
 		const color = new THREE.Color();
 		for (const [kind, list] of this.placed) {
-			const mesh = new THREE.InstancedMesh(PROP_GEOMETRY[kind], propMaterial, list.length);
+			const mesh = new THREE.InstancedMesh(
+				PROP_GEOMETRY[kind],
+				kind === 'lava' ? lavaMaterial : propMaterial,
+				list.length
+			);
 			// Placed tile by tile, row by row: the last placed is the nearest.
 			list.forEach((p, i) => {
 				const at = list.length - 1 - i;
@@ -442,6 +517,7 @@ class Props {
 			mesh.instanceMatrix.needsUpdate = true;
 			if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
 			mesh.castShadow = CASTS_SHADOW[kind];
+			mesh.receiveShadow = TAKES_SHADOW.has(kind);
 			mesh.name = kind;
 			mesh.computeBoundingSphere();
 			out.push(mesh);
@@ -459,7 +535,15 @@ function pick<T>(rng: Rng, list: readonly T[]): T {
 }
 
 /** Place what stands on one tile: trees, rocks, grass, reeds, flowers, a tent. */
-function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: number, top: number) {
+function decorate(
+	props: Props,
+	group: THREE.Group,
+	tile: Tile,
+	x: number,
+	z: number,
+	top: number,
+	world: WorldTiles
+) {
 	const rng = new Rng(hashInts(x, z, 31));
 	const look = BIOME_LOOK[tile.biome];
 	/** A spot on the tile, at most `r` from its middle. */
@@ -469,7 +553,8 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 	];
 
 	const own = LAND_TILES[biomeLand(tile.biome)].decorate;
-	if (own?.(props, group, rng, tile, x, z, top, near)) return;
+	const around = (dx: number, dz: number) => (dx === 0 && dz === 0 ? tile : world(x + dx, z + dz));
+	if (own?.(props, group, rng, tile, x, z, top, near, around)) return;
 	switch (tile.kind) {
 		case 'tree': {
 			tree(props, rng, x, z, top, 0.9 + rng.next() * 0.4);
@@ -541,7 +626,8 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 			return;
 		}
 		case 'grass':
-		case 'snow': {
+		case 'snow':
+		case 'bare': {
 			if (tile.cleared === 'tree') {
 				// A stump where the tree stood, set back from the middle (away from the
 				// camera), so the trainer or the lead standing on the tile never stands in
@@ -658,7 +744,7 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 }
 
 /** Places what stands on one tile, a land's own way (`LandTiles.decorate`). */
-type Decorate = (
+export type Decorate = (
 	props: Props,
 	group: THREE.Group,
 	rng: Rng,
@@ -666,7 +752,9 @@ type Decorate = (
 	x: number,
 	z: number,
 	top: number,
-	near: (r: number) => [number, number]
+	near: (r: number) => [number, number],
+	/** The tile `dx`, `dz` from this one; `undefined` where it is not known. */
+	around: (dx: number, dz: number) => Tile | undefined
 ) => boolean;
 
 /**

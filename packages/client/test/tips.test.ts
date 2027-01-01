@@ -206,6 +206,7 @@ describe('the tips', () => {
 		const conditions: Record<string, [Partial<TipContext>, Partial<TipContext>]> = {
 			grass: [{ land: 'nordland' }, { land: 'arctic' }],
 			deepSnow: [{ land: 'arctic' }, { land: 'nordland' }],
+			scrub: [{ land: 'desert' }, { land: 'arctic' }],
 			christmas: [{ festival: 'christmas' }, { festival: null }],
 			fastelavn: [{ festival: 'fastelavn' }, { festival: 'easter' }],
 			easter: [{ festival: 'easter' }, { festival: 'halloween' }],
@@ -215,6 +216,7 @@ describe('the tips', () => {
 			lead: [{ party: ['squirrel', 'rabbit'] }, { party: ['rabbit', 'rabbit'] }],
 			tokens: [{ land: 'nordland' }, { land: 'arctic' }],
 			iceDollars: [{ land: 'arctic' }, { land: 'nordland' }],
+			opals: [{ land: 'desert' }, { land: 'arctic' }],
 			shop: [{ items: [] }, { items: ['axe'] }],
 			ask: [{ caught: nordland.slice(1) }, { caught: nordland }],
 			told: [

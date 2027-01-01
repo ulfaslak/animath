@@ -1990,6 +1990,9 @@ currency:
   iceDollars:
     word: iskrone
     words: iskroner
+  opals:
+    word: opal
+    words: opaler
 
 pause:
   title: Pause
@@ -2408,6 +2411,9 @@ lands:
   arctic:
     name: Arktis
     inLine: Arktis
+  desert:
+    name: Ørkenen
+    inLine: ørkenen
 surprise:
   hooray: Hurra!
   caughtAll: Du har fanget alle dyrene i {from}!
@@ -2447,6 +2453,7 @@ where:
 grass:
   nordland: det høje græs
   arctic: den dybe sne
+  desert: det tørre græs
 places:
   meadow: på engen
   forest: i skoven
@@ -2464,6 +2471,12 @@ places:
   rookery: ved pingvinkysten mod syd
   antarctic-ice: på havisen mod syd
   southern-ocean: på havet mod syd
+  dunes: i klitterne
+  outback: på den røde slette
+  canyon: i den røde kløft
+  oasis: ved en oase
+  salt-pan: på den hvide saltslette
+  lava-field: på den sorte lava
 about:
   squirrel: 'Det har en busket rød hale. Det gemmer nødder, som det spiser om vinteren.'
   rabbit: 'Den har lange ører og en lille hvid hale. Den tramper i jorden for at advare de andre.'
@@ -4120,6 +4133,7 @@ tips:
   list:
     grass: Vilde dyr gemmer sig i det høje græs. Gå ind i græsset for at møde dem!
     deepSnow: I Arktis gemmer de vilde dyr sig i den dybe sne. Gå ind i sneen for at møde dem!
+    scrub: I ørkenen gemmer de vilde dyr sig i det tørre græs. Gå ind i græsset for at møde dem!
     druid: 'Druiden i teltet gør dine trætte dyr raske igen.'
     christmas: Druiden har en julekalender! Snak med ham og åbn en låge hver dag.
     fastelavn: 'Det er fastelavn! Snak med druiden og slå på hans tønde hver dag.'
@@ -4142,6 +4156,7 @@ tips:
     lead: Dit aktive dyr bestemmer, hvilke vilde dyr der kommer frem. Et lille dyr møder små dyr!
     tokens: Slip dyr fri hos druiden, så takker han dig med mønter. Store dyr giver flere!
     iceDollars: I Arktis takker druiden dig med iskroner. Dine mønter venter på dig i Nordland.
+    opals: 'I ørkenen takker druiden dig med opaler. Dine andre penge venter, hvor du lod dem ligge.'
     shop: Druiden har en butik! Vælg Butik på hans kort for at se, hvad han sælger.
     book:
       keys: Alle dyr, du møder, kommer i din dyrebog. Tryk på Esc og så på Dyrebog!

@@ -2295,6 +2295,9 @@ currency:
   iceDollars:
     word: ice dollar
     words: ice dollars
+  opals:
+    word: opal
+    words: opals
 
 pause:
   # The pause menu's title.
@@ -2874,6 +2877,9 @@ lands:
     name: The Arctic
     # The land in the middle of a sentence ("Fly to the Arctic!").
     inLine: the Arctic
+  desert:
+    name: The Desert
+    inLine: the desert
 # The druid's surprise party: the catch that completed a land. {from} is the land as a
 # sentence names it (lands.*.inLine).
 surprise:
@@ -2951,6 +2957,7 @@ where:
 grass:
   nordland: the tall grass
   arctic: the deep snow
+  desert: the dry grass
 # Where in a land, as `where` lists the places an animal lives.
 places:
   meadow: in the meadow
@@ -2969,6 +2976,12 @@ places:
   rookery: on the rocky coast in the south
   antarctic-ice: on the sea ice in the south
   southern-ocean: in the south half of the open sea
+  dunes: in the sand dunes
+  outback: on the red plain
+  canyon: in the red canyon
+  oasis: by an oasis
+  salt-pan: on the white salt plain
+  lava-field: on the black lava
 # What each animal is like, as the druid tells it: how it looks, and one true thing about it.
 about:
   squirrel: 'It has a bushy red tail. It hides nuts to eat in winter.'
@@ -4692,6 +4705,7 @@ tips:
     grass: Wild animals hide in the tall grass. Walk into it to meet one!
     # The Arctic only: its tall grass.
     deepSnow: In the Arctic, wild animals hide in the deep snow. Walk into it to meet one!
+    scrub: In the desert, wild animals hide in the dry grass. Walk into it to meet one!
     druid: 'The druid in the tent makes your tired animals well again.'
     # Only while the calendar is up, 1 to 27 December.
     christmas: The druid has a Christmas calendar! Talk to him and open a door every day.
@@ -4722,6 +4736,7 @@ tips:
     tokens: Set animals free at the druid's, and he thanks you with tokens. Bigger animals bring more!
     # The Arctic only.
     iceDollars: In the Arctic, the druid gives you ice dollars. Your tokens wait in Nordland.
+    opals: In the desert, the druid gives you opals. Your other money waits where you left it.
     # Before the kid owns any tool in this land.
     shop: The druid has a shop! Pick Shop on his card to see what he sells.
     book:

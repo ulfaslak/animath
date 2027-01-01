@@ -18,6 +18,7 @@ import {
 	availableLands,
 	farePuzzle,
 	flyRefusal,
+	surpriseLand,
 	getLand,
 	needsStarter,
 	shopFor,
@@ -52,9 +53,9 @@ import {
  */
 
 describe('the land registry', () => {
-	it('lists every land once, in unlock order, Nordland first and The Arctic after it', () => {
+	it('lists every land once, in unlock order, Nordland first, The Arctic after it, then the Desert', () => {
 		expect(LANDS.map((l) => l.id)).toEqual(LAND_IDS);
-		expect(LAND_IDS).toEqual(['nordland', 'arctic']);
+		expect(LAND_IDS).toEqual(['nordland', 'arctic', 'desert']);
 		expect(FIRST_LAND).toBe('nordland');
 		LANDS.forEach((land, i) => expect(land.order, land.id).toBe(i));
 		for (const id of LAND_IDS) expect(isLandId(id)).toBe(true);
@@ -83,7 +84,7 @@ describe('the land registry', () => {
 		expect(availableLands()).toEqual(['nordland', 'arctic']);
 		// #192's three waves: its small land animals, the three starters first, its big ones, then
 		// its sea and fishing-hole animals, in catalog order.
-		expect(arctic.species).toEqual(ANIMALS.slice(50).map((a) => a.id));
+		expect(arctic.species).toEqual(ANIMALS.slice(50, 100).map((a) => a.id));
 		expect(arctic.species).toHaveLength(50);
 		expect(arctic.starters).toEqual(['arctic-fox', 'arctic-hare', 'puffin']);
 		// Its own tools, never Nordland's axe, pickaxe or harness (#191 step 6).
@@ -92,6 +93,20 @@ describe('the land registry', () => {
 		expect(Object.keys(arctic.shop)).not.toContain('harness');
 		expect(arctic.currency).toBe('ice-dollars');
 		expect(arctic.look).toBe('warm-hat');
+	});
+
+	it('the Desert is registered and closed while it is built: no flight goes there, and no kid is offered it', () => {
+		const desert = getLand('desert');
+		expect(desert.available).toBe(false);
+		expect(desert.species).toEqual(ANIMALS.slice(100).map((a) => a.id));
+		expect(desert.currency).toBe('opals');
+		expect(desert.look).toBe('sun-hat');
+		const everything = ANIMALS.map((a) => a.id);
+		const trip = { here: 'arctic' as LandId, unlocked: LAND_IDS, open: availableLands() };
+		expect(flyRefusal(trip, 'desert')).toBe('land-unavailable');
+		expect(
+			surpriseLand({ ...trip, visited: ['nordland', 'arctic'], caught: everything })
+		).toBeNull();
 	});
 
 	it("The Arctic's animals ask a plain sum first and its own kinds after, each kind by two animals of every tier or more (units from tier 2)", () => {
@@ -253,17 +268,17 @@ describe('unlocking a land', () => {
 		expect(unlockLands(both, nordland)).toBe(both);
 	});
 
-	it("opens no land for another land's animals: The Arctic's own caught open nothing in Nordland", () => {
-		// Every Arctic animal caught, and every Nordland one but the last: still Nordland alone.
+	it("opens no land for another land's animals: The Arctic's own caught open the Desert, never The Arctic", () => {
+		// Every Arctic animal caught, and every Nordland one but the last: The Arctic stays locked.
 		const arctic = getLand('arctic').species;
-		expect(unlockLands([], [...arctic, ...nordland.slice(0, -1)])).toEqual(['nordland']);
-		// Every animal there is: The Arctic, and nothing past it, the last land there is.
+		expect(unlockLands([], [...arctic, ...nordland.slice(0, -1)])).toEqual(['nordland', 'desert']);
+		// Every animal there is: every land.
 		expect(
 			unlockLands(
 				[],
 				ANIMALS.map((a) => a.id)
 			)
-		).toEqual(['nordland', 'arctic']);
+		).toEqual(LAND_IDS);
 	});
 });
 

@@ -27,7 +27,7 @@ Rules that follow from that:
 
 ## Palette
 
-Hex values are the ones in `packages/client/src/render/palette.ts` and `styles.css`; change both together. A few belong to one picture and live in its component: the coin's rims (`Coin.svelte`), the puzzle badge's rim (`Tick.svelte`), the tools' pale edge (`ItemIcon.svelte`, and `clearing.ts` for the tool in the trainer's fist), the hint's wand (`WandIcon.svelte`) and the amber of a "−N" (`DoctorCard.svelte`).
+Hex values are the ones in `packages/client/src/render/palette.ts` (the animals' in `render/figures/<land>-colors.ts`) and `styles.css`; change both together. A few belong to one picture and live in its component: the coin's rims (`Coin.svelte`), the puzzle badge's rim (`Tick.svelte`), the tools' pale edge (`ItemIcon.svelte`, and `clearing.ts` for the tool in the trainer's fist), the hint's wand (`WandIcon.svelte`) and the amber of a "−N" (`DoctorCard.svelte`).
 
 | Role                 | Hex       | Notes                                        |
 | -------------------- | --------- | -------------------------------------------- |
