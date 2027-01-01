@@ -1865,6 +1865,10 @@
 		display: none;
 	}
 	/* `said`: the tip's story goes, hint or none; the druid's line over the card says the same. */
+	/* A question's sentence its picture says already goes too, as in a battle (`aside`). */
+	.puzzle:global([data-fit~='said']) :global(.ask .aside) {
+		display: none;
+	}
 	.puzzle.tip:global([data-fit~='said']) :global(.story) {
 		display: none;
 	}
