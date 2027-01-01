@@ -731,7 +731,7 @@ To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a new kind's
 
 ### 2027-01-01 — feat/desert-animals — a figure right on its own sheet, wrong where a kid meets it `[not codified]`
 
-Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, five were still wrong:
+Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, some were still wrong:
 
 - **The kid's own long animals ran off the screen.** The crocodile's and the Nile monitor's tails were cut by the left edge: no test measures how long a figure may be, only how tall.
 - **A hat hid the whole animal.** The bullfrog's hat anchor was a ball as wide as its body.
