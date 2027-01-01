@@ -4,6 +4,7 @@ import {
 	getAnimal,
 	isWalkable,
 	landSeed,
+	nearestMirage,
 	newGame,
 	spawnPoint,
 	step,
@@ -18,7 +19,14 @@ import {
 } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
 import { LocalAuthority } from '../src/authority/local';
-import { DOWNHILL_SECONDS, STEP_SECONDS, UPHILL_SECONDS, walkSeconds } from '../src/render/trainer';
+import { Mirage } from '../src/render/mirage';
+import {
+	DOWNHILL_SECONDS,
+	STEP_SECONDS,
+	UPHILL_SECONDS,
+	settle,
+	walkSeconds
+} from '../src/render/trainer';
 import { testStarter } from './minted';
 
 /** The Desert's cacti, quicksand and buried things, as the authority decides them. */
@@ -343,6 +351,35 @@ describe('the glider', () => {
 			if (kind === 'cactus') expect(landed).toBe(0);
 			else expect(landed, kind).toBeGreaterThan(0);
 		}
+	});
+});
+
+describe('a mirage on screen', () => {
+	it('is drawn fainter with every tile the kid comes nearer, and not at all from four', () => {
+		const at = nearestMirage(SEED, WorldEdits.none, { x: 54, y: 21 }, 12)!;
+		const mirage = new Mirage();
+		mirage.setWorld(SEED, WorldEdits.none);
+		const seen = [9, 7, 6, 5, 4].map((tiles) => {
+			for (let i = 0; i < 120; i++) mirage.update(at.x, at.y + tiles, 0, i / 60, 1 / 60, true);
+			return mirage.mesh.visible ? mirage.mesh.material.opacity : 0;
+		});
+		expect(seen[0]).toBeGreaterThan(0.5);
+		expect(seen[4]).toBe(0);
+		for (let i = 1; i < seen.length; i++) expect(seen[i]).toBeLessThan(seen[i - 1]! - 0.1);
+	});
+});
+
+describe('the buggy on quicksand', () => {
+	it('settles once it stands still there, not as it drives over, and comes up off it', () => {
+		const sand = around('quicksand')[0]!;
+		const [west, bare] = [step(sand, 'left'), around('bare')[0]!];
+		const after = (bog: number, from: GridPos, to: GridPos, progress: number) => {
+			for (let i = 0; i < 60; i++) bog = settle(bog, 1 / 60, SEED, from, to, progress);
+			return bog;
+		};
+		expect(after(0, sand, sand, 1)).toBe(1);
+		expect(after(0, west, sand, 0.5)).toBe(0);
+		expect(after(1, bare, bare, 1)).toBe(0);
 	});
 });
 

@@ -60,7 +60,9 @@ import {
 	trainerStep,
 	worldOf,
 	type WorldAt,
-	QUICK_DEPTH
+	BOG_DEPTH,
+	QUICK_DEPTH,
+	settle
 } from './trainer';
 
 /**
@@ -250,6 +252,9 @@ export class GameRenderer {
 	private boardOwned = false;
 	/** How the trainer goes this frame, as `setPlayer` worked it out. */
 	private ride = { drives: false, board: false, air: false };
+	/** How far the buggy has settled in quicksand (`settle`), and the step that says whether it does. */
+	private bog = 0;
+	private stand: { from: GridPos; to: GridPos; progress: number } | null = null;
 	/** The jet of the geyser that throws the trainer. */
 	private jet = new Jet();
 	/** The dog sled under the trainer while their lead pulls it (the follower's `pulling`). */
@@ -713,7 +718,9 @@ export class GameRenderer {
 		const { x, z } = pose;
 		let { y, afloat } = pose;
 		// Tugging free of quicksand: higher in it with every tug.
-		y += QUICK_DEPTH * this.tug.free * (1 - lift);
+		this.stand = drives ? { from, to, progress } : null;
+		if (drives) y -= BOG_DEPTH * this.bog * (1 - this.tug.free);
+		else y += QUICK_DEPTH * this.tug.free * (1 - lift);
 		if (skim === 'board') {
 			// The skim's last tile: the boat swings in under them as they glide onto it.
 			afloat = motion.reduced ? (progress < 0.5 ? 0 : 1) : progress;
@@ -977,6 +984,8 @@ export class GameRenderer {
 		this.buggy.update(ride.drives, speed, this.going, ride.air, t, motion.reduced);
 		this.jet.update(t, motion.reduced);
 		const dt = this.lastT < 0 ? 0 : Math.min(0.1, Math.max(0, t - this.lastT));
+		const stand = this.stand;
+		this.bog = stand ? settle(this.bog, dt, this.world(), stand.from, stand.to, stand.progress) : 0;
 		this.aura.show(
 			this.air.lift > 0 ? airEffect({ outfit: this.outfit, items: ['glider'] }) : null
 		);

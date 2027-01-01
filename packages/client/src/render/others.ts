@@ -61,12 +61,14 @@ import { WATER_TOP } from './tiles';
 import { SLED_STAND, Sled } from './sled';
 import {
 	DESCEND_SECONDS,
+	BOG_DEPTH,
 	FACING_ANGLE,
 	GLIDE_SECONDS,
 	RISE_SECONDS,
 	SKI_SECONDS,
 	SLIDE_SECONDS,
 	STEP_SECONDS,
+	settle,
 	walkSeconds,
 	slidesBetween,
 	strideOnto,
@@ -207,6 +209,8 @@ interface Other {
 	/** Their sandboard and their dune buggy, built the first time they are seen with them. */
 	board: Sandboard | null;
 	buggy: Buggy | null;
+	/** How far their buggy has settled in quicksand (`settle`). */
+	bog: number;
 	/** Their dog sled, once their lead is seen pulling it. */
 	sled: Sled | null;
 	lead: string | null;
@@ -442,6 +446,9 @@ export class OtherPlayers {
 				lift === 0 &&
 				leg?.way !== 'throw' &&
 				(other.rolling > 0 || seat.weight === 0);
+			other.bog = drives
+				? settle(other.bog, dt, this.seed, other.from, other.to, other.progress)
+				: 0;
 			const sitting = drives ? 1 : seat.weight * (1 - lift);
 			// On their dog sled, pulled by their lead (a look only): on its runners, gliding, the skis off.
 			const pull = other.follower.pulling;
@@ -462,7 +469,8 @@ export class OtherPlayers {
 				(leg?.way === 'slide' || leg?.way === 'board') &&
 				other.items.includes('sandboard');
 			const foot =
-				(leg ? legHeight(this.seed, leg, other.progress, calm) : y) + (boards ? BOARD_STAND : 0);
+				(leg ? legHeight(this.seed, leg, other.progress, calm) : y - BOG_DEPTH * other.bog) +
+				(boards ? BOARD_STAND : 0);
 			const moving =
 				(other.from.x !== other.to.x || other.from.y !== other.to.y) && other.lift === 0;
 			// On the ice they slide, feet together, as the player's own trainer does.
@@ -772,6 +780,7 @@ export class OtherPlayers {
 			skis: null,
 			board: null,
 			buggy: null,
+			bog: 0,
 			sled: null,
 			lead: peer.lead,
 			busy: peer.busy,

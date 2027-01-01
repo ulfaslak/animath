@@ -39,6 +39,24 @@ export function tileIn(world: WorldAt, x: number, y: number): Tile {
 
 /** How deep a trainer stands in quicksand: to the waist. */
 export const QUICK_DEPTH = 0.34;
+/** How deep the dune buggy settles there once it stands still: over its axles. At speed it skims the sand. */
+export const BOG_DEPTH = 0.18;
+/** Seconds it takes to settle. */
+const BOG_SECONDS = 0.25;
+
+/** How far a buggy has settled, 0 to 1, `dt` seconds on from `bog`, as it stands still on quicksand or not. */
+export function settle(
+	bog: number,
+	dt: number,
+	world: WorldAt,
+	from: GridPos,
+	to: GridPos,
+	progress: number
+): number {
+	const still = progress >= 1 || (from.x === to.x && from.y === to.y);
+	const held = still && tileIn(world, to.x, to.y).kind === 'quicksand';
+	return Math.min(1, Math.max(0, bog + (held ? dt : -dt) / BOG_SECONDS));
+}
 
 /** Seconds a trainer takes for one step, tile to tile (Game Boy pace is ~0.25). */
 export const STEP_SECONDS = 0.18;
