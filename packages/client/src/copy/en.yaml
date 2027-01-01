@@ -4626,5 +4626,13 @@ map:
   where: '{land} · World {world}'
   # Under the map: what the fog is, and how to close it.
   caption: Your map fills in wherever you go.
+  # In its place, zoomed so far out that the druids' tents are not drawn.
+  hiddenTents: Zoom in to see the tents.
+  # The same, further out, where the treasure chests are not drawn either.
+  hiddenBoth: Zoom in to see the tents and the chests.
+  # The buttons on the map, pictures alone, for a screen reader. findMe puts the map back round the player.
+  zoomIn: Zoom in
+  zoomOut: Zoom out
+  findMe: Find me
   # The round map in the corner, for a screen reader: a tap opens the whole map.
   open: Open the map

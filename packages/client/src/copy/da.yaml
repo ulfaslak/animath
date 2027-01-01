@@ -3996,4 +3996,9 @@ map:
   title: Kort
   where: '{land} · Verden {world}'
   caption: Dit kort tegner sig selv alle de steder du kommer hen.
+  hiddenTents: Zoom ind for at se teltene.
+  hiddenBoth: Zoom ind for at se teltene og kisterne.
+  zoomIn: Zoom ind
+  zoomOut: Zoom ud
+  findMe: Find mig
   open: Åbn kortet

@@ -6,17 +6,15 @@
 	 * tents' marks. It follows them tile by tile. A tap or a click opens the
 	 * whole map (`MAP_KEY`), as M does.
 	 */
-	import { CHART_CELL, CHART_RADIUS } from '@mathgame/engine';
 	import { t } from '../copy';
 	import { flags } from '../flags';
 	import { MAP_KEY, unfocusable } from '../input/press';
+	import { ROUND_SHOWN as SHOWN } from '../map/look';
 	import { drawMap, mapPictures } from '../map/paint';
 	import { game } from '../state/game.svelte';
 
 	/** Its size on the page, in CSS pixels. */
 	const SIZE = 132;
-	/** Tiles from the middle to the rim: all of it charted wherever the kid stands (`CHART_RADIUS`). */
-	const SHOWN = CHART_RADIUS - CHART_CELL;
 
 	let canvas: HTMLCanvasElement | undefined = $state();
 	/** Bumped when more chunks' pictures are painted, to draw again. */
@@ -54,7 +52,9 @@
 				},
 				player: pos,
 				facing: game.facing,
-				mark: 5 * dpr
+				mark: 5 * dpr,
+				tents: true,
+				chests: true
 			},
 			mapPictures
 		);
