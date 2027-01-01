@@ -509,6 +509,19 @@ describe('the wire protocol', () => {
 		}
 	});
 
+	it('reads a jump only where there was one, and nothing else in its place', () => {
+		const spot = { x: 0, y: 0, facing: 'down', lead: null, boat: false, buggy: true } as const;
+		const where = { t: 'where', world: 7, land: 'desert', ...spot, busy: 'explore' } as const;
+		const peer = { t: 'peer', pid: 'abcdef123', name: 'Ada', ...spot, busy: 'explore' } as const;
+		expect(parseClientMessage({ ...where, jump: true })).toEqual({ ...where, jump: true });
+		expect(parseServerMessage({ ...peer, jump: true })).toEqual({ ...peer, jump: true });
+		expect(parseClientMessage({ ...where, jump: false })).toEqual(where);
+		for (const junk of [null, 'true', 1, {}]) {
+			expect(parseClientMessage({ ...where, jump: junk }), String(junk)).toBeNull();
+			expect(parseServerMessage({ ...peer, jump: junk }), String(junk)).toBeNull();
+		}
+	});
+
 	it('reads the harness only when it is owned, from a page from before it too, and nothing else in its place', () => {
 		const where = {
 			t: 'where',

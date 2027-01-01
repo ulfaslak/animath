@@ -352,7 +352,7 @@ export class OtherPlayers {
 		if (slid && other.queue.length < MAX_BEHIND) {
 			// A slide on the ice: its page stands at the end at once (`moveFrom`), and here
 			// they slide there over every tile of ice between, as they did.
-			const how = { jump: other.items.includes('buggy'), board: other.items.includes('sandboard') };
+			const how = { jump: peer.jump === true, board: other.items.includes('sandboard') };
 			const legs = legsOf(this.seed, last, slid, how);
 			for (const [k, pos] of slid.entries()) other.queue.push({ pos, flying: false, leg: legs[k] });
 			return;

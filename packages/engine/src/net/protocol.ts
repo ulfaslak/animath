@@ -258,6 +258,8 @@ export interface WhereMessage {
 	board?: true;
 	/** The dune buggy, only when owned: in the Desert they drive it, and jump off the dunes. */
 	buggy?: true;
+	/** The move that brought them to this tile was a jump off a dune in the buggy: a slide there is none. */
+	jump?: true;
 	/** The dog sled, only when owned: a lead that pulls one pulls them on it (`canPull`). */
 	sled?: true;
 	/** The skins the trainer wears, by slot, only while one is worn ([[PRODUCT]] §4 "Skins"). */
@@ -480,6 +482,8 @@ export interface PeerMessage {
 	board?: true;
 	/** The dune buggy, only when owned: in the Desert they drive it, and jump off the dunes. */
 	buggy?: true;
+	/** The move that brought them to this tile was a jump off a dune in the buggy: a slide there is none. */
+	jump?: true;
 	/** The dog sled, only when owned: a lead that pulls one pulls them on it (`canPull`). */
 	sled?: true;
 	/** The skins the trainer wears, by slot, only while one is worn ([[PRODUCT]] §4 "Skins"). */
@@ -863,6 +867,7 @@ function readSpot(o: Fields): Omit<WhereMessage, 't' | 'world' | 'land'> | null 
 		(o.skis !== undefined && typeof o.skis !== 'boolean') ||
 		(o.board !== undefined && typeof o.board !== 'boolean') ||
 		(o.buggy !== undefined && typeof o.buggy !== 'boolean') ||
+		(o.jump !== undefined && typeof o.jump !== 'boolean') ||
 		(o.sled !== undefined && typeof o.sled !== 'boolean') ||
 		!isBusy(o.busy)
 	) {
@@ -879,6 +884,7 @@ function readSpot(o: Fields): Omit<WhereMessage, 't' | 'world' | 'land'> | null 
 		...(o.skis === true ? { skis: true as const } : {}),
 		...(o.board === true ? { board: true as const } : {}),
 		...(o.buggy === true ? { buggy: true as const } : {}),
+		...(o.jump === true ? { jump: true as const } : {}),
 		...(o.sled === true ? { sled: true as const } : {}),
 		...(look.look !== null ? { look: look.look } : {}),
 		busy: o.busy

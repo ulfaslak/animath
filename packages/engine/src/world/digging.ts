@@ -1,5 +1,6 @@
 import type { Tier } from '../animals/types.js';
 import { Rng, hashInts, hashString } from '../rng.js';
+import { isClearable } from './clearing.js';
 import { isFirstBuried } from './desert.js';
 import { editedTileAt, type WorldEdits } from './edits.js';
 import { distanceFromSpawn, encounterTable } from './encounters.js';
@@ -56,7 +57,11 @@ export function findAt(seed: number, pos: GridPos, spawn: GridPos): Find {
 	return { what: 'animal', speciesId: table[table.length - 1]!.species.id };
 }
 
-/** The buried thing a kid at `pos` facing `facing` would dig up: the one ahead, or the one they stand on; else null. */
+/**
+ * The buried thing a kid at `pos` facing `facing` would dig up: the one
+ * ahead, or the one they stand on; else null. What they face comes first: a
+ * cactus, a tree or a rock ahead is what Enter is for, not the ground underfoot.
+ */
 export function buriedNear(
 	seed: number,
 	edits: WorldEdits,
@@ -64,8 +69,9 @@ export function buriedNear(
 	facing: Direction
 ): GridPos | null {
 	const here = { x: pos.x, y: pos.y };
-	for (const at of [step(pos, facing), here]) {
-		if (editedTileAt(seed, edits, at.x, at.y).kind === 'buried') return at;
-	}
-	return null;
+	const ahead = step(pos, facing);
+	const { kind } = editedTileAt(seed, edits, ahead.x, ahead.y);
+	if (kind === 'buried') return ahead;
+	if (isClearable(kind)) return null;
+	return editedTileAt(seed, edits, here.x, here.y).kind === 'buried' ? here : null;
 }

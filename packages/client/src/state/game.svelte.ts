@@ -55,6 +55,8 @@ class GameView {
 	/** The generator seed of `world` in `land` (`landSeed(land, world)`). */
 	seed = $state<number>(0);
 	pos = $state<GridPos>({ x: 0, y: 0 });
+	/** Where the last move came down, when it was a jump in the dune buggy; else null. */
+	jumpedTo = $state<GridPos | null>(null);
 	/** The way the player faces: `welcome`'s facing, then every move's direction, walked or blocked. */
 	facing = $state<Direction>('down');
 	/**
@@ -206,6 +208,7 @@ class GameView {
 			case 'player-moved':
 				if (event.playerId !== this.playerId) break;
 				this.pos = event.pos;
+				this.jumpedTo = event.jump ? event.pos : null;
 				this.facing = event.dir;
 				// A slide on the ice is a step for every tile of it.
 				this.steps += event.tiles ?? 1;
