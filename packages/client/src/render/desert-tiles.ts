@@ -33,7 +33,10 @@ export const decorateDesert: Decorate = (props, _group, rng, tile, x, z, top, ne
 	const look = BIOME_LOOK[tile.biome];
 	switch (tile.kind) {
 		case 'bare': {
-			if (tile.cleared) return false;
+			if (tile.cleared === 'buried') dugHole(props, rng, tile, x, z, top);
+			else if (tile.cleared === 'cactus') uprooted(props, rng, tile, top, near);
+			else if (tile.cleared) return false;
+			if (tile.cleared) return true;
 			if (tile.trail) trail(props, rng, tile, x, z, top, near, around);
 			else litter(props, rng, tile, x, z, top, near);
 			return true;
@@ -397,6 +400,24 @@ function buried(props: Props, rng: Rng, tile: Tile, x: number, z: number, top: n
 	const turn: [number, number, number] = [0.5, 0.5 + rng.next() * 0.5, 0.55];
 	props.add('slab', x - 0.03, top + 0.14, z + 0.02, DESERT_COLORS.box, [0.26, 0.22, 0.24], turn);
 	props.add('slab', x - 0.03, top + 0.14, z + 0.02, DESERT_COLORS.gold, [0.27, 0.05, 0.25], turn);
+}
+
+/** Where something was dug up: a shallow dark hole, the sand out of it heaped behind. */
+function dugHole(props: Props, rng: Rng, tile: Tile, x: number, z: number, top: number): void {
+	const heap = BIOME_LOOK[tile.biome].tallgrass;
+	props.add('disc', x, top + 0.004, z, heap, [0.36, 0.012, 0.32], [0, rng.next(), 0]);
+	props.add('disc', x, top + 0.012, z, DESERT_COLORS.dug, [0.26, 0.012, 0.22], [0, rng.next(), 0]);
+	props.add('ball', x - 0.28, top, z - 0.24, heap, [0.17, 0.1, 0.15], [0, rng.next(), 0]);
+	props.add('ball', x + 0.02, top, z - 0.34, heap, [0.15, 0.08, 0.12], [0, rng.next(), 0]);
+}
+
+/** Where a cactus was pulled up: a few crumbs of earth. */
+function uprooted(props: Props, rng: Rng, tile: Tile, top: number, near: Near): void {
+	for (let k = 0; k < 4; k++) {
+		const [px, pz] = near(0.2);
+		const s = 0.04 + rng.next() * 0.04;
+		props.add('rock', px, top + s * 0.2, pz, BIOME_LOOK[tile.biome].tallgrass, s);
+	}
 }
 
 /** Lava: glowing, with a brighter patch in it and crusts of black rock afloat. */

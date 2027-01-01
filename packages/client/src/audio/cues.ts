@@ -32,6 +32,11 @@ export type CueName =
 	| 'chop'
 	| 'crack'
 	| 'shatter'
+	| 'prick'
+	| 'gloop'
+	| 'pop'
+	| 'dig'
+	| 'shimmer'
 	| 'cast'
 	| 'splash'
 	| 'travel'
@@ -252,6 +257,75 @@ export const CUES: Record<CueName, Cue> = {
 				attack: 0.01,
 				vibrato: { rate: 14, depth: 0.25 }
 			}
+		]
+	},
+	/** A cactus pricks: a springy bounce, and a small squeak after it. */
+	prick: {
+		voices: [
+			{
+				at: 0,
+				dur: 0.3,
+				wave: 'sine',
+				freq: 300,
+				to: 420,
+				gain: 0.3,
+				attack: 0.008,
+				vibrato: { rate: 18, depth: 0.25 }
+			},
+			{ at: 0.16, dur: 0.14, wave: 'triangle', freq: 1100, to: 1700, gain: 0.14, attack: 0.02 }
+		]
+	},
+	/** Quicksand takes hold, or gives a little at a tug: one thick bubble. */
+	gloop: {
+		voices: [
+			{ at: 0, dur: 0.2, wave: 'sine', freq: 170, to: 330, gain: 0.36, attack: 0.03 },
+			{
+				at: 0.02,
+				dur: 0.16,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.12,
+				attack: 0.04,
+				filter: { type: 'lowpass', freq: 500, to: 900 }
+			}
+		]
+	},
+	/** Free of it: a round pop, upwards. */
+	pop: {
+		voices: [
+			{ at: 0, dur: 0.11, wave: 'sine', freq: 320, to: 950, gain: 0.4, attack: 0.004 },
+			pluck(0.07, G5, 0.16, 0.16)
+		]
+	},
+	/** The shovel in the sand: a scrape down, and one throwing it aside. */
+	dig: {
+		voices: [
+			{
+				at: 0,
+				dur: 0.17,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.34,
+				attack: 0.02,
+				filter: { type: 'bandpass', freq: 1900, to: 900, q: 0.9 }
+			},
+			{
+				at: 0.16,
+				dur: 0.26,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.22,
+				attack: 0.05,
+				filter: { type: 'bandpass', freq: 1200, to: 2600, q: 0.8 }
+			}
+		]
+	},
+	/** A mirage comes apart: three high glassy notes, barely there. */
+	shimmer: {
+		voices: [
+			pluck(0, E6, 0.5, 0.07, 'sine'),
+			pluck(0.1, D6, 0.5, 0.06, 'sine'),
+			pluck(0.2, G6, 0.6, 0.05, 'sine')
 		]
 	},
 	/** The doctor heals: a sparkle of high bells over a warm note. */

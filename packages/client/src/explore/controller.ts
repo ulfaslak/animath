@@ -12,10 +12,12 @@ import {
 	canRide,
 	leadIndex,
 	TOP,
+	TUGS,
 	step,
 	tileAtWorld,
 	type AnimalInstance,
 	type Authority,
+	type ClearableKind,
 	type Direction,
 	type Flight,
 	type GameEvent,
@@ -24,6 +26,7 @@ import {
 	seekChests
 } from '@mathgame/engine';
 import { takeOffCues } from '../render/power-looks';
+import type { CueName } from '../audio/cues';
 import { sfx } from '../audio/sfx.svelte';
 import type { Keyboard, TeamPick } from '../input/keyboard';
 import { motion } from '../motion';
@@ -52,6 +55,10 @@ import { team } from '../state/team.svelte';
 
 /** Seconds of the little hop in place when a take-off is refused. */
 const HOP_SECONDS = 0.3;
+/** Seconds a tug in quicksand takes, held arrow or tapped: the next one waits for it. */
+export const TUG_SECONDS = 0.3;
+/** Seconds from a dig to what came up: a battle with it waits for it. */
+const DIG_SECONDS = 0.75;
 /** A unit step each way the trainer faces, in world x and z (grid y). */
 const DELTA: Record<Direction, readonly [number, number]> = {
 	up: [0, -1],
@@ -64,6 +71,15 @@ const WIND_UP_OPEN = 0.45;
 
 /** The most trees and rocks seen falling at once as others clear them; more just go. */
 const MAX_FALLING = 12;
+
+/** What clearing each thing sounds like: a woody chop, a rock's crack, the ice's glassy shatter. */
+const CLEARING_SOUND: Readonly<Record<ClearableKind, CueName>> = {
+	tree: 'chop',
+	rock: 'crack',
+	iceblock: 'shatter',
+	cactus: 'pop',
+	buried: 'dig'
+};
 
 type TileCleared = Extract<GameEvent, { type: 'tile-cleared' }>;
 
@@ -169,6 +185,15 @@ export class ExploreController {
 	private flight: FlightOnScreen | null = null;
 	/** How far through the hop of a take-off refused, 0 to 1; null when none. */
 	private hop: number | null = null;
+	/** The tug under way in quicksand, and how far free it leaves the kid; null when they pull at nothing. */
+	private tug: { t: number; side: number } | null = null;
+	/** How far the quicksand has let go, 0 to 1, on screen and as the authority has it. */
+	private free = 0;
+	private freeing = 0;
+	/** Seconds until what the shovel dug up is out; 0 when nothing is being dug. */
+	private digging = 0;
+	/** A mirage was clear to see: coming apart now, it shimmers once. */
+	private mirageWhole = false;
 	/** The landing ring as last put up, so it is worked out again only when the flight moves on. */
 	private ringKey = '';
 	/**
@@ -232,6 +257,31 @@ export class ExploreController {
 				this.renderer.fish(event.hole, event.outcome);
 				sfx.play('cast');
 				if (event.outcome === 'bite') sfx.play('splash', { delay: FISH_BITE_DELAY });
+				break;
+			case 'cactus-pricked':
+				// A bounce where they stand; the lead's card shows what it lost.
+				if (event.playerId !== this.playerId) break;
+				this.hop = 0;
+				sfx.play('prick');
+				break;
+			case 'sank':
+				if (event.playerId !== this.playerId) break;
+				this.free = this.freeing = 0;
+				this.tug = null;
+				sfx.play('gloop', { delay: this.progress < 1 ? this.stepSeconds : 0 });
+				break;
+			case 'sand-tugged':
+				if (event.playerId !== this.playerId) break;
+				this.facing = event.dir;
+				this.follower?.face(event.dir);
+				this.freeing = 1 - event.left / TUGS;
+				this.tug = { t: 0, side: this.tug && this.tug.side > 0 ? -1 : 1 };
+				sfx.play(event.left === 0 ? 'pop' : 'gloop');
+				break;
+			case 'dug-up':
+				if (event.playerId !== this.playerId) break;
+				this.digging = DIG_SECONDS;
+				if (event.find.what === 'opals') sfx.play('coins', { delay: SWING_STRIKE + 0.2 });
 				break;
 			case 'tile-cleared':
 				if (event.playerId !== this.playerId) break;
@@ -394,24 +444,28 @@ export class ExploreController {
 
 	/**
 	 * The trainer stands still on a tile: no step, slide, run on skis, flight
-	 * or cast is under way, nor a coast to come. A card that takes the keys
+	 * cast, tug or dig is under way, nor a coast to come. A card that takes the keys
 	 * waits for it, so nothing moves on behind it.
 	 */
 	get resting(): boolean {
-		return this.progress >= 1 && this.ahead.length === 0 && !this.coastable && !this.landing;
+		return (
+			this.progress >= 1 && this.ahead.length === 0 && !this.coastable && !this.tug && !this.landing
+		);
 	}
 
 	/**
 	 * Whether the world is still bringing the kid down from a flight: the
 	 * glider on its way down, or a bird that followed it swooping in. A battle
-	 * in the air waits for it before its circle closes.
+	 * in the air waits for it before its circle closes, and one with what was
+	 * dug up waits for the shovel.
 	 */
 	get landing(): boolean {
 		return (
 			this.flight !== null ||
 			this.renderer.chaser.arriving ||
 			this.sliding ||
-			this.renderer.castPlaying
+			this.renderer.castPlaying ||
+			this.digging > 0
 		);
 	}
 
@@ -423,6 +477,7 @@ export class ExploreController {
 	private nextTile(): void {
 		const to = this.ahead.shift();
 		if (!to) return;
+		this.free = this.freeing = 0;
 		const speed = this.speeds.shift();
 		this.from = this.pos;
 		this.pos = to;
@@ -461,9 +516,8 @@ export class ExploreController {
 		this.edits = this.edits.with(event.pos).without(event.regrown);
 		this.renderer.cleared(event.pos, event.tool, this.facing, this.edits, event.regrown);
 		this.follower?.setEdits(this.edits);
-		// As the tool lands: a woody chop, a rock's crack, or the ice's glassy shatter.
-		const sound = event.was === 'tree' ? 'chop' : event.was === 'rock' ? 'crack' : 'shatter';
-		sfx.play(sound, { delay: SWING_STRIKE });
+		// As the tool lands.
+		sfx.play(CLEARING_SOUND[event.was], { delay: event.was === 'buried' ? 0 : SWING_STRIKE });
 	}
 
 	/**
@@ -473,6 +527,9 @@ export class ExploreController {
 	 */
 	private grounded(): void {
 		this.flight = null;
+		this.tug = null;
+		this.free = this.freeing = 0;
+		this.digging = 0;
 		this.ahead = [];
 		this.hop = null;
 		this.ringKey = '';
@@ -486,8 +543,10 @@ export class ExploreController {
 			this.hop += dt / HOP_SECONDS;
 			if (this.hop >= 1) this.hop = null;
 		}
+		this.digging = Math.max(0, this.digging - dt);
 		if (this.flight) this.fly(this.flight, dt);
 		else this.walk(dt);
+		this.pull(dt);
 		// On a mount's back: where it put the trainer's seat last frame, with this frame's hop.
 		const seat = this.follower?.seat(this.progress);
 		this.renderer.setPlayer(this.from, this.pos, this.progress, this.facing, this.airPose(), seat);
@@ -498,6 +557,13 @@ export class ExploreController {
 		seekChests(this.seed, near, 1);
 		this.renderer.ensureChunksAround(this.pos);
 		const trainer = this.renderer.trainerPoint();
+		// A mirage clear to see, and then gone as the kid came near: a faint shimmer.
+		const { clarity } = this.renderer.mirage;
+		if (clarity > 0.9) this.mirageWhole = true;
+		else if (clarity < 0.5 && this.mirageWhole) {
+			this.mirageWhole = false;
+			sfx.play('shimmer');
+		}
 		// A bird that noticed the glider: after it, or swooping in once the kid is down.
 		this.renderer.chaser.update(dt, trainer, this.facing);
 		if (this.follower) {
@@ -516,6 +582,20 @@ export class ExploreController {
 			// The sled under the trainer while the lead pulls it.
 			this.renderer.setSled(this.follower.pulling);
 		}
+	}
+
+	/** In quicksand: lean into the tug, and stand a little higher in the sand after it. */
+	private pull(dt: number): void {
+		if (this.tug) {
+			this.tug.t += dt;
+			if (this.tug.t >= TUG_SECONDS) this.tug = null;
+		}
+		this.free += (this.freeing - this.free) * Math.min(1, dt * 12);
+		const t = this.tug ? this.tug.t / TUG_SECONDS : 0;
+		const lean = this.tug
+			? Math.sin(t * Math.PI) * this.tug.side * (motion.reduced ? 0.06 : 0.2)
+			: 0;
+		this.renderer.setTug(this.free, lean);
 	}
 
 	/** On the ground: a pick, then a step, a take-off or a word, once the step under way is done. */
@@ -543,6 +623,8 @@ export class ExploreController {
 			this.nextTile();
 			return;
 		}
+		// A tug in quicksand is pulled to its end before the next, or the step that gets away.
+		if (this.tug) return;
 		// Space held long enough, the glider owned: up, the way the trainer faces.
 		if (this.keyboard.takeTakeOff()) this.authority.dispatch({ type: 'take-off' });
 		if (this.flight) return;
@@ -660,7 +742,7 @@ export class ExploreController {
 		const under = { x: Math.round(x), y: Math.round(z) };
 		const tile = tileAtWorld(this.seed, under.x, under.y);
 		const { kind } = editedTileAt(this.seed, this.edits, under.x, under.y);
-		const tall = isClearable(kind) || kind === 'tent' ? 0.9 : 0;
+		const tall = (isClearable(kind) && kind !== 'buried') || kind === 'tent' ? 0.9 : 0;
 		return { x, y: groundTop(tile) + HOVER_UP + tall, z };
 	}
 

@@ -2023,6 +2023,23 @@ explore:
   breakIcePromptTouch: Tryk på Knus for at knuse isblokken
   fishPrompt: Tryk på Enter for at fiske
   fishPromptTouch: Tryk på Fisk for at fiske
+  pullUpPrompt: Tryk på Enter for at hive kaktussen op
+  pullUpPromptTouch: Tryk på Hiv op for at hive kaktussen op
+  pullUp: Hiv op
+  digPrompt: Tryk på Enter for at grave
+  digPromptTouch: Tryk på Grav for at grave
+  dig: Grav
+  needGloves: Kaktusser stikker! Køb handsker hos druiden, så kan du hive dem op.
+  needShovel: Der er noget begravet her! Druiden sælger en skovl.
+  pricked: 'Av! Kaktussen stak {animal.the}.'
+  sunk: Kviksand! Tryk på en pil for at hive dig fri.
+  sunkTouch: Kviksand! Tryk på en pil for at hive dig fri.
+  pulledOut: '{animal.the} hev dig op!'
+  dugMoney:
+    one: Du gravede {count} {money.word} op!
+    other: Du gravede {count} {money.words} op!
+  dugAnimal: 'Du gravede {animal.aWild} op!'
+  dugRanOff: 'Du gravede {animal.aWild} op, og så løb dyret sin vej!'
   fish: Fisk
   caughtNothing: Der var ikke noget, der bed. Prøv igen!
   noSwimmer: Der er ikke noget, der bider, for ingen af dine dyr kan svømme. Tag et dyr med, der kan svømme!
@@ -2564,6 +2581,31 @@ items:
     the: hundeslæden
     your: din hundeslæde
     use: Et rensdyr eller en polarulv kan trække dig på slæden.
+  sandboard:
+    name: Sandbræt
+    the: sandbrættet
+    your: dit sandbræt
+    use: Glider meget længere ned ad klitterne.
+  gloves:
+    name: Handsker
+    the: handskerne
+    your: dine handsker
+    use: Ingen flere stik! Hiver kaktusser op.
+  shovel:
+    name: Skovl
+    the: skovlen
+    your: din skovl
+    use: Graver ting op af sandet.
+  buggy:
+    name: Strandbuggy
+    the: strandbuggyen
+    your: din strandbuggy
+    use: Hold en pil nede, kør hurtigere og hurtigere og hop ud fra klitterne!
+  saddle:
+    name: Sadel
+    the: sadlen
+    your: din sadel
+    use: Rid på store dyr.
   map:
     name: Kort
     the: kortet
@@ -4742,6 +4784,10 @@ tips:
     gliderChop: Har du også en økse? Flyv ned på et træ, så fælder du det, når du lander!
     birds: Med en fugl på holdet kan en vild fugl følge efter dig, når du flyver. Kamp i luften!
     jet: Tag din jetpack på og flyv! Du er superhurtig. Ingen fugl kan indhente dig.
+    cactus: Gå uden om kaktusserne. De stikker dit aktive dyr!
+    quicksand: Sidder du fast i kviksand? Bliv ved med at hive! Et stort aktivt dyr hiver dig op med det samme.
+    mirage: Forsvandt en oase, da du kom tæt på? Kig efter noget, der er begravet der!
+    saddle: Med sadlen kan du ride på en dromedar eller en elefant, når den er aktiv!
     harness: Med seletøjet kan du ride på en kronhjort, en ulv eller en bjørn, når den er aktiv!
     slide: Isen er glat! På isen glider du, indtil noget stopper dig.
     fishing: Knus en isblok på isen med din ishakke, så får du et nyt hul at fiske i!

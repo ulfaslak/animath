@@ -2082,6 +2082,39 @@ explore:
   fishPrompt: Press Enter to fish
   # The same, with the touch controls on; "Fish" is explore.fish.
   fishPromptTouch: Tap Fish to fish
+  # Under the latest message while the player faces a cactus and owns the gloves.
+  pullUpPrompt: Press Enter to pull up the cactus
+  # The same, with the touch controls on; "Pull up" is explore.pullUp.
+  pullUpPromptTouch: Tap Pull up to pull up the cactus
+  # The touch controls' round button (explore.talk) at a cactus.
+  pullUp: Pull up
+  # Under the latest message while something is buried in front of the player, or under
+  # their feet, and they own the shovel.
+  digPrompt: Press Enter to dig
+  # The same, with the touch controls on; "Dig" is explore.dig.
+  digPromptTouch: Tap Dig to dig
+  # The touch controls' round button (explore.talk) where something is buried.
+  dig: Dig
+  # Enter facing a cactus without the gloves (walking into it pricks, and says so instead).
+  needGloves: Cacti are prickly! Get gloves from the druid to pull them up.
+  # The first buried thing the player reaches without the shovel, and Enter there.
+  needShovel: Something is buried here! The druid sells a shovel.
+  # The player walked into a cactus: their active animal lost a few HP.
+  pricked: 'Ouch! The cactus pricked {animal.name}.'
+  # Under the latest message while quicksand holds the player: every press is a tug.
+  sunk: Quicksand! Press an arrow to pull yourself free.
+  # The same, with the touch controls on.
+  sunkTouch: Quicksand! Tap an arrow to pull yourself free.
+  # A big active animal (a camel, an elephant…) pulled the player out of the quicksand at once.
+  pulledOut: '{animal.name} pulled you out!'
+  # The shovel dug up money.
+  dugMoney:
+    one: You dug up {count} {money.word}!
+    other: You dug up {count} {money.words}!
+  # The shovel dug up an animal that was hiding in the ground; its battle starts.
+  dugAnimal: 'You dug up {animal.aWild}!'
+  # The same, with no animal in the team able to battle: it got away.
+  dugRanOff: 'You dug up {animal.aWild}, and it ran off!'
   # The touch controls' round button (explore.talk) while it fishes at a hole.
   fish: Fish
   # A cast at a fishing hole, and nothing bit.
@@ -2866,6 +2899,33 @@ items:
     the: the dog sled
     your: your dog sled
     use: A reindeer or an Arctic wolf pulls you on it.
+  # The Desert's own: its druid takes opals.
+  sandboard:
+    name: Sandboard
+    the: the sandboard
+    your: your sandboard
+    use: Slides much further down the dunes.
+  # A pair, as the skis are.
+  gloves:
+    name: Gloves
+    the: the pair of gloves
+    your: your pair of gloves
+    use: No more pricks! Pulls up cacti.
+  shovel:
+    name: Shovel
+    the: the shovel
+    your: your shovel
+    use: Digs up things buried in the sand.
+  buggy:
+    name: Dune buggy
+    the: the dune buggy
+    your: your dune buggy
+    use: Hold an arrow, go faster and faster, and jump off the dunes!
+  saddle:
+    name: Saddle
+    the: the saddle
+    your: your saddle
+    use: Ride on big animals.
   # Every land's druid sells a map of that land.
   map:
     name: Map
@@ -5334,6 +5394,14 @@ tips:
     # With the paraglider, and the jetpack won.
     jet: Put your jetpack on and fly! You go super fast, and no bird can catch you.
     # With the harness.
+    # The desert only, before the gloves.
+    cactus: Walk round the cacti. They prick your active animal!
+    # The desert only.
+    quicksand: Stuck in quicksand? Keep pulling! A big active animal pulls you out at once.
+    # The desert only.
+    mirage: Did an oasis disappear when you came close? Look for something buried there!
+    # The desert, with the saddle.
+    saddle: With the saddle you can ride a dromedary or an elephant. Make one your active animal!
     harness: With the harness you can ride a red deer, a wolf or a bear. Make one your active animal!
     # The Arctic only.
     slide: Ice is slippery! On the ice you slide until something stops you.
