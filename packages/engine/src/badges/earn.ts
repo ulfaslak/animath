@@ -175,7 +175,6 @@ export function badgeCounts(progress: BadgeProgress): BadgeCounts {
 function groupNeeds(group: BadgeGroup): readonly (readonly string[])[] {
 	if ('every' in group) return group.every.map((id) => [id]);
 	if ('oneOfEach' in group) return group.oneOfEach;
-	if ('tier' in group) return ANIMALS.filter((a) => a.tier === group.tier).map((a) => [a.id]);
 	if ('realm' in group) return ANIMALS.filter(isSeaAnimal).map((a) => [a.id]);
 	return getLand(group.land).species.map((id) => [id]);
 }

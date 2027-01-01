@@ -369,11 +369,11 @@ Escape in explore opens it, but not up in the air with the paraglider, where Esc
   ```
 
   A row for every topic there is, the most solved first (in the topics' own order when two were solved as often), then the ones never solved, faded, saying "Not solved yet" whether they were tried or not. Each row: the topic's chip, as the battle's preview card draws it (`TopicChips`), its word ("sharing"), a green bar, and "4 solved". Every bar is measured against the most-solved topic's, so the topic solved most fills its track and one solved a tenth as often a tenth of it. Under the rows a line says what the bars mean. Nothing on the page says how many puzzles were tried or missed ([[DECISIONS]] § Gameplay), nor what a topic is worth in a battle. Up and down light one row after another, keeping it in view and stopping at the ends; a tap lights one; Escape or Back goes back to the list on its row. At 1024×768 ten rows show, every row's bar track the same length; a phone held sideways tightens them and shows four.
-- **My badges** ([[PRODUCT]] §4 "Badges"): its row stands on the title line too, between the animal book's and Skins, drawn as they are: its picture (a gold medal standing on a point, a star on it) and "My badges", with no count (at 1024 px in Danish the line has no room for a fourth). Left steps to the book, right to Skins. While it is lit, the right side says what the page is and how many badges are earned of all there are ("9 of 329 badges"; an earned badge this build does not have is not counted). Enter or a tap opens it in the menu's place and its whole height, as the book is:
+- **My badges** ([[PRODUCT]] §4 "Badges"): its row stands on the title line too, between the animal book's and Skins, drawn as they are: its picture (a gold medal standing on a point, a star on it) and "My badges", with no count (at 1024 px in Danish the line has no room for a fourth). Left steps to the book, right to Skins. While it is lit, the right side says what the page is and how many badges are earned of all there are ("9 of 335 badges"; an earned badge this build does not have is not counted). Enter or a tap opens it in the menu's place and its whole height, as the book is:
 
   ```
   ┌──────────────────────────────────────────────────────────────┐
-  │ My badges                           9 of 329 badges ( Back ) │
+  │ My badges                           9 of 335 badges ( Back ) │
   │ ┌───────────────────────────────────┐ ┌────────────────────┐ │
   │ │ From atom to Tree of Life         │ │       ? big        │ │
   │ │ [?] ?  ?  ?  ?  ?  ?  ?           │ │        ???         │ │

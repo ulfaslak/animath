@@ -4374,7 +4374,7 @@ badges:
         dog-family:
           name: 'Hundefamilien'
           line: 'Ræve og ulve er fætre til din hund.'
-          goal: 'Fang alle ræve og ulve og dingoen'
+          goal: 'Fang alle ræve og ulve i Nordland og Arktis'
         parliament-of-owls:
           name: 'Ugleråd'
           line: 'På engelsk kalder man en flok ugler et parlament.'
@@ -4382,19 +4382,19 @@ badges:
         raptor:
           name: 'Rovfugl'
           line: 'Krumt næb, skarpe kløer og superøjne.'
-          goal: 'Fang alle ørnene, musvågen og jagtfalken'
+          goal: 'Fang musvågen, jagtfalken, kongeørnen og havørnen'
         weasel-family:
           name: 'Mårfamilien'
           line: 'Lang krop, korte ben og masser af mod.'
-          goal: 'Fang odderen, grævlingen, skovmåren, lækatten, jærven og honninggrævlingen'
+          goal: 'Fang odderen, grævlingen, skovmåren, lækatten og jærven'
         rodent:
           name: 'Gnaver'
           line: 'Deres fortænder holder aldrig op med at vokse. (Kaniner er ikke gnavere!)'
-          goal: 'Fang alle gnaverne'
+          goal: 'Fang alle gnaverne i Nordland og Arktis'
         herpetologist:
           name: 'Herpetolog'
           line: 'En forsker i frøer, firben, slanger og skildpadder.'
-          goal: 'Fang alle padder og krybdyr'
+          goal: 'Fang alle padder og krybdyr i Nordland'
         waddle:
           name: 'Vraltegang'
           line: 'Pingviner vralter af sted på land.'
@@ -4422,23 +4422,47 @@ badges:
         no-backbone:
           name: 'Uden rygrad'
           line: 'Krabber, gopler og blæksprutter har slet ingen knogler.'
-          goal: 'Fang alle dyrene uden rygrad'
+          goal: 'Fang alle dyrene uden rygrad i Nordland og Arktis'
         apex-predator:
           name: 'Toprovdyr'
           line: 'Helt øverst i fødekæden.'
-          goal: 'Fang alle toprovdyrene'
+          goal: 'Fang alle toprovdyrene i Nordland og Arktis'
         megafauna:
           name: 'Megafauna'
-          line: 'De allerstørste dyr.'
-          goal: 'Fang alle de allerstørste dyr'
+          line: 'Mega betyder meget stor. Fauna betyder dyr.'
+          goal: 'Fang alle de største dyr i Nordland og Arktis'
         ornithologist:
           name: 'Ornitolog'
-          line: 'En fugleforsker. 35 slags fugle!'
-          goal: 'Fang alle fuglene'
+          line: 'En fugleforsker. 28 slags fugle!'
+          goal: 'Fang alle fuglene i Nordland og Arktis'
         marine-biologist:
           name: 'Havbiolog'
           line: 'En forsker i havet.'
           goal: 'Fang alle havdyrene'
+        cat-family:
+          name: 'Kattefamilien'
+          line: 'Løven brøler, men geparden spinder som en huskat.'
+          goal: 'Fang alle fire kattedyr i ørkenen'
+        forked-tongue:
+          name: 'Kløvet tunge'
+          line: 'Slanger lugter med tungen.'
+          goal: 'Fang alle fire slanger i ørkenen'
+        cold-blooded:
+          name: 'Vekselvarm'
+          line: 'Øgler ligger i solen for at få varmen.'
+          goal: 'Fang alle fem øgler i ørkenen'
+        joey:
+          name: 'Pungdyr'
+          line: 'En kænguruunge bor i sin mors lomme!'
+          goal: 'Fang alle fem pungdyr i ørkenen'
+        exoskeleton:
+          name: 'Ydre skelet'
+          line: 'Insekter, edderkopper og skorpioner har skelettet udenpå.'
+          goal: 'Fang alle insekter, edderkopper og skorpioner i ørkenen'
+        dust-bath:
+          name: 'Støvbad'
+          line: 'Mange fugle ruller sig i støv for at blive rene!'
+          goal: 'Fang alle syv fugle i ørkenen'
         fauna-of-nordland:
           name: 'Nordlands fauna'
           line: 'Fauna betyder alle dyrene et sted.'
