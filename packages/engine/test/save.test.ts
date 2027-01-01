@@ -2899,6 +2899,19 @@ describe('a missed escape in a saved battle', () => {
 	});
 });
 
+describe('the last puzzle asked, in a saved battle', () => {
+	const start = startBattle(written.party, { id: 'wild-1', speciesId: 'fox', hp: 30 });
+
+	it('survives the round-trip, and anything that is no prompt is none', () => {
+		const held = (asked: unknown) => {
+			const read = readSave({ ...written, battle: { ...start, asked } });
+			return read.ok ? restoreGame(read.save, mint).battle : null;
+		};
+		expect(held('3 + 4 = ?')).toEqual({ ...start, asked: '3 + 4 = ?' });
+		for (const asked of [7, null, {}, 'x'.repeat(65)]) expect(held(asked)).toEqual(start);
+	});
+});
+
 describe('the puzzle record in a save', () => {
 	const record = {
 		div: { tried: 9, right: 4, recent: '010110100' },

@@ -346,7 +346,7 @@ export function puzzleFace(puzzle: Pick<Puzzle, 'kind' | 'prompt'>): PuzzleFace 
 }
 
 /** Longer than any prompt a face writes: a kroner face's eleven numbers, its two prices in the hundreds. */
-const MAX_PROMPT_LENGTH = 64;
+export const MAX_PROMPT_LENGTH = 64;
 
 /**
  * A face off the wire: a kind, exactly as many numbers as it shows, each

@@ -1,7 +1,7 @@
 import { LAND_ANIMALS } from '../animals/catalog.js';
 import { ITEMS, type ItemId } from '../items/catalog.js';
 import { STARTERS } from '../party/starters.js';
-import { generatePuzzle } from '../puzzles/registry.js';
+import { freshPuzzle } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind } from '../puzzles/types.js';
 import type { Rng } from '../rng.js';
 import { FIRST_LAND, LAND_IDS, isLandId, type LandId } from './ids.js';
@@ -272,21 +272,13 @@ export function surpriseLand(trip: {
  */
 export const FARE_DIFFICULTY = 3;
 
-/** How often a missed fare's replacement is redrawn to avoid asking the same prompt again. */
-const FARE_REDRAWS = 8;
-
 /**
  * The puzzle a flight to `to` costs: one of its `travelKinds`, at
- * `FARE_DIFFICULTY`. A different prompt from `avoid` (the one just missed)
- * when a few redraws find one.
+ * `FARE_DIFFICULTY`, and another than `avoid`, the one just missed
+ * (`freshPuzzle`).
  */
 export function farePuzzle(rng: Rng, to: LandId, avoid?: string): Puzzle {
-	const kinds = getLand(to).travelKinds;
-	let puzzle = generatePuzzle(rng, FARE_DIFFICULTY, kinds);
-	for (let i = 0; i < FARE_REDRAWS && puzzle.prompt === avoid; i++) {
-		puzzle = generatePuzzle(rng, FARE_DIFFICULTY, kinds);
-	}
-	return puzzle;
+	return freshPuzzle(rng, FARE_DIFFICULTY, getLand(to).travelKinds, avoid);
 }
 
 /**

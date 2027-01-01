@@ -13,7 +13,7 @@ import {
 } from '../lands/lands.js';
 import { healingDifficulty } from '../puzzles/difficulty.js';
 import { puzzleTopic } from '../puzzles/record.js';
-import { checkAnswer, generatePuzzle } from '../puzzles/registry.js';
+import { checkAnswer, freshPuzzle } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind } from '../puzzles/types.js';
 import { Rng, hashInts } from '../rng.js';
 import {
@@ -88,9 +88,6 @@ import type {
  * The doctor says nothing here: the client chooses the doctor's words from
  * the events, in the player's language.
  */
-
-/** How often a wrong answer's replacement is redrawn to avoid repeating the prompt just missed. */
-const REDRAWS = 8;
 
 export interface DoctorVisitOptions {
 	/** The player's tokens as the visit starts: a whole number. Default 0. */
@@ -605,17 +602,12 @@ function depart(state: DoctorState, land: LandId, judged: DoctorEvent): DoctorSt
 /**
  * A puzzle at a species' healing difficulty, of a kind its own attacks ask,
  * so a kid meets the kind of sum they already know from battle. When `avoid`
- * is given (the prompt just missed), a few redraws keep the next one different.
+ * is given (the prompt just missed), the next one is different (`freshPuzzle`).
  */
 function healingPuzzle(rng: Rng, speciesId: string, avoid?: string): Puzzle {
 	const spec = getAnimal(speciesId);
 	const kinds = [...new Set<PuzzleKind>(spec.attacks.flatMap((a) => a.kinds))];
-	const difficulty = healingDifficulty(spec.tier);
-	let puzzle = generatePuzzle(rng, difficulty, kinds);
-	for (let i = 0; i < REDRAWS && puzzle.prompt === avoid; i++) {
-		puzzle = generatePuzzle(rng, difficulty, kinds);
-	}
-	return puzzle;
+	return freshPuzzle(rng, healingDifficulty(spec.tier), kinds, avoid);
 }
 
 function rngFor(seed: number, state: DoctorState): Rng {
