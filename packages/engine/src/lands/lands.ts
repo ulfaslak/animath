@@ -125,8 +125,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		order: 2,
 		available: false,
 		species: speciesOf('desert'),
-		// Named with the first wave of its animals.
-		starters: [],
+		starters: ['fennec-fox', 'thorny-devil', 'budgie'],
 		// The map and the paraglider, as every land sells them; its own tools come with what they do.
 		shop: { map: 13, glider: 55 },
 		currency: 'opals',

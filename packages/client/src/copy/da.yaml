@@ -1259,6 +1259,613 @@ species:
       spotty-sneak: Pletsnig
       wide-jaws: Stort gab
       ice-edge-lunge: Iskantspring
+  fennec-fox:
+    name: Ørkenræv
+    a: en ørkenræv
+    the: ørkenræven
+    wild: vild ørkenræv
+    aWild: en vild ørkenræv
+    theWild: den vilde ørkenræv
+    bare: ørkenræv
+    attacks:
+      ear-twitch: Ørevip
+      sand-dig: Sandgrav
+      night-pounce: Natspring
+  jerboa:
+    name: Ørkenspringmus
+    a: en ørkenspringmus
+    the: ørkenspringmusen
+    wild: vild ørkenspringmus
+    aWild: en vild ørkenspringmus
+    theWild: den vilde ørkenspringmus
+    bare: ørkenspringmus
+    attacks:
+      tail-balance: Halebalance
+      kangaroo-hop: Kæmpehop
+  thorny-devil:
+    name: Tornet djævel
+    a: en tornet djævel
+    the: den tornede djævel
+    wild: vild tornet djævel
+    aWild: en vild tornet djævel
+    theWild: den vilde tornede djævel
+    bare: tornede djævel
+    attacks:
+      ant-snack: Myresnack
+      wobble-walk: Vuggegang
+      spike-bump: Pigpuf
+  meerkat:
+    name: Surikat
+    a: en surikat
+    the: surikaten
+    wild: vild surikat
+    aWild: en vild surikat
+    theWild: den vilde surikat
+    bare: surikat
+    attacks:
+      lookout: Udkig
+      quick-dig: Lyngrav
+      gang-rush: Flokløb
+  bilby:
+    name: Bilby
+    a: en bilby
+    the: bilbyen
+    wild: vild bilby
+    aWild: en vild bilby
+    theWild: den vilde bilby
+    bare: bilby
+    attacks:
+      nose-poke: Snudeprik
+      burrow-spin: Hulesnurr
+  budgie:
+    name: Undulat
+    a: en undulat
+    the: undulaten
+    wild: vild undulat
+    aWild: en vild undulat
+    theWild: den vilde undulat
+    bare: undulat
+    aGrumpy: en gnaven undulat
+    attacks:
+      chatter: Pludren
+      seed-crack: Frøknæk
+      flock-swirl: Flokhvirvel
+  scarab:
+    name: Skarabæ
+    a: en skarabæ
+    the: skarabæen
+    wild: vild skarabæ
+    aWild: en vild skarabæ
+    theWild: den vilde skarabæ
+    bare: skarabæ
+    attacks:
+      ball-roll: Kuglerul
+      head-shovel: Hovedskovl
+      dung-bowl: Møgbowling
+  desert-locust:
+    name: Ørkengræshoppe
+    a: en ørkengræshoppe
+    the: ørkengræshoppen
+    wild: vild ørkengræshoppe
+    aWild: en vild ørkengræshoppe
+    theWild: den vilde ørkengræshoppe
+    bare: ørkengræshoppe
+    attacks:
+      leaf-munch: Bladgnask
+      spring-kick: Fjederspark
+      swarm-buzz: Sværmsus
+  peacock-spider:
+    name: Påfugleedderkop
+    a: en påfugleedderkop
+    the: påfugleedderkoppen
+    wild: vild påfugleedderkop
+    aWild: en vild påfugleedderkop
+    theWild: den vilde påfugleedderkop
+    bare: påfugleedderkop
+    attacks:
+      leg-wave: Benvink
+      big-leap: Langspring
+      rainbow-dance: Regnbuedans
+  marsupial-mole:
+    name: Pungmuldvarp
+    a: en pungmuldvarp
+    the: pungmuldvarpen
+    wild: vild pungmuldvarp
+    aWild: en vild pungmuldvarp
+    theWild: den vilde pungmuldvarp
+    bare: pungmuldvarp
+    attacks:
+      sand-swim: Sandsvøm
+      shovel-paw: Skovlpote
+      pop-up: Dukop
+  desert-tree-frog:
+    name: Løvfrø
+    a: en løvfrø
+    the: løvfrøen
+    wild: vild løvfrø
+    aWild: en vild løvfrø
+    theWild: den vilde løvfrø
+    bare: løvfrø
+    attacks:
+      throat-puff: Halspust
+      toe-stick: Tåklister
+      puddle-plop: Pytteplask
+  rock-hyrax:
+    name: Klippegrævling
+    a: en klippegrævling
+    the: klippegrævlingen
+    wild: vild klippegrævling
+    aWild: en vild klippegrævling
+    theWild: den vilde klippegrævling
+    bare: klippegrævling
+    attacks:
+      sunbathe: Solbad
+      rock-hop: Klippehop
+      loud-trill: Høj trille
+  naked-mole-rat:
+    name: Nøgenrotte
+    a: en nøgenrotte
+    the: nøgenrotten
+    wild: vild nøgenrotte
+    aWild: en vild nøgenrotte
+    theWild: den vilde nøgenrotte
+    bare: nøgenrotte
+    attacks:
+      tooth-dig: Tandgrav
+      back-up: Bakgear
+      tunnel-train: Tunneltog
+  sand-cat:
+    name: Sandkat
+    a: en sandkat
+    the: sandkatten
+    wild: vild sandkat
+    aWild: en vild sandkat
+    theWild: den vilde sandkat
+    bare: sandkat
+    attacks:
+      silent-step: Listefod
+      ear-tune: Spidsøre
+      night-jump: Natspring
+  echidna:
+    name: Myrepindsvin
+    a: et myrepindsvin
+    the: myrepindsvinet
+    wild: vildt myrepindsvin
+    aWild: et vildt myrepindsvin
+    theWild: det vilde myrepindsvin
+    bare: myrepindsvin
+    attacks:
+      tongue-zip: Tungezip
+      spiky-ball: Pigkugle
+      ground-sink: Nedgravning
+  wombat:
+    name: Vombat
+    a: en vombat
+    the: vombatten
+    wild: vild vombat
+    aWild: en vild vombat
+    theWild: den vilde vombat
+    bare: vombat
+    attacks:
+      cube-drop: Terningplop
+      belly-slide: Maveglid
+      bum-block: Numsespærre
+  bearded-dragon:
+    name: Skægagame
+    a: en skægagame
+    the: skægagamen
+    wild: vild skægagame
+    aWild: en vild skægagame
+    theWild: den vilde skægagame
+    bare: skægagame
+    attacks:
+      sun-soak: Solslikker
+      beard-puff: Skægpust
+      tail-whip: Halepisk
+  horned-viper:
+    name: Hornslange
+    a: en hornslange
+    the: hornslangen
+    wild: vild hornslange
+    aWild: en vild hornslange
+    theWild: den vilde hornslange
+    bare: hornslange
+    attacks:
+      sand-hide: Sandskjul
+      sidewind: Sidesnoning
+      scale-rasp: Skælrasp
+  woma-python:
+    name: Sandpyton
+    a: en sandpyton
+    the: sandpytonen
+    wild: vild sandpyton
+    aWild: en vild sandpyton
+    theWild: den vilde sandpyton
+    bare: sandpyton
+    attacks:
+      tail-wiggle: Halevrik
+      hot-step: Varmehop
+      big-squeeze: Kæmpekram
+  sandgrouse:
+    name: Sandhøne
+    a: en sandhøne
+    the: sandhønen
+    wild: vild sandhøne
+    aWild: en vild sandhøne
+    theWild: den vilde sandhøne
+    bare: sandhøne
+    aGrumpy: en gnaven sandhøne
+    attacks:
+      pebble-peck: Stenpik
+      wing-clap: Vingeklap
+      water-drop: Vanddryp
+  rock-wallaby:
+    name: Klippekænguru
+    a: en klippekænguru
+    the: klippekænguruen
+    wild: vild klippekænguru
+    aWild: en vild klippekænguru
+    theWild: den vilde klippekænguru
+    bare: klippekænguru
+    attacks:
+      cliff-hop: Klippehop
+      tail-swing: Halesving
+      cave-dash: Hulespurt
+  fat-tailed-scorpion:
+    name: Skorpion
+    a: en skorpion
+    the: skorpionen
+    wild: vild skorpion
+    aWild: en vild skorpion
+    theWild: den vilde skorpion
+    bare: skorpion
+    attacks:
+      claw-snap: Kloknips
+      moon-glow: Måneskær
+      tail-tap: Haleprik
+  namaqua-chameleon:
+    name: Kamæleon
+    a: en kamæleon
+    the: kamæleonen
+    wild: vild kamæleon
+    aWild: en vild kamæleon
+    theWild: den vilde kamæleon
+    bare: kamæleon
+    attacks:
+      eye-roll: Øjerul
+      colour-swap: Farveskift
+      tongue-shot: Tungeskud
+  african-bullfrog:
+    name: Oksefrø
+    a: en oksefrø
+    the: oksefrøen
+    wild: vild oksefrø
+    aWild: en vild oksefrø
+    theWild: den vilde oksefrø
+    bare: oksefrø
+    attacks:
+      big-gulp: Storslurk
+      belly-flop: Maveplask
+      deep-croak: Dybkvæk
+  dorcas-gazelle:
+    name: Dorcasgazelle
+    a: en dorcasgazelle
+    the: dorcasgazellen
+    wild: vild dorcasgazelle
+    aWild: en vild dorcasgazelle
+    theWild: den vilde dorcasgazelle
+    bare: dorcasgazelle
+    attacks:
+      tail-twitch: Halevip
+      zigzag-run: Zigzagløb
+      bouncy-leap: Fjederspring
+  emu:
+    name: Emu
+    a: en emu
+    the: emuen
+    wild: vild emu
+    aWild: en vild emu
+    theWild: den vilde emu
+    bare: emu
+    attacks:
+      stone-swallow: Stenslug
+      drum-call: Trommekald
+      long-stride: Kæmpeskridt
+  flamingo:
+    name: Flamingo
+    a: en flamingo
+    the: flamingoen
+    wild: vild flamingo
+    aWild: en vild flamingo
+    theWild: den vilde flamingo
+    bare: flamingo
+    aGrumpy: en gnaven flamingo
+    attacks:
+      one-leg-stand: Etbensstand
+      pink-parade: Pink parade
+      beak-sweep: Næbfejning
+  pelican:
+    name: Pelikan
+    a: en pelikan
+    the: pelikanen
+    wild: vild pelikan
+    aWild: en vild pelikan
+    theWild: den vilde pelikan
+    bare: pelikan
+    aGrumpy: en gnaven pelikan
+    attacks:
+      pouch-scoop: Posefangst
+      wide-glide: Svæveflugt
+      splash-down: Vandlanding
+  dingo:
+    name: Dingo
+    a: en dingo
+    the: dingoen
+    wild: vild dingo
+    aWild: en vild dingo
+    theWild: den vilde dingo
+    bare: dingo
+    attacks:
+      paw-twist: Potevrid
+      pack-run: Flokløb
+      long-howl: Langhyl
+  caracal:
+    name: Karakal
+    a: en karakal
+    the: karakalen
+    wild: vild karakal
+    aWild: en vild karakal
+    theWild: den vilde karakal
+    bare: karakal
+    attacks:
+      ear-flick: Øreknips
+      rock-stalk: Klippelist
+      sky-leap: Luftspring
+  honey-badger:
+    name: Honninggrævling
+    a: en honninggrævling
+    the: honninggrævlingen
+    wild: vild honninggrævling
+    aWild: en vild honninggrævling
+    theWild: den vilde honninggrævling
+    bare: honninggrævling
+    attacks:
+      honey-raid: Honningkup
+      skin-twist: Skindvrid
+      brave-charge: Modigt angreb
+  aardvark:
+    name: Jordsvin
+    a: et jordsvin
+    the: jordsvinet
+    wild: vildt jordsvin
+    aWild: et vildt jordsvin
+    theWild: det vilde jordsvin
+    bare: jordsvin
+    attacks:
+      snout-sniff: Snudesnus
+      sticky-lick: Klisterslik
+      power-dig: Kraftgrav
+  hamadryas-baboon:
+    name: Kappebavian
+    a: en kappebavian
+    the: kappebavianen
+    wild: vild kappebavian
+    aWild: en vild kappebavian
+    theWild: den vilde kappebavian
+    bare: kappebavian
+    attacks:
+      big-yawn: Kæmpegab
+      cliff-climb: Klippeklatring
+      troop-shout: Flokråb
+  inland-taipan:
+    name: Ørkentaipan
+    a: en ørkentaipan
+    the: ørkentaipanen
+    wild: vild ørkentaipan
+    aWild: en vild ørkentaipan
+    theWild: den vilde ørkentaipan
+    bare: ørkentaipan
+    attacks:
+      shy-slide: Genert glid
+      coat-change: Farveskift
+      lightning-nip: Lynnap
+  spurred-tortoise:
+    name: Sporeskildpadde
+    a: en sporeskildpadde
+    the: sporeskildpadden
+    wild: vild sporeskildpadde
+    aWild: en vild sporeskildpadde
+    theWild: den vilde sporeskildpadde
+    bare: sporeskildpadde
+    attacks:
+      shell-tuck: Skjoldskjul
+      slow-push: Langsomt skub
+      bulldozer: Bulldozer
+  cheetah:
+    name: Gepard
+    a: en gepard
+    the: geparden
+    wild: vild gepard
+    aWild: en vild gepard
+    theWild: den vilde gepard
+    bare: gepard
+    attacks:
+      tail-steer: Halestyring
+      bird-chirp: Fuglepip
+      top-speed: Topfart
+  perentie:
+    name: Kæmpevaran
+    a: en kæmpevaran
+    the: kæmpevaranen
+    wild: vild kæmpevaran
+    aWild: en vild kæmpevaran
+    theWild: den vilde kæmpevaran
+    bare: kæmpevaran
+    attacks:
+      tongue-taste: Tungesmag
+      stand-tall: Rejs dig
+      tail-lash: Halepisk
+  wedge-tailed-eagle:
+    name: Kilehaleørn
+    a: en kilehaleørn
+    the: kilehaleørnen
+    wild: vild kilehaleørn
+    aWild: en vild kilehaleørn
+    theWild: den vilde kilehaleørn
+    bare: kilehaleørn
+    aGrumpy: en gnaven kilehaleørn
+    attacks:
+      high-circle: Højcirkel
+      wind-ride: Vindridt
+      wedge-dive: Kiledyk
+  scimitar-oryx:
+    name: Sabeloryx
+    a: en sabeloryx
+    the: sabeloryxen
+    wild: vild sabeloryx
+    aWild: en vild sabeloryx
+    theWild: den vilde sabeloryx
+    bare: sabeloryx
+    attacks:
+      hoof-scrape: Hovskrab
+      white-dash: Hvid spurt
+      horn-sweep: Hornfejning
+  barbary-sheep:
+    name: Mankefår
+    a: et mankefår
+    the: mankefåret
+    wild: vildt mankefår
+    aWild: et vildt mankefår
+    theWild: det vilde mankefår
+    bare: mankefår
+    attacks:
+      beard-shake: Skægryst
+      cliff-jump: Klippespring
+      horn-clash: Hornbrag
+  wild-donkey:
+    name: Vildæsel
+    a: et vildæsel
+    the: vildæslet
+    wild: vildæsel
+    aWild: et vildæsel
+    theWild: vildæslet
+    bare: vildæsel
+    attacks:
+      loud-bray: Højt skryd
+      stone-trot: Stentrav
+      back-kick: Bagudspark
+  egyptian-cobra:
+    name: Kobra
+    a: en kobra
+    the: kobraen
+    wild: vild kobra
+    aWild: en vild kobra
+    theWild: den vilde kobra
+    bare: kobra
+    attacks:
+      slow-sway: Blid svajen
+      loud-hiss: Højt hvæs
+      hood-strike: Hætteslag
+  nile-monitor:
+    name: Nilvaran
+    a: en nilvaran
+    the: nilvaranen
+    wild: vild nilvaran
+    aWild: en vild nilvaran
+    theWild: den vilde nilvaran
+    bare: nilvaran
+    attacks:
+      river-glide: Flodglid
+      claw-climb: Klokravl
+      tail-crack: Halesmæld
+  dromedary:
+    name: Dromedar
+    a: en dromedar
+    the: dromedaren
+    wild: vild dromedar
+    aWild: en vild dromedar
+    theWild: den vilde dromedar
+    bare: dromedar
+    attacks:
+      lip-flap: Læbeblafren
+      sand-stomp: Sandtramp
+      hump-bump: Pukkelbump
+      desert-march: Ørkenmarch
+  red-kangaroo:
+    name: Kæmpekænguru
+    a: en kæmpekænguru
+    the: kæmpekænguruen
+    wild: vild kæmpekænguru
+    aWild: en vild kæmpekænguru
+    theWild: den vilde kæmpekænguru
+    bare: kæmpekænguru
+    attacks:
+      forearm-lick: Armslik
+      boxing-jab: Boksestød
+      giant-leap: Kæmpehop
+  ostrich:
+    name: Struds
+    a: en struds
+    the: strudsen
+    wild: vild struds
+    aWild: en vild struds
+    theWild: den vilde struds
+    bare: struds
+    attacks:
+      big-blink: Storblink
+      feather-dance: Fjerdans
+      sprint-kick: Spurtspark
+  desert-elephant:
+    name: Ørkenelefant
+    a: en ørkenelefant
+    the: ørkenelefanten
+    wild: vild ørkenelefant
+    aWild: en vild ørkenelefant
+    theWild: den vilde ørkenelefant
+    bare: ørkenelefant
+    attacks:
+      dust-bath: Støvbad
+      well-dig: Brøndgrav
+      trunk-swing: Snabelsving
+      earth-shake: Jordrystelse
+  lion:
+    name: Løve
+    a: en løve
+    the: løven
+    wild: vild løve
+    aWild: en vild løve
+    theWild: den vilde løve
+    bare: løve
+    attacks:
+      lazy-stretch: Dovenstræk
+      mane-shake: Mankeryst
+      pride-run: Flokspurt
+      mighty-roar: Kæmpebrøl
+  desert-crocodile:
+    name: Ørkenkrokodille
+    a: en ørkenkrokodille
+    the: ørkenkrokodillen
+    wild: vild ørkenkrokodille
+    aWild: en vild ørkenkrokodille
+    theWild: den vilde ørkenkrokodille
+    bare: ørkenkrokodille
+    attacks:
+      still-float: Stilleflyd
+      cave-wait: Hulevagt
+      jaw-snap: Kæbesmæk
+  black-rhino:
+    name: Næsehorn
+    a: et næsehorn
+    the: næsehornet
+    wild: vildt næsehorn
+    aWild: et vildt næsehorn
+    theWild: det vilde næsehorn
+    bare: næsehorn
+    attacks:
+      mud-roll: Mudderbad
+      lip-grab: Læbegreb
+      horn-push: Hornskub
+      rhino-rush: Næsehornsræs
 
 puzzle:
   keys: Skriv svaret og tryk på Enter
@@ -2532,6 +3139,56 @@ about:
   elephant-seal: 'Den har en blød, hængende næse, der ligner en lille elefantsnabel. Den kan holde vejret i over en time!'
   blue-whale: 'Den er blågrå med lyse pletter. Det er det største dyr, der nogensinde har levet!'
   leopard-seal: 'Den har pletter ligesom en leopard og et stort, bredt gab. Den synger lange sange under vandet.'
+  fennec-fox: 'Det er verdens mindste ræv, men den har kæmpestore ører. De hjælper den med at holde sig kølig.'
+  jerboa: 'Den hopper på to lange bagben som en lillebitte kænguru. Den lange hale hjælper den med at holde balancen.'
+  thorny-devil: 'Det er en lille øgle med pigge over det hele. Den elsker at spise myrer.'
+  meerkat: 'Den stiller sig op på bagbenene for at holde øje med farer. Den bor sammen med sin store familie.'
+  bilby: 'Den har lange ører som en kanin og en lang, spids snude. Den bærer sin unge i en pung.'
+  budgie: 'Det er en lille grøn og gul papegøje. I Australien flyver den vildt i store flokke.'
+  scarab: 'Det er en blank, sort bille. Den ruller møg sammen til en kugle og skubber den af sted.'
+  desert-locust: 'Det er en stor græshoppe, der kan flyve meget langt. Nogle gange flyver millioner af dem sammen.'
+  peacock-spider: 'Den er så lille som et riskorn. Hannen har en vifte i regnbuens farver og danser en lille dans.'
+  marsupial-mole: 'Den har blød, gylden pels og ingen øjne, man kan se. Den svømmer gennem sandet.'
+  desert-tree-frog: 'Det er en lillebitte frø med klæbrige tæer. Den lever i ørkenen og kommer frem, når det regner.'
+  rock-hyrax: 'Den ligner et stort marsvin. Den sidder i solen på klipperne for at få varmen.'
+  naked-mole-rat: 'Den har næsten ingen hår og to store tænder. Den bor i lange gange under jorden.'
+  sand-cat: 'Det er en lille vild kat, der bor i ørkenen. Den har pels under poterne, ligesom hjemmesko.'
+  echidna: 'Det har pigge som et pindsvin og en lang, tynd snude. Det slikker myrer op med tungen.'
+  wombat: 'Den er rund og stærk og graver lange gange. Dem sover den i, når det er varmt.'
+  bearded-dragon: 'Det er en øgle med et skæg af pigge. Den puster skægget op for at se stor ud.'
+  horned-viper: 'Det er en slange med to små horn. Den gemmer sig i sandet, så kun hovedet stikker op.'
+  woma-python: 'Det er en slange med striber og uden gift. Den kommer frem om natten.'
+  sandgrouse: 'Den ligner lidt en due og bor i ørkenen. Hver dag flyver den ud for at finde vand.'
+  rock-wallaby: 'Det er en lille kænguru, der hopper rundt på stejle klipper. Den lange hale hjælper med balancen.'
+  fat-tailed-scorpion: 'Den har to klosakse og en tyk hale med en brod. Den gemmer sig mellem stenene hele dagen.'
+  namaqua-chameleon: 'Den går på jorden i ørkenen. Den fanger biller med sin lange tunge.'
+  african-bullfrog: 'Det er en kæmpefrø med en kæmpemund. Den sover under jorden, indtil regnen kommer.'
+  dorcas-gazelle: 'Det er en lille gazelle med buede horn. Den kan løbe meget hurtigt.'
+  emu: 'Det er en stor fugl, der ikke kan flyve, men den kan løbe hurtigt. Fjerene ligner hår.'
+  flamingo: 'Den er lyserød og har meget lange ben. Den står tit på kun ét ben.'
+  pelican: 'Den har et kæmpestort næb med en pose af hud under. Den bruger posen som et fiskenet.'
+  dingo: 'Det er en vild hund med rødgul pels og hvide poter. Den hyler meget, men siger næsten aldrig vov.'
+  caracal: 'Det er en kat med lange sorte totter på ørerne. Den kan springe meget højt.'
+  honey-badger: 'Den er lille, men meget modig. Den er sort forneden og hvid på ryggen.'
+  aardvark: 'Det har ører som en kanin og en snude som en gris. Det graver om natten for at finde myrer.'
+  hamadryas-baboon: 'Hannen har en stor sølvgrå kappe af pels. De lever sammen i store flokke.'
+  inland-taipan: 'Den har den stærkeste gift af alle slanger, men den er meget genert. Den gemmer sig for mennesker.'
+  spurred-tortoise: 'Det er en af de største landskildpadder i verden. Den kan veje mere end de fleste voksne!'
+  cheetah: 'Det er det hurtigste dyr på land. Den har sorte striber som tårer i ansigtet.'
+  perentie: 'Det er Australiens største øgle. Den kan blive lige så lang som en sofa.'
+  wedge-tailed-eagle: 'Det er Australiens største rovfugl. Halen har form som en kile.'
+  scimitar-oryx: 'Den er hvid og brun og har meget lange, buede horn. Den lever på varme og tørre steder.'
+  barbary-sheep: 'Det har store buede horn og langt hår på hals og bryst. Det klatrer på stejle klipper.'
+  wild-donkey: 'Det har striber på benene ligesom en zebra. Det kan gå på hårde, skarpe sten.'
+  egyptian-cobra: 'Den kan løfte hovedet højt og brede halsen ud. Så ser den meget stor ud.'
+  nile-monitor: 'Det er en kæmpeøgle, der er meget god til at svømme. Den har gule pletter og en lang hale.'
+  dromedary: 'Det er en kamel med én pukkel. Den kan gå i dagevis i den varme ørken.'
+  red-kangaroo: 'Det er den største kænguru af alle. Den hopper meget hurtigt på sine stærke bagben.'
+  ostrich: 'Det er verdens største fugl. Den kan ikke flyve, men den løber meget hurtigt.'
+  desert-elephant: 'Det er en elefant, der bor i ørkenen. Den går meget langt for at finde vand.'
+  lion: 'Hannen har en stor manke om hovedet. Løver lever sammen i en familieflok.'
+  desert-crocodile: 'Denne krokodille kan leve i ørkenen. Den gemmer sig i en hule, når der ikke er vand.'
+  black-rhino: 'Det har to horn på næsen. Det elsker at rulle sig i mudder.'
 facts:
   robin: 'Rødhalsen følger gerne efter en, der graver i haven. Den hopper helt tæt på og snupper de orme, spaden vender op!'
   arctic-fox: 'Polarræven har pels under poterne, ligesom varme sokker. Så fryser den ikke om fødderne på isen.'
