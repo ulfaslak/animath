@@ -169,14 +169,14 @@ function* findChest(seed: number, i: number, j: number): Search {
 /**
  * Whether a chest can stand at `at`: plain ground with walkable ground on
  * all eight sides, none of it ice, so it can be reached from any side, never
- * shuts a way and never ends a slide; and clear of tents.
+ * shuts a way and never ends a slide; none of it quicksand; and clear of tents.
  */
 function standsClear(seed: number, at: GridPos): boolean {
 	if (!isPlainGround(landOfSeed(seed), travelKindAt(seed, at.x, at.y))) return false;
 	for (let dy = -1; dy <= 1; dy++) {
 		for (let dx = -1; dx <= 1; dx++) {
 			const kind = travelKindAt(seed, at.x + dx, at.y + dy);
-			if (!isWalkable(kind) || isIce(kind)) return false;
+			if (!isWalkable(kind) || isIce(kind) || kind === 'quicksand') return false;
 		}
 	}
 	for (let dy = -TENT_CLEAR; dy <= TENT_CLEAR; dy++) {
