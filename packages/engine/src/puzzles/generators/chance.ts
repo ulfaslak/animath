@@ -74,6 +74,14 @@ export const CHANCE_LADDER: readonly ChanceStep[] = [
 
 const within = (n: number, [lo, hi]: Band) => n >= lo && n <= hi;
 
+/**
+ * As many circles as another shape, where circles are to be made as many as
+ * all the rest: the other third shape is the answer, standing in the bag and
+ * in the hint ((4 + 5) − 4). Never asked.
+ */
+const givenAway = (how: number, circles: number, others: readonly number[]) =>
+	how === CHANCE.even && others.includes(circles);
+
 /** Whether a step of the ladder could ask the face with these numbers. */
 export function chanceMakes(step: ChanceStep, numbers: readonly number[]): boolean {
 	const [how, circles, triangles, squares, n] = numbers as [number, number, number, number, number];
@@ -91,6 +99,7 @@ export function chanceMakes(step: ChanceStep, numbers: readonly number[]): boole
 		total >= (step.atLeast ?? 2) &&
 		total <= MAX_STONES &&
 		(!step.totals || step.totals.includes(total)) &&
+		!givenAway(how, circles, [triangles, squares]) &&
 		(!step.more || within(triangles + squares - circles, step.more)) &&
 		last
 	);

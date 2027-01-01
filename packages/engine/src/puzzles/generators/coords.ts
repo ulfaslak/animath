@@ -31,6 +31,8 @@ const MIDDLE = 3;
 const MOST_STEPS = 4;
 /** How many stones with a number lie on the grid. */
 const STONES = 6;
+/** The most of them laid on purpose where a mix-up leads. */
+const MOST_TRAPS = 3;
 
 type Spot = readonly [number, number];
 
@@ -128,6 +130,14 @@ const same =
 	([x, y]: Spot) =>
 		a === x && b === y;
 
+/** The crossings a mix-up leads to where a stone may lie, each once. */
+function traps(ask: Ask): Spot[] {
+	const taken = [goal(ask), ...named(ask)];
+	return mixUps(ask).filter(
+		(spot, i, all) => onGrid(spot) && !taken.some(same(spot)) && all.findIndex(same(spot)) === i
+	);
+}
+
 /** Whether a step of the ladder could ask the face with these numbers. */
 export function coordsMakes(
 	step: (typeof COORDS_LADDER)[number],
@@ -145,12 +155,15 @@ export function coordsMakes(
 	if (!onGrid([x!, y!]) || !onGrid(at) || !step.ok(ask)) return false;
 	const digits = stones.map((stone) => Math.floor(stone / 100));
 	const spots = stones.map((stone): Spot => [Math.floor(stone / 10) % 10, stone % 10]);
+	const trapped = traps(ask);
 	return (
 		// In the order of their digits, no two alike: the order says nothing.
 		digits.every((digit, i) => digit >= 1 && digit <= 9 && (i === 0 || digit > digits[i - 1]!)) &&
 		spots.every((spot, i) => onGrid(spot) && spots.findIndex(same(spot)) === i) &&
 		spots.some(same(at)) &&
-		!named(ask).some((spot) => spots.some(same(spot)))
+		!named(ask).some((spot) => spots.some(same(spot))) &&
+		// A stone where a mix-up leads, or a wrong turn meets none and says so.
+		trapped.filter((spot) => spots.some(same(spot))).length >= Math.min(MOST_TRAPS, trapped.length)
 	);
 }
 
@@ -177,7 +190,7 @@ export const coords: PuzzleGenerator = {
 			const spots: Spot[] = [at];
 			const free = (spot: Spot) => onGrid(spot) && ![...spots, ...named(ask)].some(same(spot));
 			for (const spot of rng.shuffle(mixUps(ask)))
-				if (spots.length < 4 && free(spot)) spots.push(spot);
+				if (spots.length <= MOST_TRAPS && free(spot)) spots.push(spot);
 			while (spots.length < STONES) {
 				const spot: Spot = [crossing(), crossing()];
 				if (free(spot)) spots.push(spot);

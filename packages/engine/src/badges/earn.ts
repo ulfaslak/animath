@@ -1,10 +1,12 @@
 import type { AnimalBook } from '../animals/book.js';
 import { ANIMALS, getAnimal } from '../animals/catalog.js';
-import type { AnimalInstance } from '../animals/types.js';
-import { LAND_IDS, type LandId } from '../lands/ids.js';
+import { ATTACK_LEVELS, type AnimalInstance } from '../animals/types.js';
+import { FIRST_LAND, LAND_IDS, type LandId } from '../lands/ids.js';
 import { getLand, shopFor } from '../lands/lands.js';
 import type { PuzzleRecord } from '../puzzles/record.js';
-import { ALL_PUZZLE_TOPICS } from '../puzzles/types.js';
+import { puzzleDifficulty } from '../puzzles/difficulty.js';
+import { puzzleTopics } from '../puzzles/registry.js';
+import { ALL_PUZZLE_TOPICS, type PuzzleTopic } from '../puzzles/types.js';
 import {
 	BADGE_FAMILIES,
 	BADGE_IDS,
@@ -41,6 +43,8 @@ export interface BadgeProgress {
 	readonly worlds: readonly WorldBeen[];
 	/** The items the kid owns in the land they are in. */
 	readonly items: readonly string[];
+	/** The lands unlocked, by id (`unlockLands`). */
+	readonly unlocked: readonly string[];
 	/** The lands left behind, each with its items and its worlds left behind (the one the kid stood in among them). */
 	readonly lands: readonly {
 		readonly land: LandId;
@@ -48,6 +52,39 @@ export interface BadgeProgress {
 		readonly worlds: readonly WorldBeen[];
 	}[];
 	readonly tally: Tally;
+}
+
+/** What each land's animals ask, at any level of any attack: read once a land. */
+const ASKED = new Map<LandId, ReadonlySet<PuzzleTopic>>();
+
+function topicsAsked(land: LandId): ReadonlySet<PuzzleTopic> {
+	let asked = ASKED.get(land);
+	if (!asked) {
+		asked = new Set(
+			getLand(land).species.flatMap((id) => {
+				const { tier, attacks } = getAnimal(id);
+				return attacks.flatMap(({ kinds }, i) =>
+					ATTACK_LEVELS.flatMap((level) =>
+						puzzleTopics(kinds, puzzleDifficulty(tier, i + 1, level))
+					)
+				);
+			})
+		);
+		ASKED.set(land, asked);
+	}
+	return asked;
+}
+
+/**
+ * The topics a kid can meet: what the animals ask in the lands unlocked that
+ * the game flies to, the first land always. What "every kind" means, so a
+ * land a kid cannot go to never stands between them and a badge.
+ */
+function topicsMet(unlocked: readonly string[]): PuzzleTopic[] {
+	const lands = LAND_IDS.filter(
+		(l) => l === FIRST_LAND || (unlocked.includes(l) && getLand(l).available)
+	);
+	return ALL_PUZZLE_TOPICS.filter((t) => lands.some((l) => topicsAsked(l).has(t)));
 }
 
 /** The number ladder `count` reads from `progress`. */
@@ -58,7 +95,7 @@ export function badgeCount(progress: BadgeProgress, count: BadgeCount): number {
 		case 'kinds':
 			return ALL_PUZZLE_TOPICS.filter((t) => (progress.puzzles[t]?.right ?? 0) > 0).length;
 		case 'every-kind':
-			return Math.min(...ALL_PUZZLE_TOPICS.map((t) => progress.puzzles[t]?.right ?? 0));
+			return Math.min(...topicsMet(progress.unlocked).map((t) => progress.puzzles[t]?.right ?? 0));
 		case 'seen':
 			return progress.book.seen.length;
 		case 'caught':
