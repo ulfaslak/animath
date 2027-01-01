@@ -58,6 +58,12 @@ function setup(startingParty: string, saved?: SavedGame) {
 		setSkis() {},
 		setSkiing() {},
 		setSled() {},
+		setTug() {},
+		mirage: { clarity: 0 },
+		setBoard() {},
+		setDriving() {},
+		setLeg() {},
+		burst() {},
 		fish() {},
 		setLandingSpot(at: GridPos | null, tool: string | null = null) {
 			rings.push(at && { ...at, tool });

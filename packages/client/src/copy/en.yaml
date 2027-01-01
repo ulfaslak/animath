@@ -2135,6 +2135,14 @@ explore:
   noMap: You have no map yet. The druid sells one!
   # Leaving the druid's card just after buying the skis: how to ski.
   skiHow: Hold an arrow to go faster and faster on the snow. Let go and you glide on!
+  # Leaving the druid's card just after buying the sandboard, and the dune buggy: how to use them.
+  boardHow: Walk off the top of a dune. You slide down and a long way on!
+  buggyHow: Hold an arrow to go faster and faster. Drive off the top of a dune and you fly!
+  # The first bump into a dune's steep side from below or beside it, into lava, and into a
+  # geyser from a side it throws nobody from.
+  tooSteep: Too steep! Walk round the dune.
+  hotLava: Hot, hot, hot! You can't walk on lava.
+  otherWay: This geyser can't throw you that way. Try from another side!
   # The first bump into an ice block without the ice pick, and Enter facing one.
   needIcePick: You need an ice pick to break ice blocks. The druid sells one!
   # Enter facing a fishing hole without the fishing rod.
@@ -5394,6 +5402,11 @@ tips:
     # With the paraglider, and the jetpack won.
     jet: Put your jetpack on and fly! You go super fast, and no bird can catch you.
     # With the harness.
+    # The desert only: a dune's steep side, and the two geysers on each side of a field of lava.
+    dunes: Walk up a dune and slide down the steep side!
+    geyser: See a geyser by the lava? Step on it, and it throws you over to the other side!
+    # The desert, with the dune buggy.
+    buggy: In the dune buggy, hold an arrow to speed up. The faster you go, the further you jump!
     # The desert only, before the gloves.
     cactus: Walk round the cacti. They prick your active animal!
     # The desert only.

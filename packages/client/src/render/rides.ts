@@ -60,7 +60,8 @@ export function legsOf(
 			// Out of this one, over the next, and down behind it.
 			const next = kinds.indexOf('vent', k + 1);
 			const last = Math.min(end, (next < 0 ? k : next) + 1);
-			stretch('throw', k, last);
+			// A step onto it, and then up.
+			if (last > k) stretch('throw', k + 1, last);
 			k = last;
 		} else if (kinds[k] === 'slip') {
 			let foot = k;
@@ -113,6 +114,21 @@ export function legHeight(world: WorldAt, leg: Leg, progress: number, calm: bool
 			? THROW_HIGH
 			: JUMP_HIGH + JUMP_HIGH_TILE * leg.tiles;
 	return a + (b - a) * u + 4 * high * u * (1 - u);
+}
+
+/**
+ * The top of a steep side's ramp in the middle of its tile, as it is drawn
+ * (`desert-tiles.ts` `slide`): what a lead on its way down walks on.
+ */
+export function rampTop(world: WorldAt, p: GridPos): number {
+	const slip = (y: number) => tileIn(world, p.x, y).kind === 'slip';
+	let crest = p.y - 1;
+	while (slip(crest)) crest--;
+	let foot = p.y + 1;
+	while (slip(foot)) foot++;
+	const top = (y: number) => groundTop(tileIn(world, p.x, y));
+	const down = (p.y - crest - 0.5) / (foot - crest - 1);
+	return top(crest) + (top(foot) - top(crest)) * down;
 }
 
 /** Whether `leg` is through the air. */

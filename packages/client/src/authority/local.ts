@@ -92,6 +92,7 @@ import {
 	needsStarter,
 	getLand,
 	shopFor,
+	skiLevel,
 	skiMove,
 	wentDownSlip,
 	soughtOf,
@@ -1086,8 +1087,12 @@ export class LocalAuthority implements Authority {
 				this.owns('sandboard')
 			);
 			if (!moved) {
+				const fast = skiLevel(this.ski) > 0;
 				this.ski = null;
 				this.emit({ type: 'player-blocked', playerId: this.playerId, dir });
+				this.pricked(dir);
+				// Stopped dead on quicksand they were speeding over: it takes hold.
+				if (fast) this.sinkHere();
 				return;
 			}
 			this.skied(moved, dir, false);
@@ -1225,6 +1230,7 @@ export class LocalAuthority implements Authority {
 		if (ski && this.inBuggy()) {
 			const moved = buggyCoast(this.seed, this.edits, this.pos, ski, this.owns('sandboard'));
 			if (moved) this.skied(moved, ski.dir, true);
+			else if (skiLevel(ski) > 0) this.sinkHere();
 			return;
 		}
 		if (!ski || !this.onSkis()) return;
@@ -1255,6 +1261,9 @@ export class LocalAuthority implements Authority {
 			...('jump' in moved ? { jump: true as const } : {})
 		});
 		this.chartAlong(path);
+		// Quicksand holds a kid who comes to it slowly; at top speed the buggy is over it and on.
+		if (!('skimmed' in moved)) this.sinkHere();
+		if (this.sunk > 0) this.ski = null;
 		if (!moved.roll) return;
 		this.rollAt(tile, next);
 	}

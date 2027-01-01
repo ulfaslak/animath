@@ -294,7 +294,9 @@ export class GameRenderer {
 	/** Draws the animal book's pictures, made the first time the book asks for one. */
 	private studio: PortraitStudio | null = null;
 	/** The other players in view, each with their lead (`others.ts`). */
-	readonly others: OtherPlayers = new OtherPlayers(this.scene, this, this.poofs);
+	readonly others: OtherPlayers = new OtherPlayers(this.scene, this, this.poofs, (at) =>
+		this.burst(at)
+	);
 	/** Their battles, drawn beside them (`fights.ts`). */
 	readonly fights: WatchedFights = new WatchedFights(this.scene, this, this.poofs, this.others);
 	/** A wild bird following the glider down (`chaser.ts`), which explore flies. */
