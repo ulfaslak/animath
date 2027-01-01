@@ -1,4 +1,4 @@
-import { Rng } from '@mathgame/engine';
+import { FIRST_LAND, Rng, type LandId } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
 import { IDLE_DEPTH, animateIdle, buildAnimalMesh, disposeFigure } from './animals';
@@ -125,11 +125,9 @@ export class StarterScene implements Stage {
 	/** The row has taken its first room since `show`: it starts there, and slides only after. */
 	private settled = false;
 
-	/**
-	 * `snowy`: the stage of a snowy land's starters (The Arctic's, #191): snow
-	 * underfoot, drifts and spruce-dark bushes capped with snow, no flowers.
-	 */
-	constructor(snowy = false) {
+	/** The stage of `land`'s starters, on its own ground (`STAGES`). */
+	constructor(land: LandId = FIRST_LAND) {
+		const look = STAGES[land];
 		this.scene.background = new THREE.Color(COLORS.sky);
 		this.scene.fog = new THREE.Fog(COLORS.sky, 14, 30);
 		this.scene.add(
@@ -148,12 +146,12 @@ export class StarterScene implements Stage {
 
 		const ground = new THREE.Mesh(
 			new THREE.CylinderGeometry(9, 9.4, 0.8, 28),
-			lambert(snowy ? TILE_COLORS.snow : TILE_COLORS.grass)
+			lambert(look.ground)
 		);
 		ground.position.y = -0.4;
 		ground.receiveShadow = true;
 		this.scene.add(ground);
-		this.scene.add(buildScenery(snowy));
+		this.scene.add(buildScenery(look));
 
 		this.ring = new THREE.Mesh(
 			new THREE.TorusGeometry(0.46, 0.06, 6, 24).rotateX(Math.PI / 2),
@@ -378,23 +376,51 @@ function lambert(hex: number): THREE.MeshLambertMaterial {
 	return new THREE.MeshLambertMaterial({ color: hex, flatShading: true });
 }
 
+/** What a land's starter stage is made of. */
+interface StageLook {
+	ground: number;
+	tuft: number;
+	/** The bushes' two greens. */
+	bushes: readonly [number, number];
+	/** What lies on top of the bushes, or null for nothing. */
+	cap: number | null;
+	/** The little things scattered on the ground. */
+	scatter: readonly number[];
+}
+
 /**
- * Behind the row: tall-grass tufts, flowers and bushes, a fixed scatter kept
- * clear of the animals and of the camera's side. On a `snowy` stage, tufts of
- * dry grass, little chunks of ice and snow, and dark bushes with snow on
- * their tops.
+ * Each land's starter stage: Nordland's a meadow with flowers; The Arctic's
+ * (#191) snow, tufts of dry grass, little chunks of ice and snow, and
+ * spruce-dark bushes capped with snow.
  */
-function buildScenery(snowy = false): THREE.Group {
+const STAGES: Readonly<Record<LandId, StageLook>> = {
+	nordland: {
+		ground: TILE_COLORS.grass,
+		tuft: TILE_COLORS.tallgrass,
+		bushes: [COLORS.canopy, COLORS.canopyLight],
+		cap: null,
+		scatter: [COLORS.white, COLORS.playerShirt, COLORS.fire]
+	},
+	arctic: {
+		ground: TILE_COLORS.snow,
+		tuft: ARCTIC_COLORS.tuft,
+		bushes: [ARCTIC_COLORS.spruce[0]!, ARCTIC_COLORS.spruce[1]!],
+		cap: ARCTIC_COLORS.drift,
+		scatter: [ARCTIC_COLORS.drift, ARCTIC_COLORS.block, TILE_COLORS.deepsnow]
+	}
+};
+
+/**
+ * Behind the row: tufts, little things on the ground and bushes, a fixed
+ * scatter kept clear of the animals and of the camera's side.
+ */
+function buildScenery(look: StageLook): THREE.Group {
 	const group = new THREE.Group();
 	const rng = new Rng(11);
-	const tuft = lambert(snowy ? ARCTIC_COLORS.tuft : TILE_COLORS.tallgrass);
-	const canopies = snowy
-		? [lambert(ARCTIC_COLORS.spruce[0]!), lambert(ARCTIC_COLORS.spruce[1]!)]
-		: [lambert(COLORS.canopy), lambert(COLORS.canopyLight)];
-	const petals = snowy
-		? [lambert(ARCTIC_COLORS.drift), lambert(ARCTIC_COLORS.block), lambert(TILE_COLORS.deepsnow)]
-		: [lambert(COLORS.white), lambert(COLORS.playerShirt), lambert(COLORS.fire)];
-	const cap = lambert(ARCTIC_COLORS.drift);
+	const tuft = lambert(look.tuft);
+	const canopies = look.bushes.map(lambert);
+	const petals = look.scatter.map(lambert);
+	const cap = look.cap === null ? null : lambert(look.cap);
 
 	for (let i = 0; i < 60; i++) {
 		const x = rng.next() * 16 - 8;
@@ -445,7 +471,7 @@ function buildScenery(snowy = false): THREE.Group {
 			ball.position.set(bx, by, bz);
 			ball.castShadow = true;
 			bush.add(ball);
-			if (snowy) {
+			if (cap) {
 				// Snow on top of each ball.
 				const snow = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 0.75, 0), cap);
 				snow.scale.y = 0.45;

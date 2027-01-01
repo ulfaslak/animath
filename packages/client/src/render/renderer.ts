@@ -10,6 +10,7 @@ import {
 	type GridPos,
 	type ItemId,
 	type Outfit,
+	type TrainerLook as LandLook,
 	chunkOf
 } from '@mathgame/engine';
 import * as THREE from 'three';
@@ -189,6 +190,8 @@ export class GameRenderer {
 	private player: THREE.Group;
 	/** The skins the trainer wears (`setOutfit`). */
 	private outfit: Outfit = {};
+	/** How the land on screen dresses the trainer (`LandSpec.look`). */
+	private wears: LandLook = 'bare';
 	/** The effect of a whole skin set on the trainer (`set-effects.ts`), and whether they are on their way. */
 	private aura: SetAura;
 	private going = false;
@@ -380,7 +383,7 @@ export class GameRenderer {
 		}
 		this.seed = seed;
 		this.edits = edits;
-		this.dress(getLand(landOfSeed(seed)).look === 'warm-hat');
+		this.dress(getLand(landOfSeed(seed)).look);
 		this.chunks.reset(seed, edits);
 		this.clearings.clear();
 		this.fishing.stop();
@@ -400,20 +403,21 @@ export class GameRenderer {
 	setOutfit(outfit: Outfit, fresh = false): void {
 		this.outfit = outfit;
 		this.aura.wear(outfit, fresh);
-		this.dress(Boolean(this.player.userData.warm));
+		this.dress(this.wears);
 	}
 
 	/**
-	 * The trainer in the land's look: in The Arctic the warm hat (`warm`),
-	 * elsewhere the cap, and in the skins worn (`setOutfit`). Only the figure
+	 * The trainer in the land's look (`wears`: in The Arctic the warm hat,
+	 * in Nordland the cap), and in the skins worn (`setOutfit`). Only the figure
 	 * changes: what it carries (the boat, the glider) stays on it.
 	 */
-	private dress(warm: boolean): void {
+	private dress(wears: LandLook): void {
+		this.wears = wears;
 		const rig = this.player.children[0];
-		const key = `${warm}:${outfitKey(this.outfit)}`;
+		const key = `${wears}:${outfitKey(this.outfit)}`;
 		if (!rig || this.player.userData.dressed === key) return;
 		this.endSwing();
-		const dressed = buildPlayerMesh({ ...PLAYER_LOOK, warm, outfit: this.outfit }).children[0];
+		const dressed = buildPlayerMesh({ ...PLAYER_LOOK, wears, outfit: this.outfit }).children[0];
 		if (!dressed) return;
 		this.player.remove(rig);
 		// The old figure's shape is shared: let it go, so it is freed once no one wears it.
@@ -422,7 +426,6 @@ export class GameRenderer {
 		// The rig is the figure's first child: the walk, the breath and the rider's pose read it there.
 		this.player.children.splice(this.player.children.indexOf(dressed), 1);
 		this.player.children.unshift(dressed);
-		this.player.userData.warm = warm;
 		this.player.userData.dressed = key;
 		this.player.userData.airborne = undefined;
 	}

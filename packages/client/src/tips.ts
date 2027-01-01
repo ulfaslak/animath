@@ -1,4 +1,6 @@
 import {
+	FIRST_LAND,
+	LAND_IDS,
 	canFightIn,
 	festivalUp,
 	getLand,
@@ -66,13 +68,27 @@ const kinds = (c: TipContext) => new Set(c.party).size;
 /** Some kind of the land the kid is in is not caught yet. */
 const missing = (c: TipContext) => getLand(c.land).species.some((id) => !c.caught.includes(id));
 
+/** The tips that are each land's own. */
+interface LandTips {
+	/** Where its wild animals hide. */
+	wild: string;
+	/** What its money is for. */
+	money: string;
+	/** That another land comes after it, until that one is unlocked; null while there is none to fly to. */
+	next: string | null;
+}
+
+const LAND_TIPS: Readonly<Record<LandId, LandTips>> = {
+	nordland: { wild: 'grass', money: 'tokens', next: 'arctic' },
+	arctic: { wild: 'deepSnow', money: 'iceDollars', next: null }
+};
+
 /**
  * Every tip, the most useful to a new player first: a tip not shown yet
  * comes in this order. Each is true in today's build ([[CHEATSHEET]]).
  */
 export const TIPS: readonly Tip[] = [
-	{ id: 'grass', when: (c) => c.land === 'nordland' },
-	{ id: 'deepSnow', when: (c) => c.land === 'arctic' },
+	...LAND_IDS.map((land): Tip => ({ id: LAND_TIPS[land].wild, when: (c) => c.land === land })),
 	{ id: 'druid' },
 	{ id: 'christmas', when: (c) => c.festival === 'christmas' },
 	{ id: 'fastelavn', when: (c) => c.festival === 'fastelavn' },
@@ -87,8 +103,7 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'active', keys: true, when: (c) => kinds(c) >= 2 },
 	{ id: 'switch', when: (c) => c.party.length >= 2 },
 	{ id: 'lead', when: (c) => kinds(c) >= 2 },
-	{ id: 'tokens', when: (c) => c.land === 'nordland' },
-	{ id: 'iceDollars', when: (c) => c.land === 'arctic' },
+	...LAND_IDS.map((land): Tip => ({ id: LAND_TIPS[land].money, when: (c) => c.land === land })),
 	{ id: 'shop', when: (c) => c.items.length === 0 },
 	{ id: 'book', keys: true },
 	{ id: 'ask', when: missing },
@@ -123,8 +138,13 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'whosHere', keys: true, when: (c) => c.others > 0 },
 	{ id: 'challenge', keys: true },
 	{ id: 'badges', keys: true },
-	{ id: 'arctic', when: (c) => c.land === 'nordland' && !c.unlocked.includes('arctic') },
-	{ id: 'lands', when: (c) => c.unlocked.includes('arctic') }
+	...LAND_IDS.flatMap((land, i): Tip[] => {
+		const { next } = LAND_TIPS[land];
+		const to = LAND_IDS[i + 1];
+		if (next === null || to === undefined) return [];
+		return [{ id: next, when: (c) => c.land === land && !c.unlocked.includes(to) }];
+	}),
+	{ id: 'lands', when: (c) => LAND_IDS.some((l) => l !== FIRST_LAND && c.unlocked.includes(l)) }
 ];
 
 /** Whether tip `tip` applies to the kid in `context`. */

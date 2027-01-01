@@ -5,14 +5,14 @@ import { COLORS, TILE_COLORS } from '../palette';
 import type { SpeciesColors } from './colors';
 
 /**
- * What the figures are made of (the conventions every
- * figure keeps are in `animals.ts`): the primitives, the limbs and
- * bodies several species share (a bird's wings, a seal, a fish), and a part
- * that moves on its own (`limb`). Each land's species are built from them in
- * a file of their own (`nordland.ts`, `arctic.ts`); a shape a second land
- * needs moves here.
+ * What the figures are made of (the conventions every figure keeps are in
+ * `animals.ts`): the primitives, the limbs and bodies species share (a bird's
+ * wings, a seal, a fish), and a part that moves on its own (`limb`). Each
+ * land's species are built from them in a file of their own (`nordland.ts`,
+ * `arctic.ts`).
  */
 
+/** Makes a species' parts, in its colours. */
 export type Builder = (c: SpeciesColors) => THREE.Object3D[];
 
 const materials = new Map<number, THREE.MeshLambertMaterial>();

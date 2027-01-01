@@ -1,4 +1,4 @@
-import { isHat, type LandId } from '@mathgame/engine';
+import { isHat, type LandId, type TrainerLook as LandLook } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
 import { hatFor } from './animal-hats';
@@ -185,7 +185,7 @@ const SHOULDER_Y = 0.46;
  * same look, as an animal's is.
  */
 export function buildPlayerMesh(look: TrainerLook = PLAYER_LOOK): THREE.Group {
-	const hat = look.warm ? 'warm' : 'cap';
+	const hat = look.wears ?? 'bare';
 	const skins = outfitKey(look.outfit);
 	return merged(`trainer:${look.shirt}:${look.cap}:${hat}:${skins}`, () => buildPlayerParts(look));
 }
@@ -193,17 +193,11 @@ export function buildPlayerMesh(look: TrainerLook = PLAYER_LOOK): THREE.Group {
 /** The trainer part by part, as `buildAnimalParts` is an animal: what `buildPlayerMesh` merges. */
 export function buildPlayerParts(look: TrainerLook = PLAYER_LOOK): THREE.Group {
 	const { playerSkin: skin, playerShorts: shorts } = COLORS;
-	const { cap } = look;
 	// The skins worn: a shirt's colours in the shirt's place, a hat in the cap's (`render/skins.ts`).
 	const worn = outfitParts(look.outfit);
 	const shirt = worn.shirt?.body ?? look.shirt;
 	const sleeves = worn.shirt?.sleeves ?? look.shirt;
-	const dome = new THREE.SphereGeometry(0.15, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
-	const hat = worn.hat
-		? []
-		: look.warm
-			? warmHat(cap)
-			: [part(dome, cap, 0, 0.68, 0), box(0.22, 0.03, 0.14, cap, 0, 0.7, 0.16)];
+	const hat = worn.hat ? [] : LAND_HATS[look.wears ?? 'bare'](look.cap);
 	const group = wrap([
 		limb('legL', -0.065, HIP_Y, [box(0.1, 0.2, 0.11, shorts, -0.065, 0.1, 0)]),
 		limb('legR', 0.065, HIP_Y, [box(0.1, 0.2, 0.11, shorts, 0.065, 0.1, 0)]),
@@ -227,6 +221,18 @@ export function buildPlayerParts(look: TrainerLook = PLAYER_LOOK): THREE.Group {
 	group.name = 'player';
 	return group;
 }
+
+/** The trainer's own cap, of `colour`: a dome and a peak. */
+function cap(colour: number): THREE.Object3D[] {
+	const dome = new THREE.SphereGeometry(0.15, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+	return [part(dome, colour, 0, 0.68, 0), box(0.22, 0.03, 0.14, colour, 0, 0.7, 0.16)];
+}
+
+/** What a trainer wears on their head in a land of each look, in the colour of their own cap. */
+const LAND_HATS: Readonly<Record<LandLook, (colour: number) => THREE.Object3D[]>> = {
+	bare: cap,
+	'warm-hat': warmHat
+};
 
 /**
  * The Arctic's warm hat (#191: the land's `warm-hat` look): a knitted hat of

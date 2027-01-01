@@ -1,4 +1,4 @@
-import { BIOME_POLE, Rng, type Biome, type Realm } from '@mathgame/engine';
+import { Rng, type Biome, type Realm } from '@mathgame/engine';
 import * as THREE from 'three';
 import { touch } from '../input/touch.svelte';
 import { motion } from '../motion';
@@ -106,10 +106,44 @@ const GROUND = Object.fromEntries(
 ) as Record<Biome, number>;
 
 /**
+ * The far shore behind a sea battle, in the land's own colours ([[DESIGN]] §
+ * Palette): Nordland's a strip of sand with the meadow's green beyond it; The
+ * Arctic's, either pole, a strip of the ice with snow beyond it, never sand
+ * or grass.
+ */
+const SEA_SHORE = {
+	sea: { near: TILE_COLORS.sand, far: TILE_COLORS.grass },
+	'arctic-ocean': { near: TILE_COLORS.ice, far: TILE_COLORS.snow },
+	'southern-ocean': { near: TILE_COLORS.ice, far: TILE_COLORS.snow }
+} as const satisfies Partial<Record<Biome, { near: number; far: number }>>;
+
+/**
  * The backdrops out on the deep water, where the animals swim: Nordland's
  * sea, and The Arctic's two oceans either side of its open-sea band.
  */
-const SEAS: ReadonlySet<Backdrop> = new Set<Backdrop>(['sea', 'arctic-ocean', 'southern-ocean']);
+type Sea = keyof typeof SEA_SHORE;
+
+const isSea = (biome: Backdrop): biome is Sea => biome in SEA_SHORE;
+
+/** The sea a battle on the water is fought on, by the biome of the kid's tile: the land's, and the pole's. */
+const WATER_BACKDROP: Readonly<Record<Biome, Sea>> = {
+	meadow: 'sea',
+	forest: 'sea',
+	river: 'sea',
+	mountain: 'sea',
+	sea: 'sea',
+	tundra: 'arctic-ocean',
+	taiga: 'arctic-ocean',
+	fell: 'arctic-ocean',
+	'bird-cliffs': 'arctic-ocean',
+	'frozen-lake': 'arctic-ocean',
+	'arctic-ice': 'arctic-ocean',
+	'arctic-ocean': 'arctic-ocean',
+	'ice-sheet': 'southern-ocean',
+	rookery: 'southern-ocean',
+	'antarctic-ice': 'southern-ocean',
+	'southern-ocean': 'southern-ocean'
+};
 
 /**
  * Out on the deep water the surface stands this high over the ground, and
@@ -135,11 +169,7 @@ export type Backdrop = Biome | 'sky';
  */
 export function battleBackdrop(realm: Realm, biome: Biome): Backdrop {
 	if (realm === 'air') return 'sky';
-	if (realm === 'water' && !SEAS.has(biome)) {
-		const pole = BIOME_POLE[biome];
-		return pole === 'north' ? 'arctic-ocean' : pole === 'south' ? 'southern-ocean' : 'sea';
-	}
-	return biome;
+	return realm === 'water' ? WATER_BACKDROP[biome] : biome;
 }
 
 /**
@@ -528,7 +558,7 @@ export class BattleScene {
 		figure.scale.setScalar(scale);
 		figure.userData.baseScale = scale;
 		this.heights[side] = height * scale;
-		this.feet[side] = SEAS.has(this.biome)
+		this.feet[side] = isSea(this.biome)
 			? SEA_WATERLINE - height * scale * SWIM_DEPTH
 			: this.biome === 'sky'
 				? SKY_HOVER
@@ -618,7 +648,7 @@ export class BattleScene {
 		const size = this.heights[side];
 		// At sea it rises off the water's surface, a splash more than dust; in the sky, off
 		// the cloud the bird comes to rest on.
-		const floor = SEAS.has(this.biome) ? SEA_WATERLINE : this.biome === 'sky' ? CLOUD_TOP : 0;
+		const floor = isSea(this.biome) ? SEA_WATERLINE : this.biome === 'sky' ? CLOUD_TOP : 0;
 		group.position.set(spot.x, floor, spot.z);
 		group.userData.size = size;
 		group.userData.material = material;
@@ -1203,11 +1233,10 @@ function buildBackdrop(biome: Biome): THREE.Group {
 	const rng = new Rng(7);
 	const look = BIOME_LOOK[biome];
 	const tuftMaterial = lambert(look.blade);
-	const canopyMaterials = CANOPY.map((hex) => lambert(hex));
 	const clear = (x: number, z: number, r: number) =>
 		Object.values(SPOT).every((s) => Math.hypot(x - s.x, z - s.z) > r);
 
-	if (SEAS.has(biome)) {
+	if (isSea(biome)) {
 		buildSea(group, biome, rng, tuftMaterial, clear);
 		return group;
 	}
@@ -1253,75 +1282,93 @@ function buildBackdrop(biome: Biome): THREE.Group {
 		group.add(tuft);
 	}
 
-	if (biome === 'forest') {
-		for (const [x, z, s] of [
-			[-4.2, -3.5, 1.3],
-			[-2.6, -6.5, 1.6],
-			[0.2, -7.5, 1.4],
-			[3.4, -5.8, 1.7],
-			[5.2, -3.2, 1.2],
-			[-5.8, -1.0, 1.5],
-			[6.8, -7.0, 1.5]
-		] as const) {
-			const tree = new THREE.Group();
-			const trunk = new THREE.Mesh(PROP_GEOMETRY.trunk, trunkMaterial);
-			trunk.position.y = 0.25;
-			const canopy = new THREE.Mesh(
-				PROP_GEOMETRY.canopy,
-				canopyMaterials[Math.floor(rng.next() * canopyMaterials.length)]
-			);
-			canopy.position.y = 0.95;
-			trunk.castShadow = canopy.castShadow = true;
-			tree.add(trunk, canopy);
-			tree.scale.setScalar(s);
-			tree.position.set(x, 0, z);
-			group.add(tree);
-		}
-	} else if (biome === 'mountain') {
-		for (const [x, z, r] of [
-			[-3.8, -3.0, 0.6],
-			[-1.8, -6.0, 0.9],
-			[2.8, -5.0, 0.8],
-			[4.6, -2.4, 0.5],
-			[-5.2, -0.4, 0.7],
-			[6.0, -6.5, 1.1]
-		] as const) {
-			const rock = new THREE.Mesh(PROP_GEOMETRY.rock, boulderMaterial);
-			rock.scale.setScalar(r);
-			rock.position.set(x, r * 0.6, z);
-			// The big ones stand upright under a cap of snow, as on the world's peaks.
-			const peak = r >= 0.8;
-			rock.rotation.set(peak ? 0 : rng.next(), rng.next(), peak ? 0 : rng.next());
-			rock.castShadow = true;
-			group.add(rock);
-			if (peak) {
-				const cap = new THREE.Mesh(PROP_GEOMETRY.rock, snowMaterial);
-				cap.scale.set(r * 0.82, r * 0.42, r * 0.82);
-				cap.position.set(x, r * 0.6 + r * 0.72, z);
-				cap.rotation.y = rock.rotation.y;
-				group.add(cap);
-			}
-		}
-	} else if (biome === 'river') {
-		const water = new THREE.Mesh(new THREE.BoxGeometry(40, 0.2, 6), waterMaterial);
-		water.position.set(0, -0.08, -8);
-		water.receiveShadow = true;
-		group.add(water);
-	}
+	BIOME_SCENERY[biome]?.(group, rng);
 	return group;
 }
 
-/**
- * The far shore behind a sea battle, in the land's own colours ([[DESIGN]] §
- * Palette): Nordland's a strip of sand with the meadow's green beyond it; The
- * Arctic's, either pole, a strip of the ice with snow beyond it, never sand
- * or grass.
- */
-const SEA_SHORE = {
-	sea: { near: TILE_COLORS.sand, far: TILE_COLORS.grass },
-	'arctic-ocean': { near: TILE_COLORS.ice, far: TILE_COLORS.snow },
-	'southern-ocean': { near: TILE_COLORS.ice, far: TILE_COLORS.snow }
-} as const satisfies Partial<Record<Biome, { near: number; far: number }>>;
+/** The trees along the back of a battle in the forest. */
+function forestScenery(group: THREE.Group, rng: Rng): void {
+	const canopyMaterials = CANOPY.map((hex) => lambert(hex));
+	for (const [x, z, s] of [
+		[-4.2, -3.5, 1.3],
+		[-2.6, -6.5, 1.6],
+		[0.2, -7.5, 1.4],
+		[3.4, -5.8, 1.7],
+		[5.2, -3.2, 1.2],
+		[-5.8, -1.0, 1.5],
+		[6.8, -7.0, 1.5]
+	] as const) {
+		const tree = new THREE.Group();
+		const trunk = new THREE.Mesh(PROP_GEOMETRY.trunk, trunkMaterial);
+		trunk.position.y = 0.25;
+		const canopy = new THREE.Mesh(
+			PROP_GEOMETRY.canopy,
+			canopyMaterials[Math.floor(rng.next() * canopyMaterials.length)]
+		);
+		canopy.position.y = 0.95;
+		trunk.castShadow = canopy.castShadow = true;
+		tree.add(trunk, canopy);
+		tree.scale.setScalar(s);
+		tree.position.set(x, 0, z);
+		group.add(tree);
+	}
+}
+
+/** The boulders round a battle on the mountain, the biggest capped with snow. */
+function mountainScenery(group: THREE.Group, rng: Rng): void {
+	for (const [x, z, r] of [
+		[-3.8, -3.0, 0.6],
+		[-1.8, -6.0, 0.9],
+		[2.8, -5.0, 0.8],
+		[4.6, -2.4, 0.5],
+		[-5.2, -0.4, 0.7],
+		[6.0, -6.5, 1.1]
+	] as const) {
+		const rock = new THREE.Mesh(PROP_GEOMETRY.rock, boulderMaterial);
+		rock.scale.setScalar(r);
+		rock.position.set(x, r * 0.6, z);
+		// The big ones stand upright under a cap of snow, as on the world's peaks.
+		const peak = r >= 0.8;
+		rock.rotation.set(peak ? 0 : rng.next(), rng.next(), peak ? 0 : rng.next());
+		rock.castShadow = true;
+		group.add(rock);
+		if (peak) {
+			const cap = new THREE.Mesh(PROP_GEOMETRY.rock, snowMaterial);
+			cap.scale.set(r * 0.82, r * 0.42, r * 0.82);
+			cap.position.set(x, r * 0.6 + r * 0.72, z);
+			cap.rotation.y = rock.rotation.y;
+			group.add(cap);
+		}
+	}
+}
+
+/** The strip of water behind a river bank. */
+function riverScenery(group: THREE.Group): void {
+	const water = new THREE.Mesh(new THREE.BoxGeometry(40, 0.2, 6), waterMaterial);
+	water.position.set(0, -0.08, -8);
+	water.receiveShadow = true;
+	group.add(water);
+}
+
+/** What stands round a battle in each biome besides its tufts, or null for nothing more. */
+const BIOME_SCENERY: Readonly<Record<Biome, ((group: THREE.Group, rng: Rng) => void) | null>> = {
+	meadow: null,
+	forest: forestScenery,
+	river: riverScenery,
+	mountain: mountainScenery,
+	sea: null,
+	tundra: null,
+	taiga: null,
+	fell: null,
+	'bird-cliffs': null,
+	'frozen-lake': null,
+	'arctic-ice': null,
+	'arctic-ocean': null,
+	'ice-sheet': null,
+	rookery: null,
+	'antarctic-ice': null,
+	'southern-ocean': null
+};
 
 /**
  * The sea's scenery: the deep water's surface at `SEA_WATERLINE`, in the
@@ -1332,12 +1379,12 @@ const SEA_SHORE = {
  */
 function buildSea(
 	group: THREE.Group,
-	biome: Biome,
+	biome: Sea,
 	rng: Rng,
 	crestMaterial: THREE.Material,
 	clear: (x: number, z: number, r: number) => boolean
 ): void {
-	const shore = SEA_SHORE[biome as keyof typeof SEA_SHORE] ?? SEA_SHORE.sea;
+	const shore = SEA_SHORE[biome];
 	const surface = new THREE.Mesh(
 		new THREE.CylinderGeometry(16, 16, 0.1, 24),
 		lambert(BIOME_LOOK[biome].ground)

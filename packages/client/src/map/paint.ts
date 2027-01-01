@@ -1,5 +1,5 @@
 import {
-	BIOME_POLE,
+	biomeLand,
 	CHART_CELL,
 	CHUNK_SIZE,
 	editedChunk,
@@ -7,6 +7,7 @@ import {
 	seekChests,
 	type Chart,
 	type GridPos,
+	type LandId,
 	type Tile,
 	type TileBox,
 	type WorldEdits
@@ -22,7 +23,7 @@ import { mapChestBox, mapShown } from './chests';
  * way, with `drawMap`. Every land's world draws itself: a tile is coloured as
  * the 3D world colours its ground (`groundColor`, by its kind in its biome's
  * look), with what stands on it (a tree, a rock, an ice block, a tent) in its
- * own colour, so a land added later needs nothing here.
+ * own colour (`LAND_PROPS`, land by land).
  *
  * Both are turned as the camera is (`CAMERA_YAW`), so up on the map is up on
  * the screen, and the way a kid walks on the screen is the way they go on the
@@ -32,20 +33,26 @@ import { mapChestBox, mapShown } from './chests';
 /** Cells of a chunk along a side. */
 const CELLS = CHUNK_SIZE / CHART_CELL;
 
+/** Each land's trees and rocks on the map, as its world draws them; a rock on a peak may be paler. */
+const LAND_PROPS: Readonly<Record<LandId, { tree: number; rock: number; rockHigh: number }>> = {
+	nordland: { tree: COLORS.canopy, rock: COLORS.rock, rockHigh: PROP_COLORS.rockHigh },
+	arctic: {
+		tree: ARCTIC_COLORS.spruce[1]!,
+		rock: ARCTIC_COLORS.rock,
+		rockHigh: ARCTIC_COLORS.rock
+	}
+};
+
 /** A tile's colour on the map: its ground's, or what stands on it; a little lighter the higher it is. */
 export function mapColor(tile: Tile): number {
-	const arctic = BIOME_POLE[tile.biome] !== null;
+	const props = LAND_PROPS[biomeLand(tile.biome)];
 	let color: number;
 	switch (tile.kind) {
 		case 'tree':
-			color = arctic ? ARCTIC_COLORS.spruce[1]! : COLORS.canopy;
+			color = props.tree;
 			break;
 		case 'rock':
-			color = arctic
-				? ARCTIC_COLORS.rock
-				: tile.height >= PEAK_HEIGHT
-					? PROP_COLORS.rockHigh
-					: COLORS.rock;
+			color = tile.height >= PEAK_HEIGHT ? props.rockHigh : props.rock;
 			break;
 		case 'iceblock':
 			color = ARCTIC_COLORS.block;

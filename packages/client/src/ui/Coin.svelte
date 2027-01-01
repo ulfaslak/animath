@@ -35,13 +35,16 @@
 				</g>
 			{/each}
 		</g>
-	{:else}
+	{:else if kind === 'tokens'}
 		<circle class="face" cx="12" cy="12" r="10.5" />
 		<circle class="inner" cx="12" cy="12" r="7.5" />
 		<path
 			class="heart"
 			d="M12 17.2 7.6 12.9a2.7 2.7 0 0 1 3.8-3.8l.6.6.6-.6a2.7 2.7 0 0 1 3.8 3.8Z"
 		/>
+	{:else}
+		<!-- Another land's money: the type check fails here until its coin is drawn above. -->
+		{kind satisfies never}
 	{/if}
 </svg>
 

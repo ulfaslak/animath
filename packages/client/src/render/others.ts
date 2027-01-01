@@ -18,7 +18,8 @@ import {
 	type Direction,
 	type GridPos,
 	type Outfit,
-	type PeerMessage
+	type PeerMessage,
+	type TrainerLook as LandLook
 } from '@mathgame/engine';
 import * as THREE from 'three';
 import { motion } from '../motion';
@@ -214,8 +215,8 @@ const WIN_HOP = 0.5;
 export class OtherPlayers {
 	private readonly others = new Map<string, Other>();
 	private seed = 0;
-	/** Whether the world on screen is The Arctic's, where trainers wear the warm hat (`TrainerLook.warm`). */
-	private warm = false;
+	/** How trainers dress in the land of the world on screen (`TrainerLook.wears`). */
+	private wears: LandLook = 'bare';
 	/** Where the middle of the screen is: the player's tile, as the renderer last put it. */
 	private centre: GridPos = { x: 0, y: 0 };
 	/** The clock of the last frame drawn (seconds), and until when newcomers come without a poof. */
@@ -248,7 +249,7 @@ export class OtherPlayers {
 		if (seed === this.seed) return;
 		this.clear();
 		this.seed = seed;
-		this.warm = getLand(landOfSeed(seed)).look === 'warm-hat';
+		this.wears = getLand(landOfSeed(seed)).look;
 	}
 
 	/** Where the middle of the screen is now (the player's tile), for telling on screen from off. */
@@ -673,9 +674,9 @@ export class OtherPlayers {
 	// --- one player ---------------------------------------------------------------
 
 	private create(peer: PeerMessage): Other {
-		// In The Arctic everyone wears the warm hat, in the colour of their own cap.
+		// Everyone wears the land's hat (The Arctic's warm one), in the colour of their own cap.
 		// In their skins too: a hat in the cap's place, a shirt in the shirt's.
-		const look = { ...trainerLook(peer.name), warm: this.warm };
+		const look = { ...trainerLook(peer.name), wears: this.wears };
 		const figure = buildPlayerMesh({ ...look, outfit: peer.look });
 		figure.name = `other:${peer.pid}`;
 		figure.userData.idlePhase = (hashString(peer.pid) % 628) / 100;

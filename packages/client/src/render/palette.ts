@@ -1,4 +1,4 @@
-import type { Biome, LandId, Outfit, TileKind } from '@mathgame/engine';
+import type { Biome, LandId, TrainerLook as LandLook, Outfit, TileKind } from '@mathgame/engine';
 import { ARCTIC_ANIMAL_COLORS, ARCTIC_DETAILS } from './figures/arctic-colors';
 import type { SpeciesColors } from './figures/colors';
 import { NORDLAND_COLORS } from './figures/nordland-colors';
@@ -77,13 +77,14 @@ export const COLORS = {
 
 /**
  * What a trainer wears that tells one from another: the shirt, and the cap.
- * In The Arctic (`warm`, the land's `warm-hat` look) the cap is a knitted
- * hat of the cap's colour, a white cuff and a bobble on top.
+ * `wears` is how the land they are in dresses them (`LandSpec.look`): the cap
+ * (`bare`, when left out), or in The Arctic the `warm-hat`, a knitted hat of
+ * the cap's colour, a white cuff and a bobble on top.
  */
 export interface TrainerLook {
 	shirt: number;
 	cap: number;
-	warm?: boolean;
+	wears?: LandLook;
 	/**
 	 * The skins worn, by slot ([[PRODUCT]] §4 "Skins", `render/skins.ts`): a
 	 * hat in the cap's place (and the warm hat's), a shirt in the shirt's,
@@ -372,4 +373,4 @@ export const ANIMAL_COLORS: Readonly<Record<string, SpeciesColors>> = Object.ass
  * ([[DESIGN]] § Palette). Keyed by the engine's species id, as
  * `ANIMAL_COLORS` is. Nordland's species have none.
  */
-export const ANIMAL_DETAILS = { ...ARCTIC_DETAILS } as const;
+export const ANIMAL_DETAILS = { ...ARCTIC_DETAILS };

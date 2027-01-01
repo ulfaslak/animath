@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { onHead } from '../animal-hats';
-import { ANIMAL_DETAILS, COLORS } from '../palette';
+import { COLORS } from '../palette';
+import { ARCTIC_DETAILS } from './arctic-colors';
 import {
 	antler,
 	backFin,
@@ -28,7 +29,7 @@ import {
 } from './parts';
 
 /** The white of a reindeer's neck and rump: a winter coat, against its grey-brown back. */
-const NECK_WHITE = ANIMAL_DETAILS.reindeer.neck;
+const NECK_WHITE = ARCTIC_DETAILS.reindeer.neck;
 
 /** The Arctic's species, by id: how each one's figure is made. */
 export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
@@ -79,8 +80,8 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		ball(0.014, COLORS.dark, -0.04, 0.36, 0.1),
 		ball(0.014, COLORS.dark, 0.04, 0.36, 0.1),
 		rot(cone(0.045, 0.1, accent, 0, 0.335, 0.15), Math.PI / 2, 0, 0),
-		box(0.03, 0.08, 0.012, ANIMAL_DETAILS.puffin.beakStripe, 0, 0.335, 0.115),
-		box(0.012, 0.06, 0.014, ANIMAL_DETAILS.puffin.beakBand, 0, 0.335, 0.165),
+		box(0.03, 0.08, 0.012, ARCTIC_DETAILS.puffin.beakStripe, 0, 0.335, 0.115),
+		box(0.012, 0.06, 0.014, ARCTIC_DETAILS.puffin.beakBand, 0, 0.335, 0.165),
 		rot(box(0.07, 0.015, 0.08, fur, 0, 0.11, -0.12), -0.6, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			box(0.04, 0.03, 0.03, accent, side * 0.04, 0.05, 0.0),
@@ -105,7 +106,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 	'snow-bunting': ({ fur, accent }) => [
 		ball(0.085, fur, 0, 0.17, -0.02, 1, 0.95, 1.2),
 		onHead(ball(0.06, fur, 0, 0.26, 0.05)),
-		rot(cone(0.016, 0.04, ANIMAL_DETAILS['snow-bunting'].beak, 0, 0.255, 0.115), Math.PI / 2, 0, 0),
+		rot(cone(0.016, 0.04, ARCTIC_DETAILS['snow-bunting'].beak, 0, 0.255, 0.115), Math.PI / 2, 0, 0),
 		rot(box(0.06, 0.016, 0.12, accent, 0, 0.17, -0.14), -0.4, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.011, COLORS.dark, side * 0.035, 0.275, 0.09),
@@ -141,16 +142,16 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		box(0.11, 0.022, 0.03, COLORS.dark, 0, 0.29, 0.09),
 		box(0.035, 0.03, 0.02, COLORS.dark, 0, 0.24, 0.1),
 		rot(cone(0.015, 0.04, COLORS.dark, 0, 0.275, 0.125), Math.PI / 2, 0, 0),
-		rot(box(0.06, 0.016, 0.12, ANIMAL_DETAILS.waxwing.tail, 0, 0.17, -0.14), -0.45, 0, 0),
+		rot(box(0.06, 0.016, 0.12, ARCTIC_DETAILS.waxwing.tail, 0, 0.17, -0.14), -0.45, 0, 0),
 		rot(box(0.062, 0.018, 0.035, accent, 0, 0.135, -0.205), -0.45, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			tube(0.007, 0.09, COLORS.dark, side * 0.03, 0.045, 0),
 			box(0.025, 0.008, 0.04, COLORS.dark, side * 0.03, 0.004, 0.02)
 		]),
 		...wings(0.08, 0.21, (side) => [
-			ball(0.06, ANIMAL_DETAILS.waxwing.wing, side * 0.09, 0.18, -0.04, 0.35, 0.85, 1.4),
-			ball(0.012, ANIMAL_DETAILS.waxwing.wax, side * 0.11, 0.18, 0.01),
-			ball(0.012, ANIMAL_DETAILS.waxwing.wax, side * 0.11, 0.165, -0.03)
+			ball(0.06, ARCTIC_DETAILS.waxwing.wing, side * 0.09, 0.18, -0.04, 0.35, 0.85, 1.4),
+			ball(0.012, ARCTIC_DETAILS.waxwing.wax, side * 0.11, 0.18, 0.01),
+			ball(0.012, ARCTIC_DETAILS.waxwing.wax, side * 0.11, 0.165, -0.03)
 		])
 	],
 	// Upright in black and white, an all-black head, a white ring round each eye, a stubby beak.
@@ -171,8 +172,8 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		rot(box(0.08, 0.016, 0.1, fur, 0, 0.17, -0.18), -0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.019, accent, side * 0.043, 0.285, 0.14),
-			tube(0.008, 0.08, ANIMAL_DETAILS['snow-petrel'].legs, side * 0.035, 0.04, 0.01),
-			box(0.03, 0.008, 0.05, ANIMAL_DETAILS['snow-petrel'].legs, side * 0.035, 0.004, 0.03)
+			tube(0.008, 0.08, ARCTIC_DETAILS['snow-petrel'].legs, side * 0.035, 0.04, 0.01),
+			box(0.03, 0.008, 0.05, ARCTIC_DETAILS['snow-petrel'].legs, side * 0.035, 0.004, 0.03)
 		]),
 		...wings(0.09, 0.21, (side) => [ball(0.075, fur, side * 0.12, 0.2, -0.04, 0.3, 0.6, 1.8)])
 	],
@@ -199,17 +200,17 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 	// its red bill a big orange shield, its crown.
 	'king-eider': ({ fur, accent }) => [
 		ball(0.17, fur, 0, 0.2, -0.04, 1, 0.82, 1.45),
-		ball(0.13, ANIMAL_DETAILS['king-eider'].breast, 0, 0.21, 0.12, 0.95, 0.85, 0.75),
-		onHead(ball(0.1, ANIMAL_DETAILS['king-eider'].head, 0, 0.36, 0.17)),
+		ball(0.13, ARCTIC_DETAILS['king-eider'].breast, 0, 0.21, 0.12, 0.95, 0.85, 0.75),
+		onHead(ball(0.1, ARCTIC_DETAILS['king-eider'].head, 0, 0.36, 0.17)),
 		...([-1, 1] as const).flatMap((side) => [
-			ball(0.04, ANIMAL_DETAILS['king-eider'].cheek, side * 0.055, 0.34, 0.19, 0.5, 0.9, 1.2),
+			ball(0.04, ARCTIC_DETAILS['king-eider'].cheek, side * 0.055, 0.34, 0.19, 0.5, 0.9, 1.2),
 			ball(0.014, COLORS.dark, side * 0.06, 0.375, 0.23),
 			box(0.04, 0.05, 0.03, COLORS.dark, side * 0.07, 0.025, 0.03),
 			box(0.07, 0.01, 0.09, accent, side * 0.07, 0.005, 0.06)
 		]),
 		ball(0.05, accent, 0, 0.38, 0.25, 1, 1, 0.8),
 		rot(
-			cone(0.03, 0.08, ANIMAL_DETAILS['king-eider'].bill, 0, 0.33, 0.28),
+			cone(0.03, 0.08, ARCTIC_DETAILS['king-eider'].bill, 0, 0.33, 0.28),
 			Math.PI / 2 + 0.2,
 			0,
 			0
@@ -231,7 +232,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 			rot(cone(0.035, 0.15, fur, 0, 0.45, 0.27), Math.PI / 2 + 0.1, 0, 0),
 			tail,
 			...([-1, 1] as const).flatMap((side) => [
-				ball(0.016, ANIMAL_DETAILS.raven.eye, side * 0.055, 0.49, 0.19),
+				ball(0.016, ARCTIC_DETAILS.raven.eye, side * 0.055, 0.49, 0.19),
 				tube(0.014, 0.16, fur, side * 0.06, 0.08, 0.0),
 				box(0.05, 0.012, 0.08, fur, side * 0.06, 0.006, 0.03)
 			]),
@@ -351,17 +352,17 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		ball(0.19, fur, 0, 0.3, 0, 1, 1.3, 0.95),
 		onHead(ball(0.17, fur, 0, 0.64, 0.01)),
 		ball(0.16, accent, 0, 0.64, 0.09, 1, 1, 0.38),
-		ball(0.115, ANIMAL_DETAILS['great-grey-owl'].ring, 0, 0.64, 0.115, 1, 1, 0.34),
+		ball(0.115, ARCTIC_DETAILS['great-grey-owl'].ring, 0, 0.64, 0.115, 1, 1, 0.34),
 		ball(0.08, accent, 0, 0.645, 0.135, 1, 1, 0.32),
 		rot(
-			cone(0.018, 0.05, ANIMAL_DETAILS['great-grey-owl'].beak, 0, 0.6, 0.17),
+			cone(0.018, 0.05, ARCTIC_DETAILS['great-grey-owl'].beak, 0, 0.6, 0.17),
 			Math.PI * 0.6,
 			0,
 			0
 		),
 		rot(box(0.14, 0.025, 0.16, fur, 0, 0.12, -0.2), -0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
-			ball(0.022, ANIMAL_DETAILS['great-grey-owl'].eye, side * 0.04, 0.66, 0.16),
+			ball(0.022, ARCTIC_DETAILS['great-grey-owl'].eye, side * 0.04, 0.66, 0.16),
 			ball(0.011, COLORS.dark, side * 0.04, 0.66, 0.178),
 			ball(0.03, COLORS.white, side * 0.035, 0.5, 0.16, 1.4, 0.6, 0.5),
 			box(0.08, 0.05, 0.08, fur, side * 0.07, 0.025, 0.07)
@@ -376,17 +377,17 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		ball(0.12, accent, 0, 0.33, -0.08, 0.95, 0.45, 1.3),
 		onHead(ball(0.095, fur, 0, 0.43, 0.15)),
 		rot(
-			cone(0.026, 0.13, ANIMAL_DETAILS['glaucous-gull'].bill, 0, 0.42, 0.29),
+			cone(0.026, 0.13, ARCTIC_DETAILS['glaucous-gull'].bill, 0, 0.42, 0.29),
 			Math.PI / 2 + 0.08,
 			0,
 			0
 		),
-		ball(0.014, ANIMAL_DETAILS['glaucous-gull'].billSpot, 0, 0.405, 0.3),
+		ball(0.014, ARCTIC_DETAILS['glaucous-gull'].billSpot, 0, 0.405, 0.3),
 		rot(cone(0.06, 0.14, fur, 0, 0.27, -0.3), -Math.PI / 2 + 0.3, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.014, COLORS.dark, side * 0.055, 0.45, 0.2),
-			tube(0.012, 0.14, ANIMAL_DETAILS['glaucous-gull'].legs, side * 0.05, 0.07, 0.0),
-			box(0.05, 0.01, 0.07, ANIMAL_DETAILS['glaucous-gull'].legs, side * 0.05, 0.005, 0.03)
+			tube(0.012, 0.14, ARCTIC_DETAILS['glaucous-gull'].legs, side * 0.05, 0.07, 0.0),
+			box(0.05, 0.01, 0.07, ARCTIC_DETAILS['glaucous-gull'].legs, side * 0.05, 0.005, 0.03)
 		]),
 		...wings(0.13, 0.31, (side) => [
 			ball(0.12, accent, side * 0.14, 0.3, -0.07, 0.28, 0.55, 1.7),
@@ -396,25 +397,25 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 	// Hunched and dusky brown with a paler face, and a huge pale bill with a tube on top.
 	'giant-petrel': ({ fur, accent }) => [
 		ball(0.17, fur, 0, 0.27, -0.02, 1, 0.85, 1.45),
-		onHead(ball(0.105, ANIMAL_DETAILS['giant-petrel'].head, 0, 0.42, 0.16)),
+		onHead(ball(0.105, ARCTIC_DETAILS['giant-petrel'].head, 0, 0.42, 0.16)),
 		rot(cone(0.04, 0.16, accent, 0, 0.4, 0.31), Math.PI / 2 + 0.1, 0, 0),
 		rot(tube(0.018, 0.08, accent, 0, 0.445, 0.25), Math.PI / 2 + 0.1, 0, 0),
-		ball(0.022, ANIMAL_DETAILS['giant-petrel'].billTip, 0, 0.38, 0.385),
+		ball(0.022, ARCTIC_DETAILS['giant-petrel'].billTip, 0, 0.38, 0.385),
 		rot(cone(0.06, 0.12, fur, 0, 0.25, -0.29), -Math.PI / 2 + 0.4, 0, 0),
 		...([-1, 1] as const).flatMap((side) => [
 			ball(0.015, COLORS.dark, side * 0.06, 0.45, 0.22),
-			tube(0.014, 0.12, ANIMAL_DETAILS['giant-petrel'].legs, side * 0.06, 0.06, 0.0),
-			box(0.06, 0.012, 0.08, ANIMAL_DETAILS['giant-petrel'].legs, side * 0.06, 0.006, 0.03)
+			tube(0.014, 0.12, ARCTIC_DETAILS['giant-petrel'].legs, side * 0.06, 0.06, 0.0),
+			box(0.06, 0.012, 0.08, ARCTIC_DETAILS['giant-petrel'].legs, side * 0.06, 0.006, 0.03)
 		]),
 		...wings(0.15, 0.31, (side) => [ball(0.13, fur, side * 0.16, 0.3, -0.08, 0.28, 0.55, 1.7)])
 	],
 	// Taller than the gentoo and slim, a long thin bill, and on each side of its black head a
 	// bright orange "comma" that runs down into an orange breast.
 	'king-penguin': ({ fur, accent }) => [
-		...penguin(1.35, fur, ANIMAL_DETAILS['king-penguin'].feet),
+		...penguin(1.35, fur, ARCTIC_DETAILS['king-penguin'].feet),
 		onHead(ball(0.11, fur, 0, 0.75, 0.02)),
 		ball(0.095, accent, 0, 0.62, 0.11, 1.05, 0.9, 0.55),
-		ball(0.08, ANIMAL_DETAILS['king-penguin'].breast, 0, 0.55, 0.15, 1.1, 0.8, 0.5),
+		ball(0.08, ARCTIC_DETAILS['king-penguin'].breast, 0, 0.55, 0.15, 1.1, 0.8, 0.5),
 		...([-1, 1] as const).flatMap((side) => [
 			rot(ball(0.042, accent, side * 0.088, 0.72, 0.05, 0.55, 1.6, 0.95), 0, 0, side * 0.2),
 			ball(0.013, COLORS.dark, side * 0.05, 0.77, 0.1)
@@ -430,8 +431,8 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		onHead(box(0.25, 0.22, 0.25, fur, 0, 0.62, 0.37)),
 		box(0.12, 0.09, 0.12, accent, 0, 0.57, 0.53),
 		ball(0.033, COLORS.dark, 0, 0.6, 0.6),
-		ball(0.018, ANIMAL_DETAILS['arctic-wolf'].eye, -0.06, 0.67, 0.5),
-		ball(0.018, ANIMAL_DETAILS['arctic-wolf'].eye, 0.06, 0.67, 0.5),
+		ball(0.018, ARCTIC_DETAILS['arctic-wolf'].eye, -0.06, 0.67, 0.5),
+		ball(0.018, ARCTIC_DETAILS['arctic-wolf'].eye, 0.06, 0.67, 0.5),
 		cone(0.06, 0.12, fur, -0.085, 0.78, 0.33),
 		cone(0.06, 0.12, fur, 0.085, 0.78, 0.33),
 		limb(
@@ -452,7 +453,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 			size: 0.82,
 			body: fur,
 			head: COLORS.white,
-			beak: ANIMAL_DETAILS.gyrfalcon.beak,
+			beak: ARCTIC_DETAILS.gyrfalcon.beak,
 			bill: 0.9,
 			feet: accent,
 			tail: fur,
@@ -462,7 +463,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 	// The biggest penguin, a head taller than the king: its ears and neck washed pale yellow, not
 	// orange, and a shorter bill with a pink stripe.
 	'emperor-penguin': ({ fur, accent }) => [
-		...penguin(1.7, fur, ANIMAL_DETAILS['emperor-penguin'].feet),
+		...penguin(1.7, fur, ARCTIC_DETAILS['emperor-penguin'].feet),
 		onHead(ball(0.14, fur, 0, 0.94, 0.03)),
 		ball(0.11, accent, 0, 0.79, 0.13, 1.05, 0.9, 0.5),
 		...([-1, 1] as const).flatMap((side) => [
@@ -471,7 +472,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		]),
 		rot(cone(0.025, 0.13, fur, 0, 0.92, 0.22), Math.PI / 2 + 0.2, 0, 0),
 		rot(
-			box(0.016, 0.009, 0.07, ANIMAL_DETAILS['emperor-penguin'].billStripe, 0, 0.9, 0.2),
+			box(0.016, 0.009, 0.07, ARCTIC_DETAILS['emperor-penguin'].billStripe, 0, 0.9, 0.2),
 			0.2,
 			0,
 			0
@@ -493,7 +494,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 				tube(
 					0.018 * s,
 					0.14 * s,
-					ANIMAL_DETAILS.albatross.legs,
+					ARCTIC_DETAILS.albatross.legs,
 					side * 0.07 * s,
 					0.07 * s,
 					0.02 * s
@@ -502,7 +503,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 					0.07 * s,
 					0.014 * s,
 					0.09 * s,
-					ANIMAL_DETAILS.albatross.legs,
+					ARCTIC_DETAILS.albatross.legs,
 					side * 0.07 * s,
 					0.007 * s,
 					0.05 * s
@@ -536,7 +537,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		...legs(0.09, 0.32, accent, 0.15, 0.28),
 		ball(0.38, fur, 0, 0.62, -0.05, 1, 0.85, 1.25),
 		ball(0.27, fur, 0, 0.8, 0.14),
-		ball(0.18, ANIMAL_DETAILS['musk-ox'].saddle, 0, 0.88, -0.12, 1.1, 0.42, 1.2),
+		ball(0.18, ARCTIC_DETAILS['musk-ox'].saddle, 0, 0.88, -0.12, 1.1, 0.42, 1.2),
 		...Array.from({ length: 14 }, (_, i) => {
 			const a = (i / 14) * Math.PI * 2;
 			return rot(
@@ -547,7 +548,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 			);
 		}),
 		onHead(ball(0.16, fur, 0, 0.6, 0.5, 0.9, 1, 1.1)),
-		ball(0.08, ANIMAL_DETAILS['musk-ox'].muzzle, 0, 0.52, 0.64),
+		ball(0.08, ARCTIC_DETAILS['musk-ox'].muzzle, 0, 0.52, 0.64),
 		ball(0.025, COLORS.dark, 0, 0.53, 0.71),
 		box(0.26, 0.06, 0.1, accent, 0, 0.74, 0.47),
 		...([-1, 1] as const).flatMap((side) => [
@@ -610,7 +611,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 	// with white front edges.
 	'arctic-char': ({ fur, accent }) => [
 		...fish(0.62, 0.2, 0.13, 0.13, fur, accent, accent),
-		...spots(10, 0.02, ANIMAL_DETAILS['arctic-char'].spots, [0.065, 0.1, 0.31], 0.13, 0, 0.1),
+		...spots(10, 0.02, ARCTIC_DETAILS['arctic-char'].spots, [0.065, 0.1, 0.31], 0.13, 0, 0.1),
 		backFin(0.1, 0.08, fur, 0.21, 0.04, 0.4),
 		...([-1, 1] as const).map((side) =>
 			rot(box(0.03, 0.022, 0.08, COLORS.white, side * 0.2, 0.011, 0.07), 0, side * 0.5, 0)
@@ -751,7 +752,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 			...sealBody(s, fur),
 			...sealHead(s, 1, fur),
 			ball(0.11 * s, accent, 0, 0.5 * s, 0.33 * s, 0.85, 0.75, 1.15),
-			ball(0.065 * s, ANIMAL_DETAILS['hooded-seal'].balloon, 0, 0.37 * s, 0.53 * s, 1, 1, 1.15),
+			ball(0.065 * s, ARCTIC_DETAILS['hooded-seal'].balloon, 0, 0.37 * s, 0.53 * s, 1, 1, 1.15),
 			...spots(12, 0.06, accent, [0.2 * s, 0.17 * s, 0.38 * s], 0.18 * s, -0.14 * s),
 			...spots(4, 0.05, accent, [0.165 * s, 0.165 * s, 0.17 * s], 0.25 * s, 0.14 * s, 0.3)
 		];
@@ -781,7 +782,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 		...fish(1.05, 0.32, 0.26, 0.2, fur, accent, fur),
 		onHead(ball(0.19, fur, 0, 0.24, 0.42, 1, 0.95, 1)),
 		ball(0.12, accent, 0, 0.13, 0.5, 1.1, 0.5, 1),
-		box(0.14, 0.02, 0.1, ANIMAL_DETAILS.toothfish.mouth, 0, 0.19, 0.6),
+		box(0.14, 0.02, 0.1, ARCTIC_DETAILS.toothfish.mouth, 0, 0.19, 0.6),
 		backFin(0.2, 0.12, fur, 0.35, 0.12, 0.5),
 		backFin(0.36, 0.1, fur, 0.33, -0.22, 0.4),
 		...([-1, 1] as const).flatMap((side) => [
@@ -858,7 +859,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 			box(0.04, 0.012, 0.012, COLORS.dark, 0, 0.2, 0.8),
 			...([-1, 1] as const).flatMap((side) => [
 				ball(0.018, COLORS.dark, side * 0.17, 0.36, 0.66),
-				tube(0.008, 0.06, ANIMAL_DETAILS['greenland-shark'].parasite, side * 0.18, 0.32, 0.67),
+				tube(0.008, 0.06, ARCTIC_DETAILS['greenland-shark'].parasite, side * 0.18, 0.32, 0.67),
 				...[0.36, 0.31, 0.26, 0.21].map((z) =>
 					box(0.01, 0.1, 0.012, COLORS.dark, side * 0.252, 0.31, z)
 				)
@@ -886,7 +887,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 					const [x, y, z] = tusk(d);
 					const ring = part(
 						new THREE.TorusGeometry(0.028 * (1 - d / 0.9) + 0.004, 0.005, 3, 8),
-						ANIMAL_DETAILS.narwhal.tuskRing,
+						ARCTIC_DETAILS.narwhal.tuskRing,
 						x,
 						y,
 						z
@@ -941,7 +942,7 @@ export const ARCTIC_BUILDERS: Readonly<Record<string, Builder>> = {
 			onHead(ball(0.17 * s, fur, 0, 0.42 * s, 0.33 * s, 1.05, 0.75, 1.35)),
 			ball(0.11 * s, fur, 0, 0.44 * s, 0.53 * s, 1, 0.55, 1.4),
 			rot(ball(0.1 * s, fur, 0, 0.31 * s, 0.52 * s, 0.95, 0.35, 1.4), 0.25, 0, 0),
-			ball(0.08 * s, ANIMAL_DETAILS['leopard-seal'].mouth, 0, 0.37 * s, 0.54 * s, 0.9, 0.45, 1.2),
+			ball(0.08 * s, ARCTIC_DETAILS['leopard-seal'].mouth, 0, 0.37 * s, 0.54 * s, 0.9, 0.45, 1.2),
 			...([-1, 1] as const).flatMap((side) => [
 				ball(0.028 * s, COLORS.dark, side * 0.12 * s, 0.5 * s, 0.45 * s),
 				...[0.5, 0.58, 0.66].map((z) =>

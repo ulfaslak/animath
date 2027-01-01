@@ -1,5 +1,5 @@
 import {
-	BIOME_POLE,
+	biomeLand,
 	CHUNK_SIZE,
 	Rng,
 	hashInts,
@@ -8,6 +8,7 @@ import {
 	tileAtWorld,
 	type Chunk,
 	type ChunkRef,
+	type LandId,
 	type Tile
 } from '@mathgame/engine';
 import * as THREE from 'three';
@@ -103,10 +104,36 @@ export const WATER_TOP = 0.2;
 /** The height of the ice of a frozen lake or the sea: over the water, a step below the snow. */
 export const ICE_TOP = 0.36;
 
-/** Whether a tile is The Arctic's, which draws its water, rocks and trees its own way. */
-function isArcticTile(tile: Tile): boolean {
-	return BIOME_POLE[tile.biome] !== null;
+/** How a land draws what every land has: its water, the ground under its rocks, and what stands on its tiles. */
+interface LandTiles {
+	water: number;
+	deepwater: number;
+	/** The ground of a rock's tile, and of one on a peak (`PEAK_HEIGHT`). */
+	rock: number;
+	rockHigh: number;
+	/**
+	 * Places what stands on a tile drawn the land's own way, and says whether
+	 * it did; a tile it leaves (and every tile, for null) is drawn as Nordland's.
+	 */
+	decorate: Decorate | null;
 }
+
+const LAND_TILES: Readonly<Record<LandId, LandTiles>> = {
+	nordland: {
+		water: TILE_COLORS.water,
+		deepwater: TILE_COLORS.deepwater,
+		rock: TILE_COLORS.rock,
+		rockHigh: PROP_COLORS.rockHigh,
+		decorate: null
+	},
+	arctic: {
+		water: ARCTIC_COLORS.water,
+		deepwater: ARCTIC_COLORS.deepwater,
+		rock: ARCTIC_COLORS.rockGround,
+		rockHigh: ARCTIC_COLORS.rockGround,
+		decorate: decorateArctic
+	}
+};
 
 /**
  * Height of a tile's top face. Figures stand here; water, shallow or deep,
@@ -126,7 +153,7 @@ export function groundTop(tile: Tile): number {
  */
 export function groundColor(tile: Tile): number {
 	const look = BIOME_LOOK[tile.biome];
-	const arctic = isArcticTile(tile);
+	const land = LAND_TILES[biomeLand(tile.biome)];
 	if (tile.cleared === 'rock') {
 		return tile.height >= PEAK_HEIGHT ? PROP_COLORS.gravelHigh : PROP_COLORS.gravel;
 	}
@@ -141,11 +168,10 @@ export function groundColor(tile: Tile): number {
 		case 'deepsnow':
 			return look.tallgrass;
 		case 'rock':
-			if (arctic) return ARCTIC_COLORS.rockGround;
-			return tile.height >= PEAK_HEIGHT ? PROP_COLORS.rockHigh : TILE_COLORS.rock;
+			return tile.height >= PEAK_HEIGHT ? land.rockHigh : land.rock;
 		case 'water':
 		case 'deepwater':
-			return arctic ? ARCTIC_COLORS[tile.kind] : TILE_COLORS[tile.kind];
+			return land[tile.kind];
 		case 'iceblock':
 			// The ground under the block: snow, the ice, or the open water round it.
 			if (tile.under === 'water') return ARCTIC_COLORS.water;
@@ -442,7 +468,8 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 		z + (rng.next() * 2 - 1) * r
 	];
 
-	if (isArcticTile(tile) && decorateArctic(props, group, rng, tile, x, z, top, near)) return;
+	const own = LAND_TILES[biomeLand(tile.biome)].decorate;
+	if (own?.(props, group, rng, tile, x, z, top, near)) return;
 	switch (tile.kind) {
 		case 'tree': {
 			tree(props, rng, x, z, top, 0.9 + rng.next() * 0.4);
@@ -629,6 +656,18 @@ function decorate(props: Props, group: THREE.Group, tile: Tile, x: number, z: nu
 			return;
 	}
 }
+
+/** Places what stands on one tile, a land's own way (`LandTiles.decorate`). */
+type Decorate = (
+	props: Props,
+	group: THREE.Group,
+	rng: Rng,
+	tile: Tile,
+	x: number,
+	z: number,
+	top: number,
+	near: (r: number) => [number, number]
+) => boolean;
 
 /**
  * What stands on a tile of The Arctic's ([[DESIGN]] § Palette, "The
