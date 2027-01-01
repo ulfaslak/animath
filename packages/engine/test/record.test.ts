@@ -464,11 +464,11 @@ const LADDERS: readonly Partial<Record<PuzzleKind, string>>[] = [
 		blocks: '9a254a68',
 		glyphs: '9e351bc9',
 		route: '061b400a',
-		pyramid: '26a9574a',
+		pyramid: 'e9ef4bd8',
 		coords: '7d680f4b',
 		mirror: '7c3e5030',
 		percent: '74608e99',
-		chance: '89c938a0'
+		chance: 'f6c34d54'
 	}
 ];
 
