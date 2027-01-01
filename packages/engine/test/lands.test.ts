@@ -81,7 +81,7 @@ describe('the land registry', () => {
 	it('The Arctic is registered and open (#191 step 7): its animals, and its own shop', () => {
 		const arctic = getLand('arctic');
 		expect(arctic.available).toBe(true);
-		expect(availableLands()).toEqual(['nordland', 'arctic']);
+		expect(availableLands()).toEqual(['nordland', 'arctic', 'desert']);
 		// #192's three waves: its small land animals, the three starters first, its big ones, then
 		// its sea and fishing-hole animals, in catalog order.
 		expect(arctic.species).toEqual(ANIMALS.slice(50, 100).map((a) => a.id));
@@ -95,18 +95,24 @@ describe('the land registry', () => {
 		expect(arctic.look).toBe('warm-hat');
 	});
 
-	it('the Desert is registered and closed while it is built: no flight goes there, and no kid is offered it', () => {
+	it('the Desert is registered and open: its animals, its own shop, and the trip to it offered for 25 kinds of The Arctic', () => {
 		const desert = getLand('desert');
-		expect(desert.available).toBe(false);
+		expect(desert.available).toBe(true);
 		expect(desert.species).toEqual(ANIMALS.slice(100).map((a) => a.id));
 		expect(desert.currency).toBe('opals');
 		expect(desert.look).toBe('sun-hat');
-		const everything = ANIMALS.map((a) => a.id);
+		expect(desert.starters).toEqual(['fennec-fox', 'thorny-devil', 'budgie']);
+		expect(shopFor('desert')).toHaveLength(Object.keys(desert.shop).length);
 		const trip = { here: 'arctic' as LandId, unlocked: LAND_IDS, open: availableLands() };
-		expect(flyRefusal(trip, 'desert')).toBe('land-unavailable');
-		expect(
-			surpriseLand({ ...trip, visited: ['nordland', 'arctic'], caught: everything })
-		).toBeNull();
+		expect(flyRefusal(trip, 'desert')).toBeNull();
+		const offered = (n: number) =>
+			surpriseLand({
+				...trip,
+				visited: ['nordland', 'arctic'],
+				caught: getLand('arctic').species.slice(-n)
+			});
+		expect(offered(24)).toBeNull();
+		expect(offered(25)).toEqual({ land: 'desert', from: 'arctic' });
 	});
 
 	it("The Arctic's animals ask a plain sum first and its own kinds after, each kind by two animals of every tier or more (units from tier 2)", () => {

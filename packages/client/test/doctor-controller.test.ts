@@ -1329,10 +1329,10 @@ describe('flying from the druid', () => {
 		return { authority, events, run, press, counted };
 	}
 
-	it("a new game sees The Arctic on Fly, locked, and how far it is: its team's kinds, caught", () => {
+	it("a new game sees the other lands on Fly, locked, The Arctic first, and how far it is: its team's kinds, caught", () => {
 		const t = flyer([], ['nordland'], false);
 		expect(doctor.screen).toBe('list');
-		expect(doctor.lands).toEqual(['arctic']);
+		expect(doctor.lands).toEqual(['arctic', 'desert']);
 		expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
 		expect(doctor.unlocked).toEqual(['nordland']);
 		t.press(tabKey('fly'));

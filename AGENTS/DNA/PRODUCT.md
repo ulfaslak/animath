@@ -596,7 +596,7 @@ The human asked for more festivals in the calendar's manner, Fastelavn (the Dani
 - **First arrival** in a land, with no animal of that land yet: once the plane has gone, the kid picks one of its three starters on the title's starter stage (The Arctic's on snow, the Desert's on sand), and names it, before going anywhere. In the Desert the message line then says what to do first: "Slide down a dune! The druid sells a sandboard for your opals.", which the 10 opals the kid lands with pay for (or how to use the sandboard, when they bought it before picking); meanwhile the druid they came down at still talks (Escape, or the starters' Druid), and can fly them back.
 - **Lands and world numbers are two ways of going.** In The Arctic, going to another world number goes to another world of The Arctic, with The Arctic's animals and things; Nordland waits as it was left.
 - **Playing together**: players see each other only in the same land of the same world (§4 "Playing together").
-- **What is built**: all of the above, The Arctic's map and its shop (below), its land animals and birds, and its sea and fishing-hole animals (§4 "Animals"). The Arctic is open to every kid who unlocks it; every druid's Fly tab shows it, and the way there. A grown-up can fly there at once in a throwaway game (`?lands`, [[CHEATSHEET]] § Hidden behaviour), or start there (`?land=arctic`, with a party of its animals) and meet its animals in its deep snow, and with the boat (`?items=boat`) out on its seas.
+- **What is built**: all of the above, The Arctic's map and its shop (below), its land animals and birds, and its sea and fishing-hole animals (§4 "Animals"). The Desert has its map, shop, rides, hazards and 50 animals too. Both are open to every kid who unlocks them; every druid's Fly tab shows them, and the way there. A grown-up can fly there at once in a throwaway game (`?lands`, [[CHEATSHEET]] § Hidden behaviour), or start there (`?land=arctic` or `?land=desert`, with a party of the land's animals) and meet its animals in its deep snow (the Desert's in its dry scrub), and with the boat (`?items=boat`) out on its seas.
 
 ### The Arctic's map
 
@@ -613,7 +613,7 @@ The Arctic's worlds are its own (how it looks: [[DESIGN]] § Palette; how to get
 
 ### The Desert's map
 
-The Desert's worlds are its own. The land is not open yet.
+The Desert's worlds are its own.
 
 - **Six biomes**: pale `dunes` and the red `outback` are the most of it, then the `canyon` of high rock walls, the dark `lava-field`, the bare white `salt-pan`, and an `oasis` round every pool. Near the spawn it is dunes to the left and outback to the right in every world.
 - **Tiles.** Bare ground is the plain ground and **scrub** the land's tall grass. Cacti, trees, rocks and lava stop a walk. Quicksand and ground with something buried in it are walked on; no quicksand lies within 16 tiles of the spawn.

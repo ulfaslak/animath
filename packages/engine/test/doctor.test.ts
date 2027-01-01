@@ -220,7 +220,7 @@ describe('startDoctorVisit', () => {
 			// In Nordland by default, nothing unlocked past it, and only the lands built open.
 			land: 'nordland',
 			unlocked: ['nordland'],
-			open: ['nordland', 'arctic'],
+			open: ['nordland', 'arctic', 'desert'],
 			book: EMPTY_BOOK,
 			today: null,
 			doors: [],
@@ -1260,7 +1260,7 @@ describe('replay', () => {
 			shop: shopFor('nordland'),
 			land: 'nordland',
 			unlocked: ['nordland'],
-			open: ['nordland', 'arctic'],
+			open: ['nordland', 'arctic', 'desert'],
 			book: EMPTY_BOOK,
 			today: null,
 			doors: [],
@@ -1385,7 +1385,7 @@ describe('the surprise trip (`surpriseLand`)', () => {
 				{
 					land: 'arctic',
 					unlocked: LAND_IDS,
-					open: ['nordland', 'arctic'],
+					open: ['nordland', 'arctic', 'desert'],
 					book: bookOf([], nordland)
 				},
 				null

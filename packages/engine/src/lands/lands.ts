@@ -141,7 +141,7 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		order: 2,
 		// Half of The Arctic's 50: its last kinds are slow to find ([[DECISIONS]] § Lands).
 		opensAt: 25,
-		available: false,
+		available: true,
 		species: speciesOf('desert'),
 		starters: ['fennec-fox', 'thorny-devil', 'budgie'],
 		// In opals, the same Fibonacci ladder.
