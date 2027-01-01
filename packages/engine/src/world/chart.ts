@@ -459,15 +459,12 @@ export const MAX_CHARTS = 100;
  * ever. Past it the charts of the worlds left longest ago are forgotten
  * first, then the far edges of the world the player is in.
  *
- * It is what is left of the 64 KiB a browser lets the save sent as a page
- * closes carry ([[INVARIANTS]] § Saving) once everything else is at its
- * fullest with six animals a land, named in the widest letters: `EDITS_BUDGET`'s
- * 24,000 characters, the worlds each land remembers (about 6,200 each),
- * the land left behind's party, every badge (about 5,300), the book's four
- * lists of every species (about 4,900), a battle and its party, the puzzle
- * record by difficulty (about 3,000) and the rest come to about 55,000
- * bytes, so with these 8,000 such a save stays about 2,000 under it
- * (`account.test.ts`). A party has no cap ([[DEFERRED]]).
+ * It was set by what the 64 KiB a browser lets the save sent as a page closes
+ * carry leaves. The fullest save has outgrown that since and goes without
+ * `keepalive` ([[INVARIANTS]] § Saving); with the map half full, and the
+ * cleared tiles too, a save with everything earned and six animals a land
+ * still fits, out of battle (`account.test.ts`). A party has no cap
+ * ([[DEFERRED]]).
  */
 export const CHARTS_BUDGET = 8_000;
 

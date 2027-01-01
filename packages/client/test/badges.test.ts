@@ -145,6 +145,24 @@ describe('badges: telling', () => {
 		expect(s.authority.snapshot().badges).toEqual([...BADGE_IDS]);
 	});
 
+	it('keeps the every-kind badges of a kid whose record has none of the kinds a later land brought', () => {
+		const had = ['omnivore.omnivore', 'omnivore.generalist'];
+		const puzzles = { mul: { tried: 90, right: 80, recent: '11' } };
+		const s = session(saved({ badges: had, puzzles }));
+		// Its ladder's number is nothing again; the badges, which the page lights by, stay.
+		expect(welcome(s).counts.omnivore).toBe(0);
+		expect(welcome(s).badges).toEqual(expect.arrayContaining(had));
+		walkIntoBattle(s);
+		win(s);
+		expect(s.told.length).toBeGreaterThan(0);
+		for (const e of s.told) expect(e.badges).toEqual(expect.arrayContaining(had));
+		const doc = saveDocument(s.authority.snapshot(), { lineage: 'L', seq: 1 });
+		const read = readSave(JSON.parse(JSON.stringify(doc)));
+		if (!read.ok) throw new Error(read.error);
+		const again = session(restoreGame(read.save, mint));
+		expect(welcome(again).badges).toEqual(expect.arrayContaining(had));
+	});
+
 	it('tells nothing for steps alone, and the steps walked with the next telling', () => {
 		const s = session(saved({ badges: [...BADGE_IDS] }));
 		s.authority.dispatch({ type: 'move', dir: 'right' });

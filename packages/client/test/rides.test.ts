@@ -18,7 +18,7 @@ import { LocalAuthority } from '../src/authority/local';
 import { forgetShapes } from '../src/render/merge';
 import { OtherPlayers } from '../src/render/others';
 import { Poofs } from '../src/render/poof';
-import { legHeight, legSeconds, legsOf } from '../src/render/rides';
+import { legHeight, legSeconds, legsOf, rampTop } from '../src/render/rides';
 import { groundTop } from '../src/render/tiles';
 import { testStarter } from './minted';
 
@@ -218,6 +218,10 @@ describe('how a ride is drawn', () => {
 					most = Math.max(most, legHeight(SEED, leg, p, false) - flat);
 				}
 				height = legHeight(SEED, leg, 1, false);
+				// Down the ramp itself, never through it or over it.
+				const on = down(leg.from, leg.index + 1);
+				if (leg.way === 'slide' && at(on).kind === 'slip')
+					expect(height).toBeCloseTo(rampTop(SEED, on), 5);
 				if (leg.way !== 'jump') expect(legSeconds(leg)).toBeGreaterThan(0.05);
 			});
 			expect(height).toBeCloseTo(top(down(from, legs.length)), 5);

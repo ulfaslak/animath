@@ -107,7 +107,9 @@ export function legHeight(world: WorldAt, leg: Leg, progress: number, calm: bool
 		const d = { x: Math.sign(leg.to.x - leg.from.x), y: Math.sign(leg.to.y - leg.from.y) };
 		const tile = (k: number) => top({ x: leg.from.x + d.x * k, y: leg.from.y + d.y * k });
 		const [lo, hi] = [tile(leg.index), tile(leg.index + 1)];
-		return lo + (hi - lo) * progress;
+		// Up a level before its nose meets the edge, down one once its tail is over it.
+		const over = hi > lo ? progress / 0.2 : (progress - 0.8) / 0.2;
+		return lo + (hi - lo) * Math.min(1, Math.max(0, over));
 	}
 	const u = at / leg.tiles;
 	const high = calm

@@ -16,6 +16,7 @@ import {
 } from '@mathgame/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalAuthority, mintId } from '../src/authority/local';
+import { SessionCheck, accountSaveServer } from '../src/account/api';
 import type { SaveServer, ServerRead, ServerWrite } from '../src/save/api';
 import { Autosave } from '../src/save/autosave';
 import { COPY, LANGUAGES } from '../src/copy/languages';
@@ -133,7 +134,7 @@ class Tab {
 	private ids = 0;
 	constructor(
 		public store: MemoryStore | null,
-		public server: FakeServer | null,
+		public server: SaveServer | null,
 		options: { throwaway?: boolean } = {}
 	) {
 		this.game = newGame(WORLD, testStarter());
@@ -495,6 +496,88 @@ describe('Autosave: the save in this browser', () => {
 		await settle();
 		expect(server.keepalives).toBe(1);
 		expect(server.saveOf()!.steps).toBe(99);
+	});
+
+	/**
+	 * A browser and the account's server behind `fetch`: `keepalive` over 64 KiB of bytes is
+	 * refused at once, as a browser does, and an ordinary request dies with its page.
+	 */
+	function browserWith(held: SaveWrite): { held: () => SaveWrite; close: () => void } {
+		let save = held;
+		let closing = false;
+		const json = (body: unknown, status = 200) =>
+			new Response(JSON.stringify(body), {
+				status,
+				headers: { 'content-type': 'application/json' }
+			});
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			if (url.endsWith('/me')) return json({ user: { name: 'Ida' } });
+			if (init?.method !== 'PUT') return json(save);
+			const body = String(init.body);
+			if (init.keepalive && Buffer.byteLength(body) > 64 * 1024) throw new TypeError('too big');
+			if (closing && !init.keepalive) return new Promise<Response>(() => {});
+			const doc = JSON.parse(body) as SaveWrite;
+			if (!canReplace(save, doc)) return json({ error: 'conflict' }, 409);
+			save = doc;
+			return json({ ok: true });
+		});
+		return { held: () => save, close: () => (closing = !closing) };
+	}
+
+	/** An account's game too big for `keepalive`, as its server and this browser hold it, open in a tab. */
+	async function bigGame() {
+		const store = new MemoryStore();
+		const game = newGame(WORLD, testStarter());
+		for (let i = 0; i < 800; i++)
+			game.party.push({
+				id: `rabbit-number-${i}`,
+				speciesId: 'rabbit',
+				hp: 7,
+				nickname: 'Ø'.repeat(12)
+			});
+		const doc = saveDocument(game, { lineage: 'big', seq: 5 });
+		store.set(KEYS.save, JSON.stringify(doc));
+		const browser = browserWith(doc);
+		const visit = () => new Tab(store, accountSaveServer(new SessionCheck('Ida')));
+		const tab = visit();
+		await tab.open();
+		await later();
+		tab.game.steps = 99;
+		tab.autosave.handle({ type: 'player-moved' } as GameEvent);
+		return { store, browser, visit, tab };
+	}
+
+	it('a save too big for keepalive reaches the server from a page only hidden', async () => {
+		const { store, browser, tab } = await bigGame();
+		tab.autosave.flush();
+		await settle();
+		expect(browser.held()).toEqual(store.save());
+		expect(browser.held().steps).toBe(99);
+		expect(browser.held().party).toHaveLength(801);
+	});
+
+	it("a save too big for keepalive that a closing page loses is whole in this browser, wins over the server's older one on the next visit, and is sent then", async () => {
+		const { store, browser, visit, tab } = await bigGame();
+		browser.close();
+		tab.autosave.flush();
+		// The page is gone: none of its timers run.
+		vi.clearAllTimers();
+		await settle();
+		expect(browser.held().steps).not.toBe(99);
+		const kept = store.save()!;
+		expect(kept.steps).toBe(99);
+		expect(kept.party).toEqual(tab.game.party);
+
+		browser.close();
+		const next = visit();
+		const plan = await next.open();
+		expect(plan.notice).toBe('save.welcomeBack');
+		expect(plan.game?.steps).toBe(99);
+		expect(plan.game?.party).toEqual(tab.game.party);
+		await later();
+		expect(browser.held()).toEqual(store.save());
+		expect(browser.held().steps).toBe(99);
+		expect(browser.held().party).toEqual(tab.game.party);
 	});
 
 	it('a save that cannot be read is left alone until the kid plays, then kept aside', async () => {

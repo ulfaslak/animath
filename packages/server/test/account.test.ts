@@ -4,6 +4,8 @@ import {
 	ANIMALS,
 	BADGE_IDS,
 	LADDER_VERSION,
+	LAND_IDS,
+	MAX_CHEST_MARKS,
 	MAX_WORLDS_KEPT,
 	SKINS,
 	SKIN_IDS,
@@ -963,7 +965,7 @@ describe('the account save', () => {
 		expect(await (await browser.getSave()).json()).toEqual(sent);
 	});
 
-	it('stores the fullest save of six animals a land: the most cleared tiles, the fullest map, every world remembered, mid-battle, everything earned, under the body limits', async () => {
+	it('stores the fullest save of six animals a land: the most cleared tiles, the fullest map, every world remembered, mid-battle, everything earned; half as walked, it still fits a closing page', async () => {
 		// The worst case for the overlay's text: one tile in each of many far-flung chunks,
 		// grown back to its budget as a clear would leave it.
 		let edits = WorldEdits.none;
@@ -1012,16 +1014,14 @@ describe('the account save', () => {
 			edits: [...edits.encode()],
 			battle: { party },
 			worlds: remembered(7),
-			lands: [
-				{
-					land: 'arctic',
-					party: team(),
-					tokens: 99_999,
-					items: shopFor('arctic'),
-					worlds: remembered(-1)
-				}
-			],
-			unlocked: ['nordland', 'arctic'],
+			lands: LAND_IDS.filter((land) => land !== 'nordland').map((land) => ({
+				land,
+				party: team(),
+				tokens: 99_999,
+				items: shopFor(land),
+				worlds: remembered(-1)
+			})),
+			unlocked: [...LAND_IDS],
 			tokens: 99_999,
 			items: shopFor('nordland'),
 			solved: 99_999,
@@ -1058,10 +1058,9 @@ describe('the account save', () => {
 				...Array.from({ length: 7 }, (_, i) => `2027-03-${i + 22}`),
 				...Array.from({ length: 7 }, (_, i) => `2027-10-${i + 25}`)
 			],
-			// Two treasure chests a long way out, all still being tried. A save remembers
-			// more, and with them such a save passes what a closing page sends ([[DEFERRED]]).
+			// Every treasure chest a save remembers, a long way out and still being tried.
 			chests: Array.from(
-				{ length: 2 },
+				{ length: MAX_CHEST_MARKS },
 				(_, i) => `nordland:9999:-90${100 + i},-90${100 + i}:1.missing.10.4294967295`
 			),
 			skins: [...SKIN_IDS],
@@ -1082,10 +1081,23 @@ describe('the account save', () => {
 			told: species
 		});
 		const body = JSON.stringify(sent);
-		expect(Buffer.byteLength(body)).toBeLessThan(SAVE_MAX_BYTES);
-		// And under the 64 KiB a browser lets the save sent as the page closes carry, with
-		// room to spare for a few more animals: 63,423 bytes when the map's budget was set.
-		expect(Buffer.byteLength(body)).toBeLessThan(64 * 1024 - 1_000);
+		// Past the 64 KiB a browser lets the save sent as the page closes carry, so it goes
+		// without `keepalive` (`account/api.ts`). Yet far under what the server takes: a field
+		// that grows a save past this has to say why ([[DEFERRED]]).
+		expect(Buffer.byteLength(body)).toBeLessThan(88 * 1024);
+		expect(88 * 1024).toBeLessThan(SAVE_MAX_BYTES);
+		// A kid who has earned and met everything there is still has a closing save that
+		// outlives its page, with the map and the clearings half full and two chests tried.
+		const half = <T>(list: readonly T[]) => list.slice(0, Math.ceil(list.length / 2));
+		const settled = {
+			...sent,
+			battle: undefined,
+			edits: half([...edits.encode()]),
+			charts: charts.map((c) => ({ ...c, cells: half(c.cells) })),
+			chests: (sent as unknown as { chests: string[] }).chests.slice(0, 2)
+		};
+		const size = (part: unknown) => Buffer.byteLength(JSON.stringify(part));
+		expect(size(settled)).toBeLessThan(63 * 1024);
 		const { browser } = await account();
 		expect((await browser.putSave(body)).status).toBe(200);
 		expect(await (await browser.getSave()).json()).toEqual(sent);
