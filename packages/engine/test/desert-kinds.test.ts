@@ -6,6 +6,7 @@ import {
 	GLYPH_WORTH,
 	glyphsMakes
 } from '../src/puzzles/generators/glyphs.js';
+import { ROUTE, ROUTE_LADDER, ROUTE_MAPS, routeMakes } from '../src/puzzles/generators/route.js';
 import { puzzleHint } from '../src/puzzles/hint.js';
 import { getGenerator } from '../src/puzzles/registry.js';
 import type { PuzzleKind } from '../src/puzzles/types.js';
@@ -57,7 +58,10 @@ const KINDS: readonly {
 	kind: PuzzleKind;
 	makes: (d: number, n: readonly number[]) => boolean;
 	shared: number;
-}[] = [{ kind: 'glyphs', makes: (d, n) => glyphsMakes(GLYPHS_LADDER[d - 1]!, n), shared: 0.35 }];
+}[] = [
+	{ kind: 'glyphs', makes: (d, n) => glyphsMakes(GLYPHS_LADDER[d - 1]!, n), shared: 0.35 },
+	{ kind: 'route', makes: (d, n) => routeMakes(ROUTE_LADDER[d - 1]!, n), shared: 0.35 }
+];
 
 describe('every step of a desert ladder', () => {
 	for (const { kind, makes, shared } of KINDS) {
@@ -129,5 +133,67 @@ describe('Egyptian numbers', () => {
 		// One of a sign is its worth, never "1 ×"; a sign left out is not there.
 		expect(hintText('glyphs', [0, 1, 3, 0, 4, 0])).toBe('? = 1000 + ( 3 × 100 ) + 4');
 		expect(hintText('glyphs', [1, 0, 4, 12, 4, 600])).toBe('? = 600 − 400 − 120 − 4');
+	});
+});
+
+describe('the shortest way', () => {
+	it('climbs: on a map that stays or comes back, no leg gets shorter; more ways to compare as it goes', () => {
+		for (const map of [2, 3, 4]) {
+			const ds = ROUTE_LADDER.flatMap((s, i) => (s.map === map ? [i + 1] : []));
+			expect(ds.length, `map ${map}`).toBeGreaterThan(1);
+			expect(
+				falls(ds, (d) => ROUTE_LADDER[d - 1]!.leg),
+				`map ${map}`
+			).toEqual([]);
+		}
+		expect(ROUTE_LADDER.map((s) => ROUTE_MAPS[s.map]!.ways.length)).toEqual([
+			1, 1, 2, 2, 3, 4, 4, 3, 4, 8
+		]);
+	});
+
+	it('has one shortest way, close to the next up to 5, and changes road in three puzzles of five where it can', () => {
+		const bad: string[] = [];
+		for (let d = 3; d <= 10; d++) {
+			const step = ROUTE_LADDER[d - 1]!;
+			const { ways } = ROUTE_MAPS[step.map]!;
+			const best = ways.map(() => 0);
+			for (const n of faces('route', d)) {
+				const long = ways.map((way) => way.reduce((sum, leg) => sum + n[leg + 2]!, 0));
+				const [first, second] = [...long].sort((a, b) => a - b) as [number, number];
+				if (first === second) bad.push(`d${d}: a tie in ${n}`);
+				if (d <= 5 && second - first > 5) bad.push(`d${d}: ${second - first} apart in ${n}`);
+				if (n[10] !== (n[1] === ROUTE.gap ? Math.max(...long) - first : first))
+					bad.push(`d${d}: ${n}`);
+				best[long.indexOf(first)]!++;
+			}
+			// Every way is the best one now and then, and none so often that it is a good guess.
+			if (Math.min(...best) < 1 || Math.max(...best) > (ways.length === 2 ? 600 : 450))
+				bad.push(`d${d}: best ${best}`);
+			const plain = Math.min(...ways.map((way) => way.length));
+			const crossing = ways.reduce((s, way, i) => s + (way.length > plain ? best[i]! : 0), 0);
+			if (ways.length > 3 && (crossing < 550 || crossing > 650))
+				bad.push(`d${d}: ${crossing} of 1000 cross`);
+		}
+		expect(bad.slice(0, 20)).toEqual([]);
+	});
+
+	it('has a hint that writes each way out, and never which is best', () => {
+		expect(hintText('route', [0, 0, 3, 4, 0, 0, 0, 0, 0, 0])).toEqual({
+			form: 'dots',
+			a: 3,
+			b: 4,
+			take: false
+		});
+		expect(hintText('route', [1, 0, 3, 4, 6, 0, 0, 0, 0, 0])).toBe('? = ( 3 + 4 ) + 6');
+		expect(hintText('route', [4, 0, 3, 9, 8, 4, 2, 0, 0, 0])).toEqual({
+			form: 'ways',
+			ways: [
+				[3, 9],
+				[8, 4],
+				[3, 2, 4],
+				[8, 2, 9]
+			]
+		});
+		expect(hintText('route', [5, 0, 2, 3, 4, 5, 6, 7, 8, 9])).toBeNull();
 	});
 });

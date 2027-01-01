@@ -2,6 +2,8 @@ import {
 	BARCHART,
 	BLOCKS,
 	CLOCK,
+	ROUTE,
+	ROUTE_MAPS,
 	GLYPHS,
 	DOUBLE,
 	SHAPE,
@@ -123,6 +125,16 @@ export function questionParts(face: PuzzleFace): QuestionPart[] | null {
 							: t('puzzle.ask.glyphs.read')
 				}
 			];
+		case 'route': {
+			const only = ROUTE_MAPS[at(0)]?.ways.length === 1;
+			const text =
+				at(1) === ROUTE.gap
+					? t('puzzle.ask.route.gap')
+					: only
+						? t('puzzle.ask.route.only')
+						: t('puzzle.ask.route.shortest');
+			return [{ text }];
+		}
 		default:
 			return null;
 	}

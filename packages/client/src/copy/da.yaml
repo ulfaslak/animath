@@ -1305,6 +1305,10 @@ puzzle:
     glyphs:
       read: Hvilket tal viser tegnene?
       missing: Stenen skal vise {total}. Hvor meget mangler der?
+    route:
+      only: Hvor mange km er der til oasen?
+      shortest: Hvor mange km er den korteste vej til oasen?
+      gap: Hvor mange km længere er den længste vej end den korteste?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1566,6 +1570,7 @@ battle:
     clock: klokken
     blocks: isblokke
     glyphs: egyptiske tal
+    route: den korteste vej
     units: enheder
   level:
     easy: let
@@ -3162,6 +3167,31 @@ badges:
         tracker:
           name: 'Sporfinder'
           line: 'Læser hele historien i sandet.'
+    route:
+      title: 'Find vej'
+      about: 'Dyr er gode til at finde den korte vej hjem.'
+      goal:
+        one: 'Find din første vej til oasen'
+        other: 'Find {count} veje til oasen'
+      badges:
+        footprints:
+          name: 'Fodspor'
+          line: 'Følg dine egne skridt tilbage.'
+        landmark:
+          name: 'Kendemærke'
+          line: 'En stor klippe, der er let at kende igen.'
+        desert-ant:
+          name: 'Ørkenmyre'
+          line: 'Tæller sine skridt og løber så lige hjem.'
+        dung-beetle:
+          name: 'Skarnbasse'
+          line: 'Styrer efter Mælkevejen.'
+        homing-pigeon:
+          name: 'Brevdue'
+          line: 'Finder hjem langt, langt væk fra.'
+        elephant:
+          name: 'Elefant'
+          line: 'Den ældste husker, hvor vandet er.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'

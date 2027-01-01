@@ -34,7 +34,8 @@ export type PictureKind =
 	| 'clock'
 	| 'numberline'
 	| 'blocks'
-	| 'glyphs';
+	| 'glyphs'
+	| 'route';
 
 export const PICTURE_KINDS: readonly PictureKind[] = [
 	'thermometer',
@@ -45,7 +46,8 @@ export const PICTURE_KINDS: readonly PictureKind[] = [
 	'clock',
 	'numberline',
 	'blocks',
-	'glyphs'
+	'glyphs',
+	'route'
 ];
 
 export function isPictureKind(kind: PuzzleKind): kind is PictureKind {
@@ -114,6 +116,7 @@ export type PuzzleTopic =
 	| 'clock'
 	| 'blocks'
 	| 'glyphs'
+	| 'route'
 	| 'units';
 
 export const ALL_PUZZLE_TOPICS: readonly PuzzleTopic[] = [
@@ -137,6 +140,7 @@ export const ALL_PUZZLE_TOPICS: readonly PuzzleTopic[] = [
 	'clock',
 	'blocks',
 	'glyphs',
+	'route',
 	'units'
 ];
 

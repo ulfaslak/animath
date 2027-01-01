@@ -1337,6 +1337,10 @@ puzzle:
     glyphs:
       read: What number do the signs show?
       missing: The stone must show {total}. How much is missing?
+    route:
+      only: How many km is it to the oasis?
+      shortest: How many km is the shortest way to the oasis?
+      gap: How many km longer is the longest way than the shortest?
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1716,6 +1720,7 @@ battle:
     clock: telling the time
     blocks: ice blocks
     glyphs: Egyptian numbers
+    route: the shortest way
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3699,6 +3704,31 @@ badges:
         tracker:
           name: 'Tracker'
           line: 'Reads the whole story in the sand.'
+    route:
+      title: 'Finding the way'
+      about: 'Animals are good at finding the short way home.'
+      goal:
+        one: 'Find your first way to the oasis'
+        other: 'Find {count} ways to the oasis'
+      badges:
+        footprints:
+          name: 'Footprints'
+          line: 'Follow your own steps back home.'
+        landmark:
+          name: 'Landmark'
+          line: 'A big rock that is easy to know again.'
+        desert-ant:
+          name: 'Desert ant'
+          line: 'Counts her steps, then runs straight home.'
+        dung-beetle:
+          name: 'Dung beetle'
+          line: 'Steers by the Milky Way.'
+        homing-pigeon:
+          name: 'Homing pigeon'
+          line: 'Finds home from far, far away.'
+        elephant:
+          name: 'Elephant'
+          line: 'The oldest one remembers where the water is.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

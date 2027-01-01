@@ -225,6 +225,62 @@ function solvePicture(prompt: string): number | null {
 			}
 			return missing;
 		}
+		case 'route': {
+			// Walk the map a crossroads at a time, never back to one, and add up every way there is.
+			const roads: [string, string][][] = [
+				[
+					['camel', 'a'],
+					['a', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'b'],
+					['b', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'oasis'],
+					['camel', 'b'],
+					['b', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'oasis'],
+					['camel', 'b'],
+					['b', 'oasis'],
+					['camel', 'c'],
+					['c', 'oasis']
+				],
+				[
+					['camel', 'a'],
+					['a', 'oasis'],
+					['camel', 'b'],
+					['b', 'oasis'],
+					['a', 'b']
+				],
+				[
+					['camel', 'a'],
+					['a', 'b'],
+					['b', 'oasis'],
+					['camel', 'c'],
+					['c', 'd'],
+					['d', 'oasis'],
+					['a', 'c'],
+					['b', 'd']
+				]
+			];
+			const ways: number[] = [];
+			const walk = (here: string, been: string[], long: number) => {
+				if (here === 'oasis') ways.push(long);
+				else
+					roads[at(0)]!.forEach(([p, q], i) => {
+						const next = p === here ? q : q === here ? p : null;
+						if (next && !been.includes(next)) walk(next, [...been, next], long + at(i + 2));
+					});
+			};
+			walk('camel', ['camel'], 0);
+			return at(1) === 1 ? Math.max(...ways) - Math.min(...ways) : Math.min(...ways);
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }
@@ -961,7 +1017,8 @@ describe('difficulty mapping', () => {
 	// A step below more than half of whose 4,000 differ is too big for any sample: there only a
 	// check of the kind's own table finds a step inside it. `UNSAMPLED` lists those steps, so a
 	// ladder change that adds one shows here; shape, ice blocks, units and the number line have a
-	// table check (`puzzle-kinds.test.ts`), the kinds in `UNSAMPLED` have none yet. Neither check
+	// table check (`puzzle-kinds.test.ts`), and so have the desert's, step by step
+	// (`desert-kinds.test.ts`); the other kinds in `UNSAMPLED` have none yet. Neither check
 	// sees one form of a step inside the step below's beside a new form (ice blocks' 9: its own).
 	// Cost: about 2 s alone at a load of 6 to 10, nearly all of it the first 4,000 draws at each of
 	// some 150 steps: about 47 s at a load of 150, scaled from 1.4 s alone at 4.6. Async, a turn between
@@ -973,6 +1030,7 @@ describe('difficulty mapping', () => {
 		'kroner 9,10',
 		'barchart 3,4,5,6,7,8,9,10',
 		'clock 9,10',
+		'route 4,5,6,7,8,9,10',
 		'balance 5,6,7,8,9,10'
 	];
 	it('every kind: each difficulty asks a puzzle the one below never does', async () => {

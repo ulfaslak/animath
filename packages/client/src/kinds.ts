@@ -60,6 +60,8 @@ export function kindWord(topic: PuzzleTopic): string {
 			return t('battle.kinds.blocks');
 		case 'glyphs':
 			return t('battle.kinds.glyphs');
+		case 'route':
+			return t('battle.kinds.route');
 		case 'units':
 			return t('battle.kinds.units');
 	}
@@ -117,6 +119,8 @@ export function kindGlyph(topic: PuzzleTopic): string {
 		// The desert's kinds: a sign of the picture each puzzle draws.
 		case 'glyphs':
 			return '∩∩|||';
+		case 'route':
+			return '•–•–•';
 		// A kind of words: the sign of a unit on a ruler.
 		case 'units':
 			return 'cm';

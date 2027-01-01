@@ -1,5 +1,6 @@
 import { DOUBLE } from './generators/double.js';
 import { GLYPHS_LADDER, glyphsMakes } from './generators/glyphs.js';
+import { ROUTE_LADDER, routeMakes } from './generators/route.js';
 import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
 
 /**
@@ -57,7 +58,10 @@ import { isPictureKind, type Puzzle, type PuzzleKind } from './types.js';
  *   - `glyphs`: `[how, flowers, coils, arches, strokes, total]`, `how` one
  *     of `GLYPHS`: how many of each Egyptian sign the stone has, 1000, 100,
  *     10 and 1 each (`GLYPH_WORTH`); what number they are (`how` 0, `total`
- *     0), or how much is missing up to `total` (1).
+ *     0), or how much is missing up to `total` (1);
+ *   - `route`: `[map, how, l1 … l8]`: one of the maps `ROUTE_MAPS`, its
+ *     legs' lengths in their order (the rest 0); how long the shortest way
+ *     through it is, or how much longer the longest is (`how`, `ROUTE`).
  * - `units`, a kind of words with no picture: `[how, pair, a, b]`, of the
  *   pair of units `UNIT_PAIRS[pair]` and `how` one of `UNITS`: `a` big
  *   units in small ones ("3 m = ? cm"), `a` big and `b` small in small
@@ -91,6 +95,7 @@ export const FACE_NUMBERS: Readonly<Record<PuzzleKind, number>> = {
 	numberline: 6,
 	blocks: 4,
 	glyphs: 6,
+	route: 10,
 	balance: 4,
 	units: 4
 };
@@ -274,6 +279,7 @@ export function facePrompt(face: PuzzleFace): string {
 		case 'numberline':
 		case 'blocks':
 		case 'glyphs':
+		case 'route':
 		case 'units':
 			return `${face.kind}(${face.numbers.join(', ')})`;
 	}
@@ -464,6 +470,8 @@ function faceFits(face: PuzzleFace): boolean {
 		}
 		case 'glyphs':
 			return GLYPHS_LADDER.some((step) => glyphsMakes(step, n));
+		case 'route':
+			return ROUTE_LADDER.some((step) => routeMakes(step, n));
 		case 'units': {
 			const [how, pair, a, b] = [at(0), at(1), at(2), at(3)];
 			const per = UNIT_PAIRS[pair]?.per;

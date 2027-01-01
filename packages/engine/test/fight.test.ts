@@ -86,6 +86,7 @@ const TOKENS = new Set([
 	// Nordland's number line, a picture kind too.
 	'numberline',
 	'glyphs',
+	'route',
 	'balance',
 	// A kind of words goes by its id too, its numbers beside it, never its words.
 	'units'

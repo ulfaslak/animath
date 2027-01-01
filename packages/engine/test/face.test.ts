@@ -102,7 +102,11 @@ describe('a puzzle and its face', () => {
 			[{ kind: 'blocks', numbers: [0, 4, 3, 2] }, 'blocks(0, 4, 3, 2)'],
 			[{ kind: 'blocks', numbers: [1, 6, 5, 270] }, 'blocks(1, 6, 5, 270)'],
 			[{ kind: 'glyphs', numbers: [0, 0, 3, 0, 4, 0] }, 'glyphs(0, 0, 3, 0, 4, 0)'],
-			[{ kind: 'glyphs', numbers: [1, 0, 4, 12, 4, 600] }, 'glyphs(1, 0, 4, 12, 4, 600)']
+			[{ kind: 'glyphs', numbers: [1, 0, 4, 12, 4, 600] }, 'glyphs(1, 0, 4, 12, 4, 600)'],
+			[
+				{ kind: 'route', numbers: [4, 0, 3, 9, 8, 4, 2, 0, 0, 0] },
+				'route(4, 0, 3, 9, 8, 4, 2, 0, 0, 0)'
+			]
 		];
 		for (const [face, prompt] of cases) {
 			expect(facePrompt(face)).toBe(prompt);
@@ -257,6 +261,15 @@ describe('a puzzle and its face', () => {
 			['glyphs', 'glyphs(1, 0, 4, 3, 4, 700)'],
 			['glyphs', 'glyphs(1, 2, 4, 3, 4, 2500)'],
 			['glyphs', 'glyphs(2, 0, 4, 3, 4, 500)'],
+			// A map there is not, a leg its map has not, one with no length, two ways as short, one way
+			// shorter at a glance, the longest asked where the ladder does not, and fives with a 7.
+			['route', 'route(6, 0, 3, 4, 0, 0, 0, 0, 0, 0)'],
+			['route', 'route(0, 0, 3, 4, 2, 0, 0, 0, 0, 0)'],
+			['route', 'route(0, 0, 3, 0, 0, 0, 0, 0, 0, 0)'],
+			['route', 'route(2, 0, 3, 4, 2, 5, 0, 0, 0, 0)'],
+			['route', 'route(2, 0, 3, 3, 9, 9, 0, 0, 0, 0)'],
+			['route', 'route(2, 1, 3, 4, 5, 6, 0, 0, 0, 0)'],
+			['route', 'route(4, 0, 45, 60, 37, 90, 15, 0, 0, 0)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];

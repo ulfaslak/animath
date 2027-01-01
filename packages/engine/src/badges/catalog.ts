@@ -403,6 +403,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'route',
+		kind: 'ladder',
+		count: 'topic:route',
+		badges: [
+			{ id: 'route.footprints', at: 1 },
+			{ id: 'route.landmark', at: 10 },
+			{ id: 'route.desert-ant', at: 50 },
+			{ id: 'route.dung-beetle', at: 100 },
+			{ id: 'route.homing-pigeon', at: 500 },
+			{ id: 'route.elephant', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',
