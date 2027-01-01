@@ -13,8 +13,8 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'open',
 		attacks: [
 			{ id: 'silent-step', kinds: ['add', 'sub'], power: 20 },
-			{ id: 'ear-tune', kinds: ['missing'], power: 29 },
-			{ id: 'night-jump', kinds: ['missing'], power: 41 }
+			{ id: 'ear-tune', kinds: ['coords'], power: 29 },
+			{ id: 'night-jump', kinds: ['route'], power: 41 }
 		]
 	},
 	{
@@ -27,9 +27,9 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'rocks',
 		attacks: [
-			{ id: 'tongue-zip', kinds: ['missing'], power: 18 },
+			{ id: 'tongue-zip', kinds: ['route'], power: 18 },
 			{ id: 'spiky-ball', kinds: ['mul', 'missing'], power: 27 },
-			{ id: 'ground-sink', kinds: ['missing'], power: 37 }
+			{ id: 'ground-sink', kinds: ['coords'], power: 37 }
 		]
 	},
 	{
@@ -42,7 +42,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'open',
 		attacks: [
-			{ id: 'cube-drop', kinds: ['missing'], power: 18 },
+			{ id: 'cube-drop', kinds: ['pyramid'], power: 18 },
 			{ id: 'belly-slide', kinds: ['sub', 'numberline'], power: 26 },
 			{ id: 'bum-block', kinds: ['missing'], power: 36 }
 		]
@@ -58,7 +58,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'rocks',
 		attacks: [
 			{ id: 'sun-soak', kinds: ['add', 'sequence'], power: 19 },
-			{ id: 'beard-puff', kinds: ['missing'], power: 28 },
+			{ id: 'beard-puff', kinds: ['pyramid'], power: 28 },
 			{ id: 'tail-whip', kinds: ['missing'], power: 39 }
 		]
 	},
@@ -72,7 +72,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'open',
 		attacks: [
-			{ id: 'sand-hide', kinds: ['missing'], power: 20 },
+			{ id: 'sand-hide', kinds: ['glyphs'], power: 20 },
 			{ id: 'sidewind', kinds: ['sub', 'sequence'], power: 30 },
 			{ id: 'scale-rasp', kinds: ['missing'], power: 42 }
 		]
@@ -88,8 +88,8 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'open',
 		attacks: [
 			{ id: 'tail-wiggle', kinds: ['mul', 'sequence'], power: 19 },
-			{ id: 'hot-step', kinds: ['missing'], power: 28 },
-			{ id: 'big-squeeze', kinds: ['missing'], power: 39 }
+			{ id: 'hot-step', kinds: ['route'], power: 28 },
+			{ id: 'big-squeeze', kinds: ['pyramid'], power: 39 }
 		]
 	},
 	{
@@ -103,9 +103,9 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		skies: ['salt-pan', 'oasis', 'dunes', 'canyon', 'lava-field', 'outback'],
 		favours: 'water',
 		attacks: [
-			{ id: 'pebble-peck', kinds: ['missing'], power: 21 },
+			{ id: 'pebble-peck', kinds: ['pyramid'], power: 21 },
 			{ id: 'wing-clap', kinds: ['add', 'double'], power: 30 },
-			{ id: 'water-drop', kinds: ['missing'], power: 42 }
+			{ id: 'water-drop', kinds: ['route'], power: 42 }
 		]
 	},
 	{
@@ -120,7 +120,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'cliff-hop', kinds: ['add', 'numberline'], power: 20 },
 			{ id: 'tail-swing', kinds: ['missing'], power: 29 },
-			{ id: 'cave-dash', kinds: ['missing'], power: 40 }
+			{ id: 'cave-dash', kinds: ['coords'], power: 40 }
 		]
 	},
 	{
@@ -135,7 +135,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'claw-snap', kinds: ['missing'], power: 19 },
 			{ id: 'moon-glow', kinds: ['mul', 'div'], power: 28 },
-			{ id: 'tail-tap', kinds: ['missing'], power: 38 }
+			{ id: 'tail-tap', kinds: ['glyphs'], power: 38 }
 		]
 	},
 	{
@@ -148,7 +148,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'open',
 		attacks: [
-			{ id: 'eye-roll', kinds: ['missing'], power: 20 },
+			{ id: 'eye-roll', kinds: ['coords'], power: 20 },
 			{ id: 'colour-swap', kinds: ['double', 'missing'], power: 29 },
 			{ id: 'tongue-shot', kinds: ['missing'], power: 41 }
 		]
@@ -163,9 +163,9 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land', 'water'],
 		favours: 'water',
 		attacks: [
-			{ id: 'big-gulp', kinds: ['missing'], power: 18 },
+			{ id: 'big-gulp', kinds: ['glyphs'], power: 18 },
 			{ id: 'belly-flop', kinds: ['mul', 'div'], power: 26 },
-			{ id: 'deep-croak', kinds: ['missing'], power: 36 }
+			{ id: 'deep-croak', kinds: ['pyramid'], power: 36 }
 		]
 	},
 	{
@@ -178,9 +178,9 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'open',
 		attacks: [
-			{ id: 'tail-twitch', kinds: ['missing'], power: 20 },
+			{ id: 'tail-twitch', kinds: ['route'], power: 20 },
 			{ id: 'zigzag-run', kinds: ['sub', 'numberline'], power: 29 },
-			{ id: 'bouncy-leap', kinds: ['missing'], power: 40 }
+			{ id: 'bouncy-leap', kinds: ['glyphs'], power: 40 }
 		]
 	},
 	{
@@ -195,7 +195,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'stone-swallow', kinds: ['sub', 'div'], power: 24 },
 			{ id: 'drum-call', kinds: ['missing'], power: 37 },
-			{ id: 'long-stride', kinds: ['missing'], power: 47 }
+			{ id: 'long-stride', kinds: ['coords'], power: 47 }
 		]
 	},
 	{
@@ -226,8 +226,8 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'water',
 		attacks: [
 			{ id: 'pouch-scoop', kinds: ['add', 'barchart'], power: 25 },
-			{ id: 'wide-glide', kinds: ['missing'], power: 38 },
-			{ id: 'splash-down', kinds: ['missing'], power: 48 }
+			{ id: 'wide-glide', kinds: ['route'], power: 38 },
+			{ id: 'splash-down', kinds: ['coords'], power: 48 }
 		]
 	},
 	{
@@ -243,7 +243,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'paw-twist', kinds: ['missing'], power: 25 },
 			{ id: 'pack-run', kinds: ['mul', 'div'], power: 38 },
-			{ id: 'long-howl', kinds: ['missing'], power: 48 }
+			{ id: 'long-howl', kinds: ['pyramid'], power: 48 }
 		]
 	},
 	{
@@ -257,7 +257,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'rocks',
 		attacks: [
 			{ id: 'ear-flick', kinds: ['mul', 'missing'], power: 25 },
-			{ id: 'rock-stalk', kinds: ['missing'], power: 39 },
+			{ id: 'rock-stalk', kinds: ['coords'], power: 39 },
 			{ id: 'sky-leap', kinds: ['missing'], power: 49 }
 		]
 	},
@@ -273,7 +273,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		attacks: [
 			{ id: 'honey-raid', kinds: ['missing'], power: 24 },
 			{ id: 'skin-twist', kinds: ['add', 'shape'], power: 38 },
-			{ id: 'brave-charge', kinds: ['missing'], power: 48 }
+			{ id: 'brave-charge', kinds: ['route'], power: 48 }
 		]
 	},
 	{
@@ -286,9 +286,9 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		realms: ['land'],
 		favours: 'open',
 		attacks: [
-			{ id: 'snout-sniff', kinds: ['missing'], power: 24 },
+			{ id: 'snout-sniff', kinds: ['route'], power: 24 },
 			{ id: 'sticky-lick', kinds: ['mul', 'div'], power: 37 },
-			{ id: 'power-dig', kinds: ['missing'], power: 47 }
+			{ id: 'power-dig', kinds: ['glyphs'], power: 47 }
 		]
 	},
 	{
@@ -302,8 +302,8 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'rocks',
 		attacks: [
 			{ id: 'big-yawn', kinds: ['mul', 'sequence'], power: 24 },
-			{ id: 'cliff-climb', kinds: ['missing'], power: 38 },
-			{ id: 'troop-shout', kinds: ['missing'], power: 47 }
+			{ id: 'cliff-climb', kinds: ['pyramid'], power: 38 },
+			{ id: 'troop-shout', kinds: ['glyphs'], power: 47 }
 		]
 	},
 	{
@@ -332,7 +332,7 @@ export const WAVE_2: readonly AnimalSpec[] = [
 		favours: 'open',
 		carries: true,
 		attacks: [
-			{ id: 'shell-tuck', kinds: ['missing'], power: 24 },
+			{ id: 'shell-tuck', kinds: ['pyramid'], power: 24 },
 			{ id: 'slow-push', kinds: ['mul', 'shape'], power: 36 },
 			{ id: 'bulldozer', kinds: ['missing'], power: 46 }
 		]

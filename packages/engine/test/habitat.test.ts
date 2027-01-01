@@ -233,7 +233,13 @@ describe('where each species lives', () => {
 			// Its second wave's: the two big penguins and the polar bear.
 			'king-penguin',
 			'emperor-penguin',
-			'polar-bear'
+			'polar-bear',
+			// The Desert's, which all walk on land too: no animal there lives only in the water.
+			'desert-tree-frog',
+			'african-bullfrog',
+			'pelican',
+			'nile-monitor',
+			'desert-crocodile'
 		]);
 		const aquatic = ANIMALS.filter((a) => !a.realms.includes('land'));
 		expect(aquatic.map((a) => a.id)).toEqual([
@@ -305,7 +311,13 @@ describe('where each species lives', () => {
 			'glaucous-gull',
 			'giant-petrel',
 			'gyrfalcon',
-			'albatross'
+			'albatross',
+			// The Desert's. Its emu and its ostrich run and never fly.
+			'budgie',
+			'sandgrouse',
+			'flamingo',
+			'pelican',
+			'wedge-tailed-eagle'
 		]);
 		for (const bird of flyers) {
 			// A bird is a land animal that also flies: caught in the grass, it fights on land too.
@@ -346,7 +358,12 @@ describe('where each species lives', () => {
 			'glaucous-gull',
 			'giant-petrel',
 			'gyrfalcon',
-			'albatross'
+			'albatross',
+			'budgie',
+			'sandgrouse',
+			'flamingo',
+			'pelican',
+			'wedge-tailed-eagle'
 		]);
 		// An animal that does not fly flies over no sky, whatever its entry says.
 		for (const a of ANIMALS) if (!a.realms.includes('air')) expect(skiesOf(a), a.id).toEqual([]);
@@ -415,7 +432,16 @@ describe('where each species lives', () => {
 			'narwhal',
 			'elephant-seal',
 			'blue-whale',
-			'leopard-seal'
+			'leopard-seal',
+			'desert-tree-frog',
+			'sandgrouse',
+			'african-bullfrog',
+			'flamingo',
+			'pelican',
+			'egyptian-cobra',
+			'nile-monitor',
+			'desert-elephant',
+			'desert-crocodile'
 		]);
 		expect(by('trees')).toEqual([
 			'squirrel',
@@ -432,7 +458,8 @@ describe('where each species lives', () => {
 			'wild-boar',
 			'lynx',
 			'waxwing',
-			'great-grey-owl'
+			'great-grey-owl',
+			'budgie'
 		]);
 		expect(by('rocks')).toEqual([
 			'wolf',
@@ -452,7 +479,21 @@ describe('where each species lives', () => {
 			'chinstrap',
 			'glaucous-gull',
 			'arctic-wolf',
-			'gyrfalcon'
+			'gyrfalcon',
+			'meerkat',
+			'rock-hyrax',
+			'echidna',
+			'bearded-dragon',
+			'rock-wallaby',
+			'fat-tailed-scorpion',
+			'caracal',
+			'honey-badger',
+			'hamadryas-baboon',
+			'perentie',
+			'wedge-tailed-eagle',
+			'barbary-sheep',
+			'wild-donkey',
+			'black-rhino'
 		]);
 		expect(by('open')).toEqual([
 			'rabbit',
@@ -470,7 +511,33 @@ describe('where each species lives', () => {
 			'king-penguin',
 			'emperor-penguin',
 			'albatross',
-			'musk-ox'
+			'musk-ox',
+			'fennec-fox',
+			'thorny-devil',
+			'jerboa',
+			'bilby',
+			'scarab',
+			'desert-locust',
+			'peacock-spider',
+			'marsupial-mole',
+			'naked-mole-rat',
+			'sand-cat',
+			'wombat',
+			'horned-viper',
+			'woma-python',
+			'namaqua-chameleon',
+			'dorcas-gazelle',
+			'emu',
+			'dingo',
+			'aardvark',
+			'inland-taipan',
+			'spurred-tortoise',
+			'cheetah',
+			'scimitar-oryx',
+			'dromedary',
+			'red-kangaroo',
+			'ostrich',
+			'lion'
 		]);
 	});
 
