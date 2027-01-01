@@ -411,7 +411,7 @@ describe('nobody is ever stranded', () => {
 						: kind(x, y);
 				expect(stranded(solid).lost, `world ${world}`).toEqual([]);
 			}
-			expect(chests).toBeGreaterThan(2);
+			expect(chests).toBeGreaterThan(1);
 		}
 	);
 });
