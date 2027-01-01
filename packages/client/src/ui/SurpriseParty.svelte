@@ -38,10 +38,9 @@
 		<div class="card">
 			<Celebration kind="big" name={t('surprise.hooray')} />
 			<div class="words">
-				{t(party.all ? 'surprise.caughtAll' : 'surprise.caughtSome', {
-					of: party.of,
-					from: t(`lands.${party.from}.inLine`)
-				})}
+				{party.all
+					? t('surprise.caughtAll', { from: t(`lands.${party.from}.inLine`) })
+					: t('surprise.caughtSome', { of: party.of, from: t(`lands.${party.from}.inLine`) })}
 			</div>
 		</div>
 	</div>
