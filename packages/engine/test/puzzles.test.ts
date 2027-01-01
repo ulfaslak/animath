@@ -295,6 +295,21 @@ function solvePicture(prompt: string): number | null {
 					}
 			return found.size === 1 ? [...found][0]! : NaN;
 		}
+		case 'coords': {
+			// Go there a step at a time, then look for the one stone lying there.
+			const [how, x, y, dx, dy] = [at(0), at(1), at(2), at(3), at(4)];
+			let [X, Y] = [x, y];
+			if (how === 0 || how === 2 || how === 4) {
+				for (let i = 4; i < dx; i++) X++;
+				for (let i = 4; i > dx; i--) X--;
+				for (let i = 4; i < dy; i++) Y++;
+				for (let i = 4; i > dy; i--) Y--;
+			} else if (how === 5) X = [6, 5, 4, 3, 2, 1, 0][x]!;
+			else if (how === 6) Y = [6, 5, 4, 3, 2, 1, 0][y]!;
+			else if (how === 7) X = dx;
+			const there = n.slice(5).filter((s) => String(s).slice(-2) === `${X}${Y}`);
+			return there.length === 1 ? Number(String(there[0])[0]) : NaN;
+		}
 	}
 	throw new Error(`unknown picture kind ${prompt}`);
 }
@@ -1046,6 +1061,7 @@ describe('difficulty mapping', () => {
 		'clock 9,10',
 		'route 4,5,6,7,8,9,10',
 		'pyramid 7,8,9',
+		'coords 2,3,4,5,6,7,8,9,10',
 		'balance 5,6,7,8,9,10'
 	];
 	it('every kind: each difficulty asks a puzzle the one below never does', async () => {

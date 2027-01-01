@@ -1344,6 +1344,18 @@ puzzle:
     pyramid:
       rule: Two stones added together make the stone above.
       ask: What number goes here?
+    coords:
+      walk: The camel walks {way}. What number does it reach?
+      right: '{n} to the right'
+      left: '{n} to the left'
+      up: '{n} up'
+      down: '{n} down'
+      both: '{along} and {up}'
+      place: What number is at {place}?
+      tip: (First along, then up.)
+      go: Start at {place}. Go {way}. What number do you reach?
+      mirror: Mirror {place} in the red line. What number is there?
+      corner: '{a}, {b} and {c} are three corners of a rectangle. What number is at the fourth?'
     clock:
       read: What time is it?
       later: What time will it be in {time}?
@@ -1725,6 +1737,7 @@ battle:
     glyphs: Egyptian numbers
     route: the shortest way
     pyramid: number pyramids
+    coords: places on a grid
     units: units
   # An attack's three levels: the level picker's buttons, and the word on each attack's tile.
   level:
@@ -3758,6 +3771,31 @@ badges:
         recycler:
           name: 'Recycler'
           line: 'Turns what is left into new soil.'
+    coords:
+      title: 'Home ground'
+      about: 'An animal knows every place in its home ground.'
+      goal:
+        one: 'Find your first place on a grid'
+        other: 'Find {count} places on a grid'
+      badges:
+        burrow:
+          name: 'Burrow'
+          line: 'Home is a hole with many ways out.'
+        lookout:
+          name: 'Lookout'
+          line: 'A high rock to see everything from.'
+        scent-mark:
+          name: 'Scent mark'
+          line: 'A smell that says: I live here.'
+        waterhole:
+          name: 'Waterhole'
+          line: 'Everyone in the area knows this place.'
+        territory:
+          name: 'Territory'
+          line: 'A whole area of your own.'
+        mental-map:
+          name: 'Map in the head'
+          line: 'Every place is remembered, even in the dark.'
     units:
       title: 'Animal sizes'
       about: 'From millimetres to 30 metres: animals come in every size.'

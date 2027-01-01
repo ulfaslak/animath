@@ -91,6 +91,7 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return routeHint(at(0), face.numbers.slice(2));
 		case 'pyramid':
 			return pyramidHint(at(0), at(1), face.numbers.slice(2));
+		case 'coords':
 		case 'barchart':
 		case 'clock':
 			return null;

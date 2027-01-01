@@ -1312,6 +1312,18 @@ puzzle:
     pyramid:
       rule: To sten lagt sammen giver stenen over.
       ask: Hvilket tal skal der stå?
+    coords:
+      walk: Kamelen går {way}. Hvilket tal kommer den til?
+      right: '{n} til højre'
+      left: '{n} til venstre'
+      up: '{n} op'
+      down: '{n} ned'
+      both: '{along} og {up}'
+      place: Hvilket tal står ved {place}?
+      tip: (Først hen, så op.)
+      go: Start ved {place}. Gå {way}. Hvilket tal kommer du til?
+      mirror: Spejl {place} i den røde streg. Hvilket tal står der?
+      corner: '{a}, {b} og {c} er tre hjørner i et rektangel. Hvilket tal står ved det fjerde?'
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1575,6 +1587,7 @@ battle:
     glyphs: egyptiske tal
     route: den korteste vej
     pyramid: talpyramider
+    coords: koordinater
     units: enheder
   level:
     easy: let
@@ -3221,6 +3234,31 @@ badges:
         recycler:
           name: 'Nedbryder'
           line: 'Laver resterne om til ny jord.'
+    coords:
+      title: 'Revir'
+      about: 'Et dyr kender hvert sted i sit revir.'
+      goal:
+        one: 'Find dit første sted på et gitter'
+        other: 'Find {count} steder på et gitter'
+      badges:
+        burrow:
+          name: 'Hule'
+          line: 'Hjemmet er et hul med mange udgange.'
+        lookout:
+          name: 'Udkigspost'
+          line: 'En høj sten, hvor man kan se det hele fra.'
+        scent-mark:
+          name: 'Duftmærke'
+          line: 'En lugt, der siger: her bor jeg.'
+        waterhole:
+          name: 'Vandhul'
+          line: 'Alle i området kender det sted.'
+        territory:
+          name: 'Territorium'
+          line: 'Et helt område for dig selv.'
+        mental-map:
+          name: 'Kort i hovedet'
+          line: 'Hvert sted huskes, selv i mørke.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'

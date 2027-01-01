@@ -88,6 +88,7 @@ const TOKENS = new Set([
 	'glyphs',
 	'route',
 	'pyramid',
+	'coords',
 	'balance',
 	// A kind of words goes by its id too, its numbers beside it, never its words.
 	'units'

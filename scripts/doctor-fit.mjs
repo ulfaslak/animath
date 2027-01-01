@@ -305,6 +305,8 @@ const STATES = {
 	'heal-route-gap': heal('route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route', 8),
 	// Number pyramids: three digits on top, and the longest hint.
 	'heal-pyramid': heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8),
+	// Places on a grid: the longest question, three places with a minus each.
+	'heal-coords': heal('coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords', 10),
 	// The longest measuring sums a heal asks (a tier-5 animal heals at 8): "3 minutter og 55 sekunder = ? sekunder".
 	'heal-units': heal('units(1, 3, 3, 55)', 235, 'units', 8),
 	'heal-units-hours': heal('units(1, 2, 4, 59)', 299, 'units', 8),

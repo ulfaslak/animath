@@ -11,6 +11,7 @@ import { fraction } from './generators/fraction.js';
 import { glyphs } from './generators/glyphs.js';
 import { route } from './generators/route.js';
 import { pyramid } from './generators/pyramid.js';
+import { coords } from './generators/coords.js';
 import { kroner } from './generators/kroner.js';
 import { numberline } from './generators/numberline.js';
 import { shape } from './generators/shape.js';
@@ -47,6 +48,7 @@ const GENERATORS: Record<PuzzleKind, PuzzleGenerator> = {
 	glyphs,
 	route,
 	pyramid,
+	coords,
 	balance,
 	units
 };

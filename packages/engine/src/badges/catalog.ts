@@ -429,6 +429,19 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'coords',
+		kind: 'ladder',
+		count: 'topic:coords',
+		badges: [
+			{ id: 'coords.burrow', at: 1 },
+			{ id: 'coords.lookout', at: 10 },
+			{ id: 'coords.scent-mark', at: 50 },
+			{ id: 'coords.waterhole', at: 100 },
+			{ id: 'coords.territory', at: 500 },
+			{ id: 'coords.mental-map', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',

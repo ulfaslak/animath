@@ -8,6 +8,7 @@ import {
 } from '../src/puzzles/generators/glyphs.js';
 import { ROUTE, ROUTE_LADDER, ROUTE_MAPS, routeMakes } from '../src/puzzles/generators/route.js';
 import { PYRAMID_LADDER, pyramidMakes } from '../src/puzzles/generators/pyramid.js';
+import { COORDS_LADDER, coordsMakes } from '../src/puzzles/generators/coords.js';
 import { puzzleHint } from '../src/puzzles/hint.js';
 import { getGenerator } from '../src/puzzles/registry.js';
 import type { PuzzleKind } from '../src/puzzles/types.js';
@@ -62,7 +63,8 @@ const KINDS: readonly {
 }[] = [
 	{ kind: 'glyphs', makes: (d, n) => glyphsMakes(GLYPHS_LADDER[d - 1]!, n), shared: 0.35 },
 	{ kind: 'route', makes: (d, n) => routeMakes(ROUTE_LADDER[d - 1]!, n), shared: 0.35 },
-	{ kind: 'pyramid', makes: (d, n) => pyramidMakes(PYRAMID_LADDER[d - 1]!, n), shared: 0.35 }
+	{ kind: 'pyramid', makes: (d, n) => pyramidMakes(PYRAMID_LADDER[d - 1]!, n), shared: 0.35 },
+	{ kind: 'coords', makes: (d, n) => coordsMakes(COORDS_LADDER[d - 1]!, n), shared: 0.35 }
 ];
 
 describe('every step of a desert ladder', () => {
@@ -244,5 +246,36 @@ describe('number pyramids', () => {
 		expect(hintText('pyramid', [3, 1, 9, 0, 0, 0, 12, 24])).toBe('? = ( 24 − 12 ) − 9');
 		expect(hintText('pyramid', [3, 2, 7, 0, 0, 18, 0, 43])).toBe('? = ( 43 − 18 ) − ( 18 − 7 )');
 		expect(hintText('pyramid', [3, 1, 12, 0, 2, 0, 0, 32])).toBe('? + ? = 32 − 12 − 2');
+	});
+});
+
+describe('places on a grid', () => {
+	it('have a stone where a mix-up leads, and the answer is no digit more often than another', () => {
+		const bad: string[] = [];
+		for (let d = 1; d <= 10; d++) {
+			const digits = Array<number>(10).fill(0);
+			let swapped = 0;
+			for (const n of faces('coords', d)) {
+				digits[n[11]!]!++;
+				if (n.slice(5, 11).some((stone) => stone % 100 === n[2]! * 10 + n[1]!)) swapped++;
+			}
+			if (Math.max(...digits) > 170 || Math.min(...digits.slice(1)) < 60)
+				bad.push(`d${d}: ${digits}`);
+			// (2, 3) for (3, 2) lands on a stone, always.
+			if ([4, 5, 7].includes(d) && swapped !== 1000 && d !== 7) bad.push(`d${d}: ${swapped}`);
+			if (d === 7 && swapped < 650) bad.push(`d${d}: ${swapped}`);
+		}
+		expect(bad).toEqual([]);
+	});
+
+	it('walk every way from 3, name every quarter at 7, and mirror in both axes at 9', () => {
+		const seen = (d: number, key: (n: readonly number[]) => string) =>
+			new Set(faces('coords', d).map(key)).size;
+		const way = (n: readonly number[]) => `${n[3]! > 4} ${n[4]! > 4}`;
+		expect([2, 3, 6, 8].map((d) => seen(d, way))).toEqual([1, 3, 4, 4]);
+		const quarter = (n: readonly number[]) => `${n[1]! < 3} ${n[2]! < 3}`;
+		// The top right one never, the other three always.
+		expect(seen(7, quarter)).toBe(3);
+		expect(seen(9, (n) => `${n[0]} ${quarter(n)}`)).toBe(8);
 	});
 });

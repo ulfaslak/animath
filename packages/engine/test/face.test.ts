@@ -110,6 +110,10 @@ describe('a puzzle and its face', () => {
 			[
 				{ kind: 'pyramid', numbers: [3, 1, 0, 0, 9, 12, 0, 24] },
 				'pyramid(3, 1, 0, 0, 9, 12, 0, 24)'
+			],
+			[
+				{ kind: 'coords', numbers: [0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860] },
+				'coords(0, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'
 			]
 		];
 		for (const [face, prompt] of cases) {
@@ -283,6 +287,17 @@ describe('a puzzle and its face', () => {
 			['pyramid', 'pyramid(3, 1, 0, 0, 0, 12, 0, 24)'],
 			['pyramid', 'pyramid(3, 1, 4, 0, 5, 0, 0, 20)'],
 			['pyramid', 'pyramid(3, 1, 0, 0, 20, 12, 0, 24)'],
+			// A way to ask there is not, a walk off the grid, one that stands still, no stone where it
+			// ends, a stone under the camel, two stones on a crossing, two with a digit, and their
+			// digits out of order.
+			['coords', 'coords(8, 1, 1, 6, 7, 100, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 5, 1, 6, 7, 100, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 3, 4, 4, 4, 100, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 100, 235, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 111, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 134, 234, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 100, 134, 321, 543, 766, 860)'],
+			['coords', 'coords(0, 1, 1, 6, 7, 234, 100, 321, 543, 766, 860)'],
 			['__proto__' as PuzzleFace['kind'], '1 + 1 = ?'],
 			['constructor' as PuzzleFace['kind'], '1 + 1 = ?']
 		];
