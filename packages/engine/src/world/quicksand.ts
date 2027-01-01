@@ -5,7 +5,7 @@ import type { TileKind } from './types.js';
 
 /**
  * Quicksand holds a kid who stops on it ([[PRODUCT]] §4 "The Desert's
- * quicksand"): a move only tugs, and the third tug frees them, whichever way
+ * cacti, quicksand and buried things"): a move only tugs, and the third tug frees them, whichever way
  * they pull. A lead big enough to carry a kid (`carries`) pulls them out with
  * the first. It always lets go, and takes nothing.
  */

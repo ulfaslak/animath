@@ -5,7 +5,7 @@ import type { GridPos } from './types.js';
 
 /**
  * A mirage: an oasis on the salt that is not there ([[PRODUCT]] §4 "The
- * Desert's mirages"). It fades as the kid comes near, and in the middle of
+ * Desert's cacti, quicksand and buried things"). It fades as the kid comes near, and in the middle of
  * where it stood something is buried. Until that is dug up it comes back
  * whenever they walk off. It blocks nothing and is no tile: where it stands is
  * the world's (`miragesInBox`), how much of it shows is the distance's.
