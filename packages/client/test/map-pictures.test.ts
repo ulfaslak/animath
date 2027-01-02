@@ -61,6 +61,19 @@ describe('the map painted ahead', () => {
 		expect(unpainted(pictures, third)).toEqual([]);
 	});
 
+	it('takes no more of a frame for what nobody sees with the whole map open', () => {
+		const pictures = new MapPictures();
+		const chart = Chart.none.along(row(0, 20));
+		pictures.hurry();
+		pictures.prefill(WORLD_SEED, none, chart, { x: 0, y: 0 });
+		let now = 0;
+		const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += 0.7));
+		for (const f of asked.splice(0)) f(0);
+		clock.mockRestore();
+		expect(now).toBeLessThan(4);
+		expect(unpainted(pictures, chart).length).toBeLessThan(chart.chunks.size);
+	});
+
 	it('paints what is asked for before anything ahead, and the nearest ahead first', () => {
 		const pictures = new MapPictures();
 		const chart = Chart.none.along(row(-10, 10));

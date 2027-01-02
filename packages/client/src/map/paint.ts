@@ -86,7 +86,7 @@ const KEPT = 6000;
 
 /** How long a frame may spend painting what is on screen while the kid plays, in milliseconds. */
 const PAINT_BUDGET_MS = 6;
-/** The same while the whole map is open: nothing moves under it, so filling it in comes first. */
+/** The same while the whole map is open and part of what it shows is missing: filling it in comes first. */
 const OPEN_BUDGET_MS = 24;
 /** The same for the charted chunks nothing shows yet (`prefill`): too little to feel in a walk. */
 const AHEAD_BUDGET_MS = 2;
@@ -117,7 +117,7 @@ export class MapPictures {
 		walked: Chart;
 		left: Iterator<{ cx: number; cy: number }> | null;
 	} | null = null;
-	/** Whether the whole map is open, and its pictures may take most of a frame. */
+	/** Whether the whole map is open, and the pictures it asks for may take most of a frame. */
 	private open = false;
 
 	/** The picture of chunk `(cx, cy)` of world `seed` as `edits` leave it, or null while it waits its turn. */
@@ -149,7 +149,7 @@ export class MapPictures {
 	/**
 	 * Paint every charted chunk of world `seed` ahead of being shown, a little a
 	 * frame, after everything asked for, those nearest `from` first. Called again
-	 * as the chart grows.
+	 * as the chart grows: what it gained comes last, in the chart's order.
 	 */
 	prefill(seed: number, edits: WorldEdits, chart: Chart, from: GridPos): void {
 		const { ahead } = this;
@@ -223,10 +223,10 @@ export class MapPictures {
 			const before = knownChestsInBox(seed, box).length;
 			do {
 				if (seekChests(seed, box, 1)) this.sought = null;
-			} while (this.sought && performance.now() < until);
+			} while (this.sought && performance.now() < start + PAINT_BUDGET_MS);
 			if (knownChestsInBox(seed, box).length > before) painted++;
 		}
-		if (this.wanted.size === 0) this.paintAhead(this.open ? until : start + AHEAD_BUDGET_MS);
+		if (this.wanted.size === 0) this.paintAhead(start + AHEAD_BUDGET_MS);
 		for (const key of this.cache.keys()) {
 			if (this.cache.size <= KEPT) break;
 			this.cache.delete(key);
