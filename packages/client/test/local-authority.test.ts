@@ -1283,11 +1283,11 @@ describe('LocalAuthority: the doctor', () => {
 				'map',
 				'boat',
 				'fishing-rod',
-				'buggy',
 				'glider',
 				'harness',
 				'skis',
 				'saddle',
+				'buggy',
 				'sled'
 			]
 		});
