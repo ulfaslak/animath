@@ -3872,7 +3872,7 @@ describe('LocalAuthority: lands (#191)', () => {
 		expect(s.authority.snapshot().land).toBe('arctic');
 	});
 
-	describe('the Desert, at 25 kinds of The Arctic', () => {
+	describe('the Desert, at every kind of The Arctic', () => {
 		const desert = getLand('desert') as { available: boolean };
 		const closed = desert.available;
 		beforeEach(() => {
@@ -3884,7 +3884,7 @@ describe('LocalAuthority: lands (#191)', () => {
 		const arctic = getLand('arctic').species;
 		const nordland = getLand('nordland').species;
 
-		/** A save of a build before the rule: `n` kinds of The Arctic caught, standing in `land`, the Desert not unlocked. */
+		/** A save of a build before the Desert: `n` kinds of The Arctic caught, standing in `land`, the Desert not unlocked. */
 		function oldSave(land: 'nordland' | 'arctic', n: number): Session {
 			const here = { party: [animal('squirrel')], tokens: 3, items: [], worlds: [] };
 			const there = { party: [animal('arctic-fox')], tokens: 3, items: [], worlds: [] };
@@ -3914,7 +3914,7 @@ describe('LocalAuthority: lands (#191)', () => {
 		it.each(['arctic', 'nordland'] as const)(
 			'offers the trip at the next tent to a kid in %s whose save had them already, and never once they have been',
 			(land) => {
-				const s = oldSave(land, 31);
+				const s = oldSave(land, 50);
 				expect(welcome(s).unlocked).toEqual(['nordland', 'arctic', 'desert']);
 				s.authority.dispatch({ type: 'interact' });
 				expect(visit(s).phase).toEqual({ kind: 'offering', land: 'desert', from: 'arctic' });
@@ -3941,8 +3941,8 @@ describe('LocalAuthority: lands (#191)', () => {
 			}
 		);
 
-		it('offers nothing at 24', () => {
-			const s = oldSave('arctic', 24);
+		it('offers nothing at 49', () => {
+			const s = oldSave('arctic', 49);
 			expect(welcome(s).unlocked).toEqual(['nordland', 'arctic']);
 			s.authority.dispatch({ type: 'interact' });
 			expect(visit(s).phase.kind).toBe('choose-patient');

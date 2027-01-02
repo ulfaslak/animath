@@ -45,11 +45,11 @@ export type DoctorLine =
 	 * A locked land picked: catch one of each of land `from`'s `of` animals
 	 * to go on; `caught` of them are, so far.
 	 */
-	| { say: 'flyLocked'; land: LandId; from: LandId; caught: number; of: number; all: boolean }
+	| { say: 'flyLocked'; land: LandId; from: LandId; caught: number; of: number }
 	/** The fare to `land` is up. */
 	| { say: 'fareCount'; land: LandId }
-	/** The surprise trip, for the animals caught in `from`: every kind there is (`all`), or as many as it asks. */
-	| { say: 'surprise'; from: LandId; all: boolean }
+	/** The surprise trip, for every kind of animal of `from` caught. */
+	| { say: 'surprise'; from: LandId }
 	/** The ask tab: a puzzle for an animal not caught yet. */
 	| { say: 'askIntro' }
 	/** The ask tab, or its row picked, with every animal of `land` caught. */
@@ -142,16 +142,14 @@ export function doctorWords(line: DoctorLine): string {
 		case 'flyIntro':
 			return t('doctor.fly.intro');
 		case 'flyLocked':
-			return t(line.all ? 'doctor.fly.locked' : 'doctor.fly.lockedSome', {
+			return t('doctor.fly.locked', {
 				land: t(`lands.${line.land}.inLine`),
 				from: t(`lands.${line.from}.inLine`),
 				of: line.of,
 				caught: line.caught
 			});
 		case 'surprise':
-			return t(line.all ? 'doctor.surprise.line' : 'doctor.surprise.lineSome', {
-				from: t(`lands.${line.from}.inLine`)
-			});
+			return t('doctor.surprise.line', { from: t(`lands.${line.from}.inLine`) });
 		case 'fareCount':
 			return t('doctor.fly.count', { land: t(`lands.${line.land}.inLine`) });
 		case 'askIntro':

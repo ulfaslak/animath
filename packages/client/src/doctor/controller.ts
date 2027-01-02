@@ -242,9 +242,7 @@ export class DoctorController {
 		}
 		// A land caught open and never visited: the druid's surprise comes first.
 		if (state.phase.kind === 'offering') {
-			const { land, from } = state.phase;
-			const all = unlockProgress(land, game.caught)?.all ?? true;
-			this.said = { say: 'surprise', from, all };
+			this.said = { say: 'surprise', from: state.phase.from };
 			doctor.confirm = 1;
 		}
 		this.showQuest(state);

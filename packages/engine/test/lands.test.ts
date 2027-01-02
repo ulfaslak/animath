@@ -95,7 +95,7 @@ describe('the land registry', () => {
 		expect(arctic.look).toBe('warm-hat');
 	});
 
-	it('the Desert is registered and open: its animals, its own shop, and the trip to it offered for 25 kinds of The Arctic', () => {
+	it('the Desert is registered and open: its animals, its own shop, and the trip to it offered for every kind of The Arctic', () => {
 		const desert = getLand('desert');
 		expect(desert.available).toBe(true);
 		expect(desert.species).toEqual(ANIMALS.slice(100).map((a) => a.id));
@@ -111,8 +111,8 @@ describe('the land registry', () => {
 				visited: ['nordland', 'arctic'],
 				caught: getLand('arctic').species.slice(-n)
 			});
-		expect(offered(24)).toBeNull();
-		expect(offered(25)).toEqual({ land: 'desert', from: 'arctic' });
+		expect(offered(49)).toBeNull();
+		expect(offered(50)).toEqual({ land: 'desert', from: 'arctic' });
 	});
 
 	it("The Arctic's animals ask a plain sum first and its own kinds after, each kind by two animals of every tier or more (units from tier 2)", () => {
@@ -342,8 +342,7 @@ describe('the way to a land: how many of the land before it are caught', () => {
 		expect(unlockProgress('arctic', [])).toEqual({
 			from: 'nordland',
 			caught: 0,
-			of: 50,
-			all: true
+			of: 50
 		});
 		const arctic = getLand('arctic').species;
 		// Another land's animals, an unknown id and one twice count nothing more.
@@ -351,46 +350,35 @@ describe('the way to a land: how many of the land before it are caught', () => {
 		expect(unlockProgress('arctic', some)).toEqual({
 			from: 'nordland',
 			caught: 37,
-			of: 50,
-			all: true
+			of: 50
 		});
 		expect(unlockProgress('arctic', nordland)).toEqual({
 			from: 'nordland',
 			caught: 50,
-			of: 50,
-			all: true
+			of: 50
 		});
 	});
 
-	it('opens the Desert at 25 kinds of The Arctic, whichever they are, and counts no further', () => {
-		const arctic = getLand('arctic').species;
-		const rng = new Rng(25);
-		for (let i = 0; i < 50; i++) {
-			const some = rng.shuffle([...arctic]);
-			expect(unlockLands(['nordland', 'arctic'], some.slice(0, 24))).not.toContain('desert');
-			expect(unlockLands(['nordland', 'arctic'], some.slice(0, 25))).toContain('desert');
-		}
-		const told = (n: number) => unlockProgress('desert', arctic.slice(0, n));
-		expect(told(12)).toEqual({ from: 'arctic', caught: 12, of: 25, all: false });
-		expect(told(50)).toEqual({ from: 'arctic', caught: 25, of: 25, all: false });
-		// Nordland's animals count for The Arctic alone.
-		expect(unlockLands(['nordland', 'arctic'], [...nordland, ...arctic.slice(0, 24)])).toEqual([
-			'nordland',
-			'arctic'
-		]);
-	});
-
-	it('asks for no more kinds than the land before has, so every land can be reached', () => {
+	it('opens every land by one rule: every kind of the land before it, and one short of that opens nothing', () => {
 		for (const land of LANDS.slice(1)) {
-			const before = LANDS[land.order - 1]!.species;
-			const progress = unlockProgress(land.id, before)!;
-			expect(progress.of, land.id).toBeGreaterThan(0);
-			expect(progress.caught, land.id).toBe(progress.of);
-			if (land.opensAt !== 'all') expect(land.opensAt).toBeLessThanOrEqual(before.length);
+			const before = LANDS[land.order - 1]!;
+			const open = LAND_IDS.slice(0, land.order);
+			expect(before.species, before.id).toHaveLength(50);
+			for (const missed of before.species) {
+				const short = ANIMALS.map((a) => a.id).filter((id) => id !== missed);
+				expect(unlockLands(open, short), missed).not.toContain(land.id);
+				expect(unlockProgress(land.id, short)).toEqual({ from: before.id, caught: 49, of: 50 });
+			}
+			expect(unlockLands(open, before.species)).toContain(land.id);
+			expect(unlockProgress(land.id, before.species)).toEqual({
+				from: before.id,
+				caught: 50,
+				of: 50
+			});
 		}
 	});
 
-	it('agrees with the unlock rule: as many as it asks for, and only then, opens the land', () => {
+	it('agrees with the unlock rule: all of them, and only then, opens the land', () => {
 		const rng = new Rng(191);
 		for (let i = 0; i < 200; i++) {
 			const caught = nordland.filter(() => rng.chance(0.97));

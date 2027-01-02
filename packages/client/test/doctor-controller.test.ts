@@ -1346,8 +1346,7 @@ describe('flying from the druid', () => {
 			land: 'arctic',
 			from: 'nordland',
 			caught: 2,
-			of: 50,
-			all: true
+			of: 50
 		});
 		expect(t.events.slice(before)).toEqual([]);
 	});
@@ -1375,8 +1374,7 @@ describe('flying from the druid', () => {
 			land: 'arctic',
 			from: 'nordland',
 			caught: t.counted,
-			of: 50,
-			all: true
+			of: 50
 		});
 		expect(doctorWords(doctor.line!)).toContain(String(t.counted));
 		// Nothing went to the authority: no fare was asked.
@@ -1389,7 +1387,7 @@ describe('flying from the druid', () => {
 		expect(doctor.screen).toBe('offer');
 		expect(doctor.offer).toBe('arctic');
 		expect(doctor.confirm).toBe(1);
-		expect(doctor.line).toEqual({ say: 'surprise', from: 'nordland', all: true });
+		expect(doctor.line).toEqual({ say: 'surprise', from: 'nordland' });
 		expect(doctorWords(doctor.line!)).toContain('Nordland');
 		// A mashed Enter from the tent does nothing until the quiet moment has passed.
 		const before = t.events.length;

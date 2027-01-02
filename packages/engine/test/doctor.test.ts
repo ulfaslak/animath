@@ -644,8 +644,8 @@ describe('the shop', () => {
 			gloves: 8,
 			shovel: 13,
 			map: 13,
-			buggy: 21,
 			saddle: 34,
+			buggy: 55,
 			glider: 55
 		});
 		expect(LANDS.map((land) => land.arrivalMoney)).toEqual([0, 0, 10]);

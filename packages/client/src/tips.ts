@@ -6,7 +6,6 @@ import {
 	festivalUp,
 	getLand,
 	traitsOf,
-	unlockProgress,
 	type FestivalId,
 	type LandId,
 	type Outfit
@@ -210,16 +209,6 @@ export function tipKey(id: string, touch: boolean): string {
 	const tip = TIPS.find((t) => t.id === id);
 	if (!tip?.keys) return `tips.list.${id}`;
 	return `tips.list.${id}.${touch ? 'touch' : 'keys'}`;
-}
-
-/**
- * What the words under a tip's copy `key` read: `of`, for a tip towards the next land, how
- * many different animals that land asks for (the engine's `opensAt`).
- */
-export function tipParams(key: string): { of?: number } {
-	const at = LAND_IDS.findIndex((land) => `tips.list.${LAND_TIPS[land].next}` === key);
-	const progress = at < 0 ? null : unlockProgress(LAND_IDS[at + 1], []);
-	return progress ? { of: progress.of } : {};
 }
 
 /** The `localStorage` key the tips shown are kept under, on this device. */
