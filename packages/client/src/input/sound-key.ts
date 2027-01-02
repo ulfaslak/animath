@@ -1,4 +1,5 @@
 import { battle } from '../state/battle.svelte';
+import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
 import { pause } from '../state/pause.svelte';
 import { isShortcut, keyName } from './keyboard';
@@ -27,6 +28,7 @@ export function typingNow(target: EventTarget | null): boolean {
 		(typeof HTMLInputElement !== 'undefined' && target instanceof HTMLInputElement) ||
 		(battle.active && battle.screen === 'puzzle') ||
 		(doctor.active && doctor.screen === 'puzzle') ||
+		(chest.active && chest.screen !== 'end') ||
 		(pause.open && (pause.screen === 'naming' || pause.screen === 'idea'))
 	);
 }

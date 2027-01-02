@@ -1427,6 +1427,12 @@ explore:
   talkPromptTouch: Tap Talk to talk to the druid
   # The touch controls' round button: talk to the druid, as Enter does.
   talk: Talk
+  # Under the latest message while the player faces a treasure chest.
+  openPrompt: Press Enter to open the chest
+  # The same, with the touch controls on; "Open" is explore.open.
+  openPromptTouch: Tap Open to open the chest
+  # The touch controls' round button (explore.talk) at a treasure chest.
+  open: Open
   # Under the latest message while the player faces a tree and owns the axe.
   chopPrompt: Press Enter to chop the tree
   # The same, with the touch controls on; "Chop" is explore.chop.
@@ -1592,6 +1598,51 @@ battle:
   appears: '{animal.aWild} appears!'
   # The same, up in the air: the bird that followed the glider down.
   appearsAir: '{animal.aWild} swoops down!'
+  # The wild animal wears a hat, a skin the kid wins by catching it: said right
+  # after it appears. One line a hat, since a hat's name takes its own "a".
+  hat:
+    santa-hat: "It's wearing a Santa hat!"
+    elf-hat: "It's wearing an elf hat!"
+    reindeer-antlers: "It's wearing reindeer antlers!"
+    bobble-hat: "It's wearing a bobble hat!"
+    backwards-cap: "It's wearing a backwards cap!"
+    top-hat: "It's wearing a top hat!"
+    cowboy-hat: "It's wearing a cowboy hat!"
+    pirate-hat: "It's wearing a pirate hat!"
+    viking-helmet: "It's wearing a Viking helmet!"
+    wizard-hat: "It's wearing a wizard hat!"
+    crown: "It's wearing a crown!"
+    party-hat: "It's wearing a party hat!"
+    chef-hat: "It's wearing a chef's hat!"
+    bunny-ears: "It's wearing bunny ears!"
+    knight-helmet: "It's wearing a knight's helmet!"
+    halo: "It's wearing a halo!"
+    space-helmet: "It's wearing a space helmet!"
+    fox-hood: "It's wearing a fox hood!"
+    flower-crown: "It's wearing a flower crown!"
+    propeller-cap: "It's wearing a propeller cap!"
+  # A label up for the whole battle while the wild animal wears a hat, until it is caught.
+  hatLabel:
+    santa-hat: 'Catch it to get the Santa hat!'
+    elf-hat: 'Catch it to get the elf hat!'
+    reindeer-antlers: 'Catch it to get the reindeer antlers!'
+    bobble-hat: 'Catch it to get the bobble hat!'
+    backwards-cap: 'Catch it to get the backwards cap!'
+    top-hat: 'Catch it to get the top hat!'
+    cowboy-hat: 'Catch it to get the cowboy hat!'
+    pirate-hat: 'Catch it to get the pirate hat!'
+    viking-helmet: 'Catch it to get the Viking helmet!'
+    wizard-hat: 'Catch it to get the wizard hat!'
+    crown: 'Catch it to get the crown!'
+    party-hat: 'Catch it to get the party hat!'
+    chef-hat: "Catch it to get the chef's hat!"
+    bunny-ears: 'Catch it to get the bunny ears!'
+    knight-helmet: "Catch it to get the knight's helmet!"
+    halo: 'Catch it to get the halo!'
+    space-helmet: 'Catch it to get the space helmet!'
+    fox-hood: 'Catch it to get the fox hood!'
+    flower-crown: 'Catch it to get the flower crown!'
+    propeller-cap: 'Catch it to get the propeller cap!'
   go: 'Go, {animal.name}!'
   whatNow: 'What will {animal.name} do?'
   tries: '{animal.name} tries {attack}!'
@@ -1765,6 +1816,42 @@ doctor:
   hello: Hello! Who needs help today?
   # Opening the card with nobody to help.
   helloAllFit: Hello! Your animals are all fit and happy.
+  # The same two, when the druid has a quest for the kid: the first row on the card.
+  helloQuest: Hello! Who needs help today? I have a quest for you too!
+  helloAllFitQuest: Hello! Your animals are all fit and happy. And I have a quest for you!
+  # The druid's quests: he shows one skin, and so many right answers to one kind of
+  # puzzle win it. Never say the kid has been leaving that kind out. What to solve is
+  # the badges' own line (badges.families.<kind>.goal), the skin's name skins.names.
+  quest:
+    # The row at the top of the Heal tab: a quest to say yes to, and one under way.
+    offered: A quest for you!
+    yours: Your quest
+    # Beside the quest under way, and on its banner: right answers given, of how many.
+    progress: '{got} / {need}'
+    # The druid's line over the question.
+    ask: Look what I have! Do you want to win it?
+    # Between what to solve and the skin's name.
+    win: 'and you win this:'
+    # Under the skin: which animal of the kid's own has such puzzles, with which
+    # attack, on which level (battle.level).
+    how: '{animal.name} has them: pick {attack} on {level}!'
+    # The same, when no animal on the team does: one to catch, here or in another land.
+    howCatch: 'Catch {animal.a}! It has them: pick {attack} on {level}.'
+    howFar: 'In {land} lives {animal.a}. It has them: pick {attack} on {level}.'
+    # A right answer counts anywhere, and a wrong one takes nothing away.
+    counts: Every right answer counts. Take all the time you like!
+    notNow: Not now
+    # "Yes" to the quest, in the kid's own voice.
+    'yes': Yes, I'll do it!
+    keys: ← → choose · Enter pick · Esc not now
+    # After yes.
+    taken: Hooray! Every right answer brings you closer.
+    # The quest under way picked: how many right answers are left.
+    left:
+      one: Only {count} more, and it is yours!
+      other: Well done so far! {count} more, and it is yours!
+    # What a screen reader calls the banner at the top. {task}: what to solve.
+    banner: '{task}: {got} of {need}'
   # A puzzle for {animal}, just picked.
   letsHelp: Let's help {animal.name}! Can you solve this?
   # The same, when {others} more of its kind are hurt too: one puzzle helps them all.
@@ -1902,6 +1989,76 @@ doctor:
     caught: You have caught {animal.a} already!
     observed: New in your animal book!
     meetIn: You can meet {animal.a} in {land}!
+  # The holidays: Fastelavn (the Danish carnival: a barrel to knock down, a board a day), Easter
+  # (painted eggs) and Halloween (pumpkins to light, friendly, never scary), a week each, with the
+  # calendar's own keys: {door} is which of the seven, {day} the weekday it opens ("Thursday").
+  holidays:
+    fastelavn:
+      button: 'Carnival barrel'
+      key: 'C'
+      intro: 'Happy carnival! Solve a puzzle, and knock on my barrel!'
+      doneToday: 'You did every knock so far! Come back tomorrow for one more.'
+      doneAll: 'You knocked the whole barrel down! Happy carnival!'
+      notYet: 'That knock is on {day}. Come back then!'
+      count: 'Solve this, and knock on the barrel!'
+      story: 'Knock {door}! One puzzle does it.'
+      opened: 'Knock! A board flies off! Did you know this about {animal.the}?'
+      again: 'Knock {door} let {animal.a} out. Do you remember?'
+      title: 'Knock {door}'
+      how: 'Solve one puzzle to knock a board off. Behind it is an animal, and something amazing about it!'
+      skin: 'And something falls out of the barrel! A carnival skin to wear!'
+      howSkin: 'Solve one puzzle to knock a board off. Behind it is an animal, and a carnival skin to wear!'
+      later: 'You can do this knock on {day}.'
+      behind: 'You knocked this board off! Behind it was {animal.a}.'
+      tally:
+        one: '{count} knock done'
+        other: '{count} knocks done'
+      keys: '↑ ↓ choose · Enter knock · Esc back'
+      touch: 'Tap a knock to do it'
+    easter:
+      button: 'Easter eggs'
+      key: 'C'
+      intro: 'Happy Easter! Solve a puzzle, and open one of my painted eggs!'
+      doneToday: 'You opened every egg so far! A new one opens tomorrow.'
+      doneAll: 'You opened all seven eggs! Happy Easter!'
+      notYet: 'This egg opens on {day}. Come back then!'
+      count: 'Solve this, and egg {door} opens!'
+      story: 'Egg {door}! One puzzle opens it.'
+      opened: 'Crack! Egg {door} is open! Did you know this about {animal.the}?'
+      again: 'In egg {door} was {animal.a}. Do you remember?'
+      title: 'Egg {door}'
+      how: 'Solve one puzzle to open it. In it is an animal, and something amazing about it!'
+      skin: 'And there is more in the egg! An Easter skin to wear!'
+      howSkin: 'Solve one puzzle to open it. In it is an animal, and an Easter skin to wear!'
+      later: 'This egg opens on {day}.'
+      behind: 'You opened it! In it was {animal.a}.'
+      tally:
+        one: '{count} egg opened'
+        other: '{count} eggs opened'
+      keys: '↑ ↓ choose · Enter open · Esc back'
+      touch: 'Tap an egg to open it'
+    halloween:
+      button: 'Halloween pumpkins'
+      key: 'C'
+      intro: 'Happy Halloween! Solve a puzzle, and light one of my pumpkins!'
+      doneToday: 'You lit every pumpkin so far! There is a new one tomorrow.'
+      doneAll: 'All seven pumpkins are lit! Happy Halloween!'
+      notYet: 'You can light this pumpkin on {day}. Come back then!'
+      count: 'Solve this, and pumpkin {door} lights up!'
+      story: 'Pumpkin {door}! One puzzle lights it.'
+      opened: 'Pumpkin {door} lights up! Did you know this about {animal.the}?'
+      again: 'By pumpkin {door} sat {animal.a}. Do you remember?'
+      title: 'Pumpkin {door}'
+      how: 'Solve one puzzle to light it. By it sits an animal, and there is something amazing about it!'
+      skin: 'And look what is in the pumpkin! A Halloween skin to wear!'
+      howSkin: 'Solve one puzzle to light it. By it sits an animal, and in it is a Halloween skin to wear!'
+      later: 'You can light this pumpkin on {day}.'
+      behind: 'You lit it! By it sat {animal.a}.'
+      tally:
+        one: '{count} pumpkin lit'
+        other: '{count} pumpkins lit'
+      keys: '↑ ↓ choose · Enter light · Esc back'
+      touch: 'Tap a pumpkin to light it'
   # The last row of the list, and its key.
   bye: Bye
   byeKey: Esc
@@ -2499,6 +2656,7 @@ presence:
   busy:
     battle: battling a wild animal
     doctor: at the druid
+    chest: opening a treasure chest
     menu: taking a break
     match: in a friendly match
     # Up in the air with the paraglider (no bubble: the glider shows it; only the list says it).
@@ -2894,6 +3052,28 @@ facts:
   polar-bear: 'Its fur is not really white! Each hair is see-through and hollow, and only looks white in the light.'
   bear: 'All winter long in its den, it does not eat, drink or even go to the toilet. Not once!'
   reindeer: 'Its eyes change colour! They are golden in summer and turn deep blue in winter, to see better in the long, dark nights.'
+  # Behind the holidays' doors (doctor.holidays): Fastelavn's seven, Easter's, Halloween's.
+  waxwing: 'Some of its wing feathers have tiny red tips. They look like drops of shiny red wax!'
+  wood-mouse: 'It makes its own road signs! It puts down leaves and twigs, so it can find the good places again.'
+  chinstrap: 'Hundreds of thousands of them live on one small island far to the south. And the island is a volcano!'
+  lumpsucker: 'When the dad looks after the eggs, he puts on a costume: his whole tummy turns red!'
+  raccoon: 'It is so clever with its paws that it can open doors and lids!'
+  hooded-seal: 'Its pup drinks milk for only four days. In that time it gets twice as heavy!'
+  lynx: 'Its eyes are so good in the dark that it can hunt at night!'
+  frog: 'One mother can lay 2,000 eggs. They float in the pond like a big lump of jelly!'
+  adelie-penguin: 'It is a little thief! It sneaks over and takes stones from the nest next door.'
+  rock-ptarmigan: 'On cold nights it digs a hole in the snow and sleeps in there. It is warmer than outside!'
+  turtle: 'It lays its eggs in the sand. Warm sand gives girls, and cooler sand gives boys!'
+  barnacle-goose: 'Long ago, nobody here had seen its nest. So people thought it grew out of shells by the sea!'
+  mute-swan: 'It is one of the heaviest birds that can fly. It has to run on the water to take off!'
+  rabbit: 'When it is happy, it jumps up and twists round in the air!'
+  moon-jellyfish: 'Jellyfish swam in the sea long before there were any dinosaurs!'
+  common-toad: 'When a snake comes, it blows itself up and stands on tiptoe, so it looks big!'
+  mole: 'It can dig 20 metres of new tunnel in one day. That is as long as two buses!'
+  raven: 'It likes to play! It can slide down a snowy hill on its back, just for fun.'
+  badger: 'It likes a clean bed! It throws the old grass out of its home and carries fresh grass in.'
+  great-grey-owl: 'It looks huge, but it is nearly all feathers. It weighs about as much as a carton of milk!'
+  eagle-owl: 'It cannot move its eyes. So it turns its head instead, almost all the way round!'
 puzzles:
   # "My puzzles": every kind of puzzle, with how many of it the kid has
   # solved. Never how many they tried or missed. The pause menu's row (on the
@@ -4113,8 +4293,13 @@ skins:
   # The page with no skin won yet, and how to win one: as prizes, and while
   # the druid's Christmas calendar is up, behind its last three doors.
   empty: No skins yet!
-  emptyHow: Skins are prizes. Win one, and put it on here.
+  emptyHow: Skins are prizes. Win one from a druid's quest, or catch a wild animal in a hat!
   emptyCalendar: Open door 22, 23 or 24 of the druid's Christmas calendar to win one!
+  # The same at a holiday, for the ones with a skin.
+  emptyHoliday:
+    fastelavn: "Do knock 3, 5 or 7 on the druid's carnival barrel to win one!"
+    easter: "Open egg 3, 5 or 7 of the druid's Easter eggs to win one!"
+    halloween: "Light the druid's pumpkin 3, 5 or 7 to win one!"
   # A slot's heading over its skins on the page.
   slots:
     hat: Hats
@@ -4127,6 +4312,9 @@ skins:
     rare: Rare
     epic: Epic
     legendary: Legendary
+  # On a skin's card, for the few skins that do something while worn: what it does.
+  powers:
+    jet: Super fast with the paraglider, and no bird can catch you!
   # The lit skin's card: wearing it, and the button that puts it on or takes it off.
   wearing: You are wearing this skin!
   putOn: Put on
@@ -4136,6 +4324,40 @@ skins:
   # On the druid's card, under a calendar door's fact, when a skin came with it.
   won: You won a skin!
   wornNow: You are wearing it now. Change your skins in the menu.
+  # Skins that belong together: the page's Sets, and a set's name.
+  sets:
+    heading: Sets
+    # In a skin's card, and a set's: how many of its pieces are won.
+    pieces: '{count} of {total} pieces'
+    # In a set's card, by how many pieces are still to win: a surprise to look forward to.
+    missing:
+      one: Win the last piece, and something fun happens!
+      other: Win every piece, and something fun happens!
+    putOn: Put on the whole set
+    takeOff: Take the set off
+    wearing: You are wearing the set!
+    # The prize card, when the skin won is a set's last piece.
+    done: 'You have the whole set: {name}!'
+    doneWorn: 'You have the whole set: {name}! You are wearing it now.'
+    names:
+      space: Astronaut
+      knight: Knight
+      hero: Superhero
+      santa: Santa
+      fox: Fox
+      pirate: Pirate
+      royal: King or queen
+      angel: Angel
+      wizard: Wizard
+      party: Party
+      garden: Garden
+      rock: Rock star
+      cat: Cat
+      jester: Jester
+      chick: Chick
+      egg-hunter: Egg hunter
+      pumpkin: Pumpkin
+      night: Bat night
   # Every skin's name.
   names:
     santa-hat: Santa hat
@@ -4158,6 +4380,12 @@ skins:
     fox-hood: Fox hood
     flower-crown: Flower crown
     propeller-cap: Propeller cap
+    cat-king-crown: Cat crown
+    jester-hat: Jester hat
+    eggshell-hat: Eggshell hat
+    easter-bonnet: Easter hat
+    pumpkin-hat: Pumpkin hat
+    witch-hat: "Witch's hat"
     round-glasses: Round glasses
     sunglasses: Sunglasses
     party-glasses: Party glasses
@@ -4168,6 +4396,13 @@ skins:
     hero-mask: Hero mask
     santa-beard: Santa beard
     monocle: Monocle
+    cat-whiskers: Cat whiskers
+    carnival-mask: Carnival mask
+    chick-beak: "Chick's beak"
+    bunny-nose: Bunny nose
+    pumpkin-nose: Pumpkin nose
+    bat-glasses: Bat glasses
+    wizard-beard: Wizard's beard
     christmas-jumper: Christmas jumper
     sailor-shirt: Sailor shirt
     football-shirt: Football shirt
@@ -4182,6 +4417,17 @@ skins:
     penguin-suit: Penguin suit
     tiger-stripes: Tiger stripes
     overalls: Overalls
+    cat-suit: Cat suit
+    harlequin-suit: Jester suit
+    chick-suit: Chick suit
+    painted-egg-shirt: Painted egg shirt
+    pumpkin-suit: Pumpkin suit
+    skeleton-shirt: Skeleton shirt
+    fox-jumper: Fox jumper
+    cloud-jumper: Cloud jumper
+    wizard-robe: Wizard's robe
+    flower-shirt: Flower shirt
+    rock-jacket: Rock jacket
     red-cape: Red cape
     royal-cape: Royal cape
     butterfly-wings: Butterfly wings
@@ -4194,6 +4440,14 @@ skins:
     scarf: Scarf
     guitar: Guitar
     balloon: Balloon
+    cat-tail: "Cat's tail"
+    carnival-twigs: Carnival twigs
+    chick-wings: "Chick's wings"
+    egg-basket: Basket of eggs
+    bat-wings: Bat wings
+    ghost-buddy: Little ghost
+    knight-shield: Knight's shield
+    parrot: Parrot
 
 # The "?" button at the bottom right of the explore screen, and the card it
 # opens at the bottom of the screen: one tip at a time about how to play.
@@ -4220,6 +4474,10 @@ tips:
     druid: 'The druid in the tent makes your tired animals well again.'
     # Only while the calendar is up, 1 to 27 December.
     christmas: The druid has a Christmas calendar! Talk to him and open a door every day.
+    # Only while that holiday is up.
+    fastelavn: 'It is carnival! Talk to the druid and knock on his barrel every day.'
+    easter: 'Happy Easter! The druid has painted eggs. Talk to him and open one every day.'
+    halloween: 'Happy Halloween! Talk to the druid and light one of his pumpkins every day.'
     # "Good chance!" is battle.leash.good, the leash's word when a catch is likely.
     catch: Catch a wild animal when its HP is low. Throw when the leash says Good chance!
     hint:
@@ -4271,6 +4529,8 @@ tips:
     gliderChop: Got the axe too? Fly onto a tree, and you chop it as you come down!
     # With the paraglider and a bird in the team.
     birds: With a bird in your team, a wild bird may follow you when you fly. A battle in the air!
+    # With the paraglider, and the jetpack won.
+    jet: Put your jetpack on and fly! You go super fast, and no bird can catch you.
     # With the harness.
     harness: With the harness you can ride a red deer, a wolf or a bear. Make one your active animal!
     # The Arctic only.
@@ -4335,6 +4595,30 @@ ideas:
 
 # The map ([[UI_SPEC]] § Explore mode, "The map"): the round map in the corner, and the whole
 # map in the menu's place (M, or a tap on the round map).
+# A treasure chest's card: one hard puzzle, and a few chances to get it right.
+chest:
+  title: Treasure chest
+  # Under the title: how many answers the player has left.
+  chances:
+    one: '{count} chance left'
+    other: '{count} chances left'
+  # The button that puts the puzzle away; the chest, the puzzle and the chances stay.
+  later: Later
+  # The last chance was used: the chest is gone for this player, for good.
+  gone: Poof! The chest disappeared.
+  # Another player got the answer first ({name} is their name).
+  taken: '{name} opened the chest!'
+  # The same, when nobody can say who it was.
+  takenSomeone: Someone opened the chest!
+  # Under gone, taken and takenSomeone.
+  another: There are more chests out there. Keep looking!
+  # Opened by a player who owns every skin already: money instead.
+  tokens:
+    one: You found {count} {money.word}!
+    other: You found {count} {money.words}!
+  tokensBody: The chest is yours. Well done!
+  ok: OK
+
 map:
   # The whole map's title.
   title: Map
@@ -4342,5 +4626,13 @@ map:
   where: '{land} · World {world}'
   # Under the map: what the fog is, and how to close it.
   caption: Your map fills in wherever you go.
+  # In its place, zoomed so far out that the druids' tents are not drawn.
+  hiddenTents: Zoom in to see the tents.
+  # The same, further out, where the treasure chests are not drawn either.
+  hiddenBoth: Zoom in to see the tents and the chests.
+  # The buttons on the map, pictures alone, for a screen reader. findMe puts the map back round the player.
+  zoomIn: Zoom in
+  zoomOut: Zoom out
+  findMe: Find me
   # The round map in the corner, for a screen reader: a tap opens the whole map.
   open: Open the map

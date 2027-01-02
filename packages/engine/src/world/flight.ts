@@ -1,4 +1,6 @@
 import { hasItem } from '../items/catalog.js';
+import type { Outfit } from '../skins/catalog.js';
+import { traitsOf, type Traits } from '../skins/powers.js';
 import { clearLanding, clearingTool, type Cleared } from './clearing.js';
 import { editedTileAt, type WorldEdits } from './edits.js';
 import { travelKindAt } from './generate.js';
@@ -25,6 +27,10 @@ import { isWalkable, isWater, type Direction, type GridPos, type TileKind } from
  * holding on stops at the reach. So a flight always ends on a tile the kid
  * can stand on, at most `GLIDE_TILES` out, and nobody is ever put back
  * ([[INVARIANTS]] § World).
+ *
+ * What the kid's skin powers change (`traits`: the jetpack's pace, and birds
+ * that leave it alone) is fixed at take-off too, for the whole flight. No
+ * power changes where a flight goes or comes down.
  */
 
 /** How far a glide goes at most: the tiles straight ahead of the take-off tile that it looks at. */
@@ -33,14 +39,15 @@ export const GLIDE_TILES = 20;
 /**
  * A flight under way: the tile it took off from, the way it goes (the way
  * the kid faced), its reach (1 to `GLIDE_TILES`: the farthest it may come
- * down, fixed at take-off), and how many tiles it has flown (0 while it
- * rises over the take-off tile).
+ * down, fixed at take-off), how many tiles it has flown (0 while it rises
+ * over the take-off tile), and what the skin powers worn at take-off change.
  */
 export interface Flight {
 	readonly from: GridPos;
 	readonly dir: Direction;
 	readonly reach: number;
 	readonly flown: number;
+	readonly traits: Traits;
 }
 
 /** What a flight's rules ask of the kid: what they own. */
@@ -48,8 +55,9 @@ export interface FlightGear {
 	readonly items: readonly string[];
 }
 
-/** The kid about to take off: where they stand, which way they face, what they own. */
+/** The kid about to take off: where they stand, which way they face, what they own and wear. */
 export interface Flyer extends FlightGear {
+	readonly outfit?: Outfit;
 	readonly pos: GridPos;
 	readonly facing: Direction;
 }
@@ -86,7 +94,7 @@ const DELTA: Readonly<Record<Direction, readonly [number, number]>> = {
 /**
  * Whether a kid who owns `gear` can come down on a tile of this kind in the
  * world of `seed`: ground always, water with the boat, a tree with the land's
- * axe, a rock with the pickaxe; a tent, an ice block and a fishing hole never.
+ * axe, a rock with the pickaxe; a tent, a treasure chest, an ice block and a fishing hole never.
  */
 export function isLandable(seed: number, kind: TileKind, gear: FlightGear): boolean {
 	if (isWalkable(kind)) return true;
@@ -116,6 +124,7 @@ function landableAt(
 	gear: FlightGear
 ): boolean {
 	const { x, y } = flightTile(from, dir, n);
+	if (edits.hasChest(seed, x, y)) return false;
 	const kind = edits.has(x, y) ? editedTileAt(seed, edits, x, y).kind : travelKindAt(seed, x, y);
 	return isLandable(seed, kind, gear);
 }
@@ -155,7 +164,10 @@ export function takeOff(seed: number, edits: WorldEdits, flyer: Flyer): TakeOff 
 	const reach = flightReach(seed, edits, flyer.pos, flyer.facing, flyer);
 	if (reach === null) return { ok: false, reason: 'nowhere-to-land' };
 	const from = { x: flyer.pos.x, y: flyer.pos.y };
-	return { ok: true, flight: { from, dir: flyer.facing, reach, flown: 0 } };
+	return {
+		ok: true,
+		flight: { from, dir: flyer.facing, reach, flown: 0, traits: traitsOf(flyer) }
+	};
 }
 
 /** The flight one tile further on. At its reach it goes no further: there it lands. */

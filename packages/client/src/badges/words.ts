@@ -35,7 +35,12 @@ export function badgeGoal(id: string): string {
 	const family = FAMILY_OF.get(id);
 	if (family?.kind !== 'ladder') return t(`${badgeKey(id)}.goal`);
 	const badge = family.badges.find((b) => b.id === id)!;
-	return t(`badges.families.${family.id}.goal`, { count: badgeTarget(badge) });
+	return badgeGoalOf(family.id, badgeTarget(badge));
+}
+
+/** A ladder's goal at `count`: "Solve 10 sharing puzzles". A quest says what it asks for with it too. */
+export function badgeGoalOf(family: string, count: number): string {
+	return t(`badges.families.${family}.goal`, { count });
 }
 
 export function familyTitle(family: string): string {

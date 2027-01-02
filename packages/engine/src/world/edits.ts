@@ -1,13 +1,15 @@
 import { BIOME_POLE } from '../animals/types.js';
+import type { TileBox } from './chart.js';
+import { chestsInBox, isChestSpot, knownChestsInBox } from './chests.js';
 import { generateChunk, tileAtWorld } from './generate.js';
 import { CHUNK_SIZE, type Chunk, type ClearableKind, type GridPos, type Tile } from './types.js';
 
 /**
- * World edits: the tiles a player has cleared with a tool, trees chopped
- * down with the axe and rocks broken with the pickaxe ([[PRODUCT]] §4
- * "World"). An overlay on the seeded world, which stays a pure function of
- * its seed: `editedTileAt(seed, edits, x, y)` is the world as this player
- * has left it.
+ * World edits: tiles cleared with a tool, trees chopped down with the axe
+ * and rocks broken with the pickaxe ([[PRODUCT]] §4 "World"), by this player
+ * or by anyone else in the same land of the same world (`world/shared.ts`).
+ * An overlay on the seeded world, which stays a pure function of its seed:
+ * `editedTileAt(seed, edits, x, y)` is the world as the players have left it.
  *
  * An edit only ever turns a tree or a rock into plain ground (`grass`, The
  * Arctic's `snow`), or an ice block into what it stood on (snow, a fishing
@@ -27,6 +29,11 @@ import { CHUNK_SIZE, type Chunk, type ClearableKind, type GridPos, type Tile } f
  * within `EDITS_BUDGET` characters: past it the chunks farthest from the
  * player grow back (`trimmedAround`), so a save stays small however much a
  * kid chops.
+ *
+ * The overlay a player's world is seen through also holds its treasure chests
+ * (`withChests`, `world/chests.ts`): a solid tile where one stands, until it
+ * is gone. They are no edit: the text form never names one, and an overlay
+ * read from a save has none until the authority adds them.
  *
  * Immutable: every change returns a new overlay and leaves this one as it was.
  */
@@ -60,6 +67,9 @@ const ENTRY = /^(-?\d{1,16}),(-?\d{1,16}):((?:[0-9a-f]{2})+)$/;
  */
 export const MAX_ENTRY_LENGTH =
 	2 * String(-Math.floor(Number.MAX_SAFE_INTEGER / CHUNK_SIZE)).length + 2 + 2 * TILES + 3;
+
+/** A chest's name in a world: its tile. */
+export const chestKey = (x: number, y: number): string => `${x},${y}`;
 
 const keyOf = (cx: number, cy: number): string => `${cx},${cy}`;
 
@@ -126,8 +136,57 @@ export class WorldEdits {
 		 */
 		readonly chunks: ReadonlyMap<string, Uint32Array>,
 		/** How many tiles are cleared. */
-		readonly size: number
+		readonly size: number,
+		/**
+		 * The world's chests stand in this overlay, all but the ones gone, by
+		 * `chestKey`; null where the overlay shows no chests at all.
+		 */
+		private readonly chestsGone: ReadonlySet<string> | null = null
 	) {}
+
+	/** This overlay with the world's treasure chests standing in it, all but `gone` (their `chestKey`s). */
+	withChests(gone: ReadonlySet<string>): WorldEdits {
+		return new WorldEdits(this.chunks, this.size, gone);
+	}
+
+	/** The overlay without its chests: the ground alone, as the map paints it. */
+	groundOnly(): WorldEdits {
+		return this.chestsGone === null ? this : new WorldEdits(this.chunks, this.size);
+	}
+
+	/** Whether the same chests stand here as in `other`. */
+	sameChests(other: WorldEdits): boolean {
+		if ((this.chestsGone === null) !== (other.chestsGone === null)) return false;
+		return this.chestsDiffering(other).length === 0;
+	}
+
+	/** The tiles of the chests gone here or in `other`, and not in both. */
+	chestsDiffering(other: WorldEdits): GridPos[] {
+		const a = this.chestsGone ?? new Set<string>();
+		const b = other.chestsGone ?? new Set<string>();
+		const keys = [...[...a].filter((key) => !b.has(key)), ...[...b].filter((key) => !a.has(key))];
+		return keys.map((key) => {
+			const [x, y] = key.split(',').map(Number) as [number, number];
+			return { x, y };
+		});
+	}
+
+	/** Whether a treasure chest stands on tile (x, y) of the world of `seed`, in this overlay. */
+	hasChest(seed: number, x: number, y: number): boolean {
+		if (this.chestsGone === null || this.chestsGone.has(chestKey(x, y))) return false;
+		return isChestSpot(seed, x, y);
+	}
+
+	/**
+	 * The treasure chests standing in the box, its edges included, in the world
+	 * of `seed`; with `found`, only the ones found so far (`knownChestsInBox`).
+	 */
+	chestsIn(seed: number, box: TileBox, found = false): GridPos[] {
+		const gone = this.chestsGone;
+		if (gone === null) return [];
+		const all = found ? knownChestsInBox(seed, box) : chestsInBox(seed, box);
+		return all.filter((c) => !gone.has(chestKey(c.x, c.y)));
+	}
 
 	/**
 	 * The overlay a text form describes (`encode`'s, or a save's). Entries may
@@ -187,7 +246,7 @@ export class WorldEdits {
 		mask[index >>> 5]! |= 1 << (index & 31);
 		const chunks = new Map(this.chunks);
 		chunks.set(key, mask);
-		return new WorldEdits(chunks, this.size + 1);
+		return new WorldEdits(chunks, this.size + 1, this.chestsGone);
 	}
 
 	/** The overlay without anything cleared in `gone`: those chunks grow back as the seed made them. */
@@ -202,7 +261,77 @@ export class WorldEdits {
 			size -= countOf(mask);
 			chunks.delete(key);
 		}
-		return size === 0 ? WorldEdits.none : new WorldEdits(chunks, size);
+		if (size === 0 && this.chestsGone === null) return WorldEdits.none;
+		return new WorldEdits(chunks, size, this.chestsGone);
+	}
+
+	/** The overlay with everything `other` cleared too: this one when that adds nothing. */
+	union(other: WorldEdits): WorldEdits {
+		if (other.size === 0 || other === this) return this;
+		if (this.size === 0) return new WorldEdits(other.chunks, other.size, this.chestsGone);
+		return this.merge(other, (mine, theirs) => mine | theirs);
+	}
+
+	/** The overlay without the tiles `other` cleared: this one when they share none. */
+	minus(other: WorldEdits): WorldEdits {
+		if (other.size === 0 || this.size === 0) return this;
+		return this.merge(other, (mine, theirs) => mine & ~theirs);
+	}
+
+	/** Every chunk of `other` worked into this overlay's, word by word; a chunk left empty goes. */
+	private merge(other: WorldEdits, word: (mine: number, theirs: number) => number): WorldEdits {
+		const chunks = new Map(this.chunks);
+		let size = this.size;
+		for (const [key, theirs] of other.chunks) {
+			const old = chunks.get(key);
+			const mask = new Uint32Array(WORDS);
+			for (let i = 0; i < WORDS; i++) mask[i] = word(old?.[i] ?? 0, theirs[i]!);
+			const before = old ? countOf(old) : 0;
+			const after = countOf(mask);
+			if (after === before) continue;
+			size += after - before;
+			if (after === 0) chunks.delete(key);
+			else chunks.set(key, mask);
+		}
+		if (size === this.size) return this;
+		if (size === 0 && this.chestsGone === null) return WorldEdits.none;
+		return new WorldEdits(chunks, size, this.chestsGone);
+	}
+
+	/** The overlay with exactly the tiles of `text` cleared in `chunks`, whatever was before (`others-cleared`). */
+	replaced(chunks: readonly ChunkRef[], text: readonly string[]): WorldEdits {
+		return this.without(chunks).union(WorldEdits.decode(text));
+	}
+
+	/** The part of the overlay in the chunks `keep` says yes to. */
+	filter(keep: (cx: number, cy: number) => boolean): WorldEdits {
+		return this.without(this.chunkRefs().filter((c) => !keep(c.cx, c.cy)));
+	}
+
+	/** The chunks with anything cleared in them. */
+	chunkRefs(): ChunkRef[] {
+		return [...this.chunks.keys()].map((key) => {
+			const [cx, cy] = key.split(',').map(Number) as [number, number];
+			return { cx, cy };
+		});
+	}
+
+	/** Every cleared tile, chunk by chunk. */
+	tiles(): GridPos[] {
+		return this.chunkRefs().flatMap(({ cx, cy }) =>
+			this.inChunk(cx, cy).map((i) => ({
+				x: cx * CHUNK_SIZE + (i % CHUNK_SIZE),
+				y: cy * CHUNK_SIZE + Math.floor(i / CHUNK_SIZE)
+			}))
+		);
+	}
+
+	/** Whether chunk (cx, cy) has the same tiles cleared here as in `other`. */
+	sameChunk(other: WorldEdits, cx: number, cy: number): boolean {
+		const a = this.chunks.get(keyOf(cx, cy));
+		const b = other.chunks.get(keyOf(cx, cy));
+		if (!a || !b) return a === b;
+		return a.every((word, i) => word === b[i]);
 	}
 
 	/**
@@ -282,7 +411,8 @@ export function clearedTile(tile: Tile): Tile {
 /** The tile at (x, y) in the world of `seed`, as `edits` leave it. */
 export function editedTileAt(seed: number, edits: WorldEdits, x: number, y: number): Tile {
 	const tile = tileAtWorld(seed, x, y);
-	return edits.has(x, y) ? clearedTile(tile) : tile;
+	if (edits.has(x, y)) return clearedTile(tile);
+	return edits.hasChest(seed, x, y) ? { ...tile, kind: 'chest' } : tile;
 }
 
 /** Chunk (cx, cy) of the world of `seed`, as `edits` leave it: `generateChunk`, edited. */
@@ -290,6 +420,13 @@ export function editedChunk(seed: number, edits: WorldEdits, cx: number, cy: num
 	const chunk = generateChunk(seed, cx, cy);
 	for (const index of edits.inChunk(cx, cy)) {
 		chunk.tiles[index] = clearedTile(chunk.tiles[index]!);
+	}
+	const x0 = cx * CHUNK_SIZE;
+	const y0 = cy * CHUNK_SIZE;
+	const box = { x0, y0, x1: x0 + CHUNK_SIZE - 1, y1: y0 + CHUNK_SIZE - 1 };
+	for (const { x, y } of edits.chestsIn(seed, box)) {
+		const index = (y - y0) * CHUNK_SIZE + (x - x0);
+		chunk.tiles[index] = { ...chunk.tiles[index]!, kind: 'chest' };
 	}
 	return chunk;
 }

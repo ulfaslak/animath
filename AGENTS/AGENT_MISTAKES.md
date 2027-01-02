@@ -616,6 +616,94 @@ To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology, or under P
 
 To become `[learned]`: a line under Phase 2's "Regardless of what the change is" that when two times of one event come from two systems (a commit's time and GitHub's, the Mac's clock and the database's), the comparison is made on one source or by order, never across both; and in [[DEVELOPMENT]] § Checks and tests, that root scripts (`scripts/*.mts`) are not type-checked by `pnpm check`, with the command that checks one without emitting.
 
+### 2026-12-26 — skin sets with an effect (feat/skin-sets) — a command's target printed and not read, and a flourish played where nobody could see it `[not codified]`
+
+- **A database swap that failed silently, and its printed result not read** (self-testing). The worktree's `.env` URL was to be turned into the agent's own database by a `sed` whose pattern did not match on macOS; the unchanged URL was printed by the same command line that then ran `pnpm db:migrate` and started an API, on the human's `mathgame`. A pending migration of main's was applied there (one empty table, nothing lost). The same run pointed the players' script at a port a sibling had taken. Fixed: the URL written out in full, and the server's own `DATABASE_URL` checked before anything is pointed at it.
+- **A flourish started while something covered the world** (self-testing). A set's opening burst began as the set went on, which happens in the menu, at the druid's or under the prize card: it was over before the kid saw the world. Fixed: it waits until the world is uncovered (`SetAura`); `skins.test.ts` pins it.
+- **A flag set for a whole figure, set back by the part it does not suit one step too early** (cold review). An effect turned its shadow off each frame, then the friend's fade, later in the same frame, turned on the shadow of everything on them: one frame with a shadow, and a shader compiled for it. Fixed: the effect is updated after the fade; `others.test.ts` pins it.
+- **A sibling's gate not copied whole** (cold review). The burst waited for the menu and the cards, not for the account card, which the prize card's gate, three lines above, named. Fixed: `covered` names it too.
+- **Checks on the whole client left until the pull request** (CI). A badge's text at 12 and 15 px, under the 16 px floor, and a colour variable nobody defines: `text-size.test.ts` and `css-vars.test.ts` said so at once, but only the tests of the files changed had been run, on a machine too busy for them all. Fixed: 16 px, a plain colour.
+- **A test that asserted inside its sweep** (self-testing): half a million `expect` calls, past the time limit on a busy machine. Fixed: the sweep keeps the extremes and asserts once a set.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Running, a guard rather than a sentence: `pnpm db:migrate` from a linked worktree refuses the database `mathgame` unless told otherwise.
+
+### 2026-12-26 — the holidays at the druid's (feat/holidays) — a cleanup command that hit the whole machine, a default two branches spelled differently, and a row one name too long `[not codified]`
+
+- **A cleanup that matched everyone.** `pkill -f "vitest run" -u 501 -f "feat-holidays.*vitest"`, meant for one test run, took `-u`, `501` and `-f` as patterns too, because macOS stops reading `pkill`'s options at the first pattern. It sent SIGTERM to every process of the user with one of them in its command line: Chrome's helpers, two system agents, and very likely other agents' commands. Seen from its "Operation not permitted" lines, and confirmed in the system log. Told to everyone at once. [[ENVIRONMENT_NOTES]] already warned that a kill by name reaches siblings, and was not read again before cleaning up; it now names the macOS trap too, and says to stop a process by its pid or its port.
+- **A default two branches spelled differently.** This branch said "no holiday" with `null`, the pools' branch with `undefined`, compared with `===`. Merged as they were, every Christmas door would have found its pool empty and given no skin. Found reading the merge. Fixed: a festival holds the pool `drawSkin` takes (`{}` for Christmas), so there is nothing to translate; `calendar.test.ts` and `doctor.test.ts` hold it.
+- **A row one name too long** (`scripts/doctor-fit.mjs`, as it should). "Pumpkin 6 ✓ Great grey owl" was cut on a 667×375 phone in English. Fixed: the row's picture is smaller on a short screen.
+- **Prose that outlived its code** (cold review). [[INVARIANTS]] tied a holiday's last day to `LAST_DAY`, which is Christmas's alone, and the hat to a function nothing called any more; a type's comment said "or null" after null was gone.
+
+To become `[learned]`: a line in CLAUDE.md's Phase 4 that a process is stopped by its pid or its port, never by a pattern.
+- **A guard against zero that ate the negatives.** `Math.max(1e-4, scale)` kept a copy from vanishing and flattened every mirrored one, so each bat had one wing. The test asked only for finite numbers, and two agents looked at the picture and called it right. A test of something drawn asks for its size; a look at a picture counts the parts.
+
+### 2026-12-26 — one way to win a skin, and a prize card over the world (feat/skin-prizes, PR #285) — a copy handed out before a new way to change the original, and a screen added without asking what its siblings switch off `[not codified]`
+
+- **A copy that a new writer of the original did not reach** (cold review). A druid's visit copies the skins owned as it starts; the new `winSkin`, callable at any moment, changed the game's and not the visit's, so a skin won during a visit could be drawn again by a calendar door, which celebrated it, gave nothing and was spent. Fixed: `winSkin` tells the visit too; `local-authority.test.ts` pins it. Until then only the visit itself could win a skin, so the copy was safe.
+- **A screen that takes the keys but left the touch pad up** (cold review). Every other screen that takes the keys unmounts the pad, which lets go of a held arrow; under the new card the arrow stayed lit while the trainer stood still. Fixed: the pad is away under it.
+- **"Calm" copied from a card that no one walks into** (cold review). The gate asked what is on screen, not whether the trainer moves, so a skier coasted on behind the card. Fixed: it waits for `ExploreController.resting`.
+- **Waiting for a queue that refills as it empties** (cold review). The card waited for no badge's note, but the note's queue starts the next in the same call that ends one, so it waited for them all, against its own comment. Fixed: the notes wait for the card.
+
+To become `[learned]`: in Phase 2's "A new screen state", beside the grep for gates, a grep for what the sibling screens unmount or let go of (`TouchControls`, held keys), and a check of who holds a copy of any state a new method writes.
+
+### 2026-12-26 — treasure chests (feat/treasure-chests, PR #288) — a question asked about a smaller area than the one drawn, and a wait that gave up before its thing had begun `[not codified]`
+
+- **What is asked is not what is drawn** (cold review). The whole map drew chests over all of its canvas, fog and margins included, and asked the server which were opened only inside the charted box, so an opened chest out in the fog looked like one to walk to. Fixed: the map notes the box it draws and the page asks about that one; checked with a real page and a row in the database.
+- **"Not on" read as "off"** (cold review). A claim made as the game started met a socket still connecting, was answered "no server" on the first frame, and gave the prize without asking who was first. The test drove the authority by hand and never ran the part that waits. Fixed: a claim waits its time while the socket is on its way; `chests.test.ts` pins it.
+- **"Each player's own" drawn from numbers two players can share** (self-testing, two real pages). The puzzle's seed was the place and the steps walked; two kids as far walked got one puzzle. Fixed: the name is in it.
+- **A state counted as gone before anything said so** (its own test). `solved` was among the spent marks, so the later change to `opened` changed nothing and sent no event, and the chest stayed on screen. Fixed: a solved chest stands until the word on who was first.
+- **A cap that dropped the entry just written** (cold review). With a list full of marks that may not go, the new one was the only one left to forget. Fixed: never the newest.
+- **A socket taken for the player** (second cold review). The winner was left out of "somebody opened it" by their socket, and an account was told from a guest by which of the two the socket was. Back on a new socket, or with an account made meanwhile, a winner heard they had lost. Fixed: by the player's key, and by the browser's hash beside the account.
+- **A search cut into stretches that called one that was not** (second cold review). `seekChests` stopped every millisecond or two, but looked for the world's spawn in one go, up to a fifth of a second on the server. Its comment said "a few milliseconds". Fixed: the spawn's search stops too, and the comment's number is measured.
+- **A copy of the purse handed back** (second cold review). A druid's visit works on its own copy of the tokens; ten won from a chest meanwhile were lost at the next purchase. The skin beside it had been told to the visit, the tokens not.
+- **A line that asked for a press the game would drop** (self-testing, one failed run chased to its cause). "Press Enter to open the chest" showed at once, while Enter waits a quiet moment, so an early Enter did nothing. Every tent, tree and rock had it too. Fixed: the line and the lit button wait as well. A press that fails once in a run is timed against the guards before it is called a slow machine.
+- **A frame older than what it was to prove** (self-testing). A run was killed before it wrote the row it was testing, and the picture of the run before it looked like the fix failing. Caught by the file's time and the empty table. Delete the old frame before the run.
+
+To become `[learned]`: a line in Phase 2's edge cases that a query for what the screen shows is made from the box the screen drew, and in [[DEVELOPMENT]] § Testing ideology that a part that waits for a connection is tested in every state the connection has, "connecting" first.
+
+### 2026-12-26 — the druid's quests (feat/druid-quests, PR #286) — a banner placed by one screen size, and one rule read off two clocks `[not codified]`
+
+- **A new thing at the top of the screen was placed by one screen size** (self-testing). The banner covered the party card on small phones and, with the widest names, on a 1024×768 tablet, and the druid's words on a phone. `pnpm fit` found all but the last, once the banner was in its list.
+- **A merge dropped an import** (playing). The other branch moved the calendar's prize to a component of its own and took the import with it, while the quest had begun to use it: git merged that without a word, and the druid's card broke. `scripts/merge-lost-lines.sh` lists only lines a side added, so it said nothing; `pnpm check` and the first play did.
+- **Two clocks in one rule** (cold review). The quest was stamped with the day the visit opened on and the next one offered by today's, so a card left open past midnight gave quest after quest.
+- **Progress counted as it happened, not from the record** (cold review). What an older page added to the record while it left the quest unread was lost. The quest now keeps how much of the record it has counted.
+- **A test that filtered by the code it tests** (cold review). The engine's test chose the kinds in reach with `questWay` itself, so a stronger animal taking an easy kind away passed.
+- **Prose that said more than the code** (cold review). "The same quest waits all day" was true of its skin and not of its kind.
+
+To become `[learned]`: a line under Phase 2's "Prose is a claim" that a rule about a day, a count or a turn names the one place its value is read from; and in [[DEVELOPMENT]] § Testing ideology, that a test never picks its cases with the function it tests.
+
+### 2026-12-26 — one landscape for everyone in a land of a world (feat/shared-terrain, PR #290) — a list copied for every row, and state read back after it was cut `[not codified]`
+
+The first two found by the cold review, the third by a second one, the last by CI; the author's own tests and an hour of play with real pages had passed.
+
+- **A list copied once per row**, on the server's one thread: 1 s for 6,000 rows. The tests had a few hundred rows. Fixed: added to in place, with a test over a full area.
+- **Read after trimming.** A trip chose the kid's spot with the full copy of what others cleared, then cut the copy to its budget, then read the ground from what was left: the kid stood in a tree. Fixed: read once, before the cut.
+- **A copy cut without asking who stands on it** (second cold review). The copy of a world the kid had left was dropped from a full save, so the spot they stood on read as a tree and they came back at the spawn. The test for the finding above went there and straight back, the one way it could not happen. Fixed: no cut takes the tile underfoot.
+- **A test that lists every field, found by CI**: a new save field broke `starters.test.ts`, which the author had not run. Fixed: the field is in the list.
+
+To become `[learned]`: a line in [[DEVELOPMENT]] § Testing ideology: a list the server builds is tested at the most its bounds allow.
+
+### 2026-12-26 — wild animals in hats (feat/animals-in-hats, PR #287) — a test that could not fail, and a figure swapped on one screen only `[not codified]`
+
+- **A test that measured through a camera nobody had updated** (negative control). "The tallest hats stay in the picture" passed with its fix taken out: three.js refreshes a camera's matrices when it draws, a test draws nothing, and every height came out 160 px too low. With the camera refreshed, the test showed the fix itself was 2 px short. Fixed: the test refreshes the camera, and the bear's hats are smaller.
+- **`console.log` in a passing client test prints nothing**, which read as "no such case" for two rounds. Put what a test measures in its failure message.
+- **A size check that left out what was added on top** (cold review). An animal in a hat is scaled by its bare height, so the bear's space helmet left the top of the picture. Fixed, and pinned for every species.
+- **The same animal drawn by two screens, dressed on one** (cold review). The bird that follows the glider swooped in bareheaded and wore its hat in the battle. Fixed: it is dressed as it swoops.
+- **An agent's trial edit seen by the reviewer**: constants changed for a measurement were in the worktree while the cold review read it. Try things out after the review, or in a copy.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a client test projecting through a scene's camera calls `camera.updateMatrixWorld()` first, and that a new layout test is run once with its cause put back before it is believed.
+
+### 2026-12-28 — PR #294 (the jetpack flies fast) — a speed turned up past what the code around it assumed `[not codified]`
+
+Flying three times as fast broke four things that only worked at the old speed, each found by a test at the real rates, a measured card or the cold review:
+
+- A page says where it is at most every 100 ms, so a fast flight skips tiles, and the other players drew each jump as a poof. Fixed: every tile between is flown.
+- Each tile eased in and out, and what was left of a frame at a tile's end was thrown away: unseen at 0.15 s a tile, a shudder at 0.05. Fixed: an even pace in the air, and the rest of the frame carried on.
+- **A new line pushed a button off a phone's card**, which was already too tall for some skins. Fixed, and measured at 667×375.
+- **A rule changed by what is worn, told only where it is chosen** (cold review): a won skin is put on at once, so a kid stopped meeting birds with nothing on the prize card saying why, and a tip still promised them. Fixed: the prize card and the set's card say what the skin does, and the tip asks the same `traitsOf`.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
+
 ### 2026-12-21 — the balance's picture (fix/arctic-walls, PR #284) — a picture laid out on the faces seen in a few screenshots, not on every face the ladder makes, and its text measured at one phone size, not by the fit script at all of them `[not codified]`
 
 - **A drawing checked on the faces that happened to come up** (self-testing). The pan balance centred each side's weights on its plate; the screenshots at difficulties 3, 7 and 9 looked right, and only a later difficulty-10 face ("3 × □ − 13") showed its long weight reaching into the needle between the plates. Fixed: a side never crosses its plate's inner edge, and the layout moved out of the component into `balance-layout.ts`, whose test lays out 200 faces the engine makes at every difficulty. To become `[learned]`: a line under Phase 2's "Rendered layout, not just the DOM" that a picture drawn from a face is laid out over every face its ladder makes, in a test of a pure layout function, not judged from a few random frames.

@@ -8,7 +8,8 @@ import {
 	type Authority,
 	type GameEvent,
 	type LandId,
-	type PartyIntent
+	type PartyIntent,
+	wornSet
 } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { isLanguage, language, nextLanguage } from '../copy';
@@ -26,8 +27,10 @@ import {
 import { clipIdea, sendIdea } from '../ideas';
 import { book, bookLands } from '../state/book.svelte';
 import { game } from '../state/game.svelte';
+import { PAN_STEP, ZOOM_STEP } from '../map/look';
+import { mapLook } from '../state/map-look.svelte';
 import { hud } from '../state/hud.svelte';
-import { wardrobeOrder, wardrobeRows } from '../state/wardrobe.svelte';
+import { wardrobeRows, wardrobeTiles } from '../state/wardrobe.svelte';
 import { presence } from '../state/presence.svelte';
 import {
 	MENU_ITEMS,
@@ -124,6 +127,8 @@ export class PauseController {
 	private guard = new PickGuard();
 	/** An idea is on its way to the server: Send waits for its answer, even on a card opened again. */
 	private ideaOnItsWay = false;
+	/** The key last pressed on the open map: held, it goes on moving the map. */
+	private mapHeld: string | null = null;
 
 	constructor(
 		private authority: Authority,
@@ -142,6 +147,7 @@ export class PauseController {
 			case 'game-left':
 			case 'battle-started':
 			case 'doctor-visit-started':
+			case 'chest-visit-started':
 				// Something else has the screen now; the menu never stays open under it.
 				this.close();
 				break;
@@ -193,6 +199,8 @@ export class PauseController {
 					this.open();
 					pause.screen = 'map';
 					pause.fromPlay = true;
+					mapLook.reset();
+					this.mapHeld = null;
 				} else hud.noMap();
 			} else if (e.key === IDEAS_KEY) {
 				// The HUD's light bulb: the idea card, and Back goes back to the game.
@@ -216,8 +224,11 @@ export class PauseController {
 		}
 		if (isShortcut(e)) return; // leave browser shortcuts alone
 		// Never act on auto-repeat: an arrow still held from walking must not scroll the menu.
+		// Only the open map goes on moving, for a key that was pressed on it.
 		if (e.repeat) {
 			e.preventDefault();
+			const held = keyName(e);
+			if (pause.screen === 'map' && held === this.mapHeld) this.moveMap(held);
 			return;
 		}
 		const key = keyName(e);
@@ -251,12 +262,48 @@ export class PauseController {
 	/**
 	 * The whole map, in the menu's place, from the game (M, or a tap on the
 	 * round map or the map's chip): Escape, Back or M again goes back to the
-	 * game. It only shows the map: nothing here does anything else.
+	 * game. The arrows and W A S D move the map, + and − zoom it, 0 puts it
+	 * back as it opened.
 	 */
 	private mapKey(key: string): boolean {
+		this.mapHeld = key;
+		if (this.moveMap(key)) return true;
 		if (key !== 'Escape' && key !== 'm' && key !== MAP_KEY) return false;
 		this.close();
 		return true;
+	}
+
+	private moveMap(key: string): boolean {
+		switch (key) {
+			case 'ArrowUp':
+			case 'w':
+				mapLook.pan(0, -PAN_STEP);
+				return true;
+			case 'ArrowDown':
+			case 's':
+				mapLook.pan(0, PAN_STEP);
+				return true;
+			case 'ArrowLeft':
+			case 'a':
+				mapLook.pan(-PAN_STEP, 0);
+				return true;
+			case 'ArrowRight':
+			case 'd':
+				mapLook.pan(PAN_STEP, 0);
+				return true;
+			case '+':
+			case '=': // + without Shift, on a US keyboard
+				mapLook.zoom(ZOOM_STEP);
+				return true;
+			case '-':
+				mapLook.zoom(1 / ZOOM_STEP);
+				return true;
+			case '0':
+				mapLook.reset();
+				return true;
+			default:
+				return false;
+		}
 	}
 
 	private open(): void {
@@ -699,15 +746,17 @@ export class PauseController {
 
 	/**
 	 * The Skins page, in the menu's place: the skins won, slot by slot
-	 * (`wardrobeOrder`), in a grid whose rows are `pause.skinColumns` wide.
+	 * (`wardrobeTiles`), in a grid whose rows are `pause.skinColumns` wide.
 	 * The arrows walk it as "My badges"' (left and right one skin, up and down
 	 * a row, slot to slot, staying put at an edge). Enter, Space, the card's
 	 * button or a tap on the lit skin puts it on, or takes it off when it is
-	 * worn (`wear`); a tap on another lights it. Escape or Back goes back to
+	 * worn (`wear`); on a set, which stand before the skins, it puts every
+	 * piece on or takes them off (`wear-set`), once all are won. A tap on
+	 * another lights it. Escape or Back goes back to
 	 * the list, on its row.
 	 */
 	private skinsKey(key: string): boolean {
-		const order = wardrobeOrder(game.skins);
+		const order = wardrobeTiles(game.skins);
 		const count = order.length;
 		const at = Math.min(pause.option, Math.max(0, count - 1));
 		const light = (to: number): boolean => {
@@ -720,6 +769,17 @@ export class PauseController {
 		const toggle = (): boolean => {
 			const lit = order[at];
 			if (!lit) return true;
+			if (lit.kind === 'set') {
+				const { set, have } = lit;
+				if (have.length < set.pieces.length) {
+					sfx.play('wrong');
+					return true;
+				}
+				const on = wornSet(game.outfit) !== set;
+				sfx.play(on ? 'lead' : 'confirm');
+				this.authority.dispatch({ type: 'wear-set', set: set.id, on });
+				return true;
+			}
 			const worn = game.outfit[lit.slot] === lit.id;
 			sfx.play(worn ? 'confirm' : 'lead');
 			this.authority.dispatch({ type: 'wear', slot: lit.slot, skin: worn ? null : lit.id });

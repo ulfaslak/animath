@@ -204,6 +204,11 @@
 				d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"
 				fill="var(--coral)"
 			/>
+		{:else if busy === 'chest'}
+			<!-- A treasure chest: they are at its puzzle. -->
+			<rect x="4" y="6" width="16" height="13" rx="2.5" fill="#9c622d" />
+			<rect x="4" y="10.5" width="16" height="2.4" fill="var(--warn)" />
+			<rect x="10" y="9.6" width="4" height="5" rx="1.2" fill="var(--warn)" />
 		{:else if busy === 'menu'}
 			<!-- Two bars: taking a break. -->
 			<rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="var(--panel-ink)" />

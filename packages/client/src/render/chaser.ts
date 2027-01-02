@@ -136,10 +136,12 @@ export class Chaser {
 
 	/**
 	 * The kid is down: it swoops from where it flies to `hover`, in front of
-	 * them, turned to face them (they face `facing`), and hovers there.
+	 * them, turned to face them (they face `facing`), and hovers there. In
+	 * `hat`, if its battle gives it one: settled only now that the kid is down.
 	 */
-	comeDown(hover: { x: number; y: number; z: number }, facing: Direction): void {
+	comeDown(hover: { x: number; y: number; z: number }, facing: Direction, hat?: string): void {
 		if (!this.figure) return;
+		if (hat !== undefined && this.shown) this.wear(this.shown, hat);
 		this.swoop = { from: this.at.clone(), to: new THREE.Vector3(hover.x, hover.y, hover.z), p: 0 };
 		this.yaw = FACING_ANGLE[BACK[facing]];
 	}
@@ -172,6 +174,18 @@ export class Chaser {
 		this.place(figure, flyingSize(this.height));
 		animateFlight(figure, this.t * 1.15, 1, calm);
 		this.showMark(figure, calm);
+	}
+
+	/** The same bird in a hat, where it was: the size it flies at stays the bare bird's. */
+	private wear(speciesId: string, hat: string): void {
+		const [bare, figure] = [this.figure!, buildAnimalMesh(speciesId, hat)];
+		figure.userData.idlePhase = bare.userData.idlePhase;
+		figure.rotation.copy(bare.rotation);
+		this.host.removeFigure(bare);
+		disposeFigure(bare);
+		this.host.addFigure(figure);
+		this.figure = figure;
+		this.place(figure, flyingSize(this.height));
 	}
 
 	/** The bird is gone: its battle has begun on its own screen, or the kid is somewhere else now. */

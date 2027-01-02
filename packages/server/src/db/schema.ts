@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
 	bigint,
 	bigserial,
@@ -5,6 +6,9 @@ import {
 	index,
 	jsonb,
 	pgTable,
+	primaryKey,
+	smallint,
+	integer,
 	text,
 	timestamp,
 	uuid
@@ -77,7 +81,7 @@ export const sessions = pgTable(
 );
 
 /**
- * The one save an account keeps: the same document as the browser's (`SaveV8`,
+ * The one save an account keeps: the same document as the browser's (`SaveV9`,
  * the engine's), written only with a higher `seq` (`writeAccountSave`). `seq`
  * is the document's own `seq`, kept beside it.
  */
@@ -177,5 +181,35 @@ export const ideas = pgTable(
 	(t) => [
 		index('ideas_created_at_idx').on(t.createdAt),
 		index('ideas_account_id_idx').on(t.accountId)
+	]
+);
+
+/**
+ * What the players of a land of a world changed in it (`world-changes.ts`):
+ * one row a tile and kind (`MARK_KINDS`), at `tile` (`y * 16 + x`) of chunk
+ * (`cx`, `cy`). The key says each is made once, whoever is first, on any copy
+ * of the server. Who made it is kept for one kind alone, an opened treasure
+ * chest (`accountId`, or `guest`, a hash), and when never.
+ */
+export const worldChanges = pgTable(
+	'world_changes',
+	{
+		land: text('land').notNull(),
+		world: integer('world').notNull(),
+		cx: integer('cx').notNull(),
+		cy: integer('cy').notNull(),
+		kind: text('kind').notNull(),
+		tile: smallint('tile').notNull(),
+		accountId: uuid('account_id').references(() => users.id, { onDelete: 'set null' }),
+		guest: text('guest')
+	},
+	(t) => [
+		index('world_changes_account_id_idx')
+			.on(t.accountId)
+			.where(sql`${t.accountId} is not null`),
+		primaryKey({
+			name: 'world_changes_pkey',
+			columns: [t.land, t.world, t.cx, t.cy, t.kind, t.tile]
+		})
 	]
 );

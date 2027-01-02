@@ -2,6 +2,7 @@ import type { Authority, GameEvent } from '@mathgame/engine';
 import { sfx } from '../audio/sfx.svelte';
 import { motion } from '../motion';
 import type { GameRenderer } from '../render/renderer';
+import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
 import { game } from '../state/game.svelte';
 import { pause } from '../state/pause.svelte';
@@ -78,6 +79,7 @@ export class TravelController {
 				travel.reset();
 				break;
 			case 'doctor-visit-started':
+			case 'chest-visit-started':
 				travel.banner = null;
 				break;
 		}
@@ -105,7 +107,7 @@ export class TravelController {
 		const banner = travel.banner;
 		if (banner) {
 			const age = banner.age + dt;
-			const over = age >= BANNER_SECONDS || pause.open || doctor.active;
+			const over = age >= BANNER_SECONDS || pause.open || doctor.active || chest.active;
 			travel.banner = over ? null : { ...banner, age };
 		}
 	}

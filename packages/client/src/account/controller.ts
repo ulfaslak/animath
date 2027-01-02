@@ -177,6 +177,7 @@ export class AccountController {
 		switch (event.type) {
 			case 'battle-started':
 			case 'doctor-visit-started':
+			case 'chest-visit-started':
 			case 'game-left':
 				account.prompt = false;
 				break;

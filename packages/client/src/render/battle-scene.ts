@@ -4,7 +4,14 @@ import { touch } from '../input/touch.svelte';
 import { motion } from '../motion';
 import { safeArea } from '../safe-area';
 import { SHORT_SCREEN } from '../short-screen';
-import { animateFlight, animateIdle, buildAnimalMesh, disposeFigure, restingZs } from './animals';
+import {
+	animateFlight,
+	animateIdle,
+	buildAnimalMesh,
+	disposeFigure,
+	figureHeights,
+	restingZs
+} from './animals';
 import { WORLD_LIGHT } from './campfire';
 import { appearScale, doubleHop, recallScale, smoothstep } from './ease';
 import { SWIM_DEPTH } from './follower';
@@ -459,7 +466,7 @@ export class BattleScene {
 	 * effects. Up in the air (`sky`) there is no ground: the sky all round, the
 	 * clouds below, and the birds flying.
 	 */
-	begin(biome: Backdrop, playerSpecies: string, opponentSpecies: string): void {
+	begin(biome: Backdrop, playerSpecies: string, opponentSpecies: string, hat?: string): void {
 		this.end();
 		this.biome = biome;
 		const sky = biome === 'sky';
@@ -479,7 +486,7 @@ export class BattleScene {
 			this.scene.add(backdrop);
 		}
 		this.setFigure('player', playerSpecies);
-		this.setFigure('opponent', opponentSpecies);
+		this.setFigure('opponent', opponentSpecies, hat);
 	}
 
 	/**
@@ -507,15 +514,16 @@ export class BattleScene {
 		this.effects = [];
 	}
 
-	/** Put a species' figure on one side, replacing (and freeing) whatever stood there. */
-	setFigure(side: BattleSide, speciesId: string): void {
+	/** Put a species' figure on one side, in `hat` if it wears one, replacing (and freeing) whatever stood there. */
+	setFigure(side: BattleSide, speciesId: string, hat?: string): void {
 		const old = this.figures[side];
 		if (old) {
 			this.scene.remove(old);
 			disposeFigure(old);
 		}
-		const figure = buildAnimalMesh(speciesId);
-		const height = new THREE.Box3().setFromObject(figure).getSize(new THREE.Vector3()).y;
+		const figure = buildAnimalMesh(speciesId, hat);
+		// Sized without its hat, so an animal in one is as big as ever.
+		const { height } = figureHeights(figure);
 		const scale = Math.min(1.6, Math.max(0.8, Math.sqrt(1 / height)));
 		figure.scale.setScalar(scale);
 		figure.userData.baseScale = scale;

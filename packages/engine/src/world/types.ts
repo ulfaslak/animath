@@ -21,6 +21,9 @@ export const DEEP_WATER_MARGIN = 2;
  * `iceblock`, a block of ice that stops a walk, a boat and a slide alike,
  * standing on snow, on the ice or out in the water (`Tile.under`); and
  * `hole`, a fishing hole in the ice, which a kid faces and never steps into.
+ *
+ * `chest`, a treasure chest, is no tile of any seeded world: only a player's
+ * overlay shows one (`WorldEdits.withChests`), on plain ground, solid as a tent.
  */
 export type TileKind =
 	| 'grass'
@@ -35,7 +38,8 @@ export type TileKind =
 	| 'deepsnow'
 	| 'ice'
 	| 'iceblock'
-	| 'hole';
+	| 'hole'
+	| 'chest';
 
 /** What an ice block stands on: snow on land, the ice of a lake or the sea, or open water. */
 export type IceBlockGround = 'snow' | 'ice' | 'water';

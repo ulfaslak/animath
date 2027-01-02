@@ -202,6 +202,7 @@ describe('cues', () => {
 				'throw',
 				'travel',
 				'whoosh',
+				'jet',
 				'land',
 				'plane',
 				'squawk',

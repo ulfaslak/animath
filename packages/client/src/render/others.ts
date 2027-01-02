@@ -1,4 +1,5 @@
 import {
+	GLIDE_TILES,
 	canFightIn,
 	canPull,
 	canRide,
@@ -12,6 +13,7 @@ import {
 	isWater,
 	tileAtWorld,
 	tilesApart,
+	traitsOf,
 	type Busy,
 	type Direction,
 	type GridPos,
@@ -22,6 +24,8 @@ import * as THREE from 'three';
 import { motion } from '../motion';
 import { animateIdle, animateWalk, buildPlayerMesh, disposeFigure } from './animals';
 import { release } from './merge';
+import { airEffect } from './power-looks';
+import { SetAura } from './set-effects';
 import { outfitKey, tagHeight } from './skins';
 import { BOAT_SWING_SECONDS, buildBoatMesh, disposeBoat, poseBoat, standAstern } from './boat';
 import { doubleHop, smoothstep } from './ease';
@@ -83,8 +87,8 @@ import {
  * A player up in the air with the glider (`busy: 'flight'`) is drawn as the
  * player's own is: they rise where they stand as their canopy opens, the
  * tiles they send meanwhile are glided, high and without a hop, at the
- * glider's pace, and when they say they are down they come down where they
- * are. Each tile in the queue remembers whether it was flown, so a friend
+ * glider's pace (their skin powers' `flightPace` times it), and when they
+ * say they are down they come down where they are. Each tile in the queue remembers whether it was flown, so a friend
  * who glided over a lake is never seen walking on it. Nobody follows them in
  * the air; their lead is back beside them once they are down.
  *
@@ -146,6 +150,11 @@ interface Other {
 	readonly figure: THREE.Group;
 	/** The skins they wear, as they last said (`look`), by `outfitKey`: what their figure is drawn in. */
 	worn: string;
+	/** The effect of a whole skin set on them (`set-effects.ts`). */
+	readonly aura: SetAura;
+	/** The effect of their skin powers up in the air, and how many times as fast they fly. */
+	airEffect: string | null;
+	flightPace: number;
 	/** The trainer's own materials (copies of the shared ones), faded together. */
 	materials: THREE.Material[];
 	/** How high over their feet their name sits: over the cap, or over a taller hat (`tagHeight`). */
@@ -301,11 +310,17 @@ export class OtherPlayers {
 				other.queue.push({ pos: target, flying });
 			return;
 		}
+		const wasFlying = lastReached?.flying ?? other.flying;
+		const path = flying || wasFlying ? this.flown(last, target) : null;
+		if (path && other.queue.length < GLIDE_TILES) {
+			// In the air, over every tile between. A tile walked right after tiles flown is where
+			// they came down (its flight was never said, two messages in one): they glide onto
+			// it, then come down there.
+			for (const pos of path) other.queue.push({ pos, flying: true });
+			if (!flying) other.queue.push({ pos: target, flying: false });
+			return;
+		}
 		if (adjacent(last, target) && other.queue.length < MAX_BEHIND) {
-			// A tile walked right after tiles flown is where they came down (its flight was
-			// never said, two messages in one): they glide onto it, then come down there.
-			const wasFlying = lastReached?.flying ?? other.flying;
-			if (wasFlying && !flying) other.queue.push({ pos: target, flying: true });
 			other.queue.push({ pos: target, flying });
 			return;
 		}
@@ -462,8 +477,13 @@ export class OtherPlayers {
 				afloat === 1 ? 0 : 1 - sitting
 			);
 			if (rig) poseRider(rig, sitting);
+			const going =
+				other.progress < 1 && (other.from.x !== other.to.x || other.from.y !== other.to.y);
 			const aboard = this.poseTrip(other, y, t, dt, calm);
 			this.fade(other);
+			// After the fade, which sets the shadow of everything on them: an effect casts none.
+			other.aura.show(other.lift > 0 ? other.airEffect : null);
+			other.aura.update(t + phaseOf(other), dt, going, other.opacity, calm);
 			// Their lead: on land who they say, carrying them with the harness when it can; out on
 			// the water one that swims swims, and one that can't rides in the boat once they have
 			// stepped into it. Nobody follows a friend up into the air.
@@ -670,6 +690,9 @@ export class OtherPlayers {
 			look,
 			figure,
 			worn: outfitKey(peer.look),
+			aura: new SetAura(figure),
+			airEffect: null,
+			flightPace: 1,
 			materials,
 			tagHeight: tagHeight(peer.look),
 			boat: null,
@@ -699,6 +722,7 @@ export class OtherPlayers {
 			trip: null,
 			byPlane: false
 		};
+		this.wear(other, peer.look ?? {}, false);
 		if (peer.boat) this.setBoat(other, true);
 		// One who comes into view by plane comes down in it, and gets off once they say so.
 		if (peer.busy === 'plane') this.startTrip(other, at, peer.facing, ARRIVE_LEGS);
@@ -715,7 +739,12 @@ export class OtherPlayers {
 	 * the ground.
 	 */
 	private walk(other: Other, dt: number): void {
-		if (other.progress < 1) other.progress = Math.min(1, other.progress + dt / other.stepSeconds);
+		let over = dt;
+		if (other.progress < 1) {
+			const on = other.progress + dt / other.stepSeconds;
+			other.progress = Math.min(1, on);
+			over = (on - 1) * other.stepSeconds;
+		}
 		const next = other.queue[0];
 		if (other.progress < 1 || !next) return;
 		if (next.flying !== other.flying) other.flying = next.flying;
@@ -727,7 +756,11 @@ export class OtherPlayers {
 		other.to = next.pos;
 		other.progress = 0;
 		if (next.flying) {
-			other.stepSeconds = other.queue.length >= CATCH_UP ? GLIDE_SECONDS / 2 : GLIDE_SECONDS;
+			// A fast flight comes several tiles a message: behind only with more than that waiting.
+			const pace = GLIDE_SECONDS / other.flightPace;
+			other.stepSeconds = other.queue.length >= CATCH_UP * other.flightPace ? pace / 2 : pace;
+			// What is left of this frame goes into the next tile, so a fast flight never stutters.
+			if (over > 0) this.walk(other, over);
 			return;
 		}
 		// Into the boat or out of it takes the boat's swing, as the player's own step does; a
@@ -770,6 +803,32 @@ export class OtherPlayers {
 		return path;
 	}
 
+	/** What the skins they wear show round them, and do for their flying. */
+	private wear(other: Other, outfit: Outfit, fresh: boolean): void {
+		other.aura.wear(outfit, fresh);
+		// Asked only up in the air, where they fly the paraglider: they own it.
+		const flyer = { outfit, items: ['glider'] };
+		other.airEffect = airEffect(flyer);
+		other.flightPace = traitsOf(flyer).flightPace;
+	}
+
+	/**
+	 * The tiles flown from `from` to `to`, in order, the last `to`: a flight is
+	 * straight, and its page says where it is only every so often, so a fast
+	 * one skips tiles. Null when they are not in one line, or too far apart for
+	 * one flight.
+	 */
+	private flown(from: GridPos, to: GridPos): GridPos[] | null {
+		const dx = Math.sign(to.x - from.x);
+		const dy = Math.sign(to.y - from.y);
+		const n = tilesApart(from, to);
+		if ((dx !== 0 && dy !== 0) || n > GLIDE_TILES) return null;
+		return Array.from({ length: n }, (_, k) => ({
+			x: from.x + dx * (k + 1),
+			y: from.y + dy * (k + 1)
+		}));
+	}
+
 	private addSkis(other: Other): void {
 		other.skis = new Skis();
 		other.figure.add(other.skis.group);
@@ -794,6 +853,7 @@ export class OtherPlayers {
 		other.figure.children.unshift(dressed);
 		other.materials = ownMaterials(dressed);
 		other.tagHeight = tagHeight(outfit);
+		this.wear(other, outfit, true);
 		this.fade(other, true);
 	}
 
@@ -848,6 +908,8 @@ export class OtherPlayers {
 		other.trip?.dispose();
 		other.trip = null;
 		other.figure.removeFromParent();
+		// Its shape and material are every effect's: taken off before the figure is freed.
+		other.aura.dispose();
 		// The skis' boxes and colours are shared by every pair: taken off, never freed.
 		other.skis?.group.removeFromParent();
 		other.sled?.group.removeFromParent();
@@ -869,7 +931,7 @@ export class OtherPlayers {
 
 	/**
 	 * Out on the water, as the one standing there sees it: a tile they could
-	 * only stand on once they cleared it themselves (a broken ice block afloat)
+	 * only stand on once it was cleared (a broken ice block afloat)
 	 * is what clearing leaves, as the friendly-match rule reads it.
 	 */
 	private waterAt(p: GridPos): boolean {

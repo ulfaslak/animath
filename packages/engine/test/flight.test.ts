@@ -14,6 +14,7 @@ import {
 	takeOff,
 	type Flight
 } from '../src/world/flight.js';
+import { NO_POWERS } from '../src/skins/powers.js';
 import { tileAtWorld } from '../src/world/generate.js';
 import { spawnPoint } from '../src/world/spawn.js';
 import {
@@ -61,6 +62,7 @@ function landableByTable(kind: TileKind, items: readonly string[]): boolean {
 		case 'rock':
 			return items.includes('pickaxe');
 		case 'tent':
+		case 'chest':
 		case 'iceblock':
 		case 'hole':
 			return false;
@@ -173,6 +175,22 @@ describe('isLandable', () => {
 		expect(isLandable(arctic, 'tree', { items: ['arctic-axe'] })).toBe(true);
 		expect(isLandable(WORLD_ONE_SEED, 'tree', { items: ['arctic-axe'] })).toBe(false);
 		expect(isLandable(arctic, 'iceblock', { items: ['ice-pick', 'boat'] })).toBe(false);
+	});
+});
+
+describe('a flight with a skin power', () => {
+	const flyer = { pos: { x: -2, y: 6 }, facing: 'up' as const, items: ['glider'] };
+
+	it('keeps what the jetpack changes from take-off to landing, and goes and comes down as without it', () => {
+		const plain = takeOff(WORLD_ONE_SEED, WorldEdits.none, flyer);
+		const jet = takeOff(WORLD_ONE_SEED, WorldEdits.none, { ...flyer, outfit: { back: 'jetpack' } });
+		if (!plain.ok || !jet.ok) throw new Error('no take-off');
+		expect(plain.flight.traits).toEqual(NO_POWERS);
+		expect(jet.flight.traits).toEqual({ flightPace: 3, birdNotice: 0 });
+		expect({ ...jet.flight, traits: NO_POWERS }).toEqual(plain.flight);
+		expect(glideOn(jet.flight).traits).toBe(jet.flight.traits);
+		const land = (f: Flight) => landFlight(WORLD_ONE_SEED, WorldEdits.none, f, flyer);
+		expect(land(jet.flight)).toEqual(land(plain.flight));
 	});
 });
 
@@ -298,7 +316,8 @@ describe('a flight', () => {
 			from: Object.freeze(from),
 			dir: 'down' as const,
 			reach: 20,
-			flown: 3
+			flown: 3,
+			traits: NO_POWERS
 		});
 		const items = Object.freeze(['glider', 'axe']);
 		const a = landFlight(WORLD_ONE_SEED, edits, flight, { items });

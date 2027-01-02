@@ -90,14 +90,15 @@ export type TravelStep =
  *
  * Within one land (`player.land`, Nordland by default): the worlds left
  * behind are that land's, and the world reached is that land's world `to`
- * (`landSeed`). Lands and world numbers are two ways of going: a trip to
+ * (`landSeed`). `shared` is what others are known to have cleared in the
+ * world reached, which the player may be standing on. Lands and world numbers are two ways of going: a trip to
  * another number keeps the player in their land, with its party, money and
  * items, and a flight to another land (`lands/fly.ts`) keeps the number.
  */
 export function travel(
 	from: Whereabouts,
 	to: unknown,
-	player: { home: number; items: readonly string[]; land?: LandId }
+	player: { home: number; items: readonly string[]; land?: LandId; shared?: WorldEdits }
 ): TravelStep {
 	if (!isWorldNumber(to)) return { ok: false, reason: 'not-a-world' };
 	if (to === from.world) return { ok: false, reason: 'already-there' };
@@ -115,8 +116,9 @@ export function travel(
 	);
 	const seed = landSeed(player.land ?? FIRST_LAND, to);
 	const edits = kept ? WorldEdits.decode(kept.edits) : WorldEdits.none;
+	const all = edits.union(player.shared ?? WorldEdits.none);
 	const back =
-		kept && isPassable(editedTileAt(seed, edits, kept.pos.x, kept.pos.y).kind, gearOf(player))
+		kept && isPassable(editedTileAt(seed, all, kept.pos.x, kept.pos.y).kind, gearOf(player))
 			? kept
 			: null;
 	return {

@@ -3,6 +3,7 @@ import {
 	leadIndex,
 	editedTileAt,
 	isEditsText,
+	sharedAt,
 	WorldEdits,
 	tileRealm,
 	landSeed,
@@ -167,7 +168,8 @@ class TitleView {
 		if (!saved) return null;
 		const party = saved.party;
 		const seed = landSeed(saved.land, saved.world);
-		const edits = isEditsText(saved.edits) ? WorldEdits.decode(saved.edits) : WorldEdits.none;
+		const own = isEditsText(saved.edits) ? WorldEdits.decode(saved.edits) : WorldEdits.none;
+		const edits = own.union(sharedAt(saved.shared, saved.land, saved.world));
 		const realm = tileRealm(editedTileAt(seed, edits, saved.pos.x, saved.pos.y).kind);
 		return party[leadIndex(party, realm)] ?? party[leadIndex(party)] ?? party[0] ?? null;
 	}

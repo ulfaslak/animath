@@ -1,6 +1,7 @@
 import type { AnimalInstance } from './animals/types.js';
 import type { BadgeCounts } from './badges/earn.js';
 import type { BattleEvent, BattleIntent, BattleState } from './battle/types.js';
+import type { Quest } from './doctor/quest.js';
 import type { DoctorEvent, DoctorIntent, DoctorState } from './doctor/types.js';
 import type { Line } from './lines.js';
 import type { NameRejection } from './names.js';
@@ -11,7 +12,11 @@ import type { MatchEvent, MatchSide } from './match/types.js';
 import type { PartyEvent, PartyIntent } from './party/types.js';
 import type { PuzzleRecord } from './puzzles/record.js';
 import type { Outfit } from './skins/catalog.js';
+import type { SkinSource } from './skins/give.js';
 import type { ChunkRef } from './world/edits.js';
+import type { ChestRef } from './chests/marks.js';
+import type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
+import type { Traits } from './skins/powers.js';
 import type { TakeOffRejection } from './world/flight.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
 import type { TravelRejection } from './world/worlds.js';
@@ -86,6 +91,14 @@ export type Intent =
 	 * refused or when the slot already wears it.
 	 */
 	| { type: 'wear'; slot: string; skin: string | null }
+	/**
+	 * Put every piece of the skin set `set` on at once (`on`), or take the
+	 * whole set off (the wardrobe, [[PRODUCT]] §4 "Skins"). Only a set of this
+	 * build the kid owns every piece of can be put on, and only one worn whole
+	 * taken off. Answered with one `wardrobe-changed`, or with nothing when
+	 * refused or when it is already so.
+	 */
+	| { type: 'wear-set'; set: string; on: boolean }
 	/**
 	 * Go to world `world`, a world number as the player chose it. Only while
 	 * exploring: in a battle, at the doctor or in the air it does nothing. The engine's
@@ -179,6 +192,42 @@ export type Intent =
 	 */
 	| { type: 'met-player' }
 	/**
+	 * What the players cleared in this land and world, as the server says:
+	 * `live`, somebody just now; else at some time before. In any mode, since the world goes on round a battle.
+	 * For another land or world (one just left) it is nothing. It only ever
+	 * clears tiles: none comes back. Answered with `others-cleared` when the world
+	 * changed, else with nothing.
+	 */
+	| {
+			type: 'share-clearings';
+			land: LandId;
+			world: number;
+			cleared: readonly string[];
+			live: boolean;
+	  }
+	/** At a treasure chest: an answer to its puzzle, or `leave`. Answered with `chest-visit-updated` or `chest-visit-ended`. */
+	| { type: 'chest'; intent: ChestIntent }
+	/**
+	 * The host's word on a `chest-claim`, or on a chest opened offline
+	 * (`chestsOwed`): `yours`, this kid was first; `taken`, somebody else was
+	 * (`by`, their name when it is known); `none`, there was nobody to ask, so
+	 * the chest opens and the server is told later. In any mode.
+	 */
+	| { type: 'chest-word'; chest: ChestRef; word: 'yours' | 'taken' | 'none'; by?: string }
+	/**
+	 * Treasure chests opened in this land and world, as the server says, in
+	 * `WorldEdits`' text form (`by`: who opened one just now, when known). A kid
+	 * at one of these has lost it. None comes back. In any mode. For another
+	 * land or world it is nothing. Answered with `chests-changed` when any went.
+	 */
+	| {
+			type: 'share-chests';
+			land: LandId;
+			world: number;
+			opened: readonly string[];
+			by?: string;
+	  }
+	/**
 	 * The day it is on the kid's own calendar, `YYYY-MM-DD`: the host tells
 	 * it before the game starts and again whenever the date turns, so the
 	 * authority reads no clock and a session replays from its intents. A
@@ -209,7 +258,8 @@ export type GameEvent =
 	 * a family a newer build added), and `found` says how many: the client
 	 * says so once, without a celebration for each. A new game's badges come
 	 * after it, in a `badges-changed`. `skins` are the skins the kid owns and
-	 * `outfit` what the trainer wears, as `wardrobe-changed` has them.
+	 * `outfit` what the trainer wears, as `wardrobe-changed` has them, and
+	 * `quest` the druid's quest, as `quest-changed` has it.
 	 * `chart` is what the map has charted of `world` (`Chart`'s text form):
 	 * empty without the land's map, and before it charted anything.
 	 */
@@ -235,13 +285,36 @@ export type GameEvent =
 			told: string[];
 			newGame: boolean;
 			edits: string[];
+			chestsGone: string[];
 			badges: string[];
 			counts: BadgeCounts;
 			found: number;
 			skins: string[];
 			outfit: Outfit;
+			quest: Quest | null;
 			chart: string[];
 	  }
+	/**
+	 * The kid turned to a treasure chest (`interact`): its puzzle, and the
+	 * chances left. `visit` numbers it; the events after it carry the same.
+	 */
+	| { type: 'chest-visit-started'; visit: number; state: ChestState }
+	/** An answer was judged at the chest: `events`, and the state after them. */
+	| { type: 'chest-visit-updated'; visit: number; events: ChestEvent[]; state: ChestState }
+	/**
+	 * The visit is over. `left`: put away, the chest and the chances still
+	 * there. `gone`: three wrong answers, and it is gone for this kid. `opened`:
+	 * it is theirs; a `skin-won` came just before, or, for a kid who owns every
+	 * skin, `tokens` (with a `belongings-changed`). `taken`: somebody else was
+	 * first (`by`, their name when it is known).
+	 */
+	| { type: 'chest-visit-ended'; visit: number; how: 'left' | 'gone' }
+	| { type: 'chest-visit-ended'; visit: number; how: 'opened'; tokens?: number }
+	| { type: 'chest-visit-ended'; visit: number; how: 'taken'; by?: string }
+	/** The kid solved `chest`: the host asks the server who was first, and answers with `chest-word`. */
+	| { type: 'chest-claim'; chest: ChestRef }
+	/** The chests no longer standing in this world for this kid, all of them, as `"x,y"` (`WorldEdits.withChests`). */
+	| { type: 'chests-changed'; playerId: string; gone: string[] }
 	/** `new-game` was refused, and nothing started: why, as a code. */
 	| { type: 'new-game-refused'; reason: NewGameRejection }
 	/** The player has a name now (`choose-name`): the name as `checkName` keeps it. */
@@ -271,6 +344,7 @@ export type GameEvent =
 			pos: GridPos;
 			facing: Direction;
 			edits: string[];
+			chestsGone: string[];
 			firstVisit: boolean;
 			chart: string[];
 	  }
@@ -362,11 +436,27 @@ export type GameEvent =
 	 */
 	| { type: 'belongings-changed'; tokens: number; items: string[] }
 	/**
-	 * The skins the kid owns (`skins`, in the order won) or what the trainer
-	 * wears (`outfit`, by slot) changed: a skin won behind a calendar door,
-	 * which the trainer puts on at once, or a `wear`. Always both, whole.
+	 * The kid won skin `skin` (`giveSkin`): theirs for good, and the trainer
+	 * wears it now, and with a set's last piece the whole set. `from` says what gave it. `skins` (every skin owned, in the
+	 * order won) and `outfit` (what the trainer wears, by slot) are both whole,
+	 * after it; no `wardrobe-changed` comes beside it. Never sent for a skin
+	 * owned already. A client celebrates it on a card of its own, but for one
+	 * from `calendar` or `holiday` (a holiday's door), which the druid's card shows.
+	 */
+	| { type: 'skin-won'; skin: string; from: SkinSource; skins: string[]; outfit: Outfit }
+	/**
+	 * What the trainer wears (`outfit`, by slot) changed: a `wear`. `skins`,
+	 * the skins owned in the order won, comes with it. Always both, whole.
 	 */
 	| { type: 'wardrobe-changed'; skins: string[]; outfit: Outfit }
+	/**
+	 * The druid's quest (`doctor/quest.ts`) is `quest` now: taken, a right
+	 * answer of its kind counted (`answered`), done (`got` is `need`: the
+	 * skin's own events follow), or with another skin to win, the kid having
+	 * won its own somewhere else. Null when every skin is won. Sent at the end
+	 * of the intent that did it.
+	 */
+	| { type: 'quest-changed'; quest: Quest | null; answered: boolean }
 	/**
 	 * The player solved a puzzle: an answer was judged right (`countSolved`),
 	 * in a battle, at the doctor or in a friendly match. `solved` is the whole
@@ -454,6 +544,18 @@ export type GameEvent =
 			regrown: ChunkRef[];
 	  }
 	/**
+	 * Others changed the world the player is in: in each of `chunks`, exactly
+	 * the tiles of `cleared` (`WorldEdits`' text form) are cleared now, the
+	 * player's own among them. `live`: somebody did it this moment.
+	 */
+	| {
+			type: 'others-cleared';
+			playerId: string;
+			chunks: ChunkRef[];
+			cleared: string[];
+			live: boolean;
+	  }
+	/**
 	 * `interact` while facing a tree, a rock or an ice block without the tool
 	 * it takes, or a fishing hole (`hole`) without the fishing rod. Nothing
 	 * changed; the client may say that the doctor sells one.
@@ -476,9 +578,17 @@ export type GameEvent =
 	/**
 	 * `take-off`: the player is up in the air over `from`, gliding `dir` (the
 	 * way they face), and will come down at most `reach` tiles out. Nothing
-	 * but `glide` and `land` is taken until `landed`.
+	 * but `glide` and `land` is taken until `landed`. `traits`: what the skin
+	 * powers worn now change for the whole flight (its pace, for the screen).
 	 */
-	| { type: 'took-off'; playerId: string; from: GridPos; dir: Direction; reach: number }
+	| {
+			type: 'took-off';
+			playerId: string;
+			from: GridPos;
+			dir: Direction;
+			reach: number;
+			traits: Traits;
+	  }
 	/** `take-off` was refused, and nothing changed: why, as a code the client words kindly. */
 	| { type: 'take-off-refused'; playerId: string; reason: TakeOffRejection }
 	/**

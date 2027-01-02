@@ -1,13 +1,16 @@
 import {
-	DOORS,
 	FIRST_LAND,
 	bundles,
+	getFestival,
 	kindGoingHome,
 	needsHealing,
 	type AnimalInstance,
+	type FestivalId,
 	type ItemId,
 	type LandId,
-	type Puzzle
+	type Puzzle,
+	type Quest,
+	type QuestOffer
 } from '@mathgame/engine';
 import type { DoctorLine } from '../doctor/lines';
 import type { DoctorTab } from '../doctor/tabs';
@@ -27,18 +30,19 @@ export { DOCTOR_TABS, type DoctorTab } from '../doctor/tabs';
  * **home** (set animals free, home to the wild, for tokens), **shop** (buy an
  * item with tokens), **ask** (about an animal not caught yet, for a puzzle)
  * and **fly** (to another land, for a puzzle; only where there is another
- * land to list). From 1 to 27 December the Christmas button over it opens
+ * land to list). While a festival is up (Christmas, or a holiday) its button over it opens
  * a sixth, **calendar**, as a card of its own: the calendar's doors, a
  * puzzle each, and Back to the tab it came from (`from`). `screen` says what the keyboard does: `list` moves the
  * cursor over the tab's rows (← → change the tab), `confirm` asks before a
  * hand-over, `offer` asks whether to take the surprise trip the druid
- * offers (`surpriseLand`), `puzzle` types an answer (a healing puzzle or a
+ * offers (`surpriseLand`), `quest` whether to take the quest he offers,
+ * `puzzle` types an answer (a healing puzzle or a
  * token sum), `told` shows the animal the druid just told about, or the one
  * behind a calendar door, on the whole card, until Enter, a tap on OK or
  * Escape puts it away, and `busy` ignores
  * everything but Escape while a beat plays.
  */
-export type DoctorScreen = 'list' | 'confirm' | 'offer' | 'puzzle' | 'told' | 'busy';
+export type DoctorScreen = 'list' | 'confirm' | 'offer' | 'quest' | 'puzzle' | 'told' | 'busy';
 
 /** The token sum that is open: what it is for, and what changes hands. */
 export type DoctorTrade =
@@ -57,12 +61,14 @@ export type DoctorTrade =
 export type DoctorRow =
 	| { kind: 'bundle'; speciesId: string; groupStart: boolean }
 	| { kind: 'animal'; partyIndex: number; groupStart: boolean }
+	/** The druid's quest, over the heal tab's animals: the one he offers, or the one under way. */
+	| { kind: 'quest' }
 	| { kind: 'item'; itemId: ItemId }
 	/** Another land, on the fly tab: a flight there, or (locked) why not yet. */
 	| { kind: 'land'; land: LandId }
 	/** The ask tab's one row: the druid's puzzle, and then an animal not caught yet. */
 	| { kind: 'reveal' }
-	/** A door of the Christmas calendar, 1 to 24, on the calendar's card. */
+	/** A door of the festival up, from 1, on the calendar's card. */
 	| { kind: 'door'; door: number }
 	| { kind: 'send' }
 	| { kind: 'bye' }
@@ -93,9 +99,21 @@ class DoctorView {
 	/** The druid's puzzle for an animal not caught yet is asked. */
 	revealing = $state(false);
 	/**
-	 * How many calendar doors are open on the kid's day (`doorsOpen`): 0 but
-	 * from 1 to 27 December, and then there is no Christmas button and no
-	 * calendar.
+	 * The festival whose doors the calendar's card has: the one up on the
+	 * kid's day, and Christmas (nothing of which shows) while none is.
+	 */
+	festival = $state<FestivalId>('christmas');
+	/** The kid's day as the visit opened, `YYYY-MM-DD`: when a door whose day has not come opens. */
+	today = $state<string | null>(null);
+	/**
+	 * The doors that promise a skin as well as an animal: the festival's skin
+	 * doors, while there is a skin of its left to win. A kid who owns them all
+	 * is promised none.
+	 */
+	skinDoors = $state<number[]>([]);
+	/**
+	 * How many calendar doors are open on the kid's day (`doorsOpen`): 0 while
+	 * no festival is up, and then there is no festive button and no calendar.
 	 */
 	doorsOpen = $state(0);
 	/** The calendar doors opened this year, by number. */
@@ -108,7 +126,7 @@ class DoctorView {
 	 * The animal behind a calendar door, on the whole card from its beat (or
 	 * a door opened before, picked again) until the kid puts it away:
 	 * `observed` when this opening put it in the book as seen, `skin` the
-	 * skin this opening won (one of the last three doors, [[PRODUCT]] §4
+	 * skin this opening won (a skin door, [[PRODUCT]] §4
 	 * "Skins"), null on any other door and on a door picked again.
 	 */
 	unveiled = $state<{
@@ -137,11 +155,16 @@ class DoctorView {
 	cursor = $state(0);
 	/** The animals picked on the home tab to go home, by id. */
 	marked = $state<string[]>([]);
+	/** The quest the druid offers in this visit, or null. */
+	questOffer = $state.raw<QuestOffer | null>(null);
+	/** The quest under way, or null: done, or none taken. */
+	quest = $state.raw<Quest | null>(null);
 	/** The land of the surprise trip offered, while it is. */
 	offer = $state<LandId | null>(null);
 	/**
 	 * The two choices of the confirm before a hand-over (0 lights "No, keep
-	 * them", 1 "Yes, bye bye!") and of the surprise trip (0 "Not now", 1 "Yes, let's fly!").
+	 * them", 1 "Yes, bye bye!"), of the surprise trip (0 "Not now", 1 "Yes, let's fly!")
+	 * and of the quest (0 "Not now", 1 "Yes, I'll do it!").
 	 */
 	confirm = $state<0 | 1>(0);
 	/** The animal whose healing puzzle is open. */
@@ -184,6 +207,9 @@ class DoctorView {
 		this.unlocked = [];
 		this.fare = null;
 		this.revealing = false;
+		this.festival = 'christmas';
+		this.today = null;
+		this.skinDoors = [];
 		this.doorsOpen = 0;
 		this.doorsOpened = [];
 		this.todaysDoor = null;
@@ -192,6 +218,8 @@ class DoctorView {
 		this.prize = false;
 		this.told = null;
 		this.offer = null;
+		this.questOffer = null;
+		this.quest = null;
 		this.line = null;
 		this.tab = 'heal';
 		this.from = 'heal';
@@ -226,8 +254,8 @@ export function hurtIndexes(party: readonly AnimalInstance[]): number[] {
 }
 
 /**
- * Whether the Christmas button shows over the card: the calendar is up (1 to
- * 27 December), its card is not the one on screen, and no question waits for
+ * Whether the festive button shows over the card: a festival is up (Christmas,
+ * or a holiday), its card is not the one on screen, and no question waits for
  * an answer (the confirm, the druid's surprise).
  */
 export function calendarButton(view: {
@@ -239,7 +267,8 @@ export function calendarButton(view: {
 		view.doorsOpen > 0 &&
 		view.tab !== 'calendar' &&
 		view.screen !== 'confirm' &&
-		view.screen !== 'offer'
+		view.screen !== 'offer' &&
+		view.screen !== 'quest'
 	);
 }
 
@@ -250,13 +279,16 @@ export function doctorTabs(lands: readonly LandId[]): DoctorTab[] {
 
 /**
  * The rows of a tab's list, top to bottom. Ask's has the druid's tip; the
- * calendar's all 24 doors, the ones whose day has not come too, and Back.
+ * calendar's every door of the festival up (24 at Christmas), the ones whose day has not come too, and Back.
+ * With a `quest` offered or under way, heal's has its row first.
  */
 export function tabRows(
 	tab: DoctorTab,
 	party: readonly AnimalInstance[],
 	shop: readonly ItemId[],
-	lands: readonly LandId[] = []
+	lands: readonly LandId[] = [],
+	quest = false,
+	festival: FestivalId = 'christmas'
 ): DoctorRow[] {
 	if (tab === 'shop') {
 		return [...shop.map((itemId) => ({ kind: 'item' as const, itemId })), { kind: 'bye' }];
@@ -266,7 +298,10 @@ export function tabRows(
 	}
 	if (tab === 'ask') return [{ kind: 'reveal' }, { kind: 'bye' }];
 	if (tab === 'calendar') {
-		const doors = Array.from({ length: DOORS }, (_, i) => ({ kind: 'door' as const, door: i + 1 }));
+		const doors = getFestival(festival).animals.map((_, i) => ({
+			kind: 'door' as const,
+			door: i + 1
+		}));
 		return [...doors, { kind: 'back' }];
 	}
 	const animals = bundles(party).flatMap((bundle, b): DoctorRow[] => {
@@ -282,12 +317,12 @@ export function tabRows(
 	});
 	return tab === 'home'
 		? [...animals, { kind: 'send' }, { kind: 'bye' }]
-		: [...animals, { kind: 'bye' }];
+		: [...(quest ? [{ kind: 'quest' as const }] : []), ...animals, { kind: 'bye' }];
 }
 
 /**
  * The rows the cursor stops on: on **heal** the animals who need the doctor
- * (fit ones are shown, greyed, and skipped); on **home** every animal and
+ * (fit ones are shown, greyed, and skipped) and the druid's quest; on **home** every animal and
  * every bundle's row, and Set them free once one is picked; on **shop** every
  * item, the ones that can't be bought too (the card says why); on **ask** its
  * row, with every animal caught too (the druid says so); every door of the
@@ -301,6 +336,7 @@ export function rowStops(rows: readonly DoctorRow[], view: StopsView): number[] 
 				return view.tab !== 'heal' || needsHealing(view.party[row.partyIndex]!) ? [k] : [];
 			case 'send':
 				return view.marked.length > 0 ? [k] : [];
+			case 'quest':
 			case 'bundle':
 			case 'item':
 			case 'land':

@@ -105,10 +105,10 @@ function setup(startingParty: string, saved?: SavedGame) {
 		hud.tick(1 / 60);
 	};
 	/** `seconds` of frames, a sixtieth at a time. */
-	const run = (seconds: number) => {
-		for (let s = 0; s < seconds - 1e-9; s += 1 / 60) {
-			explore.update(1 / 60);
-			hud.tick(1 / 60);
+	const run = (seconds: number, dt = 1 / 60) => {
+		for (let s = 0; s < seconds - 1e-9; s += dt) {
+			explore.update(dt);
+			hud.tick(dt);
 		}
 	};
 	/** The species of the cards, top to bottom. */
@@ -247,6 +247,31 @@ describe('explore input', () => {
 
 describe('the glider', () => {
 	const SPAWN = { x: -2, y: 6 };
+
+	it('with the jetpack on flies three times as fast, at 60 frames a second and at 12, and lands on the same tile', () => {
+		// Without it, the boat owned so that every tile of the lake would do: held to the reach.
+		for (const fps of [60, 12]) {
+			for (const [outfit, pace] of [
+				[{}, 1],
+				[{ back: 'jetpack' }, 3]
+			] as const) {
+				const s = setup('squirrel', { ...flyer(SPAWN, 'up', ['boat']), outfit });
+				s.press(' ');
+				s.run(HOLD_TO_FLY + 0.05);
+				// Rising takes as long as ever.
+				for (let k = 0; count(s.events, 'glided') === 0 && k < 100; k++) s.run(1 / 60);
+				const before = count(s.events, 'glided');
+				s.run(0.5, 1 / fps);
+				const flown = count(s.events, 'glided') - before;
+				const want = (0.5 * pace) / GLIDE_SECONDS;
+				expect(Math.abs(flown - want), `${fps} fps, pace ${pace}: ${flown}`).toBeLessThan(1.5);
+				s.run(4);
+				expect(s.authority.snapshot()!.pos).toEqual({ x: -2, y: -14 });
+				expect(s.explore.flying).toBe(false);
+			}
+		}
+	});
+
 	/** A game in World 1 at `pos`, facing `facing`, owning the glider and `items`. */
 	function flyer(pos: GridPos, facing: Direction, items: string[] = []): SavedGame {
 		return { ...newGame(1, testStarter()), pos, facing, items: ['glider', ...items] };

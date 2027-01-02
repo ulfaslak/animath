@@ -1,4 +1,12 @@
-import { calendarUp, canFightIn, getLand, type LandId } from '@mathgame/engine';
+import {
+	canFightIn,
+	festivalUp,
+	getLand,
+	traitsOf,
+	type FestivalId,
+	type LandId,
+	type Outfit
+} from '@mathgame/engine';
 import { localDay } from './badges/day';
 import { flags } from './flags';
 import { touch } from './input/touch.svelte';
@@ -23,6 +31,9 @@ export interface TipContext {
 	land: LandId;
 	/** The tools owned in this land (`game.items`). */
 	items: readonly string[];
+	/** The skins won, and the ones worn. */
+	skins: readonly string[];
+	outfit: Outfit;
 	/** The team in this land, a species id per animal. */
 	party: readonly string[];
 	/** The animal book's kinds caught and told about by the druid, in every land. */
@@ -37,8 +48,8 @@ export interface TipContext {
 	others: number;
 	/** A guest's game while the server can keep an account: the game offers one. */
 	canMakeAccount: boolean;
-	/** The druid's Christmas calendar is up today (1 to 27 December). */
-	calendar: boolean;
+	/** The druid's festival up today: his Christmas calendar, or a holiday. */
+	festival: FestivalId | null;
 }
 
 export interface Tip {
@@ -63,7 +74,10 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'grass', when: (c) => c.land === 'nordland' },
 	{ id: 'deepSnow', when: (c) => c.land === 'arctic' },
 	{ id: 'druid' },
-	{ id: 'christmas', when: (c) => c.calendar },
+	{ id: 'christmas', when: (c) => c.festival === 'christmas' },
+	{ id: 'fastelavn', when: (c) => c.festival === 'fastelavn' },
+	{ id: 'easter', when: (c) => c.festival === 'easter' },
+	{ id: 'halloween', when: (c) => c.festival === 'halloween' },
 	{ id: 'catch' },
 	{ id: 'hint', keys: true },
 	{ id: 'levels', keys: true },
@@ -88,7 +102,15 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'gliderChop', when: (c) => owns(c, 'glider') && owns(c, 'axe') },
 	{
 		id: 'birds',
-		when: (c) => owns(c, 'glider') && c.party.some((id) => canFightIn(id, 'air'))
+		when: (c) =>
+			owns(c, 'glider') &&
+			c.party.some((id) => canFightIn(id, 'air')) &&
+			// Not while a skin power keeps the birds away.
+			traitsOf(c).birdNotice > 0
+	},
+	{
+		id: 'jet',
+		when: (c) => owns(c, 'glider') && c.skins.includes('jetpack')
 	},
 	{ id: 'harness', when: (c) => owns(c, 'harness') },
 	{ id: 'slide', when: (c) => c.land === 'arctic' },
@@ -179,6 +201,8 @@ export function tipContext(): TipContext {
 	return {
 		land: game.land,
 		items: game.items,
+		skins: game.skins,
+		outfit: game.outfit,
 		party: game.party.map((animal) => animal.speciesId),
 		caught: game.caught,
 		told: game.told,
@@ -187,8 +211,8 @@ export function tipContext(): TipContext {
 		home: game.home,
 		others: presence.roster.length,
 		canMakeAccount: account.name === null && account.ready,
-		// The day the druid's hat and calendar follow: `?day=` in a throwaway game.
-		calendar: calendarUp(flags.day ?? localDay())
+		// The day the druid's hat and festival follow: `?day=` in a throwaway game.
+		festival: festivalUp(flags.day ?? localDay())?.id ?? null
 	};
 }
 

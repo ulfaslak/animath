@@ -6,15 +6,37 @@ import {
 	FIRST_WORLD,
 	LAND_IDS,
 	LAST_WORLD,
+	CHEST_TOKENS,
 	MATCH_SIDES,
 	MAX_MATCH_EVENTS,
 	Rng,
 	WORLD_ONE_SEED,
 	WorldEdits,
 	addToTally,
+	applyChestIntent,
+	chestAhead,
+	chestFate,
+	chestKey,
+	chestsAwaiting,
+	chestsOwed,
+	chestsSpent,
+	chunkOf,
+	drawSkin,
+	markChest,
+	sameChest,
+	startChestVisit,
+	type ChestIntent,
+	type ChestRef,
+	type ChestState,
 	applyBattleIntent,
 	applyDoctorIntent,
 	fitCharts,
+	fitShared,
+	isEditsText,
+	sharedAt,
+	type ChunkRef,
+	type PlaceEdits,
+	type Stand,
 	isChartText,
 	swapCharts,
 	applyPartyIntent,
@@ -31,7 +53,13 @@ import {
 	chooseStarter,
 	clearTile,
 	coast,
+	countQuest,
 	countSolved,
+	keepPrize,
+	beginQuest,
+	questActive,
+	questOffer,
+	questWay,
 	recordAnswers,
 	topicBonus,
 	type PuzzleRecord,
@@ -72,11 +100,18 @@ import {
 	recordObserved,
 	isDoorDate,
 	getSkin,
+	getSkinSet,
+	ownsSet,
+	putOnSet,
+	takeOffSet,
+	wornSet,
+	giveSkin,
 	isSkinSlot,
 	recordTold,
 	recordWentHome,
 	rideMoment,
 	rollEncounterFor,
+	rollWildHat,
 	rollSkyEncounter,
 	spawnPoint,
 	startBattle,
@@ -97,6 +132,8 @@ import {
 	type ChartStay,
 	type LandId,
 	type LandStay,
+	type Quest,
+	type QuestOffer,
 	type AnimalInstance,
 	type Authority,
 	type BattleEvent,
@@ -120,6 +157,7 @@ import {
 	type PlayerActivity,
 	type Realm,
 	type SavedGame,
+	type SkinSource,
 	type Ski,
 	type SkiMoved,
 	type Tally,
@@ -136,7 +174,7 @@ export const WORLD_SEED = WORLD_ONE_SEED;
 
 /**
  * Salts keep the per-step encounter roll, the bird's roll over each tile
- * flown, a cast's roll at a fishing hole, the battle seed and the doctor's
+ * flown, a cast's roll at a fishing hole, the wild animal's hat, the battle seed and the doctor's
  * seed apart from each other and from
  * world generation, which also hashes the world seed. The sky has a salt of
  * its own, so a flight's tiles never draw from a walk's stream.
@@ -145,7 +183,10 @@ const ENCOUNTER_SALT = hashString('encounter');
 const SKY_SALT = hashString('sky');
 const BATTLE_SALT = hashString('battle');
 const DOCTOR_SALT = hashString('doctor');
+const CHEST_SALT = hashString('chest-puzzle');
+const QUEST_SALT = hashString('quest');
 const FISHING_SALT = hashString('fishing');
+const HAT_SALT = hashString('wild-hat');
 
 /** The closing line of a battle won, and of one run from, by where it was fought. */
 const CLOSING_WON = {
@@ -209,6 +250,19 @@ export interface LocalAuthorityOptions {
 	skins?: readonly string[];
 	/** Start wearing these, a skin id by slot (`?skins=crown,tuxedo`). Only in a game that is saved nowhere. */
 	outfit?: Readonly<Record<string, string>>;
+	/** Start with this quest under way (`?quest=`). Only in a game that is saved nowhere. */
+	quest?: Quest | null;
+	/**
+	 * Every wild animal wears this hat, until the kid owns it: the `?hat=` URL
+	 * switch, to look at one without walking for it. Only in a game that is saved nowhere.
+	 */
+	wildHat?: string;
+	/**
+	 * Win these skins, one after the other, as a new game starts: the `?prize`
+	 * URL switch, for looking at the prize card over the world. Only in a game
+	 * that is saved nowhere.
+	 */
+	prizes?: readonly string[];
 	/**
 	 * The day it is at the start, `YYYY-MM-DD`, as a `day` intent would tell
 	 * it: what the badges count the days played by (`tallyDay`). The host
@@ -304,10 +358,27 @@ export class LocalAuthority implements Authority {
 	 */
 	private book: AnimalBook = EMPTY_BOOK;
 	/**
-	 * The tiles the player has cleared with a tool in this world: the world is
-	 * the seed's, as they left it (`editedTileAt`). Saved with the game.
+	 * The tiles cleared in this world, by the player (`mine`) and by the others
+	 * (`shared`): the world is the seed's, as they all left it
+	 * (`editedTileAt`). Every rule reads this one; `joinEdits` keeps it.
 	 */
 	private edits = WorldEdits.none;
+	/** The treasure chests the kid touched, in every world (`chests/marks.ts`). Saved with the game. */
+	private chests: readonly string[] = [];
+	/** The chests of this world somebody opened, as the server said (`share-chests`). */
+	private chestsOpened: ReadonlySet<string> = new Set();
+	/** The visit to a treasure chest under way, or null. */
+	private chest: { visit: number; state: ChestState } | null = null;
+	/** Visits to chests this page has seen begin: what numbers them. */
+	private chestVisits = 0;
+	/** What the player cleared with a tool in this world. Saved with the game. */
+	private mine = WorldEdits.none;
+	/** What others cleared here, as the server said (`share-clearings`), without the player's own. */
+	private shared = WorldEdits.none;
+	/** What others cleared in the worlds left lately (`fitShared`). Saved with the game. */
+	private sharedElsewhere: readonly PlaceEdits[] = [];
+	/** `savedShared`'s last answer, and what it was made from. */
+	private fittedShared: { from: readonly unknown[]; places: PlaceEdits[] } | null = null;
 	/**
 	 * The worlds the player has been to and left, the one left most recently
 	 * first: where they stood and what they cleared in each (`travel`). Saved
@@ -408,6 +479,8 @@ export class LocalAuthority implements Authority {
 	private skins: readonly string[] = [];
 	/** What the trainer wears, a skin id by slot, a later build's slots kept as they are. Saved with the game. */
 	private outfit: Readonly<Record<string, string>> = {};
+	/** The druid's quest (`doctor/quest.ts`), under way or the last one done. Saved with the game. */
+	private quest: Quest | null = null;
 	/**
 	 * The firsts that happened during the intent being applied
 	 * (`badges/moments.ts`), handed to `earnBadges` at its end (`award`).
@@ -458,7 +531,14 @@ export class LocalAuthority implements Authority {
 		// met: whatever the game handed in says (a `restoreGame`'s says so already).
 		this.book = recordParty(bookOf(game.seen, game.caught, game.freed, game.told), this.party);
 		if (game.battle) this.book = recordBattle(this.book, game.battle);
-		this.edits = WorldEdits.decode(game.edits);
+		this.mine = WorldEdits.decode(game.edits);
+		this.shared = sharedAt(game.shared, game.land, game.world).minus(this.mine);
+		this.sharedElsewhere = game.shared;
+		this.chests = [...game.chests];
+		this.chestsOpened = new Set();
+		this.chest = null;
+		this.joinEdits();
+		this.stepOffChest();
 		this.worlds = game.worlds.map(copyStay);
 		const charted = game.charts.find((c) => c.land === game.land && c.world === game.world);
 		this.chart = charted ? Chart.decode(charted.cells) : Chart.none;
@@ -484,6 +564,8 @@ export class LocalAuthority implements Authority {
 		this.doors = [...game.doors];
 		this.skins = [...game.skins];
 		this.outfit = { ...game.outfit };
+		// Its skin may have been won on an older build, which knows no quests.
+		this.quest = keepPrize(game.quest, this.skins, this.luck());
 		this.moments = [];
 		// A game picked up is given every badge it already holds, quietly, and a battle it is in
 		// was begun: a new game's come after its welcome, celebrated (`award`).
@@ -514,11 +596,13 @@ export class LocalAuthority implements Authority {
 			told: [...this.book.told],
 			newGame: isNew,
 			edits: [...this.edits.encode()],
+			chestsGone: [...this.chestsGone()],
 			badges: [...this.badges],
 			counts: this.counts,
 			found: quiet.fresh.length,
 			skins: [...this.skins],
 			outfit: { ...this.outfit },
+			quest: this.quest,
 			chart: [...this.chart.encode()]
 		});
 		if (game.battle) {
@@ -529,8 +613,13 @@ export class LocalAuthority implements Authority {
 			this.battle = { state: game.battle, seed: this.battleSeed(), fished };
 			this.emit({ type: 'battle-started', state: game.battle });
 		}
+		// Chests solved with no word yet on who was first: asked again.
+		for (const chest of chestsAwaiting(this.chests)) this.emit({ type: 'chest-claim', chest });
 		this.askStarter();
-		if (isNew) this.award();
+		if (isNew) {
+			this.award();
+			for (const skin of this.options.prizes ?? []) this.winSkin(skin, 'chest');
+		}
 	}
 
 	/**
@@ -555,12 +644,21 @@ export class LocalAuthority implements Authority {
 		// A bird following the flight down: its battle starts as the kid lands.
 		const bird = down?.bird ?? null;
 		const air = bird
-			? startBattle(this.party, bird, { realm: 'air', bonus: topicBonus(this.puzzles) })
+			? startBattle(this.party, bird, {
+					realm: 'air',
+					bonus: topicBonus(this.puzzles),
+					// The hat it will wear once the kid lands: the roll of the step they land on.
+					hat: this.wildHat(
+						landing && flight ? this.steps + landing.flown - flight.flown : this.steps
+					)
+				})
 			: null;
 		const battle = this.battle ? this.battle.state : air;
 		const party = battle ? battle.party : this.party;
 		const book = air ? recordBattle(this.book, air) : this.book;
-		const edits = landing?.cleared ? landing.edits : this.edits;
+		const edits = landing?.cleared
+			? this.mine.with(landing.cleared.pos).trimmedAround(landing.pos).edits
+			: this.mine;
 		const fitted = landing?.cleared
 			? this.fitted(edits)
 			: { worlds: this.worlds, lands: this.lands };
@@ -592,8 +690,11 @@ export class LocalAuthority implements Authority {
 			doors: [...this.doors],
 			skins: [...this.skins],
 			outfit: { ...this.outfit },
+			quest: this.quest,
 			// Coming down from a flight, the map has charted round the landing tile too.
-			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart)
+			charts: this.savedCharts(landing ? this.charted([landing.pos]) : this.chart),
+			chests: [...this.chests],
+			shared: this.savedShared(landing?.pos ?? this.pos)
 		};
 	}
 
@@ -724,6 +825,7 @@ export class LocalAuthority implements Authority {
 			items: [...(this.options.items ?? [])],
 			skins: [...(this.options.skins ?? [])],
 			outfit: { ...this.options.outfit },
+			quest: this.options.quest ?? null,
 			unlocked: this.options.lands || land !== FIRST_LAND ? [...LAND_IDS] : [FIRST_LAND]
 		};
 		// A `?party=` brings only the animals of the land the game starts in, as every land's
@@ -747,6 +849,7 @@ export class LocalAuthority implements Authority {
 		this.moments = [];
 		this.apply(intent);
 		if (!this.started) return;
+		this.keepQuest();
 		this.award();
 	}
 
@@ -765,7 +868,7 @@ export class LocalAuthority implements Authority {
 		if (intent.type === 'leave-game') {
 			// Only while exploring, as the pause menu is: a battle, a doctor visit or a
 			// flight is finished first, so no way out of one opens through the title.
-			if (!this.battle && !this.doctor && !this.flight) this.leave();
+			if (!this.battle && !this.doctor && !this.chest && !this.flight) this.leave();
 			return;
 		}
 		if (intent.type === 'party') {
@@ -784,6 +887,11 @@ export class LocalAuthority implements Authority {
 			this.wear(intent.slot, intent.skin);
 			return;
 		}
+		if (intent.type === 'wear-set') {
+			// In any mode, as `wear`.
+			this.wearSet(intent.set, intent.on);
+			return;
+		}
 		if (intent.type === 'match-answers') {
 			// In any mode: a right answer in a match is the kid's to keep, whatever else is up.
 			this.countMatch(intent);
@@ -794,6 +902,19 @@ export class LocalAuthority implements Authority {
 			this.moments.push('firsts.social-animal');
 			return;
 		}
+		if (intent.type === 'share-clearings') {
+			// In any mode: the world goes on round whatever the kid is doing.
+			this.shareClearings(intent);
+			return;
+		}
+		if (intent.type === 'share-chests') {
+			this.shareChests(intent);
+			return;
+		}
+		if (intent.type === 'chest-word') {
+			this.hearChestWord(intent);
+			return;
+		}
 		if (this.battle) {
 			// Mid-battle there is no walking and no talking; only battle intents count.
 			if (intent.type === 'battle') this.applyBattle(intent.intent);
@@ -802,6 +923,11 @@ export class LocalAuthority implements Authority {
 		if (this.doctor) {
 			// At the doctor, walking waits until the visit ends; only doctor intents count.
 			if (intent.type === 'doctor') this.applyDoctor(intent.intent);
+			return;
+		}
+		if (this.chest) {
+			// At a treasure chest too.
+			if (intent.type === 'chest') this.applyChest(intent.intent);
 			return;
 		}
 		if (this.flight) {
@@ -846,6 +972,7 @@ export class LocalAuthority implements Authority {
 				break;
 			case 'battle':
 			case 'doctor':
+			case 'chest':
 			case 'glide':
 			case 'land':
 				// Nothing to act in; the client is showing a result card, or a landing, or is stale.
@@ -1088,11 +1215,16 @@ export class LocalAuthority implements Authority {
 				world: this.world,
 				pos: this.pos,
 				facing: this.facing,
-				edits: this.edits,
+				edits: this.mine,
 				worlds: this.worlds
 			},
 			to,
-			{ home: this.home, items: this.items, land: this.land }
+			{
+				home: this.home,
+				items: this.items,
+				land: this.land,
+				shared: sharedAt(this.sharedElsewhere, this.land, Number(to))
+			}
 		);
 		if (!trip.ok) {
 			this.emit({ type: 'travel-refused', reason: trip.reason });
@@ -1101,14 +1233,15 @@ export class LocalAuthority implements Authority {
 		const here = trip.whereabouts;
 		const moment = tripMoment(this.world, here.world, this.home);
 		if (moment) this.moments.push(moment);
-		const left = { land: this.land, world: this.world };
+		const left = { land: this.land, world: this.world, pos: this.pos };
 		this.world = here.world;
 		this.seed = landSeed(this.land, here.world);
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { x: here.pos.x, y: here.pos.y };
 		this.facing = here.facing;
-		this.edits = here.edits;
 		this.worlds = here.worlds.map(copyStay);
+		this.swapEdits(left, here.edits);
+		this.stepOffChest();
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
@@ -1119,6 +1252,7 @@ export class LocalAuthority implements Authority {
 			pos: { ...this.pos },
 			facing: this.facing,
 			edits: [...this.edits.encode()],
+			chestsGone: [...this.chestsGone()],
 			firstVisit: trip.firstVisit,
 			chart: [...this.chart.encode()]
 		});
@@ -1149,7 +1283,7 @@ export class LocalAuthority implements Authority {
 	 * `GLIDE_TILES` ahead). From land or from the boat. Not a step.
 	 */
 	private takeOff(): void {
-		const player = { pos: this.pos, facing: this.facing, items: this.items };
+		const player = { pos: this.pos, facing: this.facing, items: this.items, outfit: this.outfit };
 		const result = takeOff(this.seed, this.edits, player);
 		if (!result.ok) {
 			this.emit({ type: 'take-off-refused', playerId: this.playerId, reason: result.reason });
@@ -1158,8 +1292,8 @@ export class LocalAuthority implements Authority {
 		this.flight = result.flight;
 		this.chaser = null;
 		this.moments.push('firsts.thermal');
-		const { from, dir, reach } = result.flight;
-		this.emit({ type: 'took-off', playerId: this.playerId, from: { ...from }, dir, reach });
+		const { from, dir, reach, traits } = result.flight;
+		this.emit({ type: 'took-off', playerId: this.playerId, from: { ...from }, dir, reach, traits });
 	}
 
 	/**
@@ -1183,7 +1317,7 @@ export class LocalAuthority implements Authority {
 		this.emit({ type: 'glided', playerId: this.playerId, pos: { ...this.pos }, flown: next.flown });
 		this.chartAlong([this.pos]);
 		if (this.chaser) return;
-		const bird = this.skyRoll(this.pos, this.steps);
+		const bird = this.skyRoll(next, this.pos, this.steps);
 		if (bird) this.follows(bird, this.pos, next.flown);
 	}
 
@@ -1203,10 +1337,7 @@ export class LocalAuthority implements Authority {
 		this.pos = { ...landing.pos };
 		this.facing = flight.dir;
 		const cleared = landing.cleared;
-		if (cleared) {
-			this.edits = landing.edits;
-			this.fitAround(this.edits);
-		}
+		const regrown = cleared ? this.clearOwn(cleared.pos) : [];
 		// Noticed on the way down to the landing tile (a `land` sent early carries the flight on).
 		if (bird && noticed) this.follows(bird, noticed.pos, noticed.flown);
 		this.chaser = null;
@@ -1219,7 +1350,7 @@ export class LocalAuthority implements Authority {
 		});
 		this.chartAlong([this.pos]);
 		if (cleared) {
-			const { pos, was, tool, regrown } = cleared;
+			const { pos, was, tool } = cleared;
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
 		}
 		if (bird) this.beginBattle(bird, 'air');
@@ -1247,7 +1378,7 @@ export class LocalAuthority implements Authority {
 		let noticed: { pos: GridPos; flown: number } | null = null;
 		for (let flown = flight.flown + 1; bird === null && flown <= landing.flown; flown++) {
 			const pos = flightTile(flight.from, flight.dir, flown);
-			bird = this.skyRoll(pos, this.steps + flown - flight.flown);
+			bird = this.skyRoll(flight, pos, this.steps + flown - flight.flown);
 			if (bird) noticed = { pos, flown };
 		}
 		return { landing, bird, noticed };
@@ -1258,9 +1389,12 @@ export class LocalAuthority implements Authority {
 	 * null: only while a bird stands in the team (the lead in the air: the
 	 * engine's `leadIndex` in the air realm), from the table of the sky over
 	 * that tile (`rollSkyEncounter`: one in twenty, whatever the lead and the
-	 * ground), on the step's own stream, so a flight replays from its steps.
+	 * ground, times what the flight's skin powers make of it: none with the
+	 * jetpack), on the step's own stream, so a flight replays from its steps.
 	 */
-	private skyRoll(pos: GridPos, steps: number): AnimalInstance | null {
+	private skyRoll(flight: Flight, pos: GridPos, steps: number): AnimalInstance | null {
+		// Never worked out where the answer is always no: a save in the air asks for every tile left.
+		if (flight.traits.birdNotice === 0) return null;
 		const lead = this.party[leadIndex(this.party, 'air')];
 		if (!lead) return null;
 		const rng = new Rng(hashInts(this.seed, SKY_SALT, steps));
@@ -1277,7 +1411,8 @@ export class LocalAuthority implements Authority {
 			site,
 			getAnimal(lead.speciesId).tier,
 			this.book.caught,
-			soughtOf(this.book)
+			soughtOf(this.book),
+			flight.traits.birdNotice
 		);
 		if (!bird) return null;
 		// One id per step a bird notices on, however often a save lands the flight ahead of time.
@@ -1302,12 +1437,30 @@ export class LocalAuthority implements Authority {
 	private beginBattle(wild: AnimalInstance, realm: Realm, fished = false): void {
 		this.ski = null;
 		// The hits land by the record as the battle starts, and stay so to its end.
-		const state = startBattle(this.party, wild, { realm, bonus: topicBonus(this.puzzles) });
+		const state = startBattle(this.party, wild, {
+			realm,
+			bonus: topicBonus(this.puzzles),
+			hat: this.wildHat(this.steps)
+		});
 		this.battle = { state, seed: this.battleSeed(), fished };
 		this.moments.push(...this.battleMoments(state));
 		this.emit({ type: 'battle-started', state });
 		// Met, from the moment the battle starts, however it ends.
 		this.note(recordBattle(this.book, state));
+	}
+
+	/**
+	 * The hat the wild animal of a battle that starts on step `steps` wears, or
+	 * null (`rollWildHat`): on a stream of its own, so no other roll moves, and
+	 * keyed by the step, so walking there again after a reload meets the same.
+	 */
+	private wildHat(steps: number): string | null {
+		// Never the hat a quest under way promises: its last answer can come in this very
+		// battle, and the catch would then win nothing.
+		const taken = questActive(this.quest) ? [...this.skins, this.quest!.skin] : this.skins;
+		const always = this.options.wildHat;
+		if (always !== undefined) return taken.includes(always) ? null : always;
+		return rollWildHat(new Rng(hashInts(this.seed, HAT_SALT, steps)), taken);
 	}
 
 	/** The seed of a battle that starts on the current step. */
@@ -1381,6 +1534,10 @@ export class LocalAuthority implements Authority {
 		}
 		this.emit({ type: 'battle-ended', state });
 		this.emit({ type: 'party-changed', party: this.partyCopy() });
+		// The hat the caught animal wore is the kid's now; the animal joined without it.
+		if (state.phase.outcome === 'caught' && state.hat !== undefined) {
+			this.winSkin(state.hat, 'animal');
+		}
 		this.emit({ type: 'message', line });
 	}
 
@@ -1399,6 +1556,11 @@ export class LocalAuthority implements Authority {
 			this.visitDoctor();
 			return;
 		}
+		const chest = chestAhead(this.seed, this.edits, this.pos, this.facing);
+		if (chest) {
+			this.visitChest({ land: this.land, world: this.world, ...chest });
+			return;
+		}
 		const hole = holeAhead(this.seed, this.edits, this.pos, this.facing);
 		if (hole) {
 			this.fish(hole);
@@ -1407,10 +1569,8 @@ export class LocalAuthority implements Authority {
 		const player = { pos: this.pos, facing: this.facing, items: this.items };
 		const result = clearTile(this.seed, this.edits, player, step(this.pos, this.facing));
 		if (result.ok) {
-			this.edits = result.edits;
-			// Every world's cleared tiles share one budget: this world's come first.
-			this.fitAround(this.edits);
-			const { pos, was, tool, regrown } = result.cleared;
+			const { pos, was, tool } = result.cleared;
+			const regrown = this.clearOwn(pos);
 			this.tally = addToTally(this.tally, 'cleared');
 			this.emit({ type: 'tile-cleared', playerId: this.playerId, pos, was, tool, regrown });
 		} else if (result.reason === 'needs-tool' && result.kind && result.tool) {
@@ -1419,6 +1579,245 @@ export class LocalAuthority implements Authority {
 		} else {
 			this.emit({ type: 'nothing-to-interact', playerId: this.playerId });
 		}
+	}
+
+	/**
+	 * The player cleared `pos`: one more of their own tiles, which share one
+	 * budget over every world, this one's first. Answers the chunks that grew
+	 * back for it. What others cleared in those goes too, so the page and the
+	 * authority hold the same world; the server says it again on the way there.
+	 */
+	private clearOwn(pos: GridPos): ChunkRef[] {
+		const { edits, regrown } = this.mine.with(pos).trimmedAround(this.pos);
+		this.mine = edits;
+		this.shared = this.shared.minus(edits).without(regrown);
+		this.joinEdits();
+		this.fitAround(this.mine);
+		return regrown;
+	}
+
+	private joinEdits(): void {
+		this.edits = this.mine.union(this.shared).withChests(this.chestsGone());
+	}
+
+	/** Where the player stood in every world they left. */
+	private stands(): Stand[] {
+		const of = (land: LandId, worlds: readonly WorldStay[]) =>
+			worlds.map((w) => ({ land, world: w.world, pos: w.pos }));
+		return [...of(this.land, this.worlds), ...this.lands.flatMap((l) => of(l.land, l.worlds))];
+	}
+
+	/**
+	 * What others cleared, as a save holds it with the player at `near`. Every
+	 * step saves, and in a busy world cutting the copy to its budget takes many
+	 * milliseconds, so it is done again only when something it reads changed.
+	 */
+	private savedShared(near: GridPos): PlaceEdits[] {
+		const { cx, cy } = chunkOf(near);
+		const from = [this.shared, this.sharedElsewhere, this.worlds, this.lands, cx, cy];
+		if (!this.fittedShared || from.some((v, i) => v !== this.fittedShared!.from[i])) {
+			const here = { land: this.land, world: this.world, edits: this.shared, near };
+			this.fittedShared = { from, places: fitShared(here, this.sharedElsewhere, this.stands()) };
+		}
+		return this.fittedShared.places.map((p) => ({ ...p, edits: [...p.edits] }));
+	}
+
+	/** From the world `left` to the one the player is in now, where they cleared `mine` themselves. */
+	private swapEdits(left: { land: LandId; world: number; pos: GridPos }, mine: WorldEdits): void {
+		// Read before the copies are cut to their budget, as `travel` read it to stand them there.
+		const there = sharedAt(this.sharedElsewhere, this.land, this.world);
+		this.sharedElsewhere = fitShared(
+			{ ...left, edits: this.shared, near: left.pos },
+			this.sharedElsewhere,
+			this.stands()
+		);
+		this.mine = mine;
+		this.shared = there.minus(mine);
+		this.chestsOpened = new Set();
+		this.joinEdits();
+	}
+
+	/**
+	 * `share-clearings`: what others cleared here, as the server says, joined
+	 * with what was known. It only opens the way, so it can come at any moment:
+	 * nobody stands on a tree, and a glide's reach stays a place to land.
+	 */
+	private shareClearings(told: Intent & { type: 'share-clearings' }): void {
+		if (told.land !== this.land || told.world !== this.world) return;
+		if (!isEditsText(told.cleared)) return;
+		const before = this.edits;
+		this.shared = this.shared.union(WorldEdits.decode(told.cleared)).minus(this.mine);
+		this.joinEdits();
+		const seen = new Map(
+			[...before.chunkRefs(), ...this.edits.chunkRefs()].map((c) => [`${c.cx},${c.cy}`, c])
+		);
+		const chunks = [...seen.values()].filter((c) => !before.sameChunk(this.edits, c.cx, c.cy));
+		if (chunks.length === 0) return;
+		const changed = new Set(chunks.map((c) => `${c.cx},${c.cy}`));
+		this.emit({
+			type: 'others-cleared',
+			playerId: this.playerId,
+			chunks,
+			cleared: [...this.edits.filter((cx, cy) => changed.has(`${cx},${cy}`)).encode()],
+			live: told.live
+		});
+	}
+
+	/**
+	 * Everything the player cleared themselves, in every world of every land:
+	 * what the page tells the server, which shares it (`presence/terrain.ts`).
+	 */
+	get ownClearings(): PlaceEdits[] {
+		const stays = (land: LandId, worlds: readonly WorldStay[]) =>
+			worlds.map((w) => ({ land, world: w.world, edits: w.edits }));
+		return [
+			{ land: this.land, world: this.world, edits: this.mine.encode() },
+			...stays(this.land, this.worlds),
+			...this.lands.flatMap((l) => stays(l.land, l.worlds))
+		].filter((place) => place.edits.length > 0);
+	}
+
+	// --- treasure chests ---------------------------------------------------
+
+	/** The chests of this world that no longer stand for this kid: opened by anyone, or lost. */
+	private chestsGone(): ReadonlySet<string> {
+		const own = chestsSpent(this.chests, this.land, this.world).map((c) => chestKey(c.x, c.y));
+		return new Set([...this.chestsOpened, ...own]);
+	}
+
+	/**
+	 * A chest stands on the kid's own tile: a save from before there were
+	 * chests, or a world left before then. They start on the tile below, which
+	 * is always ground (`world/chests.ts`).
+	 */
+	private stepOffChest(): void {
+		if (this.edits.hasChest(this.seed, this.pos.x, this.pos.y)) this.pos = step(this.pos, 'down');
+	}
+
+	/** The marks are `chests` now, or others opened some: say which chests are gone, when that changed. */
+	private chestsNow(chests: readonly string[], opened = this.chestsOpened): void {
+		const before = this.chestsGone();
+		this.chests = chests;
+		this.chestsOpened = opened;
+		const gone = this.chestsGone();
+		if (gone.size === before.size && [...gone].every((key) => before.has(key))) return;
+		this.joinEdits();
+		this.emit({ type: 'chests-changed', playerId: this.playerId, gone: [...gone] });
+	}
+
+	/**
+	 * Enter facing a treasure chest: its puzzle, the one it asked before when
+	 * the kid has tried it. The puzzle is kept from the moment it is seen, so
+	 * looking and leaving draws no other.
+	 */
+	private visitChest(chest: ChestRef): void {
+		const fate = chestFate(this.chests, chest);
+		// Solved just before a reload: the word on who was first is a moment away.
+		if (fate?.state === 'solved') return;
+		// The name too, so two kids who walked as far to the same chest get puzzles of their own.
+		const kid = hashString(this.name ?? '');
+		const seed = hashInts(this.seed, CHEST_SALT, chest.x, chest.y, this.steps, kid);
+		const state = startChestVisit(chest, fate, seed, this.puzzles);
+		this.chestVisits += 1;
+		this.chest = { visit: this.chestVisits, state };
+		this.chests = markChest(this.chests, chest, {
+			state: 'trying',
+			left: state.left,
+			puzzle: state.drawn
+		});
+		this.emit({ type: 'chest-visit-started', visit: this.chestVisits, state });
+	}
+
+	/**
+	 * An answer at the chest, or leaving it. A right one is solved, not yet
+	 * won: `chest-claim` asks the host who was first, and `chest-word` says.
+	 */
+	private applyChest(intent: ChestIntent): void {
+		const { visit, state: before } = this.chest!;
+		const { state, events } = applyChestIntent(before, intent);
+		if (state === before) return;
+		this.chest = { visit, state };
+		const { chest, drawn, left } = state;
+		if (state.phase === 'solved') {
+			this.chests = markChest(this.chests, chest, { state: 'solved', seed: drawn.seed });
+		} else if (events.length > 0 && left > 0) {
+			this.chests = markChest(this.chests, chest, { state: 'trying', left, puzzle: drawn });
+		}
+		if (events.length > 0) this.emit({ type: 'chest-visit-updated', visit, events, state });
+		this.count(countSolved(this.solved, events));
+		this.recordPuzzles(recordAnswers(this.puzzles, events, { where: 'chest' }));
+		if (state.phase === 'solved') this.emit({ type: 'chest-claim', chest });
+		if (state.phase !== 'ended') return;
+		this.chest = null;
+		if (left === 0) this.chestsNow(markChest(this.chests, chest, { state: 'gone' }));
+		this.emit({ type: 'chest-visit-ended', visit, how: left === 0 ? 'gone' : 'left' });
+	}
+
+	/** The host's word on who opened a chest first (`chest-word`). Only a chest waiting for one listens. */
+	private hearChestWord({ chest, word, by }: Intent & { type: 'chest-word' }): void {
+		const fate = chestFate(this.chests, chest);
+		if (fate?.state === 'owed') {
+			// Opened with nobody to ask: the kid keeps what they won, whoever was first.
+			if (word !== 'none') this.chests = markChest(this.chests, chest, { state: 'opened' });
+			return;
+		}
+		if (fate?.state !== 'solved') return;
+		const visit = this.chest && sameChest(this.chest.state.chest, chest) ? this.chest.visit : null;
+		if (visit !== null) this.chest = null;
+		const opened = markChest(this.chests, chest, { state: word === 'none' ? 'owed' : 'opened' });
+		this.chestsNow(opened);
+		if (word === 'taken') {
+			if (visit !== null) this.endTaken(visit, by);
+			return;
+		}
+		const seed = hashInts(landSeed(chest.land, chest.world), CHEST_SALT, fate.seed);
+		const skin = drawSkin(new Rng(seed), this.skins);
+		if (skin !== null) this.winSkin(skin, 'chest');
+		else {
+			this.tokens += CHEST_TOKENS;
+			// A visit under way counts from its own purse, and hands it back.
+			if (this.doctor) this.doctor.state = { ...this.doctor.state, tokens: this.tokens };
+			this.emit({ type: 'belongings-changed', tokens: this.tokens, items: [...this.items] });
+		}
+		if (visit === null) return;
+		const tokens = skin === null ? { tokens: CHEST_TOKENS } : {};
+		this.emit({ type: 'chest-visit-ended', visit, how: 'opened', ...tokens });
+	}
+
+	/**
+	 * `share-chests`: chests somebody opened here, as the server says. A kid
+	 * still solving one of them has lost it; one who has solved it waits for
+	 * the word on their own claim.
+	 */
+	private shareChests(told: Intent & { type: 'share-chests' }): void {
+		if (told.land !== this.land || told.world !== this.world || !isEditsText(told.opened)) return;
+		const opened = WorldEdits.decode(told.opened);
+		const keys = new Set(this.chestsOpened);
+		for (const p of opened.tiles()) keys.add(chestKey(p.x, p.y));
+		// One the kid had tried is lost to them, whether they are at it or not.
+		const at = this.chest;
+		let marks = this.chests;
+		for (const { x, y } of opened.tiles()) {
+			const chest = { land: this.land, world: this.world, x, y };
+			const tried = chestFate(marks, chest)?.state === 'trying';
+			if (tried) marks = markChest(marks, chest, { state: 'opened' });
+		}
+		this.chestsNow(marks, keys);
+		if (!at || at.state.phase !== 'solving') return;
+		const { chest } = at.state;
+		if (!opened.has(chest.x, chest.y)) return;
+		this.chest = null;
+		this.endTaken(at.visit, told.by);
+	}
+
+	private endTaken(visit: number, by: string | undefined): void {
+		const name = by === undefined ? {} : { by };
+		this.emit({ type: 'chest-visit-ended', visit, how: 'taken', ...name });
+	}
+
+	/** The chests opened with no server to ask: the page tells it when there is one. */
+	get owedChests(): ChestRef[] {
+		return chestsOwed(this.chests);
 	}
 
 	/**
@@ -1481,10 +1880,12 @@ export class LocalAuthority implements Authority {
 			book: this.book,
 			// The calendar's doors are the kid's own day's: the visit keeps the day it opened on.
 			// Only this build's doors go in: a save may hold days a newer build's calendar kept
-			// (`SaveV8.doors`), which the visit would refuse, and they stay in the save as they are.
+			// (`SaveV9.doors`), which the visit would refuse, and they stay in the save as they are.
 			today: this.today,
 			doors: this.doors.filter(isDoorDate),
-			skins: this.skins
+			skins: this.skins,
+			quest: this.quest,
+			offer: this.offer()
 		});
 		// A fresh seed per visit, keyed like everything else here so a session
 		// replays; the visit count keeps a second visit from asking the same
@@ -1517,6 +1918,41 @@ export class LocalAuthority implements Authority {
 	}
 
 	/**
+	 * Put every piece of a skin set on at once, or take the whole set off
+	 * (`wear-set`): only a set of this build, all of it owned to put it on,
+	 * all of it worn to take it off. Refused, or already so, it says nothing.
+	 */
+	private wearSet(id: unknown, on: unknown): void {
+		const set = getSkinSet(id);
+		if (!set || typeof on !== 'boolean') return;
+		if ((wornSet(this.outfit) === set) === on) return;
+		if (on && !ownsSet(set, this.skins)) return;
+		this.outfit = on ? putOnSet(this.outfit, set) : takeOffSet(this.outfit, set);
+		this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
+	}
+
+	/**
+	 * The kid won skin `skin` from `from`: owned and worn at once (`giveSkin`),
+	 * and told (`skin-won`). One owned already gives nothing and says nothing.
+	 * Every source of skins gives them here.
+	 */
+	private winSkin(skin: string, from: SkinSource): void {
+		const won = giveSkin({ skins: this.skins, outfit: this.outfit }, skin);
+		if (won === null) return;
+		this.skins = won.skins;
+		this.outfit = won.outfit;
+		// A visit under way knows it too, so a calendar door never draws a skin won since it began.
+		if (this.doctor) this.doctor.state = { ...this.doctor.state, skins: [...won.skins] };
+		this.emit({
+			type: 'skin-won',
+			skin,
+			from,
+			skins: [...won.skins],
+			outfit: { ...won.outfit }
+		});
+	}
+
+	/**
 	 * Apply one doctor intent. What it did is written back at once — a heal,
 	 * animals gone home, tokens given, an item bought, a puzzle solved: the
 	 * kid earned it, whatever happens to the visit after. Leaving ends the
@@ -1542,13 +1978,15 @@ export class LocalAuthority implements Authority {
 			const kept = new Set(this.doors);
 			this.doors = [...this.doors, ...state.doors.filter((day) => !kept.has(day))];
 		}
-		// A skin won behind a calendar door is the kid's for good, and the trainer puts it on at once.
 		for (const e of events) {
-			if (e.type !== 'door-opened' || e.skin === null || this.skins.includes(e.skin)) continue;
-			const slot = getSkin(e.skin)?.slot;
-			this.skins = [...this.skins, e.skin];
-			if (slot !== undefined) this.outfit = { ...this.outfit, [slot]: e.skin };
-			this.emit({ type: 'wardrobe-changed', skins: [...this.skins], outfit: { ...this.outfit } });
+			if (e.type === 'door-opened' && e.skin !== null) {
+				this.winSkin(e.skin, e.festival === 'christmas' ? 'calendar' : 'holiday');
+			}
+		}
+		for (const e of events) {
+			if (e.type !== 'quest-taken') continue;
+			this.quest = beginQuest(e.quest, this.puzzles);
+			this.emit({ type: 'quest-changed', quest: this.quest, answered: false });
 		}
 		if (events.some((e) => e.type === 'tokens-given' || e.type === 'bought')) {
 			this.tokens = state.tokens;
@@ -1584,7 +2022,7 @@ export class LocalAuthority implements Authority {
 				world: this.world,
 				pos: this.pos,
 				facing: this.facing,
-				edits: this.edits,
+				edits: this.mine,
 				worlds: this.worlds,
 				party: this.party,
 				tokens: this.tokens,
@@ -1597,18 +2035,19 @@ export class LocalAuthority implements Authority {
 		);
 		if (!trip.ok) return;
 		const here = trip.place;
-		const left = { land: this.land, world: this.world };
+		const left = { land: this.land, world: this.world, pos: this.pos };
 		this.land = here.land;
 		this.seed = landSeed(here.land, here.world);
 		this.spawn = spawnPoint(this.seed);
 		this.pos = { ...here.pos };
 		this.facing = here.facing;
-		this.edits = here.edits;
 		this.worlds = here.worlds.map(copyStay);
 		this.party = here.party.map((a) => ({ ...a }));
 		this.tokens = here.tokens;
 		this.items = [...here.items];
 		this.lands = here.lands.map(copyLand);
+		this.swapEdits(left, here.edits);
+		this.stepOffChest();
 		this.swapChart(left);
 		this.emit({
 			type: 'travelled',
@@ -1619,6 +2058,7 @@ export class LocalAuthority implements Authority {
 			pos: { ...this.pos },
 			facing: this.facing,
 			edits: [...this.edits.encode()],
+			chestsGone: [...this.chestsGone()],
 			firstVisit: trip.firstVisit,
 			chart: [...this.chart.encode()]
 		});
@@ -1752,7 +2192,7 @@ export class LocalAuthority implements Authority {
 	/** What the player is doing, for the engine's rules that depend on it. */
 	private activity(): PlayerActivity {
 		if (this.battle) return 'battle';
-		if (this.doctor) return 'doctor';
+		if (this.doctor || this.chest) return 'doctor';
 		return this.flight ? 'flight' : 'explore';
 	}
 
@@ -1789,6 +2229,69 @@ export class LocalAuthority implements Authority {
 			told: [...book.told]
 		});
 		this.unlock();
+	}
+
+	/** The quests' own dice (`questOffer`): this game's, the same for good. */
+	private luck(): number {
+		return hashInts(this.home, QUEST_SALT);
+	}
+
+	/**
+	 * The quest the druid offers as the game stands (`questOffer`). A visit keeps the day it opened
+	 * on, the day a quest taken in it gets, so a card left open past midnight offers no second one.
+	 */
+	private offer(): QuestOffer | null {
+		return questOffer({
+			party: this.party,
+			record: this.puzzles,
+			skins: this.skins,
+			quest: this.quest,
+			today: this.doctor ? this.doctor.state.today : this.today,
+			luck: this.luck()
+		});
+	}
+
+	/**
+	 * The end of an intent, whatever it was: the quest's skin is one still to
+	 * win (`keepPrize`; a calendar door may have given it with this very
+	 * answer), the right answers the intent gave count for it (`countQuest`),
+	 * and, done, the skin is the kid's and on.
+	 */
+	private keepQuest(): void {
+		const kept = keepPrize(this.quest, this.skins, this.luck());
+		const quest = countQuest(kept, this.puzzles);
+		if (quest !== this.quest) {
+			this.quest = quest;
+			this.emit({ type: 'quest-changed', quest, answered: quest !== kept });
+			if (quest && quest !== kept && !questActive(quest)) this.winSkin(quest.skin, 'quest');
+		}
+		this.tellVisit();
+	}
+
+	/**
+	 * A visit under way reads the quest as it is now, and offers a new one when the one offered cannot stand: its skin won, its
+	 * kind asked by nobody left in the team, or the quest before it just done.
+	 * Otherwise what the druid offers stays the same for the visit.
+	 */
+	private tellVisit(): void {
+		if (!this.doctor) return;
+		const { state } = this.doctor;
+		const offered = state.offer;
+		const gone =
+			offered !== null &&
+			(this.skins.includes(offered.skin) || !questWay(this.party, this.land, offered.topic)?.mine);
+		if (state.quest === this.quest && !gone) return;
+		this.doctor.state = {
+			...state,
+			quest: this.quest,
+			offer: this.offer()
+		};
+		this.emit({
+			type: 'doctor-visit-updated',
+			visit: this.doctor.visit,
+			state: this.doctor.state,
+			events: []
+		});
 	}
 
 	/** The game as the badges read it (`badgesHeld`). */

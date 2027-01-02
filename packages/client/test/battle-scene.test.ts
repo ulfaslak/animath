@@ -140,7 +140,7 @@ interface Point {
 }
 
 /** Where a point of the scene is on the canvas, in CSS pixels from its top left. */
-function onCanvas(v: THREE.Vector3, size: (typeof SIZES)[number]): Point {
+function onCanvas(v: THREE.Vector3, size: { width: number; height: number }): Point {
 	const p = v.clone().project(scene.camera);
 	return { x: ((p.x + 1) / 2) * size.width, y: ((1 - p.y) / 2) * size.height };
 }
@@ -385,6 +385,61 @@ async function everyThrow(s: number, check: (seen: Throw) => string | null): Pro
 	return [...new Set(bad)];
 }
 
+/** The hats that stand tallest, on every species, by keys and by touch: a hop may leave the picture, standing may not. */
+it.each([
+	SIZES[0],
+	SIZES[3],
+	{ width: 1024, height: 680, touch: false, inset: NO_INSET },
+	{ width: 1024, height: 600, touch: true, inset: NO_INSET }
+])(
+	'a wild animal in the tallest hats stands inside the picture, and clear of the label that says how to win one ($width×$height, touch: $touch)',
+	(size) => {
+		const bad: string[] = [];
+		const vertex = new THREE.Vector3();
+		touch.on = size.touch;
+		scene.resize(size.width, size.height);
+		// `.hat-label`: 220 px wide and two lines (60 px) tall; in a low window at the top, right
+		// of the wild animal's status box, else left of the player's, 92 px over the panel.
+		const foot = size.height - battlePanelHeight(size.height) - 92;
+		const label =
+			size.height <= 680
+				? { left: 308, top: 16 }
+				: { left: size.width - 308 - 220, top: foot - 60 };
+		for (const { id, realms } of ANIMALS) {
+			const atSea = !realms.includes('land');
+			for (const hat of ['space-helmet', 'knight-helmet', 'wizard-hat', 'reindeer-antlers']) {
+				scene.begin(atSea ? 'sea' : 'meadow', atSea ? 'otter' : 'squirrel', id, hat);
+				// It has popped in and stands there.
+				for (let t = 0; t <= 3; t += 0.1) scene.update(t);
+				const figure = scene.scene.children.find((o) => o.name === id)!;
+				figure.updateMatrixWorld(true);
+				scene.camera.updateMatrixWorld(); // drawing a frame does this; nothing is drawn here
+				// Every point as the camera sees it: a hat leans towards it, so its top is higher than it stands.
+				let top = Infinity;
+				let behind = false;
+				figure.traverse((o) => {
+					if (!(o instanceof THREE.Mesh)) return;
+					for (let i = 0; i < o.geometry.getAttribute('position').count; i++) {
+						o.getVertexPosition(i, vertex).applyMatrix4(o.matrixWorld);
+						const at = onCanvas(vertex, size);
+						top = Math.min(top, at.y);
+						behind ||=
+							at.x > label.left &&
+							at.x < label.left + 220 &&
+							at.y > label.top &&
+							at.y < label.top + 60;
+					}
+				});
+				if (behind) bad.push(`${id} in ${hat}: behind the label`);
+				if (top < 0) bad.push(`${id} in ${hat}: ${(-top).toFixed(0)} px over the top`);
+			}
+		}
+		scene.end();
+		expect(bad).toEqual([]);
+	},
+	60_000
+);
+
 describe('the leash', () => {
 	it('knows where the wild animal’s status box is: its copy of the box covers the CSS’s', () => {
 		expect(WILD_STATUS_BOX.right).toBe(STATUS_BOX!.right);
@@ -472,7 +527,8 @@ describe('a short screen', () => {
 			['src/styles.css', styles] as const
 		].map(([file, text]) => ({
 			file,
-			heights: [...text.matchAll(/@media \(max-height: (\d+)px\)/g)].map((m) => Number(m[1]))
+			// Not one that asks for a width too: a low, wide window (the hat's label), which the scene does not know.
+			heights: [...text.matchAll(/@media \(max-height: (\d+)px\)\s*\{/g)].map((m) => Number(m[1]))
 		}));
 		const bad = lines.filter(
 			({ heights }) => heights.length === 0 || heights.some((h) => h !== SHORT_SCREEN)

@@ -1,19 +1,26 @@
 import {
 	ALL_PUZZLE_KINDS,
+	ALL_PUZZLE_TOPICS,
 	ANIMALS,
 	FIRST_WORLD,
 	ITEM_IDS,
 	MAX_DIFFICULTY,
 	MIN_DIFFICULTY,
 	PICTURE_KINDS,
+	QUEST_ANSWERS,
+	RARITIES,
+	SKINS,
 	SKIN_IDS,
 	getSkin,
+	isHat,
 	isItemId,
 	isLandId,
+	isSkinId,
 	type AnimalInstance,
 	type ItemId,
 	type LandId,
-	type PuzzleKind
+	type PuzzleKind,
+	type Quest
 } from '@mathgame/engine';
 import type { LocalAuthorityOptions } from './authority/local';
 
@@ -25,9 +32,10 @@ interface Flags {
 	/**
 	 * `?zoo`: one of every species stands by the spawn tile, to check the
 	 * figures; `?zoo=tired` lays every one of them down to rest, as a tired
-	 * animal lies in a battle. A throwaway game. `null` without the switch.
+	 * animal lies in a battle; `?zoo=hats` puts the library's hats on them in
+	 * turn, `?zoo=crown` that hat on every one. A throwaway game. `null` without the switch.
 	 */
-	zoo: 'standing' | 'tired' | null;
+	zoo: 'standing' | 'tired' | 'hats' | (string & {}) | null;
 	/** `?debug`: the player's grid position and facing in the top-right corner. */
 	debug: boolean;
 	/**
@@ -97,7 +105,27 @@ interface Flags {
 	 */
 	skins: SkinsFlag | null;
 	/**
-	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=` or `?skins`: a throwaway game,
+	 * `?hat=wizard-hat`: every wild animal wears that hat until it is won, in
+	 * a throwaway game, to look at one without waiting for the one in twenty.
+	 * `null` without the switch, or with anything but a hat of the library.
+	 */
+	hat: string | null;
+	/**
+	 * `?quest=div:9:crown`: the druid's quest under way from the start, in a
+	 * throwaway game: its kind of puzzle, then how many right answers are given
+	 * (0 when left out) and the skin it wins (the wizard hat when left out).
+	 * Anything the engine does not know ignores the switch.
+	 */
+	quest: Quest | null;
+	/**
+	 * `?prize`: win a skin of each rarity as the game starts, in a throwaway
+	 * game, to look at the prize card over the world; `?prize=crown,tuxedo`:
+	 * win those. Ids the library lacks are left out. `null` without the switch.
+	 */
+	prizes: string[] | null;
+	/**
+	 * `?new`, `?party=`, `?zoo`, `?tokens=`, `?shop`, `?items=`, `?lands`, `?land=`, `?day=`, `?skins`,
+	 * `?hat=`, `?quest=` or `?prize`: a throwaway game,
 	 * straight into explore without the title. Nothing is loaded or saved, so
 	 * a look at a screen never touches a kid's game.
 	 */
@@ -106,7 +134,7 @@ interface Flags {
 
 export function readFlags(search: string): Flags {
 	const params = new URLSearchParams(search);
-	const zoo = params.has('zoo') ? (params.get('zoo') === 'tired' ? 'tired' : 'standing') : null;
+	const zoo = params.has('zoo') ? parseZoo(params.get('zoo')) : null;
 	const party = parseParty(params.get('party'));
 	const fresh = params.has('new');
 	const tokens = parseTokens(params.get('tokens'));
@@ -116,6 +144,9 @@ export function readFlags(search: string): Flags {
 	const lands = params.has('lands') || land !== null;
 	const day = parseDay(params.get('day'));
 	const skins = params.has('skins') ? parseSkins(params.get('skins')) : null;
+	const hat = isHat(params.get('hat')) ? params.get('hat') : null;
+	const quest = parseQuest(params.get('quest'));
+	const prizes = params.has('prize') ? parsePrizes(params.get('prize')) : null;
 	return {
 		zoo,
 		puzzle: params.has('puzzle') ? parsePuzzlePreview(params.get('puzzle'), params.get('d')) : null,
@@ -130,6 +161,9 @@ export function readFlags(search: string): Flags {
 		land,
 		day,
 		skins,
+		hat,
+		quest,
+		prizes,
 		throwaway:
 			fresh ||
 			party !== null ||
@@ -139,7 +173,10 @@ export function readFlags(search: string): Flags {
 			items !== null ||
 			lands ||
 			day !== null ||
-			skins !== null
+			skins !== null ||
+			hat !== null ||
+			quest !== null ||
+			prizes !== null
 	};
 }
 
@@ -159,8 +196,16 @@ export function authorityOptions(flags: Flags): LocalAuthorityOptions {
 		land: flags.land ?? undefined,
 		skins: flags.skins?.owned,
 		outfit: flags.skins?.outfit,
+		wildHat: flags.hat ?? undefined,
+		quest: flags.quest ?? undefined,
+		prizes: flags.prizes ?? undefined,
 		homeWorld: flags.throwaway ? () => FIRST_WORLD : undefined
 	};
+}
+
+/** `?zoo=`: `tired`, `hats` or a hat's id; anything else is the line-up standing. */
+function parseZoo(text: string | null): string {
+	return text === 'tired' || text === 'hats' || isHat(text) ? text : 'standing';
 }
 
 /** What `?skins` asks for: the skins owned, and what is worn. */
@@ -184,6 +229,25 @@ export function parseSkins(text: string | null): SkinsFlag {
 		outfit[skin.slot] ??= id;
 	}
 	return { owned, outfit };
+}
+
+/** `?quest=<kind>:<right answers>:<skin>`, or null for a kind or a skin this build lacks. */
+export function parseQuest(text: string | null): Quest | null {
+	const [topic, given = '0', skin = 'wizard-hat'] = (text ?? '').split(':');
+	const prize = getSkin(skin);
+	const got = Number(given);
+	if (!ALL_PUZZLE_TOPICS.some((k) => k === topic) || !prize || !Number.isInteger(got)) return null;
+	const need = QUEST_ANSWERS[prize.rarity];
+	if (got < 0 || got >= need) return null;
+	return { day: '2026-01-01', topic: topic!, skin, need, got, counted: 0 };
+}
+
+/** `?prize`: a skin of each rarity, the commonest first; `?prize=crown,tuxedo`: those, ids the library lacks left out. */
+export function parsePrizes(text: string | null): string[] {
+	if (text === null || text.trim() === '') {
+		return RARITIES.flatMap((rarity) => SKINS.find((s) => s.rarity === rarity)?.id ?? []);
+	}
+	return [...new Set(text.split(',').map((s) => s.trim()))].filter(isSkinId);
 }
 
 /** `?day=`: a real date written `YYYY-MM-DD`, or null for anything else. */

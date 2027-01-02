@@ -62,6 +62,11 @@ class BattleView {
 	/** Index into `party` of the animal in front. */
 	front = $state(0);
 	opponent = $state<AnimalInstance | null>(null);
+	/**
+	 * The hat the wild animal wears, a skin id, while catching it would still win it: the
+	 * label that says so stands while this does. Null when it wears none, and in a match.
+	 */
+	hat = $state<string | null>(null);
 	/** The leash's quality multiplier (1 is the starter leash), for the Leash row's hint. */
 	leashQuality = $state(1);
 	/** Where the battle is fought: on land, or out on the water, where only the animals that swim fight. */
@@ -131,6 +136,7 @@ class BattleView {
 		this.party = [];
 		this.front = 0;
 		this.opponent = null;
+		this.hat = null;
 		this.leashQuality = 1;
 		this.realm = 'land';
 		this.bonus = undefined;

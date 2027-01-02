@@ -323,6 +323,14 @@ export class Chart {
 		return grown ? new Chart(grown) : this;
 	}
 
+	/** The chunks with anything charted. */
+	chunkRefs(): { cx: number; cy: number }[] {
+		return [...this.chunks.keys()].map((key) => {
+			const [cx, cy] = key.split(',').map(Number) as [number, number];
+			return { cx, cy };
+		});
+	}
+
 	/**
 	 * The tiles of every chunk with anything charted, as one box: what the
 	 * whole map shows. Null when nothing is charted.

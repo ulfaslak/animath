@@ -19,8 +19,8 @@ import { groundTop } from './tiles';
 
 /**
  * The world a trainer walks in: a seed (the world as it was made, for another
- * player, whose cleared tiles are their own), or the world as the player left
- * it (`worldOf(seed, edits)`), where a broken ice block afloat is water.
+ * player, who may stand where this page has not heard of the clearing yet), or
+ * the world as the player sees it (`worldOf(seed, edits)`), where a broken ice block afloat is water.
  */
 export type WorldAt = number | { readonly seed: number; readonly edits: WorldEdits };
 
@@ -140,12 +140,12 @@ export function trainerPose(
 	ride = 0,
 	glide = false
 ): { x: number; y: number; z: number; afloat: number } {
-	const ground = trainerStep(world, from, to, progress, boatOwned, calm, ride, glide);
 	const up = Math.min(1, Math.max(0, lift));
+	// In the air at an even pace too: easing each tile makes a fast flight shudder.
+	const ground = trainerStep(world, from, to, progress, boatOwned, calm, ride, glide || up > 0);
 	if (up === 0) return ground;
-	const t = progress * progress * (3 - 2 * progress);
 	const topAt = (p: GridPos) => groundTop(tileIn(world, p.x, p.y));
-	const air = topAt(from) + (topAt(to) - topAt(from)) * t + CRUISE_HEIGHT;
+	const air = topAt(from) + (topAt(to) - topAt(from)) * progress + CRUISE_HEIGHT;
 	return {
 		x: ground.x,
 		y: ground.y + (air - ground.y) * up,

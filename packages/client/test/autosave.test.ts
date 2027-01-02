@@ -766,7 +766,13 @@ describe('Autosave: the save in this browser', () => {
 				g.skins = ['crown'];
 				g.outfit = { hat: 'crown' };
 			},
-			{ type: 'wardrobe-changed', skins: ['crown'], outfit: { hat: 'crown' } }
+			{
+				type: 'skin-won',
+				skin: 'crown',
+				from: 'chest',
+				skins: ['crown'],
+				outfit: { hat: 'crown' }
+			}
 		);
 		expect(store.save()).toMatchObject({ skins: ['crown'], outfit: { hat: 'crown' } });
 		await tab.play(

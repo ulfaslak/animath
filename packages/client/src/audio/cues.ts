@@ -36,6 +36,7 @@ export type CueName =
 	| 'splash'
 	| 'travel'
 	| 'whoosh'
+	| 'jet'
 	| 'land'
 	| 'squawk'
 	| 'plane'
@@ -476,6 +477,22 @@ export const CUES: Record<CueName, Cue> = {
 				filter: { type: 'bandpass', freq: 350, to: 1800, q: 0.9 }
 			},
 			{ at: 0.02, dur: 0.45, wave: 'sine', freq: 330, to: 660, gain: 0.07, attack: 0.1 }
+		]
+	},
+	/** The jetpack lit, over the glider's whoosh: a soft low roar that swells and trails off. */
+	jet: {
+		voices: [
+			{
+				at: 0.05,
+				dur: 1.1,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.26,
+				attack: 0.12,
+				hold: 0.35,
+				filter: { type: 'lowpass', freq: 260, to: 900 }
+			},
+			{ at: 0.05, dur: 0.9, wave: 'triangle', freq: 70, to: 140, gain: 0.12, attack: 0.15 }
 		]
 	},
 	/** Down on the ground: a soft thud of feet on grass, and a small happy two-note settle. */

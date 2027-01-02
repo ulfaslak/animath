@@ -43,6 +43,8 @@ const MAX_TIP_LENGTH = 90;
 const BLANK: TipContext = {
 	land: 'nordland',
 	items: [],
+	skins: [],
+	outfit: {},
 	party: [],
 	caught: [],
 	told: [],
@@ -51,7 +53,7 @@ const BLANK: TipContext = {
 	home: 7,
 	others: 0,
 	canMakeAccount: false,
-	calendar: false
+	festival: null
 };
 
 const at = (over: Partial<TipContext>): TipContext => ({ ...BLANK, ...over });
@@ -79,6 +81,8 @@ function anyContext(rng: Rng): TipContext {
 	return {
 		land,
 		items: ITEM_IDS.filter(() => rng.chance(0.3)),
+		skins: rng.chance(0.5) ? ['jetpack', 'crown'] : ['crown'],
+		outfit: rng.chance(0.3) ? { back: 'jetpack' } : {},
 		party: Array.from({ length: rng.int(0, 4) }, () => rng.pick(SPECIES)),
 		caught: rng.chance(0.3) ? [...getLand(land).species] : SPECIES.filter(() => rng.chance(0.5)),
 		told: SPECIES.filter(() => rng.chance(0.03)),
@@ -87,7 +91,7 @@ function anyContext(rng: Rng): TipContext {
 		home: rng.int(1, 3),
 		others: rng.int(0, 2),
 		canMakeAccount: rng.chance(0.5),
-		calendar: rng.chance(0.5)
+		festival: rng.pick([null, 'fastelavn', 'easter', 'halloween', 'christmas'] as const)
 	};
 }
 
@@ -189,13 +193,23 @@ describe('the tips', () => {
 		expect(problems.length).toBe(0);
 	});
 
+	it('no longer says a bird may follow while the jetpack keeps them away', () => {
+		const flyer = { items: ['glider'], party: ['robin'], skins: ['jetpack'] };
+		expect(fitting(at(flyer))).toContain('birds');
+		expect(fitting(at({ ...flyer, outfit: { back: 'jetpack' } }))).not.toContain('birds');
+		expect(fitting(at({ ...flyer, outfit: { back: 'jetpack' } }))).toContain('jet');
+	});
+
 	it('keeps to each condition', () => {
 		const nordland = [...getLand('nordland').species];
 		// Each tip with a condition: a kid it applies to, and one it doesn't.
 		const conditions: Record<string, [Partial<TipContext>, Partial<TipContext>]> = {
 			grass: [{ land: 'nordland' }, { land: 'arctic' }],
 			deepSnow: [{ land: 'arctic' }, { land: 'nordland' }],
-			christmas: [{ calendar: true }, { calendar: false }],
+			christmas: [{ festival: 'christmas' }, { festival: null }],
+			fastelavn: [{ festival: 'fastelavn' }, { festival: 'easter' }],
+			easter: [{ festival: 'easter' }, { festival: 'halloween' }],
+			halloween: [{ festival: 'halloween' }, { festival: 'christmas' }],
 			active: [{ party: ['squirrel', 'rabbit'] }, { party: ['squirrel', 'squirrel'] }],
 			switch: [{ party: ['squirrel', 'squirrel'] }, { party: ['squirrel'] }],
 			lead: [{ party: ['squirrel', 'rabbit'] }, { party: ['rabbit', 'rabbit'] }],
@@ -216,6 +230,10 @@ describe('the tips', () => {
 			birds: [
 				{ items: ['glider'], party: ['squirrel', 'robin'] },
 				{ items: ['glider'], party: ['squirrel', 'fox'] }
+			],
+			jet: [
+				{ items: ['glider'], skins: ['jetpack'] },
+				{ items: ['boat'], skins: ['jetpack'] }
 			],
 			harness: [{ items: ['harness'] }, { items: ['glider'] }],
 			slide: [{ land: 'arctic' }, { land: 'nordland' }],

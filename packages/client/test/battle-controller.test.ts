@@ -9,6 +9,7 @@ import {
 	restoreGame,
 	saveDocument,
 	spawnPoint,
+	startBattle,
 	step,
 	tileAtWorld,
 	worldSeed,
@@ -377,6 +378,36 @@ describe('battle screen', () => {
 		t.run(1);
 		t.press('Enter');
 		expect(battle.transition).toBeNull();
+	});
+
+	it('the hat’s label is up from the first frame, a reload’s too, through every throw that fails, and gone once the leash holds', () => {
+		const party = parseParty('bear')!.map((a, i) => ({ ...a, id: `b${i}` }));
+		const wild = { id: 'w', speciesId: 'fox', hp: 1 };
+		const base = newGame(1, party[0]!);
+		const game = { ...base, party, battle: startBattle(party, wild, { hat: 'crown' }) };
+		const s = setup({ game: throughSave(game) });
+		expect(battle.hat).toBe('crown');
+		const lines = new Set<string>();
+		for (let i = 0; i < 60 * 200 && battle.screen !== 'result'; i++) {
+			s.run(1 / 60);
+			const line = battle.line?.key ?? '';
+			lines.add(line);
+			// Up at every moment until the leash holds, down from there on.
+			const held = lines.has('battle.leash.caught');
+			if ((battle.hat === 'crown') === held) throw new Error(`${battle.hat} during ${line}`);
+			if (battle.screen === 'actions' && battle.ready) {
+				battle.cursor = getAnimal('bear').attacks.length; // the Leash, after the attacks
+				s.press('Enter');
+			}
+		}
+		expect(battle.outcome).toBe('caught');
+		expect(lines).toContain('battle.hat.crown');
+	});
+
+	it('no hat, no label and no line about one', () => {
+		const s = setup({ party: 'bear' });
+		s.walkIntoBattle();
+		expect(battle.hat).toBeNull();
 	});
 
 	it('ignores a key held down from walking and every key while a turn plays', () => {

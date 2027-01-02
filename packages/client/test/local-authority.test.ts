@@ -1,4 +1,5 @@
 import {
+	isHat,
 	ATTACK_LEVELS,
 	CHARTS_BUDGET,
 	CHART_CELL,
@@ -12,6 +13,7 @@ import {
 	ITEM_IDS,
 	MAX_MATCH_EVENTS,
 	Rng,
+	SKIN_IDS,
 	WorldEdits,
 	applyMatchIntent,
 	arrivalSpot,
@@ -35,6 +37,7 @@ import {
 	step as stepFrom,
 	readSave,
 	restoreGame,
+	SKINS,
 	STARTERS,
 	saveDocument,
 	spawnPoint,
@@ -2129,6 +2132,7 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: spawnPoint(worldSeed(42)),
 				facing: 'down',
 				edits: [],
+				chestsGone: [],
 				firstVisit: true,
 				chart: []
 			}
@@ -2195,6 +2199,7 @@ describe('LocalAuthority: names and worlds', () => {
 				pos: tree.stand,
 				facing: tree.facing,
 				edits: cleared,
+				chestsGone: [],
 				firstVisit: false,
 				chart: []
 			}
@@ -3222,7 +3227,12 @@ describe('LocalAuthority: birds in the air (#91)', () => {
 	const REACH = 17;
 
 	/** A game in World 1 at the start, facing up over the lake, with the glider, `team` and `steps` taken. */
-	function flyer(team: AnimalInstance[], steps = 0, items: string[] = []): Session {
+	function flyer(
+		team: AnimalInstance[],
+		steps = 0,
+		items: string[] = [],
+		outfit: Record<string, string> = {}
+	): Session {
 		const authority = new LocalAuthority();
 		const events: GameEvent[] = [];
 		authority.subscribe(rulesOf(events));
@@ -3233,6 +3243,7 @@ describe('LocalAuthority: birds in the air (#91)', () => {
 				facing: 'up',
 				steps,
 				items: ['glider', ...items],
+				outfit,
 				party: team
 			}
 		});
@@ -3300,6 +3311,20 @@ describe('LocalAuthority: birds in the air (#91)', () => {
 		expect(noticed / flights).toBeLessThan(0.7);
 	});
 
+	it('with the jetpack on no bird ever notices, held to the reach, let go early or saved in the air', () => {
+		const jet = { back: 'jetpack' };
+		for (let steps = 0; steps < 160 * REACH; steps += REACH) {
+			const s = flyer(team(), steps, [], jet);
+			dispatchAll(s, [{ type: 'take-off' }, ...glides(3)]);
+			// Let go over the lake, and a save there: down on the far shore, no battle.
+			expect(s.authority.snapshot()!.battle ?? null, `saved, step ${steps}`).toBeNull();
+			dispatchAll(s, steps % 2 ? [{ type: 'land' }] : glides(REACH - 2));
+			expect(typesOf(s.events)).toContain('landed');
+			expect(follows(s), `step ${steps}`).toEqual([]);
+			expect(typesOf(s.events)).not.toContain('battle-started');
+		}
+	});
+
 	it('with no bird standing nothing in the air ever notices the kid, and flying is peaceful', () => {
 		const teams = [
 			[animal('squirrel')],
@@ -3345,6 +3370,23 @@ describe('LocalAuthority: birds in the air (#91)', () => {
 			expect(early.authority.snapshot().steps).toBe(paced.authority.snapshot().steps);
 		}
 		expect(compared).toBe(12);
+	});
+
+	it('a bird in a hat: a game saved in the air wakes to the hat the landing gives', () => {
+		const wrong: string[] = [];
+		let worn = 0;
+		for (let steps = 0; steps < 300 * REACH; steps += REACH) {
+			const s = flyer(team(), steps);
+			dispatchAll(s, [{ type: 'take-off' }, ...glides(5)]);
+			const saved = s.authority.snapshot().battle?.hat;
+			s.authority.dispatch({ type: 'land' });
+			const started = s.events.find((e) => e.type === 'battle-started');
+			const landed = started?.type === 'battle-started' ? started.state.hat : undefined;
+			if (landed !== undefined) worn++;
+			if (saved !== landed) wrong.push(`step ${steps}: ${saved} then ${landed}`);
+		}
+		expect(wrong).toEqual([]);
+		expect(worn).toBeGreaterThan(0);
 	});
 
 	it('two games flown the same way meet the same birds on the same tiles', () => {
@@ -4110,6 +4152,93 @@ describe('LocalAuthority: skins', () => {
 		expect(s.authority.snapshot().outfit).toEqual({ back: 'red-cape' });
 	});
 
+	it('puts a whole set on in one go, and off, only with every piece owned, and says nothing otherwise', () => {
+		const space = ['space-helmet', 'space-suit', 'jetpack'];
+		const s = wearing([...space, 'fox-hood', 'sunglasses'], {
+			face: 'sunglasses',
+			hat: 'fox-hood'
+		});
+		const set = (id: unknown, on: unknown) =>
+			s.authority.dispatch({ type: 'wear-set', set: id, on } as Intent);
+		for (const [id, on] of [
+			['fox', true],
+			['space', false],
+			['space', 'yes'],
+			['later-set', true],
+			['constructor', true],
+			[null, true]
+		])
+			set(id, on);
+		expect(changes(s)).toEqual([]);
+		set('space', true);
+		set('space', true);
+		const whole = { face: 'sunglasses', hat: 'space-helmet', shirt: 'space-suit', back: 'jetpack' };
+		expect(changes(s)).toEqual([expect.objectContaining({ outfit: whole })]);
+		set('space', false);
+		set('space', false);
+		expect(changes(s)).toHaveLength(2);
+		expect(changes(s)[1]).toMatchObject({ outfit: { face: 'sunglasses' } });
+	});
+
+	it('wins a skin once: owned, worn over what the slot wore, and told; owned already or unknown, nothing', () => {
+		const authority = new LocalAuthority({
+			skins: ['santa-hat', 'red-cape'],
+			outfit: { hat: 'santa-hat', back: 'red-cape' },
+			prizes: ['crown', 'red-cape', 'later-skin', 'crown', 'tuxedo']
+		});
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start();
+		const won = events.filter((e) => e.type === 'skin-won' || e.type === 'wardrobe-changed');
+		expect(won).toEqual([
+			{
+				type: 'skin-won',
+				skin: 'crown',
+				from: 'chest',
+				skins: ['santa-hat', 'red-cape', 'crown'],
+				outfit: { hat: 'crown', back: 'red-cape' }
+			},
+			{
+				type: 'skin-won',
+				skin: 'tuxedo',
+				from: 'chest',
+				skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
+				outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
+			}
+		]);
+		expect(authority.snapshot()).toMatchObject({
+			skins: ['santa-hat', 'red-cape', 'crown', 'tuxedo'],
+			outfit: { hat: 'crown', back: 'red-cape', shirt: 'tuxedo' }
+		});
+	});
+
+	it('a skin won while a druid visit is open is one its doors do not draw', () => {
+		// Two skins left to win, one of them won during the visit: the door gives the other, always.
+		const all = SKIN_IDS.filter((id) => id !== 'crown' && id !== 'halo');
+		for (let seed = 1; seed <= 12; seed++) {
+			const authority = new LocalAuthority({ today: '2026-12-24' });
+			const events: GameEvent[] = [];
+			authority.subscribe(rulesOf(events));
+			authority.start({ game: { ...newGame(1, testStarter()), skins: all, steps: seed } });
+			const inside = authority as unknown as {
+				visitDoctor(): void;
+				winSkin(skin: string, from: 'quest'): void;
+			};
+			inside.visitDoctor();
+			inside.winSkin('crown', 'quest');
+			authority.dispatch({ type: 'doctor', intent: { type: 'open-door', door: 24 } });
+			const asked = events.at(-1);
+			if (asked?.type !== 'doctor-visit-updated' || asked.state.phase.kind !== 'opening-door')
+				throw new Error('the door asks no puzzle');
+			const input = answerText(asked.state.phase.puzzle);
+			authority.dispatch({ type: 'doctor', intent: { type: 'answer', input } });
+			expect(events.filter((e) => e.type === 'skin-won').map((e) => [e.skin, e.from])).toEqual([
+				['crown', 'quest'],
+				['halo', 'calendar']
+			]);
+		}
+	});
+
 	it('takes no wear before the game starts', () => {
 		const authority = new LocalAuthority({ skins: ['crown'] });
 		const events: GameEvent[] = [];
@@ -4322,5 +4451,145 @@ describe('LocalAuthority: the map', () => {
 			false
 		);
 		expect(s.authority.snapshot().charts).toMatchObject([{ land: 'nordland', world: 1 }]);
+	});
+});
+
+describe('LocalAuthority: wild animals in hats', () => {
+	const EVERY_HAT = SKINS.map((s) => s.id).filter(isHat);
+
+	/** A save round trip, as a reload does it. */
+	function reloaded(s: Session, options?: LocalAuthorityOptions): Session {
+		const doc = saveDocument(s.authority.snapshot(), { lineage: 't', seq: 1 });
+		const read = readSave(JSON.parse(JSON.stringify(doc)));
+		if (!read.ok) throw new Error(read.error);
+		const authority = new LocalAuthority(options);
+		const events: GameEvent[] = [];
+		authority.subscribe(rulesOf(events));
+		authority.start({ game: restoreGame(read.save, mint) });
+		return { authority, events };
+	}
+
+	const won = (s: Session) => s.events.filter((e) => e.type === 'skin-won');
+
+	/** Every battle of a walk on the reed: its step, its animal and its hat. */
+	function hatsMet(s: Session, steps: number) {
+		const met = reedWalk(s, steps);
+		const hats = s.events.flatMap((e) =>
+			e.type === 'battle-started' ? [e.state.hat ?? null] : []
+		);
+		return { met, hats };
+	}
+
+	it('come about once in twenty battles, and leave which animal comes when as it was', () => {
+		const bare = hatsMet(session({ skins: EVERY_HAT }), 6000);
+		const hatted = hatsMet(session(), 6000);
+		// The same animals at the same steps, whatever they wear.
+		expect(hatted.met).toEqual(bare.met);
+		expect(bare.hats.every((h) => h === null)).toBe(true);
+		const n = hatted.hats.length;
+		const worn = hatted.hats.filter((h) => h !== null).length;
+		expect(Math.abs(worn / n - 0.05)).toBeLessThan(5 * Math.sqrt((0.05 * 0.95) / n));
+		expect(worn).toBeGreaterThan(0);
+	});
+
+	it('a catch wins the hat: owned, worn and told, and the animal joins without it', () => {
+		let s = session({ wildHat: 'wizard-hat', party: parseParty('bear*3')! });
+		for (let battles = 0; battles < 40 && won(s).length === 0; battles++) {
+			const state = walkIntoBattle(s);
+			expect(state.hat).toBe('wizard-hat');
+			tryToCatch(s);
+			const { phase } = latestBattle(s);
+			if (phase.kind !== 'ended' || phase.outcome !== 'caught') {
+				expect(won(s)).toEqual([]);
+				s = session({ wildHat: 'wizard-hat', party: parseParty('bear*3')! });
+			}
+		}
+		expect(won(s)).toMatchObject([
+			{ skin: 'wizard-hat', from: 'animal', skins: ['wizard-hat'], outfit: { hat: 'wizard-hat' } }
+		]);
+		expect(lastIndexOf(s, 'skin-won')).toBeGreaterThan(lastIndexOf(s, 'battle-ended'));
+		expect(Object.keys(party(s).at(-1)!).sort()).toEqual(['hp', 'id', 'speciesId']);
+		// Owned now: the next animal wears none.
+		expect(walkIntoBattle(s).hat).toBeUndefined();
+		expect(s.authority.snapshot().skins).toEqual(['wizard-hat']);
+	});
+
+	it('a hat that is a set’s last piece, caught after a reload mid-battle, puts the whole set on, once', () => {
+		const skins = ['crown', 'wizard-beard', 'wizard-robe', 'sunglasses', 'balloon'];
+		const outfit = { hat: 'crown', face: 'sunglasses', back: 'balloon' };
+		const options = { wildHat: 'wizard-hat', party: parseParty('bear*3')!, skins, outfit };
+		let s = session(options);
+		for (let battles = 0; battles < 40 && won(s).length === 0; battles++) {
+			s = session(options);
+			walkIntoBattle(s);
+			s = reloaded(s, { wildHat: 'wizard-hat' });
+			expect(latestBattle(s).hat).toBe('wizard-hat');
+			tryToCatch(s);
+		}
+		const worn = { hat: 'wizard-hat', face: 'wizard-beard', shirt: 'wizard-robe', back: 'balloon' };
+		expect(won(s)).toMatchObject([{ skin: 'wizard-hat', from: 'animal', outfit: worn }]);
+		const after = reloaded(s);
+		expect(won(after)).toEqual([]);
+		expect(after.authority.snapshot()).toMatchObject({
+			skins: [...skins, 'wizard-hat'],
+			outfit: worn
+		});
+	});
+
+	it('never wears the hat a quest under way promises', () => {
+		const left = ['crown', 'halo'];
+		const owned = EVERY_HAT.filter((id) => !left.includes(id));
+		const quest = {
+			day: '2026-12-26',
+			topic: 'mul' as const,
+			skin: 'crown',
+			need: 20,
+			got: 0,
+			counted: 0
+		};
+		const worn = (s: Session) => new Set(hatsMet(s, 6000).hats.filter((h) => h !== null));
+		expect(worn(session({ skins: owned }))).toEqual(new Set(left));
+		expect(worn(session({ skins: owned, quest }))).toEqual(new Set(['halo']));
+		// `?hat=` puts no such hat on either.
+		expect(walkIntoBattle(session({ wildHat: 'crown', quest })).hat).toBeUndefined();
+	});
+
+	it('beating it, losing to it and running from it win nothing', () => {
+		for (const end of [win, lose, (s: Session) => runAway(s.authority)]) {
+			const s = session({ wildHat: 'crown', party: parseParty('bear')! });
+			expect(walkIntoBattle(s).hat).toBe('crown');
+			end(s);
+			expect(latestBattle(s).phase.kind).toBe('ended');
+			expect(won(s)).toEqual([]);
+			expect(s.authority.snapshot().skins).toEqual([]);
+		}
+	});
+
+	it('a reload keeps the hat of a battle, and walking there again from an older save meets the same', () => {
+		// The first battle of the walk whose animal wears a hat.
+		const s = session();
+		let before = s;
+		let state = null as BattleState | null;
+		for (let i = 0; i < 3000 && !state?.hat; i++) {
+			before = reloaded(s);
+			const from = s.events.length;
+			s.authority.dispatch({ type: 'move', dir: i % 2 === 0 ? 'left' : 'right' });
+			const started = s.events.slice(from).find((e) => e.type === 'battle-started');
+			state = started?.type === 'battle-started' ? started.state : null;
+			if (state && !state.hat) runAway(s.authority);
+		}
+		expect(state?.hat).toBeDefined();
+		// In the battle: the same animal in the same hat.
+		const inBattle = reloaded(s);
+		expect(latestBattle(inBattle).hat).toBe(state!.hat);
+		// A step before it: the same again.
+		const dir =
+			position(before).x === position(s).x
+				? 'left'
+				: position(s).x < position(before).x
+					? 'left'
+					: 'right';
+		before.authority.dispatch({ type: 'move', dir });
+		expect(latestBattle(before).hat).toBe(state!.hat);
 	});
 });

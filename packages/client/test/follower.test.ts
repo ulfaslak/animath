@@ -700,7 +700,7 @@ describe('up in the air (#91)', () => {
 			biggest = Math.max(biggest, figure.scale.x);
 			// Once it has caught up, it keeps its spot as the trainer glides on: behind them (down
 			// the screen, as they fly up it), to their left and below, bobbing a little.
-			if (t > 1.2 && game.pos.y < 0) {
+			if (t > 0.8 && game.pos.y < 0) {
 				const at = s.sky.trainer;
 				expect(figure.position.z - at.z).toBeCloseTo(FLY_BEHIND, 1);
 				expect(at.x - figure.position.x).toBeCloseTo(FLY_ASIDE, 1);

@@ -2,7 +2,8 @@ import type { AnimalInstance, Realm } from './animals/types.js';
 import { ATTACK_LEVELS, REALMS } from './animals/types.js';
 import { bookOf, recordParty, seeSpecies, type AnimalBook } from './animals/book.js';
 import { EMPTY_TALLY, isTallyDay, type Tally } from './badges/tally.js';
-import { isDoorDate, isSkinDoor } from './doctor/calendar.js';
+import { isChristmasSkinDate } from './doctor/calendar.js';
+import { isQuest, type Quest } from './doctor/quest.js';
 import { ANIMALS, canFightIn, getAnimal } from './animals/catalog.js';
 import type { BattleState } from './battle/types.js';
 import { gearOf } from './items/catalog.js';
@@ -12,6 +13,8 @@ import { getLand, unlockLands } from './lands/lands.js';
 import { checkName } from './names.js';
 import { bundled, joinParty } from './party/bundles.js';
 import { normalizeNickname } from './party/names.js';
+import { SKIN_IDS } from './skins/catalog.js';
+import { isHat } from './skins/wild-hat.js';
 import type { Starter } from './party/starters.js';
 import {
 	byDifficultyOwner,
@@ -24,6 +27,14 @@ import {
 	type TopicRecord
 } from './puzzles/record.js';
 import { ALL_PUZZLE_KINDS, MAX_DIFFICULTY, MIN_DIFFICULTY } from './puzzles/types.js';
+import { fitChests, isChestsText } from './chests/marks.js';
+import {
+	MAX_SHARED_LISTED,
+	sharedAt,
+	underfoot,
+	type PlaceEdits,
+	type Stand
+} from './world/shared.js';
 import { MAX_CHARTS, isChartText, type ChartStay } from './world/chart.js';
 import { WorldEdits, editedTileAt, isEditsText } from './world/edits.js';
 import { spawnPoint } from './world/spawn.js';
@@ -47,7 +58,7 @@ import {
  */
 
 /** The newest save format this build reads and writes. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** The longest animal id, or lineage id, a save may hold. */
 export const MAX_SAVE_ID_LENGTH = 64;
@@ -197,8 +208,8 @@ export interface SavedGame {
 	/** What the game counts for the badges alone (`badges/tally.ts`). Only grows. */
 	tally: Tally;
 	/**
-	 * The doors of the druid's Christmas calendar opened, as their dates
-	 * (`doorDate`, `YYYY-12-DD`), every year's, each once, in the order
+	 * The doors of the druid's Christmas calendar and of the holidays opened, as their dates
+	 * (`doorDate`, `YYYY-MM-DD`), every year's, each once, in the order
 	 * opened. Only grows.
 	 */
 	doors: string[];
@@ -212,6 +223,8 @@ export interface SavedGame {
 	 * this build lacks is kept as it is and draws nothing (`readOutfit`).
 	 */
 	outfit: Record<string, string>;
+	/** The druid's quest (`doctor/quest.ts`), under way or the last one done, or null before the first. */
+	quest: Quest | null;
 	/**
 	 * The map's charts (`world/chart.ts`): what the player has seen of each
 	 * world with that land's map, one chart per land and world, the world
@@ -219,6 +232,13 @@ export interface SavedGame {
 	 * recently first. Within `MAX_CHARTS` and `CHARTS_BUDGET`.
 	 */
 	charts: ChartStay[];
+	/** The treasure chests the kid touched (`chests/marks.ts`), as text, the latest last. */
+	chests: string[];
+	/**
+	 * What others cleared in the worlds the player was in lately, `world`
+	 * first (`world/shared.ts`, `fitShared`): a copy of what the server said.
+	 */
+	shared: PlaceEdits[];
 }
 
 /**
@@ -264,8 +284,10 @@ export interface SavedLandStay {
 }
 
 /**
- * Version 8 of the save document, since skins (`skins`, and `outfit`, what
- * the trainer wears): the version this build writes. Version 7, since the
+ * Version 9 of the save document, since a battle can hold the hat its wild
+ * animal wears (`BattleState.hat`): the version this build writes. Version 8,
+ * since skins (`skins`, and `outfit`, what the trainer wears), was the same
+ * document without it, read through `SAVE_UPGRADES[8]`. Version 7, since the
  * badges (`badges`, and `tally`, what only they count), was the same document
  * without them, read through `SAVE_UPGRADES[7]`. Version 6, since a
  * battle can be saved in the middle of its escape puzzle (`escaping`), was the
@@ -289,8 +311,8 @@ export interface SavedLandStay {
  * when an old document becomes unreadable, and add the upgrade that reads it
  * (`SAVE_UPGRADES`).
  */
-export interface SaveV8 {
-	version: 8;
+export interface SaveV9 {
+	version: 9;
 	/** The world the game began in. */
 	home: number;
 	/** The world the player is in; `pos`, `facing` and `edits` are that world's. */
@@ -415,8 +437,9 @@ export interface SaveV8 {
 	 */
 	tally?: SavedTally;
 	/**
-	 * The doors of the druid's Christmas calendar opened (`doctor/calendar.ts`),
-	 * as their dates, `YYYY-12-DD`. Written only once one is open: a save
+	 * The doors of the druid's Christmas calendar opened, and since the
+	 * holidays theirs too (`doctor/calendar.ts`), as their dates, `YYYY-MM-DD`:
+	 * no two festivals share a day, so a date says whose door it is. Written only once one is open: a save
 	 * without it has opened none. No version for it: an older build has no
 	 * calendar, so carrying on with it unread loses nothing (it keeps it as
 	 * an extra). Any day `YYYY-MM-DD` is kept as it is, so a newer build's
@@ -436,6 +459,15 @@ export interface SaveV8 {
 	 */
 	outfit?: Record<string, string>;
 	/**
+	 * The druid's quest, under way or the last one done. Written only once one
+	 * is taken. No version for it: an older build has no quests, so carrying
+	 * on with it unread loses nothing (it keeps it as an extra, and the right
+	 * answers and the skins won there, which it does write down, are read here
+	 * later: `Quest.counted`, `keepPrize`). A topic or a skin this build lacks
+	 * is kept as it is.
+	 */
+	quest?: Quest;
+	/**
 	 * The map's charts, one per land and world (`ChartStay`): the cells of
 	 * each world the player has seen with that land's map. Written only once
 	 * something is charted. No version for it: an older build has no map, so
@@ -443,6 +475,20 @@ export interface SaveV8 {
 	 * land this build lacks is kept as it is.
 	 */
 	charts?: ChartStay[];
+	/**
+	 * The treasure chests the kid touched, one entry a chest
+	 * (`chests/marks.ts`), the latest last. Written only once there is one. No
+	 * version for it: a build from before chests keeps it untouched among the
+	 * fields it does not know (`saveExtras`).
+	 */
+	chests?: string[];
+	/**
+	 * What others cleared, one entry per land and world (`PlaceEdits`), so a
+	 * page with no server yet stands the player where they were. Written only
+	 * while there is any. No version for it: it is the server's to say again,
+	 * and an older build carrying on without it loses nothing.
+	 */
+	shared?: PlaceEdits[];
 }
 
 /** The tally as a save holds it: a number left out is 0, and `lastDay` is absent before the first day counted. */
@@ -458,10 +504,10 @@ export interface SavedTally {
 }
 
 /** A document ready to be written: every field a write must carry is present. */
-export type SaveWrite = SaveV8 &
-	Required<Pick<SaveV8, 'facing' | 'steps' | 'visits' | 'lineage' | 'seq'>>;
+export type SaveWrite = SaveV9 &
+	Required<Pick<SaveV9, 'facing' | 'steps' | 'visits' | 'lineage' | 'seq'>>;
 
-/** The fields `SaveV8` names. Everything else in a document is an extra and is kept as sent. */
+/** The fields `SaveV9` names. Everything else in a document is an extra and is kept as sent. */
 const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'version',
 	'name',
@@ -494,7 +540,10 @@ const SAVE_KEYS: ReadonlySet<string> = new Set([
 	'doors',
 	'skins',
 	'outfit',
-	'charts'
+	'quest',
+	'charts',
+	'chests',
+	'shared'
 ]);
 
 /**
@@ -518,15 +567,17 @@ const WHEREABOUTS: ReadonlySet<string> = new Set([
  * badges (steps, a first take-off, a ride), and a game picked up is given its
  * badges before it writes, so comparing them would put a page behind another
  * that only walked. The map's charts, which only grow too, and with every
- * walk: the page carrying on joins the other page's to its own.
+ * walk: the page carrying on joins the other page's to its own. And what
+ * others cleared (`shared`), which is no progress of this game's.
  */
-const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges', 'charts']);
+const TAKEN_TOGETHER: ReadonlySet<string> = new Set(['badges', 'charts', 'shared']);
 
 /** The animal book's lists of species ids. */
 const BOOK_KEYS = ['seen', 'caught', 'freed', 'told'] as const;
 
 const DIRECTIONS: ReadonlySet<string> = new Set(['up', 'down', 'left', 'right']);
 const SPECIES_IDS: ReadonlySet<string> = new Set(ANIMALS.map((a) => a.id));
+const SKINS_KNOWN: ReadonlySet<string> = new Set(SKIN_IDS);
 const REALMS_KNOWN: ReadonlySet<string> = new Set(REALMS);
 const PUZZLE_KINDS: ReadonlySet<string> = new Set(ALL_PUZZLE_KINDS);
 const LANDS_KNOWN: ReadonlySet<string> = new Set(LAND_IDS);
@@ -548,7 +599,7 @@ export type SaveProblem = 'newer' | 'invalid';
  * [[INVARIANTS]] § Saves.
  */
 export type SaveRead =
-	{ ok: true; save: SaveV8 } | { ok: false; reason: SaveProblem; error: string };
+	{ ok: true; save: SaveV9 } | { ok: false; reason: SaveProblem; error: string };
 
 /** A document someone wants to write, checked (`validateSaveWrite`). */
 export type SaveWriteCheck =
@@ -679,12 +730,18 @@ const NAMED_SINCE_V8 = ['skins', 'outfit'] as const;
  * has won none and wears none, and everything else stays exactly as it was
  * but one thing; a v7 extra under a key v8 has taken goes under `V7_KEPT`. A
  * bump, not an optional field: an older build would carry on opening the
- * calendar's skin doors (`isSkinDoor`) without giving their skins
+ * calendar's skin doors (`isChristmasSkinDate`) without giving their skins
  * ([[DECISIONS]] § Saves). The bump stops that only once the older page meets
  * a v8 save, and a page left open since before the update may open one
  * first: so the skin doors a v7 save opened, which gave no skin, are closed
  * again, to open once more and give one. The doors as the v7 save had them
  * go under `V7_KEPT` too, so the upgrade can still be turned back exactly.
+ *
+ * v8 → v9: a battle can be saved with the hat its wild animal wears
+ * (`BattleState.hat`). The document is the same, so the upgrade changes
+ * nothing but the number. A bump all the same: a v8 build would read the
+ * battle without the hat, and a kid who caught the animal there would not
+ * win it ([[DECISIONS]] § Saves).
  */
 export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 	1: (doc) => {
@@ -762,7 +819,7 @@ export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 		}
 		const doors = out.doors;
 		if (Array.isArray(doors)) {
-			const open = doors.filter((date) => !(isDoorDate(date) && isSkinDoor(Number(date.slice(8)))));
+			const open = doors.filter((date) => !isChristmasSkinDate(date));
 			if (open.length < doors.length) {
 				kept.doors = doors;
 				out.doors = open;
@@ -770,7 +827,8 @@ export const SAVE_UPGRADES: Readonly<Record<number, (doc: Doc) => Doc>> = {
 		}
 		if (Object.keys(kept).length > 0) out[V7_KEPT] = kept;
 		return out;
-	}
+	},
+	8: (doc) => ({ ...doc, version: 9 })
 };
 
 /**
@@ -928,7 +986,7 @@ function validateLandStay(v: unknown, label: string): string | null {
  * this build does not have (`findUnknownContent`) is refused too. On success
  * the value is the input object itself.
  */
-export function validateSave(input: unknown): SaveCheck<SaveV8> {
+export function validateSave(input: unknown): SaveCheck<SaveV9> {
 	const checked = checkSave(input);
 	return checked.ok ? { ok: true, value: checked.save } : { ok: false, error: checked.error };
 }
@@ -945,7 +1003,7 @@ function checkSave(input: unknown): SaveRead {
 	if (error) return { ok: false, reason: 'invalid', error };
 	const unknown = findUnknownContent(input);
 	if (unknown) return { ok: false, reason: 'newer', error: unknown };
-	return { ok: true, save: input as unknown as SaveV8 };
+	return { ok: true, save: input as unknown as SaveV9 };
 }
 
 /**
@@ -1003,6 +1061,9 @@ function findUnknownContent(doc: Doc): string | null {
 		const unknown = unknownId(animal.speciesId, SPECIES_IDS, `${label}.speciesId`);
 		if (unknown) return unknown;
 	}
+	// A hat to win that this build would not give: the build that has it gives it.
+	const hat = unknownId(battle.hat, SKINS_KNOWN, 'battle.hat');
+	if (hat) return hat;
 	const phase = battle.phase;
 	if (isRecord(phase) && isRecord(phase.puzzle)) {
 		return unknownId(phase.puzzle.kind, PUZZLE_KINDS, 'battle.phase.puzzle.kind');
@@ -1049,6 +1110,30 @@ function validateCharts(charts: unknown): string | null {
 		}
 		const key = `${c.land} ${c.world}`;
 		if (seen.has(key)) return `charts[${i}] repeats a land and world`;
+		seen.add(key);
+	}
+	return null;
+}
+
+/** What others cleared (`PlaceEdits`): the error, or null. Each land and world once. */
+function validateShared(shared: unknown): string | null {
+	if (!Array.isArray(shared)) return 'shared must be a list';
+	if (shared.length > MAX_SHARED_LISTED) {
+		return `shared must hold at most ${MAX_SHARED_LISTED} worlds`;
+	}
+	const seen = new Set<string>();
+	for (let i = 0; i < shared.length; i++) {
+		const p: unknown = shared[i];
+		if (!isRecord(p)) return `shared[${i}] must be an object`;
+		if (!isContentId(p.land)) return `shared[${i}].land must be a land id`;
+		if (!isWorldNumber(p.world)) {
+			return `shared[${i}].world must be a whole number from ${FIRST_WORLD} to ${LAST_WORLD}`;
+		}
+		if (!isEditsText(p.edits)) {
+			return `shared[${i}].edits must be a list of "cx,cy:" entries with tile indices in hex`;
+		}
+		const key = `${p.land} ${p.world}`;
+		if (seen.has(key)) return `shared[${i}] repeats a land and world`;
 		seen.add(key);
 	}
 	return null;
@@ -1134,6 +1219,13 @@ function findSaveError(input: Doc): string | null {
 	if (doors !== undefined && (!Array.isArray(doors) || !doors.every(isTallyDay))) {
 		return 'doors must be a list of days written YYYY-MM-DD';
 	}
+	if (input.chests !== undefined && !isChestsText(input.chests)) {
+		return 'chests must be a list of short texts';
+	}
+	if (input.shared !== undefined) {
+		const error = validateShared(input.shared);
+		if (error) return error;
+	}
 	if (input.charts !== undefined) {
 		const error = validateCharts(input.charts);
 		if (error) return error;
@@ -1150,6 +1242,9 @@ function findSaveError(input: Doc): string | null {
 				return 'outfit must name a skin id for each slot it names';
 			}
 		}
+	}
+	if (input.quest !== undefined && !isQuest(input.quest, isContentId)) {
+		return 'quest must name a day, a topic and a skin, and count no more answers than it needs';
 	}
 	if (input.tally !== undefined) {
 		const tally = input.tally;
@@ -1358,7 +1453,10 @@ export function newGame(
 		doors: [],
 		skins: [],
 		outfit: {},
-		charts: []
+		quest: null,
+		charts: [],
+		chests: [],
+		shared: []
 	};
 }
 
@@ -1420,7 +1518,7 @@ function cleanAnimal(animal: AnimalInstance): AnimalInstance {
  * The animal book comes back as saved, made whole with what the save proves
  * itself (`savedBook`): a save from before the book gets one back.
  */
-export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
+export function restoreGame(save: SaveV9, mintId: () => string): SavedGame {
 	// Known to this build: a land it lacks makes the save a newer build's (`readSave`).
 	const land = (save.land ?? FIRST_LAND) as LandId;
 	const seed = landSeed(land, save.world);
@@ -1430,7 +1528,9 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 	const edits = (save.edits ? WorldEdits.decode(save.edits) : WorldEdits.none).trimmedAround(
 		save.pos
 	).edits;
-	const here = editedTileAt(seed, edits, save.pos.x, save.pos.y).kind;
+	// The world as the others left it too: a kid on a path a friend chopped stays there.
+	const all = edits.union(sharedAt(save.shared ?? [], land, save.world));
+	const here = editedTileAt(seed, all, save.pos.x, save.pos.y).kind;
 	// Out on the water only with the boat; without it (a save from a game that
 	// somehow lost it) the player is back on the spawn tile, never stranded.
 	const standable = isPassable(here, gearOf({ items }));
@@ -1450,7 +1550,7 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 	// A fish hooked through a fishing hole is fought in the water from the ice's edge, facing it.
 	const facing = save.facing ?? 'down';
 	const ahead = step(save.pos, facing);
-	const fishing = editedTileAt(seed, edits, ahead.x, ahead.y).kind === 'hole';
+	const fishing = editedTileAt(seed, all, ahead.x, ahead.y).kind === 'hole';
 	const battle = standable ? readBattle(save.battle, party, tileRealm(here), fishing) : null;
 	const named = save.name === undefined ? null : checkName(save.name);
 	const left = (save.lands ?? []).filter((stay) => stay.land !== land).map(landStayOf(save.home));
@@ -1488,8 +1588,28 @@ export function restoreGame(save: SaveV8, mintId: () => string): SavedGame {
 		doors: [...new Set(save.doors ?? [])],
 		skins: [...new Set(save.skins ?? [])],
 		outfit: { ...(save.outfit ?? {}) },
-		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }))
+		quest: save.quest ? { ...save.quest } : null,
+		charts: (save.charts ?? []).map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] })),
+		chests: fitChests([...new Set(save.chests ?? [])]),
+		shared: (save.shared ?? []).map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }))
 	};
+}
+
+/**
+ * The save with the least of what others cleared that still stands the player
+ * where they are, and where they left each world: for a save too big to go
+ * whole. The rest is the server's to say again.
+ */
+export function withLeastShared(save: SaveWrite): SaveWrite {
+	const land = save.land ?? FIRST_LAND;
+	const stands: Stand[] = [
+		{ land, world: save.world, pos: save.pos },
+		...(save.worlds ?? []).map((w) => ({ land, world: w.world, pos: w.pos })),
+		...(save.lands ?? []).flatMap((l) =>
+			(l.worlds ?? []).map((w) => ({ land: l.land, world: w.world, pos: w.pos }))
+		)
+	];
+	return { ...save, shared: underfoot(save.shared ?? [], stands) };
 }
 
 /**
@@ -1527,7 +1647,7 @@ function landStayOf(home: number): (saved: SavedLandStay) => LandStay {
  * not which. `party` is the party the game goes on with (`restoreGame`'s,
  * which a starter may have joined); by default the save's own.
  */
-function savedBook(save: SaveV8, party: readonly AnimalInstance[] = save.party): AnimalBook {
+function savedBook(save: SaveV9, party: readonly AnimalInstance[] = save.party): AnimalBook {
 	let book = recordParty(
 		bookOf(save.seen ?? [], save.caught ?? [], save.freed ?? [], save.told ?? []),
 		party
@@ -1639,6 +1759,8 @@ export function readBattle(
 		party: party.map((a) => ({ ...a })),
 		active: active as number,
 		opponent: { ...wild },
+		// The hat it wears; anything that is no hat is none, rather than lose the battle.
+		...(isHat(value.hat) ? { hat: value.hat } : {}),
 		leashQuality,
 		realm,
 		...(bonus && Object.keys(bonus).length > 0 ? { bonus } : {}),
@@ -1657,11 +1779,11 @@ function isSavedPuzzle(puzzle: unknown): boolean {
 }
 
 /**
- * The top-level fields of a document that `SaveV8` does not name, and a
+ * The top-level fields of a document that `SaveV9` does not name, and a
  * newer build's counts by difficulty (`byDifficultyOwner`): fields this
  * build writes back as they were.
  */
-export function saveExtras(doc: SaveV8): Doc {
+export function saveExtras(doc: SaveV9): Doc {
 	const extras: Doc = {};
 	for (const [key, value] of Object.entries(doc)) {
 		const newer = key === 'byDifficulty' && byDifficultyOwner(value) === 'newer';
@@ -1727,10 +1849,18 @@ export function saveDocument(
 	// Only once a skin is won, and while something is worn.
 	if (game.skins.length > 0) doc.skins = [...game.skins];
 	if (Object.keys(game.outfit).length > 0) doc.outfit = { ...game.outfit };
+	// Only once a quest is taken.
+	if (game.quest) doc.quest = { ...game.quest };
 	// Only once something is charted.
 	const charts = game.charts.filter((c) => c.cells.length > 0);
 	if (charts.length > 0) {
 		doc.charts = charts.map((c) => ({ land: c.land, world: c.world, cells: [...c.cells] }));
+	}
+	// Only once a chest is touched.
+	if (game.chests.length > 0) doc.chests = [...game.chests];
+	// Only while others are known to have cleared something.
+	if (game.shared.length > 0) {
+		doc.shared = game.shared.map((p) => ({ land: p.land, world: p.world, edits: [...p.edits] }));
 	}
 	return doc;
 }
@@ -1816,7 +1946,7 @@ export function replacesAnotherGame(
  * that only walked around can take the save back without losing anything a
  * kid would miss.
  */
-export function sameProgress(a: SaveV8, b: SaveV8): boolean {
+export function sameProgress(a: SaveV9, b: SaveV9): boolean {
 	const left = withProgressDefaults(a);
 	const right = withProgressDefaults(b);
 	const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
@@ -1835,7 +1965,7 @@ export function sameProgress(a: SaveV8, b: SaveV8): boolean {
  * that writes it out. The book's lists compare as sets: the order a species
  * was first met in is no progress.
  */
-function withProgressDefaults(doc: SaveV8): Doc {
+function withProgressDefaults(doc: SaveV9): Doc {
 	const out: Doc = { ...(doc as unknown as Doc) };
 	if (out.tokens === undefined) out.tokens = 0;
 	if (out.items === undefined) out.items = [];
@@ -1857,6 +1987,9 @@ function withProgressDefaults(doc: SaveV8): Doc {
 	// The skins owned compare as a set too; nothing worn is an empty outfit.
 	out.skins = [...new Set(doc.skins ?? [])].sort();
 	if (out.outfit === undefined) out.outfit = {};
+	out.chests = [...new Set(doc.chests ?? [])].sort();
+	// A quest never taken is none.
+	out.quest = doc.quest ?? null;
 	out.unlocked = [...unlockLands(doc.unlocked ?? [], book.caught)].sort();
 	return out;
 }

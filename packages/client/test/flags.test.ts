@@ -1,8 +1,10 @@
 import {
 	FIRST_WORLD,
 	ITEM_IDS,
+	RARITIES,
 	SKIN_IDS,
 	getAnimal,
+	getSkin,
 	landSeed,
 	spawnPoint,
 	type GameEvent
@@ -38,6 +40,9 @@ describe('URL switches', () => {
 			land: null,
 			day: null,
 			skins: null,
+			hat: null,
+			prizes: null,
+			quest: null,
 			throwaway: false
 		});
 		expect(readFlags('?zoo&debug&steps=20&party=fox&new&tokens=40&shop&items=harness')).toEqual({
@@ -54,6 +59,9 @@ describe('URL switches', () => {
 			land: null,
 			day: null,
 			skins: null,
+			hat: null,
+			prizes: null,
+			quest: null,
 			throwaway: true
 		});
 		// `?skins`: every skin won, none worn; `?skins=` a list: those won, the first of each
@@ -71,6 +79,23 @@ describe('URL switches', () => {
 			outfit: { shirt: 'tuxedo' }
 		});
 		expect(authorityOptions(readFlags('')).skins).toBeUndefined();
+		// `?prize`: a skin of each rarity won at the start; `?prize=` a list: those.
+		const prizes = readFlags('?prize').prizes!;
+		expect(prizes.map((id) => getSkin(id)!.rarity)).toEqual([...RARITIES]);
+		expect(readFlags('?prize=crown,later,crown,tuxedo')).toMatchObject({
+			prizes: ['crown', 'tuxedo'],
+			throwaway: true
+		});
+		expect(authorityOptions(readFlags('?prize=crown'))).toMatchObject({ prizes: ['crown'] });
+		expect(authorityOptions(readFlags('')).prizes).toBeUndefined();
+		// `?quest=`: a quest under way, or nothing for a kind, a skin or a count that cannot be.
+		expect(readFlags('?quest=div:9:crown')).toMatchObject({
+			quest: { topic: 'div', skin: 'crown', got: 9, need: 15 },
+			throwaway: true
+		});
+		expect(readFlags('?quest=add').quest).toMatchObject({ skin: 'wizard-hat', got: 0 });
+		for (const typo of ['', 'division', 'div:x', 'div:-1', 'div:15:crown', 'div:0:later'])
+			expect(readFlags(`?quest=${typo}`).quest, typo).toBeNull();
 		// `?lands`: every land open and unlocked, in a throwaway game.
 		expect(readFlags('?lands')).toMatchObject({ lands: true, throwaway: true });
 		expect(authorityOptions(readFlags('?lands')).lands).toBe(true);
@@ -277,5 +302,24 @@ describe('authorityOptions', () => {
 		expect(options).toMatchObject({ tokens: 40, items: ['axe'] });
 		expect(options.party).toHaveLength(1);
 		expect(options.shop).toBeDefined();
+	});
+
+	it('reads ?hat= as a hat every wild animal wears, in a throwaway game, and only a hat', () => {
+		const flags = readFlags('?hat=wizard-hat');
+		expect(flags).toMatchObject({ hat: 'wizard-hat', throwaway: true });
+		expect(authorityOptions(flags).wildHat).toBe('wizard-hat');
+		for (const none of ['', '?hat', '?hat=tuxedo', '?hat=later-hat']) {
+			expect(readFlags(none), none).toMatchObject({ hat: null, throwaway: false });
+			expect(authorityOptions(readFlags(none)).wildHat).toBeUndefined();
+		}
+	});
+
+	it('reads ?zoo=hats and ?zoo=<a hat>; any other value is the plain line-up', () => {
+		expect(readFlags('?zoo=hats').zoo).toBe('hats');
+		expect(readFlags('?zoo=crown').zoo).toBe('crown');
+		expect(readFlags('?zoo=tired').zoo).toBe('tired');
+		for (const plain of ['?zoo', '?zoo=tuxedo', '?zoo=junk']) {
+			expect(readFlags(plain).zoo, plain).toBe('standing');
+		}
 	});
 });

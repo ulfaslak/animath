@@ -47,11 +47,13 @@ import type { GameRenderer } from '../render/renderer';
 import type { KeyValueStore } from '../save/storage';
 import { account } from '../state/account.svelte';
 import { battle } from '../state/battle.svelte';
+import { chest } from '../state/chest.svelte';
 import { doctor } from '../state/doctor.svelte';
 import { game } from '../state/game.svelte';
 import { hud, type MatchLine } from '../state/hud.svelte';
 import { match, type ButtonRefusal, type MatchResult } from '../state/match.svelte';
 import { pause } from '../state/pause.svelte';
+import { prize } from '../state/prize.svelte';
 import { title } from '../state/title.svelte';
 import { travel } from '../state/travel.svelte';
 
@@ -1488,8 +1490,8 @@ export class MatchController implements MatchHooks {
 	}
 
 	/**
-	 * Exploring with nothing over it: no battle, card, menu, trip or account
-	 * card, and feet on the ground (up in the air with the glider, the others see
+	 * Exploring with nothing over it: no battle, card, menu, trip, account
+	 * card or prize, and feet on the ground (up in the air with the glider, the others see
 	 * a `flight`, which the server's rule turns away too).
 	 */
 	private exploring(): boolean {
@@ -1498,18 +1500,25 @@ export class MatchController implements MatchHooks {
 			!game.flying &&
 			!battle.active &&
 			!doctor.active &&
+			!chest.active &&
 			!pause.open &&
 			!travel.active &&
 			!title.open &&
 			account.card === null &&
-			!account.prompt
+			!account.prompt &&
+			prize.shown === null
 		);
 	}
 
 	/** Whether a match can take the screen now: from explore, or over the pause menu. */
 	private canShow(): boolean {
 		return (
-			game.mode === 'explore' && !battle.active && !doctor.active && !travel.active && !title.open
+			game.mode === 'explore' &&
+			!battle.active &&
+			!doctor.active &&
+			!chest.active &&
+			!travel.active &&
+			!title.open
 		);
 	}
 }

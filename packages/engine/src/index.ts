@@ -189,17 +189,22 @@ export { bestLead, meetingPlaces, revealChoices } from './doctor/reveal.js';
 export {
 	CALENDAR,
 	DOORS,
+	FESTIVALS,
 	LAST_DAY,
-	calendarUp,
 	doorAnimal,
 	doorDate,
 	doorsOpen,
 	doorsOpened,
 	doorsWaiting,
+	easterSunday,
+	festivalUp,
+	getFestival,
 	FIRST_SKIN_DOOR,
 	isDoorDate,
 	isSkinDoor,
-	todaysDoor
+	todaysDoor,
+	type Festival,
+	type FestivalId
 } from './doctor/calendar.js';
 export {
 	RARITIES,
@@ -212,12 +217,54 @@ export {
 	isSkinId,
 	isSkinSlot,
 	readOutfit,
+	skinsLeft,
+	type Holiday,
 	type Outfit,
 	type Rarity,
 	type Skin,
+	type SkinPool,
 	type SkinSlot
 } from './skins/catalog.js';
+export { WILD_HAT_CHANCE, isHat, rollWildHat } from './skins/wild-hat.js';
+export {
+	SKIN_SETS,
+	getSkinSet,
+	ownsSet,
+	putOnSet,
+	setCompletedBy,
+	setOfSkin,
+	takeOffSet,
+	wornSet,
+	type SkinSet
+} from './skins/sets.js';
+export { giveSkin, type SkinSource, type Wardrobe } from './skins/give.js';
+export {
+	NO_POWERS,
+	SKIN_POWERS,
+	activePowers,
+	combineTraits,
+	powersOfSkin,
+	traitsOf,
+	type SkinPower,
+	type Traits,
+	type Wearer
+} from './skins/powers.js';
 export type { MeetingPlaces } from './doctor/reveal.js';
+export {
+	QUEST_ANSWERS,
+	beginQuest,
+	countQuest,
+	keepPrize,
+	managedLevel,
+	questActive,
+	questOffer,
+	questTopic,
+	questWay,
+	type Quest,
+	type QuestAsk,
+	type QuestOffer,
+	type QuestWay
+} from './doctor/quest.js';
 export { careFor, doctorComes, knockOut } from './doctor/knockout.js';
 export type { KnockOut, KnockOutOptions } from './doctor/knockout.js';
 export {
@@ -350,12 +397,48 @@ export {
 	EDITS_BUDGET,
 	MAX_ENTRY_LENGTH,
 	WorldEdits,
+	chestKey,
 	clearedTile,
 	editedChunk,
 	editedTileAt,
 	isEditsText
 } from './world/edits.js';
 export type { ChunkRef } from './world/edits.js';
+export {
+	MARK_KINDS,
+	MAX_SHARED_PLACES,
+	SHARED_BUDGET,
+	canEverClear,
+	chunkOf,
+	chunksOf,
+	fitShared,
+	inArea,
+	sharedAt
+} from './world/shared.js';
+export {
+	CHEST_CELL,
+	chestCell,
+	chestsInBox,
+	isChestSpot,
+	knownChestsInBox,
+	seekChests
+} from './world/chests.js';
+export {
+	CHEST_CHANCES,
+	MAX_CHEST_MARKS,
+	chestFate,
+	chestsAwaiting,
+	chestsOwed,
+	chestsSpent,
+	markChest,
+	readChestMark,
+	sameChest
+} from './chests/marks.js';
+export type { ChestFate, ChestMark, ChestPuzzle, ChestRef } from './chests/marks.js';
+export { CHEST_FLOOR, chestDifficulty, chestKinds, chestPuzzle } from './chests/puzzle.js';
+export { CHEST_TOKENS, applyChestIntent, chestAhead, startChestVisit } from './chests/visit.js';
+export type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
+export type { ChunkArea, MarkKind, Marks, PlaceEdits, Stand } from './world/shared.js';
 export {
 	CHARTS_BUDGET,
 	CHART_CELL,
@@ -471,6 +554,9 @@ export {
 	MAX_MESSAGE_BYTES,
 	MAX_ROSTER,
 	MAX_SERVER_MESSAGE_BYTES,
+	MAX_AREA_SIDE,
+	MAX_CLEAR_TILES,
+	MAX_WIRE_CHUNK,
 	MAX_WIRE_COORD,
 	MAX_WIRE_NAME,
 	PROTOCOL_VERSION,
@@ -490,6 +576,8 @@ export type {
 	AcceptMessage,
 	AskingMessage,
 	BattleMessage,
+	ChestMessage,
+	OpenMessage,
 	BeatMessage,
 	Busy,
 	ByeMessage,
@@ -509,6 +597,11 @@ export type {
 	InviteMessage,
 	Look,
 	LostMessage,
+	LookMessage,
+	ClearMessage,
+	MarksMessage,
+	MarkedMessage,
+	KeptMessage,
 	MatchMessage,
 	MatchTimeout,
 	NudgeMessage,
@@ -571,6 +664,7 @@ export {
 	restoreGame,
 	sameProgress,
 	saveDocument,
+	withLeastShared,
 	saveExtras,
 	saveLineage,
 	saveSeq,
@@ -583,7 +677,7 @@ export type {
 	SaveProblem,
 	SaveRead,
 	SaveV1,
-	SaveV8,
+	SaveV9,
 	SavedLandStay,
 	SaveWrite,
 	SaveWriteCheck,

@@ -287,6 +287,8 @@ describe('copy files', () => {
 		const problems: string[] = [];
 		const forbid = (lang: string, pattern: RegExp, why: string) => {
 			for (const [key, message] of messages.get(lang) ?? []) {
+				// A Halloween hat, not the druid.
+				if (key === 'skins.names.witch-hat') continue;
 				for (const text of textsOf(message)) {
 					if (pattern.test(text)) problems.push(`${lang}.yaml ${key}: "${text}" ${why}`);
 				}

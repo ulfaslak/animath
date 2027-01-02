@@ -510,6 +510,8 @@ export function rollEncounterFor(
  * drawn first, whatever the lead and the ground; on a hit the bird is picked
  * from `skyTableAt`, favouring the kinds not in `caught`, and `sought` most
  * (`favourUncaught`).
+ * `notice` is a factor on that chance (the skin powers' `birdNotice`): at 0
+ * no bird ever notices.
  * Where no bird flies over the biome the roll is `null` without a draw.
  * Throws as `rollEncounter` does.
  */
@@ -518,12 +520,13 @@ export function rollSkyEncounter(
 	site: EncounterSite,
 	leadTier: Tier,
 	caught: readonly string[],
-	sought: string | null = null
+	sought: string | null = null,
+	notice = 1
 ): WildAnimal | null {
 	assertTier(leadTier, 'rollSkyEncounter');
 	const table = skyTableAt(site, leadTier);
 	if (table.length === 0) return null;
-	if (!rng.chance(SKY_CHANCE)) return null;
+	if (!rng.chance(SKY_CHANCE * notice)) return null;
 	const species = pickWeighted(rng, favourUncaught(table, caught, sought));
 	return { speciesId: species.id, hp: species.maxHp };
 }

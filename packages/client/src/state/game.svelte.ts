@@ -11,7 +11,8 @@ import {
 	type PuzzleRecord,
 	type Realm,
 	type LandId,
-	type Outfit
+	type Outfit,
+	type Quest
 } from '@mathgame/engine';
 
 /**
@@ -66,10 +67,12 @@ class GameView {
 	tokens = $state(0);
 	/** The ids of the items the player owns (`hasItem`), in the order bought. */
 	items = $state<string[]>([]);
-	/** The skins the kid owns, in the order won: `welcome`'s, then every `wardrobe-changed`. */
+	/** The skins the kid owns, in the order won: `welcome`'s, then every `skin-won` and `wardrobe-changed`. */
 	skins = $state<string[]>([]);
-	/** What the trainer wears, a skin id by slot: `welcome`'s, then every `wardrobe-changed`. */
+	/** What the trainer wears, a skin id by slot: `welcome`'s, then every `skin-won` and `wardrobe-changed`. */
 	outfit = $state.raw<Outfit>({});
+	/** The druid's quest, under way or the last one done: `welcome`'s, then every `quest-changed`. */
+	quest = $state.raw<Quest | null>(null);
 	/** The puzzles the player has solved: `welcome`'s, then every `solved-changed`. */
 	solved = $state(0);
 	/** The puzzle record, every topic's answers ("My puzzles"): `welcome`'s, then every `puzzles-changed`. */
@@ -96,8 +99,8 @@ class GameView {
 		return tileRealm(editedTileAt(this.seed, this.edits, this.pos.x, this.pos.y).kind);
 	});
 	/**
-	 * The tiles the player has cleared with a tool: `welcome`'s, then every
-	 * `tile-cleared`. Immutable, so it is replaced, never changed in place.
+	 * The tiles cleared in this world, by the player and by the others:
+	 * `welcome`'s, then every `tile-cleared` and `others-cleared`. Immutable, so it is replaced, never changed in place.
 	 */
 	edits = $state.raw<WorldEdits>(WorldEdits.none);
 	/**
@@ -132,13 +135,14 @@ class GameView {
 				this.items = event.items;
 				this.skins = event.skins;
 				this.outfit = event.outfit;
+				this.quest = event.quest;
 				this.solved = event.solved;
 				this.puzzles = event.puzzles;
 				this.seen = event.seen;
 				this.caught = event.caught;
 				this.freed = event.freed;
 				this.told = event.told;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.chart = Chart.decode(event.chart);
 				this.flying = false;
 				this.mode = 'explore';
@@ -167,7 +171,7 @@ class GameView {
 				this.seed = event.seed;
 				this.pos = event.pos;
 				this.facing = event.facing;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.chart = Chart.decode(event.chart);
 				break;
 			case 'charted':
@@ -181,6 +185,16 @@ class GameView {
 			case 'tile-cleared':
 				if (event.playerId === this.playerId) {
 					this.edits = this.edits.with(event.pos).without(event.regrown);
+				}
+				break;
+			case 'others-cleared':
+				if (event.playerId === this.playerId) {
+					this.edits = this.edits.replaced(event.chunks, event.cleared);
+				}
+				break;
+			case 'chests-changed':
+				if (event.playerId === this.playerId) {
+					this.edits = this.edits.withChests(new Set(event.gone));
 				}
 				break;
 			case 'player-moved':
@@ -215,9 +229,13 @@ class GameView {
 				this.tokens = event.tokens;
 				this.items = event.items;
 				break;
+			case 'skin-won':
 			case 'wardrobe-changed':
 				this.skins = event.skins;
 				this.outfit = event.outfit;
+				break;
+			case 'quest-changed':
+				this.quest = event.quest;
 				break;
 			case 'solved-changed':
 				this.solved = event.solved;

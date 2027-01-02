@@ -17,8 +17,7 @@ import {
  * with a poof. This is where you land.
  *
  * The nearest tile to hers you could stand on yourself, in the world as you
- * left it (a tree you chopped is ground; one she chopped is a tree to you,
- * since what a kid clears is their own), never her own tile: on foot the
+ * know it (a tree you or anyone else chopped is ground), never her own tile: on foot the
  * ground, with the boat the water too. The four tiles touching hers come
  * first, then those two steps away (a diagonal away, or two along), and so
  * on, within `ARRIVAL_RADIUS` across and down; at the same number of steps

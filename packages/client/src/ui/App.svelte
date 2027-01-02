@@ -6,14 +6,17 @@
 	import { account } from '../state/account.svelte';
 	import { battle } from '../state/battle.svelte';
 	import { behind } from '../state/behind.svelte';
+	import { chest } from '../state/chest.svelte';
 	import { calendarButton, doctor } from '../state/doctor.svelte';
 	import { game } from '../state/game.svelte';
 	import { pause } from '../state/pause.svelte';
+	import { prize } from '../state/prize.svelte';
 	import { title } from '../state/title.svelte';
 	import { travel } from '../state/travel.svelte';
 	import AccountCard from './AccountCard.svelte';
 	import BattlePanel from './BattlePanel.svelte';
 	import BehindCard from './BehindCard.svelte';
+	import ChestCard from './ChestCard.svelte';
 	import DoctorArrow from './DoctorArrow.svelte';
 	import DoctorCard from './DoctorCard.svelte';
 	import Hud from './Hud.svelte';
@@ -23,12 +26,14 @@
 	import MatchCard from './MatchCard.svelte';
 	import Others from './Others.svelte';
 	import PauseMenu from './PauseMenu.svelte';
+	import QuestBanner from './QuestBanner.svelte';
 	import PresenceNote from './PresenceNote.svelte';
+	import PrizeCard from './PrizeCard.svelte';
 	import SavePrompt from './SavePrompt.svelte';
 	import SoundChip from './SoundChip.svelte';
 	import SurpriseParty from './SurpriseParty.svelte';
 	import BadgeNote from './BadgeNote.svelte';
-	import ChristmasButton from './ChristmasButton.svelte';
+	import FestiveButton from './FestiveButton.svelte';
 	import TitleScreen from './TitleScreen.svelte';
 	import TouchControls from './TouchControls.svelte';
 	import Travel from './Travel.svelte';
@@ -43,11 +48,18 @@
 	<!-- Not under the behind card (a newer build's save found at start): the card says it all. -->
 	{#if !behind.shown}<div class="loading">{t('app.loading')}</div>{/if}
 {:else if battle.active}
-	{#if !battle.entering}<BattlePanel />{/if}
+	{#if !battle.entering}
+		<BattlePanel />
+		<QuestBanner where="battle" />
+	{/if}
 {:else if doctor.active}
 	<DoctorCard />
-	<!-- 1 to 27 December: the Christmas calendar's button, in the middle of the world over the card. -->
-	{#if calendarButton(doctor)}<ChristmasButton />{/if}
+	<QuestBanner where="druid" />
+	<!-- While a festival is up (Christmas, a holiday): its button, in the middle of the world over the card. -->
+	{#if calendarButton(doctor)}<FestiveButton />{/if}
+{:else if chest.active}
+	<ChestCard />
+	<QuestBanner where="druid" />
 {:else if pause.open && pause.screen === 'idea'}
 	<!-- The explore HUD's light bulb: the idea card, in the menu's place. -->
 	<IdeaCard />
@@ -63,16 +75,20 @@
 	<Others />
 	<DoctorArrow />
 	<Hud />
+	<QuestBanner where="explore" />
 	<!-- The druid's surprise, over the HUD: the catch that opened a land. -->
 	<SurpriseParty />
 	<!-- A new badge, over the HUD under the top middle (on a short screen the HUD's own, over
 	     the message line); the game goes on under it. -->
 	<BadgeNote where="top" />
 	<!-- Not under a trip's cover, which takes no key: a thumb that lands there presses nothing. -->
-	{#if touch.on && !travel.active}<TouchControls />{/if}
+	<!-- Nor under a prize card: the pad lets go of an arrow held as the card comes up. -->
+	{#if touch.on && !travel.active && prize.shown === null}<TouchControls />{/if}
 	<PresenceNote where="top" />
 	<!-- A friendly match's invite over the world (its Challenge button is the HUD's). -->
 	<MatchCard />
+	<!-- A skin won away from the druid's calendar, over the world and its HUD. -->
+	{#if prize.shown !== null}<PrizeCard skin={prize.shown} />{/if}
 {/if}
 
 <!-- Over the explore HUD: after every 1,000 steps of a guest's game, the offer to keep the game safe. -->

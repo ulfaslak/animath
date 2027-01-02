@@ -1,4 +1,4 @@
-import { ANIMALS, isWalkable, tileAtWorld, type GridPos } from '@mathgame/engine';
+import { ANIMALS, SKINS, isHat, isWalkable, tileAtWorld, type GridPos } from '@mathgame/engine';
 import type * as THREE from 'three';
 import { buildAnimalMesh } from './animals';
 import type { FigureHost } from './follower';
@@ -17,14 +17,15 @@ export class Zoo {
 
 	constructor(
 		private readonly world: Pick<FigureHost, 'addFigure'>,
-		private readonly tired: boolean
+		private readonly tired: boolean,
+		private readonly hats: boolean | string = false
 	) {}
 
 	/** A game starts at `pos` in world `seed`. The first puts the line-up up by `pos`. */
 	welcome(seed: number, pos: GridPos): void {
 		if (this.standing) return;
 		this.standing = true;
-		for (const figure of buildZoo(seed, pos, this.tired)) this.world.addFigure(figure);
+		for (const figure of buildZoo(seed, pos, this.tired, this.hats)) this.world.addFigure(figure);
 	}
 }
 
@@ -33,19 +34,27 @@ export class Zoo {
  * normal path: one figure per species in catalog order, standing in a grid
  * round the spawn tile and facing the camera, so every species can be checked
  * in one screenshot at 1024×768. With `tired` (`?zoo=tired`) every one lies
- * down to rest, as a tired animal does in a battle. Documented in
- * AGENTS/DNA/CHEATSHEET.md.
+ * down to rest, as a tired animal does in a battle. With `hats` every one wears
+ * a hat, as a wild animal now and then does: that one, or with true the
+ * library's hats in turn. Documented in AGENTS/DNA/CHEATSHEET.md.
  *
  * The grid is `zooColumns` wide, read left to right and then row by row down
  * the screen, its rows two tiles apart so a tall figure never hides the one
  * behind it, and the player's own row left empty between the middle two (with
  * an odd number of rows, just above the middle one).
  */
-export function buildZoo(seed: number, origin: GridPos, tired = false): THREE.Group[] {
+export function buildZoo(
+	seed: number,
+	origin: GridPos,
+	tired = false,
+	hats: boolean | string = false
+): THREE.Group[] {
+	const wardrobe = SKINS.map((s) => s.id).filter(isHat);
 	const spots = zooSpots(seed, origin, ANIMALS.length);
 	return ANIMALS.map((spec, i) => {
 		const { x, y } = spots[i]!;
-		const figure = buildAnimalMesh(spec.id);
+		const hat = hats === true ? wardrobe[i % wardrobe.length] : hats || undefined;
+		const figure = buildAnimalMesh(spec.id, hat);
 		figure.position.set(x, groundTop(tileAtWorld(seed, x, y)), y);
 		figure.userData.idlePhase = i * 0.9;
 		if (tired) figure.userData.rest = 1;

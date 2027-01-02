@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getSkin } from '@mathgame/engine';
+import { getSkin, type Outfit } from '@mathgame/engine';
 import { buildAnimalMesh, buildPlayerMesh, disposeFigure } from './animals';
 import { SUN_FROM, WORLD_LIGHT } from './campfire';
 import { PLAYER_LOOK } from './palette';
@@ -97,6 +97,12 @@ export class PortraitStudio {
 			skin.slot === 'back' ? Math.PI + YAW : YAW,
 			head ? NECK_Y : -Infinity
 		);
+	}
+
+	/** A picture of the player's whole trainer in `outfit`, as `drawSkin` is of one skin. */
+	drawOutfit(outfit: Outfit): string | null {
+		if (this.renderer.getContext().isContextLost()) return null;
+		return this.shoot(buildPlayerMesh({ ...PLAYER_LOOK, outfit }), YAW, -Infinity);
 	}
 
 	/** Draws `figure` seen from `yaw`, framed on what of it stands above `floor`, then frees it. */

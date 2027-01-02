@@ -248,6 +248,15 @@ export class Keyboard {
 		else this.talk.show();
 	}
 
+	/**
+	 * Whether an Enter pressed now talks: explore has the screen and Talk's quiet
+	 * moment is over. The line that says "Press Enter to ..." shows only then
+	 * (`hud.offers`), so it never asks for a press that would do nothing.
+	 */
+	get talkReady(): boolean {
+		return this.enabled && this.talk.ready;
+	}
+
 	private clear(): void {
 		this.held.clear();
 		this.taps.length = 0;

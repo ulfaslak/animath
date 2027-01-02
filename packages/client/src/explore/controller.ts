@@ -20,8 +20,10 @@ import {
 	type Flight,
 	type GameEvent,
 	type GridPos,
-	type PartyIntent
+	type PartyIntent,
+	seekChests
 } from '@mathgame/engine';
+import { takeOffCues } from '../render/power-looks';
 import { sfx } from '../audio/sfx.svelte';
 import type { Keyboard, TeamPick } from '../input/keyboard';
 import { motion } from '../motion';
@@ -59,6 +61,9 @@ const DELTA: Record<Direction, readonly [number, number]> = {
 };
 /** How far the canopy has come out of its roll by the end of the wind-up (0 folded, 1 open): a jump is coming. */
 const WIND_UP_OPEN = 0.45;
+
+/** The most trees and rocks seen falling at once as others clear them; more just go. */
+const MAX_FALLING = 12;
 
 type TileCleared = Extract<GameEvent, { type: 'tile-cleared' }>;
 
@@ -116,7 +121,8 @@ interface FlightOnScreen {
  * the keyboard says the hold is long enough and the step under way is done;
  * the trainer crouches as it winds up. In the air the trainer rises, then
  * glides a tile per `glide`, sent each time the last tile is flown
- * (`GLIDE_SECONDS`), for as long as Space is held. Let go, it glides on to
+ * (`GLIDE_SECONDS`, over the flight's `flightPace`: the skin powers'), for as
+ * long as Space is held. Let go, it glides on to
  * where the engine says it comes down (`landingDistance`, where the landing
  * ring stands), sends `land` there, and comes down; the reach lands it by
  * itself. Nothing else is taken in the air: no step, no Talk, no pick, no
@@ -131,6 +137,9 @@ interface FlightOnScreen {
  * front of them. Its battle in the air started as they landed, and waits
  * for that (`landing`) before its circle closes.
  */
+/** How far round the player the treasure chests are looked for, in tiles: well past the chunks drawn. */
+const AHEAD = 90;
+
 export class ExploreController {
 	private pos: GridPos = { x: 0, y: 0 };
 	private from: GridPos = { x: 0, y: 0 };
@@ -154,7 +163,7 @@ export class ExploreController {
 	private facing: Direction = 'down';
 	private seed = 0;
 	private playerId = '';
-	/** The tiles the player has cleared: `welcome`'s, then every `tile-cleared`. */
+	/** The tiles cleared here, by anyone: `welcome`'s, then every `tile-cleared` and `others-cleared`. */
 	private edits = WorldEdits.none;
 	/** The flight on screen, while the trainer is up in the air (or coming down). */
 	private flight: FlightOnScreen | null = null;
@@ -168,6 +177,8 @@ export class ExploreController {
 	 * closes.
 	 */
 	private airBattle = false;
+	/** The hat of the bird that followed the kid down (`BattleState.hat`), which it swoops in wearing. */
+	private birdHat: string | undefined;
 
 	constructor(
 		private authority: Authority,
@@ -184,7 +195,7 @@ export class ExploreController {
 				// agree about which way the player looks.
 				this.playerId = event.playerId;
 				this.seed = event.seed;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.pos = this.from = event.pos;
 				this.progress = 1;
 				this.facing = event.facing;
@@ -204,7 +215,7 @@ export class ExploreController {
 				if (event.playerId !== this.playerId) break;
 				team.close();
 				this.seed = event.seed;
-				this.edits = WorldEdits.decode(event.edits);
+				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.pos = this.from = event.pos;
 				this.progress = 1;
 				this.facing = event.facing;
@@ -228,9 +239,33 @@ export class ExploreController {
 				if (this.flight?.landed) this.flight.cleared = event;
 				else this.clearTile(event);
 				break;
+			case 'others-cleared': {
+				// A friend's tree falls where they chop it; what was cleared before just is so.
+				if (event.playerId !== this.playerId) break;
+				const before = this.edits;
+				this.edits = before.replaced(event.chunks, event.cleared);
+				this.renderer.othersCleared(this.edits, event.chunks);
+				this.follower?.setEdits(this.edits);
+				if (event.live) {
+					const fallen = this.edits.minus(before).tiles();
+					if (fallen.length <= MAX_FALLING) for (const at of fallen) this.renderer.fall(at);
+				}
+				// The ring shows the tool only while something stands there to clear.
+				this.ringKey = '';
+				break;
+			}
+			case 'chests-changed': {
+				if (event.playerId !== this.playerId) break;
+				const before = this.edits;
+				this.edits = before.withChests(new Set(event.gone));
+				this.renderer.chestsChanged(this.edits, before.chestsDiffering(this.edits));
+				this.follower?.setEdits(this.edits);
+				break;
+			}
+			case 'skin-won':
 			case 'wardrobe-changed':
-				// A skin won at the druid's, or put on or taken off in the wardrobe.
-				this.renderer.setOutfit(event.outfit);
+				// A skin won, or put on or taken off in the wardrobe.
+				this.renderer.setOutfit(event.outfit, true);
 				break;
 			case 'belongings-changed':
 				// Bought at the doctor: it grows onto the trainer's back.
@@ -242,9 +277,9 @@ export class ExploreController {
 			case 'took-off': {
 				if (event.playerId !== this.playerId) break;
 				team.close();
-				const { from, dir, reach } = event;
+				const { from, dir, reach, traits } = event;
 				this.flight = {
-					flight: { from, dir, reach, flown: 0 },
+					flight: { from, dir, reach, flown: 0, traits },
 					phase: 'rise',
 					t: 0,
 					letGo: false,
@@ -258,6 +293,7 @@ export class ExploreController {
 				// Up into the air: a bird in the team flies behind the trainer (the lead in the
 				// air); with none, the lead shrinks away (`update`).
 				sfx.play('whoosh');
+				for (const cue of takeOffCues(game)) sfx.play(cue);
 				break;
 			}
 			case 'bird-follows':
@@ -272,10 +308,12 @@ export class ExploreController {
 				break;
 			case 'battle-started':
 				if (event.state.realm === 'air') this.airBattle = true;
+				this.birdHat = event.state.hat;
 				break;
 			case 'battle-ended':
 				// Its battle over, the bird that followed the glider down is gone.
 				this.airBattle = false;
+				this.birdHat = undefined;
 				this.renderer.chaser.hide();
 				break;
 			case 'take-off-refused':
@@ -352,6 +390,15 @@ export class ExploreController {
 	/** Whether the trainer is up in the air (or coming down): the menu and the party column wait. */
 	get flying(): boolean {
 		return this.flight !== null;
+	}
+
+	/**
+	 * The trainer stands still on a tile: no step, slide, run on skis, flight
+	 * or cast is under way, nor a coast to come. A card that takes the keys
+	 * waits for it, so nothing moves on behind it.
+	 */
+	get resting(): boolean {
+		return this.progress >= 1 && this.ahead.length === 0 && !this.coastable && !this.landing;
 	}
 
 	/**
@@ -444,6 +491,11 @@ export class ExploreController {
 		// On a mount's back: where it put the trainer's seat last frame, with this frame's hop.
 		const seat = this.follower?.seat(this.progress);
 		this.renderer.setPlayer(this.from, this.pos, this.progress, this.facing, this.airPose(), seat);
+		// The chests a walk will bring near are looked for ahead, a little every frame, so a
+		// chunk never waits for a whole search as it is built.
+		const { x, y } = this.pos;
+		const near = { x0: x - AHEAD, y0: y - AHEAD, x1: x + AHEAD, y1: y + AHEAD };
+		seekChests(this.seed, near, 1);
 		this.renderer.ensureChunksAround(this.pos);
 		const trainer = this.renderer.trainerPoint();
 		// A bird that noticed the glider: after it, or swooping in once the kid is down.
@@ -529,9 +581,16 @@ export class ExploreController {
 			f.t = 0;
 		}
 		if (f.phase === 'glide') {
-			this.progress = Math.min(1, this.progress + dt / GLIDE_SECONDS);
-			// Over the tile: the next one starts on this frame, so a glide never stalls a frame a tile.
-			if (this.progress >= 1) this.overTile(f);
+			// Over the tile: the next one starts on this frame with what is left of it, so a fast
+			// glide keeps its pace however few frames a second, several tiles a frame if need be.
+			let on = this.progress + (dt / GLIDE_SECONDS) * f.flight.traits.flightPace;
+			while (on >= 1) {
+				this.progress = 1;
+				this.overTile(f);
+				if (f.phase !== 'glide' || this.progress >= 1) break;
+				on -= 1;
+			}
+			if (f.phase === 'glide' && this.progress < 1) this.progress = on;
 		} else {
 			f.t += dt;
 			if (f.t >= DESCEND_SECONDS) this.touchDown(f);
@@ -586,7 +645,7 @@ export class ExploreController {
 		sfx.play('land');
 		this.follower?.place(this.seed, this.pos, this.facing, this.edits);
 		if (this.renderer.chaser.species !== null)
-			this.renderer.chaser.comeDown(this.hoverSpot(), this.facing);
+			this.renderer.chaser.comeDown(this.hoverSpot(), this.facing, this.birdHat);
 	}
 
 	/**

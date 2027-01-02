@@ -5,6 +5,7 @@ import {
 	newGame,
 	wildFight,
 	type GameEvent,
+	type LookMessage,
 	type ServerMessage,
 	type WhereMessage
 } from '@mathgame/engine';
@@ -21,6 +22,7 @@ import {
 import {
 	FIND_SECONDS,
 	HOLD_SECONDS,
+	LOOK_SECONDS,
 	PresenceController,
 	REFRESHED_KEY,
 	following,
@@ -38,6 +40,7 @@ import { game } from '../src/state/game.svelte';
 import { hud } from '../src/state/hud.svelte';
 import { pause } from '../src/state/pause.svelte';
 import { plane } from '../src/state/plane.svelte';
+import { prize } from '../src/state/prize.svelte';
 import { title } from '../src/state/title.svelte';
 import { presence } from '../src/state/presence.svelte';
 import { travel } from '../src/state/travel.svelte';
@@ -551,8 +554,18 @@ describe('presence on the page', () => {
 		expect(s.sentOf('find')).toEqual([{ t: 'find', pid: 'friend0001' }]);
 		const friend = { x: 140, y: -40 };
 		s.socket().say({ t: 'found', pid: 'friend0001', ...friend });
+		// First it learns what was cleared round there: the friend may stand in a gap they cut.
+		expect(s.events.some((e) => e.type === 'player-placed')).toBe(false);
+		s.frame();
+		const { world, land, area } = s.sentOf('look').at(-1) as unknown as LookMessage;
+		s.socket().say({ t: 'marks', world, land, area, marks: {} });
+		s.frame();
+		s.frame();
+		const look = s.sentOf('look').at(-1) as unknown as LookMessage;
+		s.socket().say({ t: 'marks', world, land, area: look.area, marks: {} });
+		s.frame();
 		const want = arrivalSpot(WORLD_SEED, friend)!;
-		expect(s.events.at(-1)).toEqual({
+		expect(s.events.filter((e) => e.type === 'player-placed').at(-1)).toEqual({
 			type: 'player-placed',
 			playerId: 'local',
 			pos: want.pos,
@@ -563,6 +576,25 @@ describe('presence on the page', () => {
 		// And where it is now goes to the server.
 		s.frame(1);
 		expect(s.sentOf('where').at(-1)).toMatchObject({ x: want.pos.x, y: want.pos.y });
+	});
+
+	it('goes to a player all the same when the server says nothing of the ground there', () => {
+		const s = setup();
+		s.start();
+		s.connect();
+		s.frame();
+		s.socket().say({
+			t: 'roster',
+			world: 1,
+			land: 'nordland',
+			players: [{ pid: 'friend0001', name: 'Bo', bearing: 4, steps: 150, busy: 'explore' }]
+		});
+		s.controller.goTo('friend0001');
+		s.socket().say({ t: 'found', pid: 'friend0001', x: 140, y: -40 });
+		s.frame();
+		expect(s.events.some((e) => e.type === 'player-placed')).toBe(false);
+		s.frame(LOOK_SECONDS + 0.1);
+		expect(s.events.some((e) => e.type === 'player-placed')).toBe(true);
 	});
 
 	it('never goes where no page could honestly be, however far the server says a player stands', () => {
@@ -774,7 +806,7 @@ describe('presence on the page', () => {
 		expect(forgetful.reloads()).toBe(0);
 	});
 
-	it('never reloads for a newer version under the save card, an account card or a trip’s cover', () => {
+	it('never reloads for a newer version under the save card, a prize, an account card or a trip’s cover', () => {
 		const s = setup();
 		s.start();
 		s.connect();
@@ -783,6 +815,7 @@ describe('presence on the page', () => {
 		s.socket().onclose?.({});
 		const covers: [string, () => void][] = [
 			['the save card', () => (account.prompt = true)],
+			['a skin’s prize card', () => (prize.shown = 'crown')],
 			// A password half typed on the card the save card opened.
 			['an account card', () => (account.card = 'register')],
 			['a trip', () => (travel.cover = { closing: true, p: 0.5, x: 0, y: 0, calm: false })]
@@ -792,6 +825,7 @@ describe('presence on the page', () => {
 			s.frame();
 			expect([what, s.reloads()]).toEqual([what, 0]);
 			account.prompt = false;
+			prize.shown = null;
 			account.card = null;
 			travel.reset();
 		}

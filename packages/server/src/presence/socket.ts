@@ -18,8 +18,10 @@ import {
 } from '@mathgame/engine';
 import { WebSocket, WebSocketServer, type RawData } from 'ws';
 import { clientAddress, rateKey } from '../request.js';
+import { Chests } from './chests.js';
 import { PresenceHub, type Peer } from './hub.js';
 import { Matches, type MatchOptions } from './matches.js';
+import { Terrain } from './terrain.js';
 
 /**
  * The presence socket: a WebSocket at `/api/ws` on the API's own HTTP
@@ -69,6 +71,9 @@ import { Matches, type MatchOptions } from './matches.js';
  *   the hub passes it on to the players near it: at most `battleRatePerSecond`
  *   a second (a kid plays a step every second or two), so what one page can
  *   make the server send each player near it stays small.
+ * - **The landscape.** What the players change in a world goes over it too
+ *   (`look`, `clear`): `terrain.ts`; and who opened a treasure chest
+ *   (`open`): `chests.ts`.
  */
 export const PRESENCE_PATH = '/api/ws';
 
@@ -129,6 +134,7 @@ export interface PresenceOptions {
 export interface Presence {
 	readonly hub: PresenceHub;
 	readonly matches: Matches;
+	readonly terrain: Terrain;
 	/**
 	 * This server is about to stop: every socket is told to come straight back
 	 * (`bye: restart`, closed with its code) and closed, and no new socket is
@@ -185,6 +191,8 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 		maxPerWorld: options.maxPerWorld
 	});
 	const matches = new Matches(hub, { log, ...options.matches });
+	const terrain = new Terrain(hub, log);
+	const chests = new Chests(hub, terrain, log);
 	const wss = new WebSocketServer({
 		noServer: true,
 		maxPayload: MAX_MESSAGE_BYTES,
@@ -272,6 +280,8 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 			ws.close(code, reason);
 			setTimeout(() => ws.terminate(), CLOSE_GRACE_MS).unref();
 		};
+		/** The browser's guest id, from its hello, whoever is logged in on it. */
+		let guest = '';
 		const peer: Peer = {
 			send(message: ServerMessage) {
 				if (ws.readyState !== WebSocket.OPEN) return;
@@ -335,6 +345,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 				}
 				const hello = parseClientMessage(value);
 				if (hello?.t !== 'hello') return bad();
+				guest = hello.guest;
 				let key: string;
 				let name: string;
 				if (account) {
@@ -363,6 +374,15 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 					return;
 				case 'find':
 					hub.find(peer, message.pid);
+					return;
+				case 'open':
+					void chests.open(peer, guest, message);
+					return;
+				case 'look':
+					void terrain.look(peer, message);
+					return;
+				case 'clear':
+					void terrain.clear(peer, message);
 					return;
 				case 'challenge':
 				case 'withdraw':
@@ -412,6 +432,7 @@ export function attachPresence(server: Server, options: PresenceOptions = {}): P
 	return {
 		hub,
 		matches,
+		terrain,
 		restart() {
 			if (stopping) return;
 			stopping = true;
