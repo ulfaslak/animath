@@ -34,6 +34,7 @@
 	import { match } from '../state/match.svelte';
 	import ActionPreview, { type Preview } from './ActionPreview.svelte';
 	import AttackTile from './AttackTile.svelte';
+	import { triviaWords } from '../where';
 	import Celebration from './Celebration.svelte';
 	import HpBar from './HpBar.svelte';
 	import MatchLeave from './MatchLeave.svelte';
@@ -645,6 +646,10 @@
 			<span class="result-title">{headline}</span>
 			{#if battle.closing}
 				<span class="result-text">{messageWords(battle.closing)}</span>
+			{/if}
+			{#if battle.outcome === 'caught' && opponent}
+				<!-- Something to read about the new friend, for a kid who wants to: the button waits no longer for it. -->
+				<span class="result-text trivia">{triviaWords(opponent.speciesId)}</span>
 			{/if}
 			<span class="button" class:idle={!battle.ready}>
 				{t('battle.result.button')}

@@ -59,7 +59,7 @@
 	import NumberPad from './NumberPad.svelte';
 	import Switch from './Switch.svelte';
 	import Tick from './Tick.svelte';
-	import { whereLines } from '../where';
+	import { triviaWords, whereLines } from '../where';
 
 	/**
 	 * The pause menu: the team's cards in battle order on the left (one per
@@ -218,6 +218,13 @@
 		const where = told.has(spec.id) ? ` ${whereLines(spec.id).join(' ')}` : '';
 		if (seen.has(spec.id)) return t('book.seen', { animal }) + where;
 		return told.has(spec.id) ? t('book.told', { animal }) + where : t('book.unseen');
+	});
+
+	/** What a caught kind's card tells after that: its trivia, for good. */
+	const bookTrivia = $derived.by(() => {
+		if (pause.screen !== 'book' || book.tabs) return '';
+		const spec = page[Math.min(pause.option, page.length - 1)];
+		return spec && caught.has(spec.id) ? triviaWords(spec.id) : '';
 	});
 
 	/**
@@ -715,7 +722,12 @@
 					</button>
 				{/each}
 			</div>
-			<div class="book-caption">{bookCaption}</div>
+			<div class="book-caption animal">
+				<span>
+					{bookCaption}
+					{#if bookTrivia}<span class="trivia">{bookTrivia}</span>{/if}
+				</span>
+			</div>
 		{:else if pause.screen === 'puzzles'}
 			<!-- "My puzzles", in the menu's place: a row per topic, the most solved first, in a list that scrolls. -->
 			<PuzzleStats rows={stats} lit={pause.option} press={optionKey} />
@@ -891,6 +903,7 @@
 						{:else if pickedNotFirst === 'alreadySwim'}
 							<div class="note">{t('pause.leadHelpSwim', { animal: animalWords(picked) })}</div>
 						{/if}
+						<div class="note trivia">{triviaWords(picked.speciesId)}</div>
 					{:else if pause.screen === 'bundle' && card}
 						<div class="side-title">
 							{speciesName(card.speciesId)}
@@ -1771,6 +1784,14 @@
 		font-size: 18px;
 		text-align: center;
 	}
+	/* Room for the two lines a caught animal's trivia makes of it, so the cards above keep still as the cursor goes. */
+	.book-caption.animal {
+		min-height: 58px;
+		line-height: 1.3;
+	}
+	.trivia {
+		font-weight: 600;
+	}
 	.portrait img.hop {
 		animation: hop 0.5s ease-out;
 	}
@@ -1848,6 +1869,9 @@
 			min-height: 40px;
 			padding-top: 4px;
 			font-size: 16px;
+		}
+		.book-caption.animal {
+			min-height: 46px;
 		}
 	}
 </style>
