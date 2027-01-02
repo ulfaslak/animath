@@ -17,25 +17,18 @@ function plainNoise(seed: number, x: number, y: number, scale: number): number {
 
 describe('valueNoise', () => {
 	it('gives what the corners hashed afresh give, whatever was asked before', () => {
-		// More cells than the cache has slots, of several seeds, near and far, each asked twice:
-		// cells fall on each other's slots, and a slot that answered for another would differ.
+		// Far more cells than the cache has slots, along a row, down a column and over the seeds,
+		// so cells that differ in one of the three alone fall on each other's slots; twice, and by
+		// turns, so each is asked with another's corners in its slot.
 		const bad: string[] = [];
-		const places: [number, number][] = [
-			[0, 0],
-			[-5000, 7000],
-			[2 ** 33, -(2 ** 40)]
-		];
+		const check = (seed: number, x: number, y: number): void => {
+			if (valueNoise(seed, x, y, 3) !== plainNoise(seed, x, y, 3)) bad.push(`${seed}:${x},${y}`);
+		};
 		for (let round = 0; round < 2; round++) {
-			for (const [ox, oy] of places) {
-				for (let dy = -40; dy < 40; dy++) {
-					for (let dx = -40; dx < 40; dx++) {
-						for (const seed of [1, 2, -7, 0x1a2b3c]) {
-							const [x, y] = [ox + dx * 3 + 1, oy + dy * 3 + 2];
-							if (valueNoise(seed, x, y, 3) !== plainNoise(seed, x, y, 3))
-								bad.push(`${seed}:${x},${y}`);
-						}
-					}
-				}
+			for (const far of [0, -50_000, 2 ** 33]) {
+				for (let i = 0; i < 12_000; i++) check(7, far + i * 3 + 1, 5);
+				for (let i = 0; i < 12_000; i++) check(7, 4, far + i * 3 + 2);
+				for (let i = 0; i < 12_000; i++) check(far + i, 4, 5);
 			}
 		}
 		expect(bad.slice(0, 20)).toEqual([]);
