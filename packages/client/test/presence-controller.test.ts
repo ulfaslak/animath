@@ -364,6 +364,30 @@ describe('presence on the page', () => {
 		}
 	});
 
+	it('says a jump in the buggy where it came down, and there only', () => {
+		const s = setup();
+		// Above the dune below the spawn, which every world of the Desert has.
+		const pos = { x: 5, y: 9 };
+		const game = { ...newGame(1, testStarter(), 'Ada'), land: 'desert', pos } as const;
+		s.authority.start({ game: { ...game, items: ['buggy'], unlocked: ['nordland', 'desert'] } });
+		s.connect();
+		const said = () => {
+			s.frame(1);
+			return s.sentOf('where').at(-1) as unknown as WhereMessage;
+		};
+		let jumps = 0;
+		for (let n = 0; n < 14; n++) {
+			s.authority.dispatch({ type: 'move', dir: 'down' });
+			const moved = s.events.filter((e) => e.type === 'player-moved').at(-1);
+			const jumped = moved?.type === 'player-moved' && moved.jump === true;
+			if (jumped) jumps++;
+			const where = said();
+			expect({ x: where.x, y: where.y }).toEqual(s.authority.snapshot().pos);
+			expect(where.jump).toBe(jumped ? true : undefined);
+		}
+		expect(jumps).toBeGreaterThan(0);
+	});
+
 	it('up in the air says so: each tile flown goes as a flight, and the landing tile as walking again', () => {
 		const s = setup();
 		s.authority.start({

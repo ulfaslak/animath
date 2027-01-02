@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { bookOf } from '../src/animals/book.js';
-import { ANIMALS } from '../src/animals/catalog.js';
+import { ANIMALS, getAnimal } from '../src/animals/catalog.js';
 import type { AnimalInstance } from '../src/animals/types.js';
 import { BADGE_FAMILIES, BADGE_IDS, BADGE_MOMENTS, isBadgeId } from '../src/badges/catalog.js';
 import {
 	badgeCount,
 	badgeCounts,
-	badgeTarget,
 	badgesHeld,
 	earnBadges,
 	groupCaught,
@@ -15,8 +14,10 @@ import {
 } from '../src/badges/earn.js';
 import { battleMoment, catchMoments, rideMoment, tripMoment } from '../src/badges/moments.js';
 import { EMPTY_TALLY, addToTally, tallyDay, type Tally } from '../src/badges/tally.js';
-import { LAND_IDS } from '../src/lands/ids.js';
+import { LAND_IDS, type LandId } from '../src/lands/ids.js';
 import { getLand, shopFor } from '../src/lands/lands.js';
+import { puzzleDifficulty } from '../src/puzzles/difficulty.js';
+import { puzzleTopics } from '../src/puzzles/registry.js';
 import { ALL_PUZZLE_TOPICS } from '../src/puzzles/types.js';
 import { Rng } from '../src/rng.js';
 import {
@@ -45,6 +46,7 @@ function progressOf(game: SavedGame): BadgeProgress {
 		worlds: game.worlds,
 		items: game.items,
 		lands: game.lands,
+		unlocked: game.unlocked,
 		tally: game.tally
 	};
 }
@@ -54,8 +56,8 @@ const fresh = (): SavedGame => newGame(7, starter());
 const ladders = BADGE_FAMILIES.flatMap((f) => (f.kind === 'ladder' ? [f] : []));
 
 describe('the catalogue', () => {
-	it('holds the 282 badges, each id once, each a family and a name joined by a dot', () => {
-		expect(BADGE_IDS).toHaveLength(282);
+	it('holds the 336 badges, each id once, each a family and a name joined by a dot', () => {
+		expect(BADGE_IDS).toHaveLength(336);
 		expect(new Set(BADGE_IDS).size).toBe(BADGE_IDS.length);
 		const bad = BADGE_FAMILIES.flatMap((f) =>
 			f.badges
@@ -77,22 +79,17 @@ describe('the catalogue', () => {
 		expect([...topics].sort()).toEqual([...ALL_PUZZLE_TOPICS].sort());
 	});
 
-	it('asks more of each badge of a ladder than of the one before it, and every tool of every land last', () => {
+	it('asks more of each badge of a ladder than of the one before it', () => {
 		const bad: string[] = [];
 		for (const f of ladders) {
-			const targets = f.badges.map(badgeTarget);
+			const targets = f.badges.map((b) => b.at);
 			if (targets[0]! < 1) bad.push(`${f.id} starts below 1`);
 			for (let i = 1; i < targets.length; i++) {
 				if (targets[i]! <= targets[i - 1]!)
 					bad.push(`${f.badges[i]!.id} asks no more than the one before`);
 			}
-			f.badges.forEach((b, i) => {
-				if (b.at === 'all' && i !== f.badges.length - 1) bad.push(`${b.id} is 'all' but not last`);
-			});
 		}
 		expect(bad).toEqual([]);
-		const everyTool = LAND_IDS.filter((l) => getLand(l).available).flatMap(shopFor).length;
-		expect(badgeTarget({ id: 'tools.toolmaker', at: 'all' })).toBe(everyTool);
 	});
 
 	it("asks every collection for animals of this build's catalogue, at least two kinds each", () => {
@@ -110,6 +107,209 @@ describe('the catalogue', () => {
 			}
 		}
 		expect(bad).toEqual([]);
+	});
+
+	it('asks no more of a collection, or of the tools, than when it came out: a new land brings its own', () => {
+		// Each list as kids got it, before the Desert: written out here and never added to, so
+		// that a kid who had all but one still needs that one.
+		const AS_RELEASED: Record<string, readonly string[]> = {
+			amphibian: ['frog', 'common-toad'],
+			'sole-walker': ['bear', 'polar-bear'],
+			antlers: ['deer', 'roe-deer', 'moose', 'reindeer'],
+			'dog-family': ['fox', 'wolf', 'arctic-fox', 'arctic-wolf'],
+			'parliament-of-owls': ['tawny-owl', 'eagle-owl', 'snowy-owl', 'great-grey-owl'],
+			raptor: ['buzzard', 'golden-eagle', 'white-tailed-eagle', 'gyrfalcon'],
+			'weasel-family': ['otter', 'badger', 'pine-marten', 'stoat', 'wolverine'],
+			rodent: ['squirrel', 'wood-mouse', 'brown-rat', 'beaver', 'arctic-lemming'],
+			herpetologist: ['frog', 'common-toad', 'common-lizard', 'adder', 'turtle'],
+			waddle: ['adelie-penguin', 'gentoo-penguin', 'chinstrap', 'king-penguin', 'emperor-penguin'],
+			nocturnal: [
+				'hedgehog',
+				'badger',
+				'tawny-owl',
+				'eagle-owl',
+				'raccoon',
+				'common-toad',
+				'pine-marten'
+			],
+			'salt-gland': [
+				'puffin',
+				'snow-petrel',
+				'glaucous-gull',
+				'giant-petrel',
+				'albatross',
+				'arctic-tern',
+				'king-eider'
+			],
+			gills: [
+				'plaice',
+				'polar-cod',
+				'arctic-char',
+				'lumpsucker',
+				'icefish',
+				'wolffish',
+				'toothfish',
+				'greenland-shark'
+			],
+			blowhole: [
+				'dolphin',
+				'harbour-porpoise',
+				'whale',
+				'orca',
+				'beluga',
+				'minke-whale',
+				'bowhead-whale',
+				'narwhal',
+				'blue-whale'
+			],
+			'fin-feet': [
+				'harbour-seal',
+				'grey-seal',
+				'ringed-seal',
+				'harp-seal',
+				'weddell-seal',
+				'hooded-seal',
+				'crabeater-seal',
+				'elephant-seal',
+				'leopard-seal',
+				'walrus'
+			],
+			'no-backbone': [
+				'stag-beetle',
+				'crab',
+				'starfish',
+				'octopus',
+				'moon-jellyfish',
+				'lions-mane-jellyfish',
+				'lobster',
+				'sea-angel',
+				'antarctic-krill',
+				'snow-crab'
+			],
+			'apex-predator': [
+				'wolf',
+				'lynx',
+				'bear',
+				'golden-eagle',
+				'white-tailed-eagle',
+				'orca',
+				'polar-bear',
+				'arctic-wolf',
+				'gyrfalcon',
+				'leopard-seal',
+				'greenland-shark'
+			],
+			ornithologist: [
+				'robin',
+				'grey-heron',
+				'tawny-owl',
+				'buzzard',
+				'mute-swan',
+				'eagle-owl',
+				'golden-eagle',
+				'white-tailed-eagle',
+				'puffin',
+				'snow-bunting',
+				'rock-ptarmigan',
+				'waxwing',
+				'adelie-penguin',
+				'snow-petrel',
+				'arctic-tern',
+				'king-eider',
+				'raven',
+				'barnacle-goose',
+				'gentoo-penguin',
+				'chinstrap',
+				'snowy-owl',
+				'great-grey-owl',
+				'glaucous-gull',
+				'giant-petrel',
+				'king-penguin',
+				'gyrfalcon',
+				'emperor-penguin',
+				'albatross'
+			],
+			megafauna: [
+				'bear',
+				'moose',
+				'european-bison',
+				'whale',
+				'orca',
+				'polar-bear',
+				'musk-ox',
+				'walrus',
+				'bowhead-whale',
+				'greenland-shark',
+				'narwhal',
+				'elephant-seal',
+				'blue-whale',
+				'leopard-seal'
+			],
+			'marine-biologist': [
+				'crab',
+				'starfish',
+				'turtle',
+				'dolphin',
+				'octopus',
+				'whale',
+				'moon-jellyfish',
+				'plaice',
+				'lions-mane-jellyfish',
+				'lobster',
+				'harbour-seal',
+				'harbour-porpoise',
+				'grey-seal',
+				'orca',
+				'sea-angel',
+				'polar-cod',
+				'antarctic-krill',
+				'arctic-char',
+				'lumpsucker',
+				'ringed-seal',
+				'icefish',
+				'harp-seal',
+				'wolffish',
+				'snow-crab',
+				'weddell-seal',
+				'beluga',
+				'hooded-seal',
+				'minke-whale',
+				'toothfish',
+				'crabeater-seal',
+				'walrus',
+				'bowhead-whale',
+				'greenland-shark',
+				'narwhal',
+				'elephant-seal',
+				'blue-whale',
+				'leopard-seal'
+			]
+		};
+		const collections = BADGE_FAMILIES.flatMap((f) => (f.kind === 'collection' ? f.badges : []));
+		for (const [name, ids] of Object.entries(AS_RELEASED)) {
+			const badge = collections.find((b) => b.id === `collections.${name}`)!;
+			const asked = groupKinds(badge.group);
+			expect(
+				asked.every((any) => any.length === 1),
+				name
+			).toBe(true);
+			expect(asked.flat().sort(), name).toEqual([...ids].sort());
+		}
+		// The tools' badges: the numbers they came out with, and the tools they count.
+		const steps = (id: string) => ladders.find((f) => f.id === id)!.badges.map((b) => b.at);
+		expect(steps('tools')).toEqual([1, 3, 5, 14]);
+		expect(shopFor('nordland').length + shopFor('arctic').length).toBe(14);
+		expect(steps('desert-tools')).toEqual([shopFor('desert').length]);
+		// Every other collection that asks for an animal of the Desert asks for nothing else.
+		const desert = new Set(getLand('desert').species);
+		for (const { id, group } of collections) {
+			const ids = groupKinds(group).flat();
+			if (ids.some((i) => desert.has(i)))
+				expect(
+					ids.every((i) => desert.has(i)),
+					id
+				).toBe(true);
+		}
 	});
 
 	it('has a first for every moment, and every moment a first', () => {
@@ -140,7 +340,7 @@ describe('earning', () => {
 		const bad: string[] = [];
 		for (const f of ladders) {
 			for (const b of f.badges) {
-				const at = badgeTarget(b);
+				const at = b.at;
 				const below = withCount(f.count, at - 1);
 				const on = withCount(f.count, at);
 				if (!below || !on) continue;
@@ -202,16 +402,42 @@ describe('earning', () => {
 		expect(badgeCount({ ...p, world: 5, worlds: [], lands: [arctic] }, 'worlds')).toBe(3);
 	});
 
-	it('counts the tools of each land on their own, and every tool of every land is Toolmaker', () => {
+	it("counts the tools of each land on their own: Toolmaker is Nordland's and The Arctic's, and the Desert's have a badge of their own", () => {
+		const owning = (...lands: LandId[]) => ({
+			...progressOf(fresh()),
+			items: lands.includes('nordland') ? shopFor('nordland') : [],
+			lands: lands
+				.filter((l) => l !== 'nordland')
+				.map((land) => ({ land, items: shopFor(land), worlds: [] }))
+		});
+		const read = (p: BadgeProgress) => [
+			badgeCount(p, 'tools'),
+			badgeCount(p, 'desert-tools'),
+			...badgesHeld(p).filter((id) => ['tools.toolmaker', 'desert-tools.egg-cracker'].includes(id))
+		];
+		expect(read(owning('nordland'))).toEqual([6, 0]);
+		expect(read(owning('nordland', 'arctic'))).toEqual([14, 0, 'tools.toolmaker']);
+		// 13 tools, but the Arctic's are missing: the Desert's never stand in for them.
+		expect(read(owning('nordland', 'desert'))).toEqual([6, 7, 'desert-tools.egg-cracker']);
+		expect(read(owning('nordland', 'arctic', 'desert'))).toEqual([
+			14,
+			7,
+			'tools.toolmaker',
+			'desert-tools.egg-cracker'
+		]);
+		// In the Desert, with the others left behind.
+		const there = { ...owning('arctic'), land: 'desert' as const, items: shopFor('desert') };
+		expect(read(there)).toEqual([8, 7, 'desert-tools.egg-cracker']);
+	});
+
+	it('gives Oasis for being in the Desert or having been, and Tundra alone for The Arctic', () => {
 		const p = progressOf(fresh());
-		const nordland = shopFor('nordland');
-		const arctic = shopFor('arctic');
-		const home = { ...p, items: nordland };
-		expect(badgeCount(home, 'tools')).toBe(nordland.length);
-		expect(badgesHeld(home)).not.toContain('tools.toolmaker');
-		const both = { ...home, lands: [{ land: 'arctic' as const, items: arctic, worlds: [] }] };
-		expect(badgeCount(both, 'tools')).toBe(nordland.length + arctic.length);
-		expect(badgesHeld(both)).toContain('tools.toolmaker');
+		expect(badgesHeld(p)).not.toContain('firsts.oasis');
+		expect(badgesHeld({ ...p, land: 'arctic' })).not.toContain('firsts.oasis');
+		expect(badgesHeld({ ...p, land: 'desert' })).toContain('firsts.oasis');
+		const home = { ...p, lands: [{ land: 'desert' as const, items: [], worlds: [] }] };
+		expect(badgesHeld(home)).toContain('firsts.oasis');
+		expect(badgesHeld(home)).not.toContain('firsts.tundra');
 	});
 
 	it('counts the kinds of puzzle solved, and the fewest right answers of any kind', () => {
@@ -225,6 +451,38 @@ describe('earning', () => {
 		delete noAdding.add;
 		expect(badgeCount({ ...p, puzzles: noAdding as typeof puzzles }, 'every-kind')).toBe(0);
 		expect(badgeCounts({ ...p, puzzles }).omnivore).toBe(10);
+	});
+
+	it('asks for every kind of the lands a kid has unlocked and can fly to, and no other', () => {
+		const p = progressOf(fresh());
+		const solved = (topics: readonly string[], right: number) =>
+			Object.fromEntries(topics.map((t) => [t, { tried: right, right, recent: '' }]));
+		const asked = (land: LandId) =>
+			ALL_PUZZLE_TOPICS.filter((t) =>
+				getLand(land).species.some((id) =>
+					getAnimal(id).attacks.some(({ kinds }, i) =>
+						[1, 2, 3].some((level) =>
+							puzzleTopics(kinds, puzzleDifficulty(getAnimal(id).tier, i + 1, level)).includes(t)
+						)
+					)
+				)
+			);
+		const [home, arctic] = [asked('nordland'), asked('arctic')];
+		const count = (unlocked: readonly string[], puzzles: BadgeProgress['puzzles']) =>
+			badgeCount({ ...p, unlocked, puzzles }, 'every-kind');
+		const here = solved(home, 10);
+		expect(home.length).toBeLessThan(ALL_PUZZLE_TOPICS.length);
+		expect(count(['nordland'], here)).toBe(10);
+		expect(badgesHeld({ ...p, puzzles: here })).toContain('omnivore.omnivore');
+		for (const t of home)
+			expect(count(['nordland'], { ...here, [t]: { tried: 9, right: 9, recent: '' } }), t).toBe(9);
+		// The Arctic unlocked asks for its own too, and then they count.
+		expect(count(['nordland', 'arctic'], here)).toBe(0);
+		const both = { ...solved(arctic, 12), ...here };
+		expect(count(['nordland', 'arctic'], both)).toBe(10);
+		// A land unlocked that the game does not fly to yet asks for nothing.
+		if (!getLand('desert').available) expect(count([...LAND_IDS], both)).toBe(10);
+		expect(count([...LAND_IDS, 'a-later-land'], solved(ALL_PUZZLE_TOPICS, 7))).toBe(7);
 	});
 
 	it('gives a collection once every kind it asks for is caught, any penguin for a penguin', () => {
@@ -300,18 +558,22 @@ function withCount(count: string, n: number): BadgeProgress | null {
 				)
 			};
 		case 'tools': {
-			const every = LAND_IDS.filter((l) => getLand(l).available).flatMap((land) =>
-				shopFor(land).map((item) => ({ land, item }))
-			);
-			if (n > every.length || n < 0) return null;
-			const chosen = every.slice(0, n);
-			const own = (land: string) => chosen.filter((t) => t.land === land).map((t) => t.item);
+			const nordland = shopFor('nordland');
+			const arctic = shopFor('arctic');
+			if (n > nordland.length + arctic.length || n < 0) return null;
+			const items = arctic.slice(0, Math.max(0, n - nordland.length));
 			return {
 				...p,
-				items: own('nordland'),
-				lands: [{ land: 'arctic', items: own('arctic'), worlds: [] }]
+				items: nordland.slice(0, n),
+				lands: [{ land: 'arctic', items, worlds: [] }]
 			};
 		}
+		case 'desert-tools':
+			if (n > shopFor('desert').length || n < 0) return null;
+			return {
+				...p,
+				lands: [{ land: 'desert', items: shopFor('desert').slice(0, n), worlds: [] }]
+			};
 		default:
 			return null;
 	}

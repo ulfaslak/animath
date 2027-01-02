@@ -4,8 +4,16 @@ import {
 	isLandId,
 	readSave,
 	saveSeq,
-	type AnimalInstance
+	type AnimalInstance,
+	type CurrencyId
 } from '@mathgame/engine';
+
+/** What each land's money is called, in plain English. */
+const MONEY: Readonly<Record<CurrencyId, string>> = {
+	tokens: 'tokens',
+	'ice-dollars': 'ice dollars',
+	opals: 'opals'
+};
 
 /**
  * A save as the admin reads it, in one line (`admin import-save` prints it
@@ -49,8 +57,7 @@ export function describeSave(doc: unknown, savedAt?: Date): string {
 	const save = read.save;
 	const items = save.items?.length ? save.items.join(', ') : 'no tools';
 	const land = save.land ?? FIRST_LAND;
-	const money =
-		isLandId(land) && getLand(land).currency === 'ice-dollars' ? 'ice dollars' : 'tokens';
+	const money = MONEY[getLand(isLandId(land) ? land : FIRST_LAND).currency];
 	// The lands left behind keep their own teams: an empty team here may be a first arrival.
 	const left = (save.lands ?? [])
 		.map((l) => `; in ${l.land} ${l.party.length} animals (${kinds(l.party)})`)

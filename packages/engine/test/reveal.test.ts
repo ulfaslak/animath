@@ -86,7 +86,7 @@ const team = (...ids: string[]): AnimalInstance[] =>
 	ids.map((speciesId, i) => ({ id: `t${i}`, speciesId, hp: getAnimal(speciesId).maxHp }));
 
 /** Teams to ask about, with every size and both ways of going there in them somewhere. */
-const TEAMS: Record<LandId, string[][]> = {
+const TEAMS: Partial<Record<LandId, string[][]>> = {
 	nordland: [
 		['squirrel'],
 		['squirrel', 'fox', 'deer', 'frog'],
@@ -98,15 +98,21 @@ const TEAMS: Record<LandId, string[][]> = {
 		['arctic-fox'],
 		['arctic-fox', 'reindeer', 'puffin'],
 		['musk-ox', 'arctic-wolf', 'king-eider', 'emperor-penguin', 'polar-cod']
+	],
+	desert: [
+		['fennec-fox'],
+		['budgie', 'wombat', 'dingo', 'desert-tree-frog'],
+		['desert-elephant', 'nile-monitor', 'pelican', 'echidna', 'scarab']
 	]
 };
 
 describe('bestLead', () => {
 	it('names an animal of the team that can go where the animal is met, whose size meets it most', () => {
 		const bad: string[] = [];
-		for (const land of LAND_IDS) {
+		// A land whose animals are still to come has no team: it needs one the day its first arrive.
+		for (const land of LAND_IDS.filter((l) => getLand(l).species.length > 0)) {
 			const biomes = [...new Set(getLand(land).species.flatMap((id) => getAnimal(id).habitats))];
-			for (const ids of TEAMS[land]) {
+			for (const ids of TEAMS[land]!) {
 				const party = team(...ids);
 				for (const id of getLand(land).species) {
 					const spec = getAnimal(id);

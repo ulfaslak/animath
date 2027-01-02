@@ -31,6 +31,8 @@
  *   caught=49     how many of Nordland's species they have caught (its first ones, in the
  *                 registry's order; 0 by default): all 50 unlock The Arctic, and 49 leave one
  *                 catch to the druid's surprise; caught=all-shrew is every one but the shrew
+ *   caught-arctic=49  how many of The Arctic's species they have caught, the same way: all 50
+ *                 unlock the Desert
  *   wild=brown-rat:1  the game opens in a battle against this wild animal, at this HP (full
  *                 when left out), its lead the party's first; on the water for an animal that
  *                 only swims (wild=walrus with party=narwhal and boat)
@@ -186,6 +188,7 @@ interface Player {
 	tokens: number;
 	solved: number;
 	caught: number | string[];
+	caughtArctic: number;
 	freed: number;
 	cleared: number;
 	touch: boolean;
@@ -249,6 +252,7 @@ function parsePlayer(spec: string): Player {
 		tokens: 0,
 		solved: 0,
 		caught: 0,
+		caughtArctic: 0,
 		freed: 0,
 		cleared: 0,
 		touch: false,
@@ -328,6 +332,13 @@ function parsePlayer(spec: string): Player {
 				const all = getLand('nordland').species.length;
 				if (!Number.isInteger(n) || n < 0 || n > all) fail(`${label}: ${key} is 0 to ${all}`);
 				p[key] = n;
+				break;
+			}
+			case 'caught-arctic': {
+				const n = Number(value);
+				const all = getLand('arctic').species.length;
+				if (!Number.isInteger(n) || n < 0 || n > all) fail(`${label}: ${key} is 0 to ${all}`);
+				p.caughtArctic = n;
 				break;
 			}
 			case 'cleared': {
@@ -411,7 +422,7 @@ function clearedNear(seed: number, at: GridPos, count: number): string[] {
 
 function saveOf(p: Player): string {
 	const base = newGame(p.world, { ...defaultStarter(p.land), id: randomUUID() }, p.name);
-	// In a land past the first, the game is there, Nordland left with its starter.
+	// In a land past the first, the game is there, each land before it left with its starter.
 	const game =
 		p.land === 'nordland'
 			? base
@@ -419,25 +430,24 @@ function saveOf(p: Player): string {
 					...base,
 					land: p.land,
 					pos: spawnPoint(landSeed(p.land, p.world)),
-					lands: [
-						{
-							land: 'nordland' as LandId,
-							// Nordland's own starter: an Arctic animal never walks in Nordland.
-							party: [{ ...defaultStarter('nordland'), id: randomUUID() }],
-							tokens: 0,
-							items: [],
-							worlds: []
-						}
-					],
-					unlocked: [...LAND_IDS]
+					lands: LAND_IDS.slice(0, LAND_IDS.indexOf(p.land)).map((land) => ({
+						land,
+						// The land's own starter: an Arctic animal never walks in Nordland.
+						party: [{ ...defaultStarter(land), id: randomUUID() }],
+						tokens: 0,
+						items: [],
+						worlds: []
+					})),
+					unlocked: LAND_IDS.slice(0, LAND_IDS.indexOf(p.land) + 1)
 				};
 	const party = p.party ?? game.party;
 	// The animal book of a game that begins with this party: its kinds, caught.
 	const book = recordParty(EMPTY_BOOK, party);
 	// Kinds caught, the way to The Arctic, and kinds set free at a druid's, met first.
-	const caught = Array.isArray(p.caught)
-		? p.caught
-		: getLand('nordland').species.slice(0, p.caught);
+	const caught = [
+		...(Array.isArray(p.caught) ? p.caught : getLand('nordland').species.slice(0, p.caught)),
+		...getLand('arctic').species.slice(0, p.caughtArctic)
+	];
 	const freed = getLand('nordland').species.slice(0, p.freed);
 	const doc = saveDocument(
 		{

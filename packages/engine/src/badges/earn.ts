@@ -1,10 +1,12 @@
 import type { AnimalBook } from '../animals/book.js';
 import { ANIMALS, getAnimal } from '../animals/catalog.js';
-import type { AnimalInstance } from '../animals/types.js';
-import { LAND_IDS, type LandId } from '../lands/ids.js';
+import { ATTACK_LEVELS, type AnimalInstance } from '../animals/types.js';
+import { FIRST_LAND, LAND_IDS, type LandId } from '../lands/ids.js';
 import { getLand, shopFor } from '../lands/lands.js';
 import type { PuzzleRecord } from '../puzzles/record.js';
-import { ALL_PUZZLE_TOPICS } from '../puzzles/types.js';
+import { puzzleDifficulty } from '../puzzles/difficulty.js';
+import { puzzleTopics } from '../puzzles/registry.js';
+import { ALL_PUZZLE_TOPICS, type PuzzleTopic } from '../puzzles/types.js';
 import {
 	BADGE_FAMILIES,
 	BADGE_IDS,
@@ -41,6 +43,8 @@ export interface BadgeProgress {
 	readonly worlds: readonly WorldBeen[];
 	/** The items the kid owns in the land they are in. */
 	readonly items: readonly string[];
+	/** The lands unlocked, by id (`unlockLands`). */
+	readonly unlocked: readonly string[];
 	/** The lands left behind, each with its items and its worlds left behind (the one the kid stood in among them). */
 	readonly lands: readonly {
 		readonly land: LandId;
@@ -48,6 +52,39 @@ export interface BadgeProgress {
 		readonly worlds: readonly WorldBeen[];
 	}[];
 	readonly tally: Tally;
+}
+
+/** What each land's animals ask, at any level of any attack: read once a land. */
+const ASKED = new Map<LandId, ReadonlySet<PuzzleTopic>>();
+
+function topicsAsked(land: LandId): ReadonlySet<PuzzleTopic> {
+	let asked = ASKED.get(land);
+	if (!asked) {
+		asked = new Set(
+			getLand(land).species.flatMap((id) => {
+				const { tier, attacks } = getAnimal(id);
+				return attacks.flatMap(({ kinds }, i) =>
+					ATTACK_LEVELS.flatMap((level) =>
+						puzzleTopics(kinds, puzzleDifficulty(tier, i + 1, level))
+					)
+				);
+			})
+		);
+		ASKED.set(land, asked);
+	}
+	return asked;
+}
+
+/**
+ * The topics a kid can meet: what the animals ask in the lands unlocked that
+ * the game flies to, the first land always. What "every kind" means, so a
+ * land a kid cannot go to never stands between them and a badge.
+ */
+function topicsMet(unlocked: readonly string[]): PuzzleTopic[] {
+	const lands = LAND_IDS.filter(
+		(l) => l === FIRST_LAND || (unlocked.includes(l) && getLand(l).available)
+	);
+	return ALL_PUZZLE_TOPICS.filter((t) => lands.some((l) => topicsAsked(l).has(t)));
 }
 
 /** The number ladder `count` reads from `progress`. */
@@ -58,7 +95,7 @@ export function badgeCount(progress: BadgeProgress, count: BadgeCount): number {
 		case 'kinds':
 			return ALL_PUZZLE_TOPICS.filter((t) => (progress.puzzles[t]?.right ?? 0) > 0).length;
 		case 'every-kind':
-			return Math.min(...ALL_PUZZLE_TOPICS.map((t) => progress.puzzles[t]?.right ?? 0));
+			return Math.min(...topicsMet(progress.unlocked).map((t) => progress.puzzles[t]?.right ?? 0));
 		case 'seen':
 			return progress.book.seen.length;
 		case 'caught':
@@ -76,7 +113,9 @@ export function badgeCount(progress: BadgeProgress, count: BadgeCount): number {
 		case 'worlds':
 			return worldsBeen(progress);
 		case 'tools':
-			return toolsOwned(progress);
+			return toolsOwned(progress, ['nordland', 'arctic']);
+		case 'desert-tools':
+			return toolsOwned(progress, ['desert']);
 		case 'catches':
 		case 'wins':
 		case 'matches':
@@ -101,26 +140,15 @@ function worldsBeen(progress: BadgeProgress): number {
 	return here + away;
 }
 
-/** Every tool a land's druid sells, land by land: what "every tool in every land" asks for. */
-function everyTool(): { land: LandId; item: string }[] {
-	return LAND_IDS.filter((l) => getLand(l).available).flatMap((land) =>
-		shopFor(land).map((item) => ({ land, item }))
-	);
-}
-
-/** The tools owned, each land's counted on its own: a boat in Nordland and one in the Arctic are two. */
-function toolsOwned(progress: BadgeProgress): number {
+/**
+ * The tools owned of those the druids of `lands` sell, each land's counted on
+ * its own: a boat in Nordland and one in the Arctic are two.
+ */
+function toolsOwned(progress: BadgeProgress, lands: readonly LandId[]): number {
 	const owned = new Map<LandId, readonly string[]>(progress.lands.map((l) => [l.land, l.items]));
 	owned.set(progress.land, progress.items);
-	return everyTool().filter(({ land, item }) => owned.get(land)?.includes(item)).length;
-}
-
-/**
- * The number a ladder's badge asks for: its own, or for `'all'` every one
- * there is in this build (every tool of every land).
- */
-export function badgeTarget(badge: LadderBadge): number {
-	return badge.at === 'all' ? everyTool().length : badge.at;
+	return lands.flatMap((land) => shopFor(land).filter((item) => owned.get(land)?.includes(item)))
+		.length;
 }
 
 /** Each ladder's number now, by family id: what a kid's page shows beside the goal ("37 / 50"). */
@@ -138,7 +166,6 @@ export function badgeCounts(progress: BadgeProgress): BadgeCounts {
 function groupNeeds(group: BadgeGroup): readonly (readonly string[])[] {
 	if ('every' in group) return group.every.map((id) => [id]);
 	if ('oneOfEach' in group) return group.oneOfEach;
-	if ('tier' in group) return ANIMALS.filter((a) => a.tier === group.tier).map((a) => [a.id]);
 	if ('realm' in group) return ANIMALS.filter(isSeaAnimal).map((a) => [a.id]);
 	return getLand(group.land).species.map((id) => [id]);
 }
@@ -163,6 +190,11 @@ export function groupCaught(group: BadgeGroup, caught: readonly string[]): boole
 	return groupNeeds(group).every((any) => any.some((id) => have.has(id)));
 }
 
+/** Whether the kid is in `land`, or has been. */
+function beenTo(progress: BadgeProgress, land: LandId): boolean {
+	return progress.land === land || progress.lands.some((l) => l.land === land);
+}
+
 /** The firsts the game's state proves, whenever it is read. */
 function firstHolds(id: string, progress: BadgeProgress): boolean {
 	switch (id) {
@@ -171,7 +203,9 @@ function firstHolds(id: string, progress: BadgeProgress): boolean {
 		case 'firsts.latin-name':
 			return progress.party.some((a) => a.nickname !== undefined && a.nickname !== '');
 		case 'firsts.tundra':
-			return progress.land === 'arctic' || progress.lands.some((l) => l.land === 'arctic');
+			return beenTo(progress, 'arctic');
+		case 'firsts.oasis':
+			return beenTo(progress, 'desert');
 		case 'firsts.food-chain': {
 			const tiers = new Set<number>(progress.party.map((a) => getAnimal(a.speciesId).tier));
 			return [1, 2, 3, 4, 5].every((t) => tiers.has(t));
@@ -187,7 +221,7 @@ export function badgesHeld(progress: BadgeProgress): string[] {
 	for (const family of BADGE_FAMILIES) {
 		if (family.kind === 'ladder') {
 			const n = badgeCount(progress, family.count);
-			for (const b of family.badges) if (n >= badgeTarget(b)) held.push(b.id);
+			for (const b of family.badges) if (n >= b.at) held.push(b.id);
 		} else if (family.kind === 'collection') {
 			for (const b of family.badges)
 				if (groupCaught(b.group, progress.book.caught)) held.push(b.id);

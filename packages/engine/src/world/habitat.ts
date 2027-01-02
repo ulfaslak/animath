@@ -88,6 +88,14 @@ function coverOf(kind: TileKind): keyof Surroundings | null {
 		case 'chest':
 		case 'snow':
 		case 'deepsnow':
+		case 'bare':
+		case 'scrub':
+		case 'slip':
+		case 'quicksand':
+		case 'cactus':
+		case 'lava':
+		case 'vent':
+		case 'buried':
 			return null;
 	}
 }

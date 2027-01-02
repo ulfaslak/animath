@@ -1,4 +1,4 @@
-import { ANIMALS, ITEM_IDS, Rng, getLand, type LandId } from '@mathgame/engine';
+import { ANIMALS, ITEM_IDS, LAND_IDS, Rng, getLand, type LandId } from '@mathgame/engine';
 import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../src/copy/languages';
 import { flatten, paramsOf, textsOf, type CopyTree, type Message } from '../src/copy/translate';
@@ -49,6 +49,7 @@ const BLANK: TipContext = {
 	caught: [],
 	told: [],
 	unlocked: ['nordland'],
+	open: ['nordland', 'arctic'],
 	world: 7,
 	home: 7,
 	others: 0,
@@ -73,7 +74,7 @@ function round(context: TipContext, shown: readonly string[] = []): string[] {
 }
 
 const SPECIES = ANIMALS.map((a) => a.id);
-const LANDS: readonly LandId[] = ['nordland', 'arctic'];
+const LANDS: readonly LandId[] = LAND_IDS;
 
 /** A kid in any state the conditions read, each part on or off at random. */
 function anyContext(rng: Rng): TipContext {
@@ -86,7 +87,8 @@ function anyContext(rng: Rng): TipContext {
 		party: Array.from({ length: rng.int(0, 4) }, () => rng.pick(SPECIES)),
 		caught: rng.chance(0.3) ? [...getLand(land).species] : SPECIES.filter(() => rng.chance(0.5)),
 		told: SPECIES.filter(() => rng.chance(0.03)),
-		unlocked: rng.chance(0.5) ? ['nordland', 'arctic'] : ['nordland'],
+		unlocked: LANDS.slice(0, rng.int(1, LANDS.length)),
+		open: LANDS.slice(0, rng.int(2, LANDS.length)),
 		world: rng.int(1, 3),
 		home: rng.int(1, 3),
 		others: rng.int(0, 2),
@@ -200,12 +202,17 @@ describe('the tips', () => {
 		expect(fitting(at({ ...flyer, outfit: { back: 'jetpack' } }))).toContain('jet');
 	});
 
+	it('leads a kid new in the Desert to a dune and the sandboard right after the scrub', () => {
+		expect(round(at({ land: 'desert' })).slice(0, 3)).toEqual(['scrub', 'dunes', 'sandboard']);
+	});
+
 	it('keeps to each condition', () => {
 		const nordland = [...getLand('nordland').species];
 		// Each tip with a condition: a kid it applies to, and one it doesn't.
 		const conditions: Record<string, [Partial<TipContext>, Partial<TipContext>]> = {
 			grass: [{ land: 'nordland' }, { land: 'arctic' }],
 			deepSnow: [{ land: 'arctic' }, { land: 'nordland' }],
+			scrub: [{ land: 'desert' }, { land: 'arctic' }],
 			christmas: [{ festival: 'christmas' }, { festival: null }],
 			fastelavn: [{ festival: 'fastelavn' }, { festival: 'easter' }],
 			easter: [{ festival: 'easter' }, { festival: 'halloween' }],
@@ -215,6 +222,7 @@ describe('the tips', () => {
 			lead: [{ party: ['squirrel', 'rabbit'] }, { party: ['rabbit', 'rabbit'] }],
 			tokens: [{ land: 'nordland' }, { land: 'arctic' }],
 			iceDollars: [{ land: 'arctic' }, { land: 'nordland' }],
+			opals: [{ land: 'desert' }, { land: 'arctic' }],
 			shop: [{ items: [] }, { items: ['axe'] }],
 			ask: [{ caught: nordland.slice(1) }, { caught: nordland }],
 			told: [
@@ -236,6 +244,30 @@ describe('the tips', () => {
 				{ items: ['boat'], skins: ['jetpack'] }
 			],
 			harness: [{ items: ['harness'] }, { items: ['glider'] }],
+			dunes: [{ land: 'desert' }, { land: 'arctic' }],
+			sandboard: [
+				{ land: 'desert', items: [] },
+				{ land: 'desert', items: ['sandboard'] }
+			],
+			shovel: [
+				{ land: 'desert', items: [] },
+				{ land: 'desert', items: ['shovel'] }
+			],
+			geyser: [{ land: 'desert' }, { land: 'arctic' }],
+			buggy: [
+				{ land: 'desert', items: ['buggy'] },
+				{ land: 'desert', items: ['sandboard'] }
+			],
+			cactus: [
+				{ land: 'desert', items: ['shovel'] },
+				{ land: 'desert', items: ['gloves'] }
+			],
+			quicksand: [{ land: 'desert' }, { land: 'nordland' }],
+			mirage: [{ land: 'desert' }, { land: 'nordland' }],
+			saddle: [
+				{ land: 'desert', items: ['saddle'] },
+				{ land: 'desert', items: ['buggy'] }
+			],
 			slide: [{ land: 'arctic' }, { land: 'nordland' }],
 			fishing: [
 				{ land: 'arctic', items: ['ice-pick'] },
@@ -251,6 +283,11 @@ describe('the tips', () => {
 			],
 			whosHere: [{ others: 1 }, { others: 0 }],
 			arctic: [{ unlocked: ['nordland'] }, { unlocked: ['nordland', 'arctic'] }],
+			// Towards a land the game flies to alone, so never while it is being built.
+			desert: [
+				{ land: 'arctic', unlocked: ['nordland', 'arctic'], open: [...LAND_IDS] },
+				{ land: 'arctic', unlocked: ['nordland', 'arctic'], open: ['nordland', 'arctic'] }
+			],
 			lands: [{ unlocked: ['nordland', 'arctic'] }, { unlocked: ['nordland'] }]
 		};
 		expect(Object.keys(conditions).sort()).toEqual(

@@ -23,6 +23,11 @@ export type ItemId =
 	| 'fishing-rod'
 	| 'skis'
 	| 'sled'
+	| 'sandboard'
+	| 'gloves'
+	| 'shovel'
+	| 'buggy'
+	| 'saddle'
 	| 'map';
 
 export interface ItemSpec {
@@ -36,7 +41,7 @@ export interface ItemSpec {
 }
 
 /**
- * The catalog: Nordland's tools, then The Arctic's own. What each costs is
+ * The catalog: Nordland's tools, then The Arctic's own, then the Desert's. What each costs is
  * the land's that sells it (`LandSpec.shop`).
  */
 export const ITEMS: readonly ItemSpec[] = [
@@ -63,6 +68,16 @@ export const ITEMS: readonly ItemSpec[] = [
 	{ id: 'skis', available: true },
 	/** The Arctic's harness: a lead that can pull one (`canPull`) pulls the kid on it on land. A look only. */
 	{ id: 'sled', available: true },
+	/** Slides run on past the foot of a dune (`world/board.ts`). */
+	{ id: 'sandboard', available: true },
+	/** No more pricks from a cactus, and it can be pulled up. */
+	{ id: 'gloves', available: true },
+	/** Digs up what is buried in the sand. */
+	{ id: 'shovel', available: true },
+	/** Speed on the sand, and jumps off the dunes' crests (`world/buggy.ts`). */
+	{ id: 'buggy', available: true },
+	/** The Desert's harness: rides on a lead big enough to carry a kid. */
+	{ id: 'saddle', available: true },
 	// Every land's druid sells one, a map of that land (`LandSpec.shop` asks every land for
 	// its price): the round map in the corner, and the whole map, charted as the kid goes
 	// (`world/chart.ts`; [[PRODUCT]] §4 "The map").

@@ -1,4 +1,5 @@
 import type { Biome, Realm } from '../animals/types.js';
+import type { LandId } from '../lands/ids.js';
 
 export const CHUNK_SIZE = 16;
 
@@ -22,6 +23,12 @@ export const DEEP_WATER_MARGIN = 2;
  * standing on snow, on the ice or out in the water (`Tile.under`); and
  * `hole`, a fishing hole in the ice, which a kid faces and never steps into.
  *
+ * The Desert's are eight more: `bare`, its plain ground (sand, red earth, salt
+ * or black rock, by biome); `scrub`, its tall grass, where animals hide;
+ * `slip`, a dune's steep side, and `vent`, a geyser's hole, which nobody
+ * stands on; `quicksand`, ground that can be stood on; `cactus` and `lava`,
+ * which stop a walk; and `buried`, ground with something sticking up from it.
+ *
  * `chest`, a treasure chest, is no tile of any seeded world: only a player's
  * overlay shows one (`WorldEdits.withChests`), on plain ground, solid as a tent.
  */
@@ -39,6 +46,14 @@ export type TileKind =
 	| 'ice'
 	| 'iceblock'
 	| 'hole'
+	| 'bare'
+	| 'scrub'
+	| 'slip'
+	| 'quicksand'
+	| 'cactus'
+	| 'lava'
+	| 'vent'
+	| 'buried'
 	| 'chest';
 
 /** What an ice block stands on: snow on land, the ice of a lake or the sea, or open water. */
@@ -46,9 +61,11 @@ export type IceBlockGround = 'snow' | 'ice' | 'water';
 
 /**
  * The tiles a tool can clear: a tree (the axe, The Arctic's arctic axe), a
- * rock (the pickaxe) and an ice block (the ice pick). See `world/edits.ts`.
+ * rock (the pickaxe) and an ice block (the ice pick); in the Desert a cactus
+ * (the gloves) and something buried (the shovel: `world/digging.ts`). See
+ * `world/edits.ts`.
  */
-export type ClearableKind = 'tree' | 'rock' | 'iceblock';
+export type ClearableKind = 'tree' | 'rock' | 'iceblock' | 'cactus' | 'buried';
 
 export interface Tile {
 	kind: TileKind;
@@ -56,9 +73,9 @@ export interface Tile {
 	/** Ground height in tile units; water, shallow or deep, is 0, hills rise above. Purely visual for now. */
 	height: number;
 	/**
-	 * What a tool took from this tile: a tree chopped down, a rock broken or an
-	 * ice block broken (`world/edits.ts`). A tree or a rock leaves plain ground
-	 * (`grass`, The Arctic's `snow`); an ice block what it stood on (`under`).
+	 * What a tool took from this tile: a tree chopped down, a rock or an ice
+	 * block broken, a cactus pulled up or something dug up (`world/edits.ts`).
+	 * All but the ice block leave plain ground (`PLAIN_GROUND`); an ice block what it stood on (`under`).
 	 * This says what the renderer draws there: a stump, gravel, a few chips of
 	 * ice. Absent on every tile of the seeded world itself.
 	 */
@@ -70,6 +87,8 @@ export interface Tile {
 	 * Absent on every other tile.
 	 */
 	under?: IceBlockGround;
+	/** The Desert's trail from tent to tent crosses this tile: plain ground, drawn trodden. */
+	trail?: true;
 }
 
 export interface Chunk {
@@ -91,17 +110,30 @@ export function isWalkable(kind: TileKind): boolean {
 		kind === 'sand' ||
 		kind === 'snow' ||
 		kind === 'deepsnow' ||
-		kind === 'ice'
+		kind === 'ice' ||
+		kind === 'bare' ||
+		kind === 'scrub' ||
+		kind === 'quicksand' ||
+		kind === 'buried'
 	);
 }
 
 /**
- * A land's plain ground, nothing growing on it: Nordland's grass and The
- * Arctic's snow. What a spawn stands on, and what a tool leaves where it
- * cleared a tile (`clearedTile`).
+ * Each land's plain ground, nothing growing on it: Nordland's grass, The
+ * Arctic's snow and the Desert's bare ground. What a spawn and a chest stand on, and what a tool leaves
+ * where it cleared a tree or a rock (`clearedTile`). Land by land, since one
+ * land's plain ground may be another's river bank (Nordland's `sand`), and a
+ * kind added to Nordland's would move its spawns and chests.
  */
-export function isPlainGround(kind: TileKind): boolean {
-	return kind === 'grass' || kind === 'snow';
+export const PLAIN_GROUND: Readonly<Record<LandId, TileKind>> = {
+	nordland: 'grass',
+	arctic: 'snow',
+	desert: 'bare'
+};
+
+/** Whether a tile of this kind is the plain ground of `land`. */
+export function isPlainGround(land: LandId, kind: TileKind): boolean {
+	return kind === PLAIN_GROUND[land];
 }
 
 /** Ice a step slides on: a frozen lake or the sea ice (`world/slide.ts`). */
@@ -144,8 +176,9 @@ export function isPassable(kind: TileKind, gear: Gear = NO_GEAR): boolean {
  * shallows along a shore are nobody's: crossing a river starts no battle.
  */
 export function encounterRealm(kind: TileKind): Realm | null {
-	// The Arctic's deep snow is its tall grass; the ice, sliding by, starts nothing.
-	if (kind === 'tallgrass' || kind === 'deepsnow') return 'land';
+	// The Arctic's deep snow is its tall grass, and the Desert's scrub its; the ice, sliding by,
+	// starts nothing.
+	if (kind === 'tallgrass' || kind === 'deepsnow' || kind === 'scrub') return 'land';
 	return kind === 'deepwater' ? 'water' : null;
 }
 

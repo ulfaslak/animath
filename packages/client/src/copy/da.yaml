@@ -1259,6 +1259,613 @@ species:
       spotty-sneak: Pletsnig
       wide-jaws: Stort gab
       ice-edge-lunge: Iskantspring
+  fennec-fox:
+    name: Ørkenræv
+    a: en ørkenræv
+    the: ørkenræven
+    wild: vild ørkenræv
+    aWild: en vild ørkenræv
+    theWild: den vilde ørkenræv
+    bare: ørkenræv
+    attacks:
+      ear-twitch: Ørevip
+      sand-dig: Sandgrav
+      night-pounce: Natspring
+  jerboa:
+    name: Ørkenspringmus
+    a: en ørkenspringmus
+    the: ørkenspringmusen
+    wild: vild ørkenspringmus
+    aWild: en vild ørkenspringmus
+    theWild: den vilde ørkenspringmus
+    bare: ørkenspringmus
+    attacks:
+      tail-balance: Halebalance
+      kangaroo-hop: Kæmpehop
+  thorny-devil:
+    name: Tornet djævel
+    a: en tornet djævel
+    the: den tornede djævel
+    wild: vild tornet djævel
+    aWild: en vild tornet djævel
+    theWild: den vilde tornede djævel
+    bare: tornede djævel
+    attacks:
+      ant-snack: Myresnack
+      wobble-walk: Vuggegang
+      spike-bump: Pigpuf
+  meerkat:
+    name: Surikat
+    a: en surikat
+    the: surikaten
+    wild: vild surikat
+    aWild: en vild surikat
+    theWild: den vilde surikat
+    bare: surikat
+    attacks:
+      lookout: Udkig
+      quick-dig: Lyngrav
+      gang-rush: Flokløb
+  bilby:
+    name: Bilby
+    a: en bilby
+    the: bilbyen
+    wild: vild bilby
+    aWild: en vild bilby
+    theWild: den vilde bilby
+    bare: bilby
+    attacks:
+      nose-poke: Snudeprik
+      burrow-spin: Hulesnurr
+  budgie:
+    name: Undulat
+    a: en undulat
+    the: undulaten
+    wild: vild undulat
+    aWild: en vild undulat
+    theWild: den vilde undulat
+    bare: undulat
+    aGrumpy: en gnaven undulat
+    attacks:
+      chatter: Pludren
+      seed-crack: Frøknæk
+      flock-swirl: Flokhvirvel
+  scarab:
+    name: Skarabæ
+    a: en skarabæ
+    the: skarabæen
+    wild: vild skarabæ
+    aWild: en vild skarabæ
+    theWild: den vilde skarabæ
+    bare: skarabæ
+    attacks:
+      ball-roll: Kuglerul
+      head-shovel: Hovedskovl
+      dung-bowl: Møgbowling
+  desert-locust:
+    name: Ørkengræshoppe
+    a: en ørkengræshoppe
+    the: ørkengræshoppen
+    wild: vild ørkengræshoppe
+    aWild: en vild ørkengræshoppe
+    theWild: den vilde ørkengræshoppe
+    bare: ørkengræshoppe
+    attacks:
+      leaf-munch: Bladgnask
+      spring-kick: Fjederspark
+      swarm-buzz: Sværmsus
+  peacock-spider:
+    name: Påfugleedderkop
+    a: en påfugleedderkop
+    the: påfugleedderkoppen
+    wild: vild påfugleedderkop
+    aWild: en vild påfugleedderkop
+    theWild: den vilde påfugleedderkop
+    bare: påfugleedderkop
+    attacks:
+      leg-wave: Benvink
+      big-leap: Langspring
+      rainbow-dance: Regnbuedans
+  marsupial-mole:
+    name: Pungmuldvarp
+    a: en pungmuldvarp
+    the: pungmuldvarpen
+    wild: vild pungmuldvarp
+    aWild: en vild pungmuldvarp
+    theWild: den vilde pungmuldvarp
+    bare: pungmuldvarp
+    attacks:
+      sand-swim: Sandsvøm
+      shovel-paw: Skovlpote
+      pop-up: Dukop
+  desert-tree-frog:
+    name: Løvfrø
+    a: en løvfrø
+    the: løvfrøen
+    wild: vild løvfrø
+    aWild: en vild løvfrø
+    theWild: den vilde løvfrø
+    bare: løvfrø
+    attacks:
+      throat-puff: Halspust
+      toe-stick: Tåklister
+      puddle-plop: Pytteplask
+  rock-hyrax:
+    name: Klippegrævling
+    a: en klippegrævling
+    the: klippegrævlingen
+    wild: vild klippegrævling
+    aWild: en vild klippegrævling
+    theWild: den vilde klippegrævling
+    bare: klippegrævling
+    attacks:
+      sunbathe: Solbad
+      rock-hop: Klippehop
+      loud-trill: Høj trille
+  naked-mole-rat:
+    name: Nøgenrotte
+    a: en nøgenrotte
+    the: nøgenrotten
+    wild: vild nøgenrotte
+    aWild: en vild nøgenrotte
+    theWild: den vilde nøgenrotte
+    bare: nøgenrotte
+    attacks:
+      tooth-dig: Tandgrav
+      back-up: Bakgear
+      tunnel-train: Tunneltog
+  sand-cat:
+    name: Sandkat
+    a: en sandkat
+    the: sandkatten
+    wild: vild sandkat
+    aWild: en vild sandkat
+    theWild: den vilde sandkat
+    bare: sandkat
+    attacks:
+      silent-step: Listefod
+      ear-tune: Spidsøre
+      night-jump: Natspring
+  echidna:
+    name: Myrepindsvin
+    a: et myrepindsvin
+    the: myrepindsvinet
+    wild: vildt myrepindsvin
+    aWild: et vildt myrepindsvin
+    theWild: det vilde myrepindsvin
+    bare: myrepindsvin
+    attacks:
+      tongue-zip: Tungezip
+      spiky-ball: Pigkugle
+      ground-sink: Nedgravning
+  wombat:
+    name: Vombat
+    a: en vombat
+    the: vombatten
+    wild: vild vombat
+    aWild: en vild vombat
+    theWild: den vilde vombat
+    bare: vombat
+    attacks:
+      cube-drop: Terningplop
+      belly-slide: Maveglid
+      bum-block: Numsespærre
+  bearded-dragon:
+    name: Skægagame
+    a: en skægagame
+    the: skægagamen
+    wild: vild skægagame
+    aWild: en vild skægagame
+    theWild: den vilde skægagame
+    bare: skægagame
+    attacks:
+      sun-soak: Solslikker
+      beard-puff: Skægpust
+      tail-whip: Halepisk
+  horned-viper:
+    name: Hornslange
+    a: en hornslange
+    the: hornslangen
+    wild: vild hornslange
+    aWild: en vild hornslange
+    theWild: den vilde hornslange
+    bare: hornslange
+    attacks:
+      sand-hide: Sandskjul
+      sidewind: Sidesnoning
+      scale-rasp: Skælrasp
+  woma-python:
+    name: Sandpyton
+    a: en sandpyton
+    the: sandpytonen
+    wild: vild sandpyton
+    aWild: en vild sandpyton
+    theWild: den vilde sandpyton
+    bare: sandpyton
+    attacks:
+      tail-wiggle: Halevrik
+      hot-step: Varmehop
+      big-squeeze: Kæmpekram
+  sandgrouse:
+    name: Sandhøne
+    a: en sandhøne
+    the: sandhønen
+    wild: vild sandhøne
+    aWild: en vild sandhøne
+    theWild: den vilde sandhøne
+    bare: sandhøne
+    aGrumpy: en gnaven sandhøne
+    attacks:
+      pebble-peck: Stenpik
+      wing-clap: Vingeklap
+      water-drop: Vanddryp
+  rock-wallaby:
+    name: Klippekænguru
+    a: en klippekænguru
+    the: klippekænguruen
+    wild: vild klippekænguru
+    aWild: en vild klippekænguru
+    theWild: den vilde klippekænguru
+    bare: klippekænguru
+    attacks:
+      cliff-hop: Klippehop
+      tail-swing: Halesving
+      cave-dash: Hulespurt
+  fat-tailed-scorpion:
+    name: Skorpion
+    a: en skorpion
+    the: skorpionen
+    wild: vild skorpion
+    aWild: en vild skorpion
+    theWild: den vilde skorpion
+    bare: skorpion
+    attacks:
+      claw-snap: Kloknips
+      moon-glow: Måneskær
+      tail-tap: Haleprik
+  namaqua-chameleon:
+    name: Kamæleon
+    a: en kamæleon
+    the: kamæleonen
+    wild: vild kamæleon
+    aWild: en vild kamæleon
+    theWild: den vilde kamæleon
+    bare: kamæleon
+    attacks:
+      eye-roll: Øjerul
+      colour-swap: Farveskift
+      tongue-shot: Tungeskud
+  african-bullfrog:
+    name: Oksefrø
+    a: en oksefrø
+    the: oksefrøen
+    wild: vild oksefrø
+    aWild: en vild oksefrø
+    theWild: den vilde oksefrø
+    bare: oksefrø
+    attacks:
+      big-gulp: Storslurk
+      belly-flop: Maveplask
+      deep-croak: Dybkvæk
+  dorcas-gazelle:
+    name: Dorcasgazelle
+    a: en dorcasgazelle
+    the: dorcasgazellen
+    wild: vild dorcasgazelle
+    aWild: en vild dorcasgazelle
+    theWild: den vilde dorcasgazelle
+    bare: dorcasgazelle
+    attacks:
+      tail-twitch: Halevip
+      zigzag-run: Zigzagløb
+      bouncy-leap: Fjederspring
+  emu:
+    name: Emu
+    a: en emu
+    the: emuen
+    wild: vild emu
+    aWild: en vild emu
+    theWild: den vilde emu
+    bare: emu
+    attacks:
+      stone-swallow: Stenslug
+      drum-call: Trommekald
+      long-stride: Kæmpeskridt
+  flamingo:
+    name: Flamingo
+    a: en flamingo
+    the: flamingoen
+    wild: vild flamingo
+    aWild: en vild flamingo
+    theWild: den vilde flamingo
+    bare: flamingo
+    aGrumpy: en gnaven flamingo
+    attacks:
+      one-leg-stand: Etbensstand
+      pink-parade: Pink parade
+      beak-sweep: Næbfejning
+  pelican:
+    name: Pelikan
+    a: en pelikan
+    the: pelikanen
+    wild: vild pelikan
+    aWild: en vild pelikan
+    theWild: den vilde pelikan
+    bare: pelikan
+    aGrumpy: en gnaven pelikan
+    attacks:
+      pouch-scoop: Posefangst
+      wide-glide: Svæveflugt
+      splash-down: Vandlanding
+  dingo:
+    name: Dingo
+    a: en dingo
+    the: dingoen
+    wild: vild dingo
+    aWild: en vild dingo
+    theWild: den vilde dingo
+    bare: dingo
+    attacks:
+      paw-twist: Potevrid
+      pack-run: Flokløb
+      long-howl: Langhyl
+  caracal:
+    name: Karakal
+    a: en karakal
+    the: karakalen
+    wild: vild karakal
+    aWild: en vild karakal
+    theWild: den vilde karakal
+    bare: karakal
+    attacks:
+      ear-flick: Øreknips
+      rock-stalk: Klippelist
+      sky-leap: Luftspring
+  honey-badger:
+    name: Honninggrævling
+    a: en honninggrævling
+    the: honninggrævlingen
+    wild: vild honninggrævling
+    aWild: en vild honninggrævling
+    theWild: den vilde honninggrævling
+    bare: honninggrævling
+    attacks:
+      honey-raid: Honningkup
+      skin-twist: Skindvrid
+      brave-charge: Modigt angreb
+  aardvark:
+    name: Jordsvin
+    a: et jordsvin
+    the: jordsvinet
+    wild: vildt jordsvin
+    aWild: et vildt jordsvin
+    theWild: det vilde jordsvin
+    bare: jordsvin
+    attacks:
+      snout-sniff: Snudesnus
+      sticky-lick: Klisterslik
+      power-dig: Kraftgrav
+  hamadryas-baboon:
+    name: Kappebavian
+    a: en kappebavian
+    the: kappebavianen
+    wild: vild kappebavian
+    aWild: en vild kappebavian
+    theWild: den vilde kappebavian
+    bare: kappebavian
+    attacks:
+      big-yawn: Kæmpegab
+      cliff-climb: Klippeklatring
+      troop-shout: Flokråb
+  inland-taipan:
+    name: Ørkentaipan
+    a: en ørkentaipan
+    the: ørkentaipanen
+    wild: vild ørkentaipan
+    aWild: en vild ørkentaipan
+    theWild: den vilde ørkentaipan
+    bare: ørkentaipan
+    attacks:
+      shy-slide: Genert glid
+      coat-change: Farveskift
+      lightning-nip: Lynnap
+  spurred-tortoise:
+    name: Sporeskildpadde
+    a: en sporeskildpadde
+    the: sporeskildpadden
+    wild: vild sporeskildpadde
+    aWild: en vild sporeskildpadde
+    theWild: den vilde sporeskildpadde
+    bare: sporeskildpadde
+    attacks:
+      shell-tuck: Skjoldskjul
+      slow-push: Langsomt skub
+      bulldozer: Bulldozer
+  cheetah:
+    name: Gepard
+    a: en gepard
+    the: geparden
+    wild: vild gepard
+    aWild: en vild gepard
+    theWild: den vilde gepard
+    bare: gepard
+    attacks:
+      tail-steer: Halestyring
+      bird-chirp: Fuglepip
+      top-speed: Topfart
+  perentie:
+    name: Kæmpevaran
+    a: en kæmpevaran
+    the: kæmpevaranen
+    wild: vild kæmpevaran
+    aWild: en vild kæmpevaran
+    theWild: den vilde kæmpevaran
+    bare: kæmpevaran
+    attacks:
+      tongue-taste: Tungesmag
+      stand-tall: Rejs dig
+      tail-lash: Halepisk
+  wedge-tailed-eagle:
+    name: Kilehaleørn
+    a: en kilehaleørn
+    the: kilehaleørnen
+    wild: vild kilehaleørn
+    aWild: en vild kilehaleørn
+    theWild: den vilde kilehaleørn
+    bare: kilehaleørn
+    aGrumpy: en gnaven kilehaleørn
+    attacks:
+      high-circle: Højcirkel
+      wind-ride: Vindridt
+      wedge-dive: Kiledyk
+  scimitar-oryx:
+    name: Sabeloryx
+    a: en sabeloryx
+    the: sabeloryxen
+    wild: vild sabeloryx
+    aWild: en vild sabeloryx
+    theWild: den vilde sabeloryx
+    bare: sabeloryx
+    attacks:
+      hoof-scrape: Hovskrab
+      white-dash: Hvid spurt
+      horn-sweep: Hornfejning
+  barbary-sheep:
+    name: Mankefår
+    a: et mankefår
+    the: mankefåret
+    wild: vildt mankefår
+    aWild: et vildt mankefår
+    theWild: det vilde mankefår
+    bare: mankefår
+    attacks:
+      beard-shake: Skægryst
+      cliff-jump: Klippespring
+      horn-clash: Hornbrag
+  wild-donkey:
+    name: Vildæsel
+    a: et vildæsel
+    the: vildæslet
+    wild: vildæsel
+    aWild: et vildæsel
+    theWild: vildæslet
+    bare: vildæsel
+    attacks:
+      loud-bray: Højt skryd
+      stone-trot: Stentrav
+      back-kick: Bagudspark
+  egyptian-cobra:
+    name: Kobra
+    a: en kobra
+    the: kobraen
+    wild: vild kobra
+    aWild: en vild kobra
+    theWild: den vilde kobra
+    bare: kobra
+    attacks:
+      slow-sway: Blid svajen
+      loud-hiss: Højt hvæs
+      hood-strike: Hætteslag
+  nile-monitor:
+    name: Nilvaran
+    a: en nilvaran
+    the: nilvaranen
+    wild: vild nilvaran
+    aWild: en vild nilvaran
+    theWild: den vilde nilvaran
+    bare: nilvaran
+    attacks:
+      river-glide: Flodglid
+      claw-climb: Klokravl
+      tail-crack: Halesmæld
+  dromedary:
+    name: Dromedar
+    a: en dromedar
+    the: dromedaren
+    wild: vild dromedar
+    aWild: en vild dromedar
+    theWild: den vilde dromedar
+    bare: dromedar
+    attacks:
+      lip-flap: Læbeblafren
+      sand-stomp: Sandtramp
+      hump-bump: Pukkelbump
+      desert-march: Ørkenmarch
+  red-kangaroo:
+    name: Kæmpekænguru
+    a: en kæmpekænguru
+    the: kæmpekænguruen
+    wild: vild kæmpekænguru
+    aWild: en vild kæmpekænguru
+    theWild: den vilde kæmpekænguru
+    bare: kæmpekænguru
+    attacks:
+      forearm-lick: Armslik
+      boxing-jab: Boksestød
+      giant-leap: Kæmpehop
+  ostrich:
+    name: Struds
+    a: en struds
+    the: strudsen
+    wild: vild struds
+    aWild: en vild struds
+    theWild: den vilde struds
+    bare: struds
+    attacks:
+      big-blink: Storblink
+      feather-dance: Fjerdans
+      sprint-kick: Spurtspark
+  desert-elephant:
+    name: Ørkenelefant
+    a: en ørkenelefant
+    the: ørkenelefanten
+    wild: vild ørkenelefant
+    aWild: en vild ørkenelefant
+    theWild: den vilde ørkenelefant
+    bare: ørkenelefant
+    attacks:
+      dust-bath: Støvbad
+      well-dig: Brøndgrav
+      trunk-swing: Snabelsving
+      earth-shake: Jordrystelse
+  lion:
+    name: Løve
+    a: en løve
+    the: løven
+    wild: vild løve
+    aWild: en vild løve
+    theWild: den vilde løve
+    bare: løve
+    attacks:
+      lazy-stretch: Dovenstræk
+      mane-shake: Mankeryst
+      pride-run: Flokspurt
+      mighty-roar: Kæmpebrøl
+  desert-crocodile:
+    name: Ørkenkrokodille
+    a: en ørkenkrokodille
+    the: ørkenkrokodillen
+    wild: vild ørkenkrokodille
+    aWild: en vild ørkenkrokodille
+    theWild: den vilde ørkenkrokodille
+    bare: ørkenkrokodille
+    attacks:
+      still-float: Stilleflyd
+      cave-wait: Hulevagt
+      jaw-snap: Kæbesmæk
+  black-rhino:
+    name: Næsehorn
+    a: et næsehorn
+    the: næsehornet
+    wild: vildt næsehorn
+    aWild: et vildt næsehorn
+    theWild: det vilde næsehorn
+    bare: næsehorn
+    attacks:
+      mud-roll: Mudderbad
+      lip-grab: Læbegreb
+      horn-push: Hornskub
+      rhino-rush: Næsehornsræs
 
 puzzle:
   keys: Skriv svaret og tryk på Enter
@@ -1302,6 +1909,45 @@ puzzle:
       count: Hvor mange isblokke er der?
       box: Hvor mange isblokke er der i stablen, også dem du ikke kan se?
       high: Stablen har {total} isblokke. Hvor mange lag høj er den?
+    glyphs:
+      read: Hvilket tal viser tegnene?
+      missing: Stenen skal vise {total}. Hvor meget mangler der?
+    route:
+      only: Hvor mange km er der til oasen?
+      shortest: Hvor mange km er den korteste vej til oasen?
+      gap: Hvor mange km længere er den længste vej end den korteste?
+    pyramid:
+      rule: To sten lagt sammen giver stenen over.
+      ask: Hvilket tal skal der stå?
+    coords:
+      walk: Kamelen går {way}. Hvilket tal kommer den til?
+      right: '{n} til højre'
+      left: '{n} til venstre'
+      up: '{n} op'
+      down: '{n} ned'
+      both: '{along} og {up}'
+      place: Hvilket tal står ved {place}?
+      tip: (Først hen, så op.)
+      go: Start ved {place}. Gå {way}. Hvilket tal kommer du til?
+      mirror: Spejl {place} i den røde streg. Hvilket tal står der?
+      corner: '{a}, {b} og {c} er tre hjørner i et rektangel. Hvilket tal står ved det fjerde?'
+    mirror:
+      line: Stregen er et spejl. Hvor mange fliser mangler der?
+      lines: De to streger er spejle. Hvor mange fliser mangler der?
+    percent:
+      squares: Hvor mange af de 100 felter har blomster?
+      flowers: Hvor mange procent af felterne har blomster?
+      bare: Hvor mange procent af felterne er uden blomster?
+      part: Hvad er {p} af {amount}?
+    chance:
+      take: Du tager én sten uden at kigge.
+      chances: Hvor mange chancer ud af {total} har du for {who}?
+      not: Hvor mange chancer ud af {total} har du for ikke at få {who}?
+      even: Hvor mange {who} skal der i, før {who} og {other} er lige sandsynlige?
+      half: Hvor mange {who} skal der i, før {who} er lige så sandsynlig som resten tilsammen?
+      expect: Træk en sten og læg den tilbage, {n} gange. Hvor mange {who} kan du forvente?
+      sure: Hvor mange sten skal du tage uden at kigge for at være sikker på {n} {who}?
+      percent: Hvor stor er chancen for {who} i procent?
     clock:
       read: Hvad er klokken?
       later: Hvad er klokken om {time}?
@@ -1366,6 +2012,7 @@ puzzle:
       l: l
       dl: dl
   picture:
+    percent: '{n} %'
     kr: kr.
     missing: '?'
     marks:
@@ -1394,6 +2041,23 @@ explore:
   breakIcePromptTouch: Tryk på Knus for at knuse isblokken
   fishPrompt: Tryk på Enter for at fiske
   fishPromptTouch: Tryk på Fisk for at fiske
+  pullUpPrompt: Tryk på Enter for at hive kaktussen op
+  pullUpPromptTouch: Tryk på Hiv op for at hive kaktussen op
+  pullUp: Hiv op
+  digPrompt: Tryk på Enter for at grave
+  digPromptTouch: Tryk på Grav for at grave
+  dig: Grav
+  needGloves: Kaktusser stikker! Køb handsker hos druiden, så kan du hive dem op.
+  needShovel: Der er noget begravet her! Druiden sælger en skovl.
+  pricked: 'Av! Kaktussen stak {animal.the}.'
+  sunk: Kviksand! Tryk på en pil for at hive dig fri.
+  sunkTouch: Kviksand! Tryk på en pil for at hive dig fri.
+  pulledOut: '{animal.the} hev dig op!'
+  dugMoney:
+    one: Du gravede {count} {money.word} op!
+    other: Du gravede {count} {money.words} op!
+  dugAnimal: 'Du gravede {animal.aWild} op!'
+  dugRanOff: 'Du gravede {animal.aWild} op. Så løb dyret sin vej!'
   fish: Fisk
   caughtNothing: Der var ikke noget, der bed. Prøv igen!
   noSwimmer: Der er ikke noget, der bider, for ingen af dine dyr kan svømme. Tag et dyr med, der kan svømme!
@@ -1404,6 +2068,12 @@ explore:
   mapHowTouch: Dit kort er i hjørnet. Tryk på det for at se det hele!
   noMap: Du har ikke et kort endnu. Druiden sælger et!
   skiHow: Hold en pil nede og kør hurtigere og hurtigere på sneen. Slip, så glider du videre!
+  desertHow: Glid ned ad en klit! Druiden sælger et sandbræt.
+  boardHow: Gå ud over toppen af en klit. Du glider ned og langt videre!
+  buggyHow: Hold en pil nede og kør hurtigere og hurtigere. Kør ud over toppen af en klit, så flyver du!
+  tooSteep: Det er for stejlt! Gå uden om klitten.
+  hotLava: Av, det er varmt! Du kan ikke gå på lava.
+  otherWay: Gejseren kan ikke kaste dig den vej. Prøv fra en anden side!
   needIcePick: Du skal bruge en ishakke for at knuse isblokke. Druiden sælger en!
   needRod: Du skal bruge en fiskestang for at fiske her. Druiden sælger en!
   walkUp: Gå op
@@ -1562,6 +2232,13 @@ battle:
     balance: ligevægt
     clock: klokken
     blocks: isblokke
+    glyphs: egyptiske tal
+    route: den korteste vej
+    pyramid: talpyramider
+    coords: koordinater
+    mirror: spejlmønstre
+    percent: procent
+    chance: chance
     units: enheder
   level:
     easy: let
@@ -1931,6 +2608,31 @@ items:
     the: hundeslæden
     your: din hundeslæde
     use: Et rensdyr eller en polarulv kan trække dig på slæden.
+  sandboard:
+    name: Sandbræt
+    the: sandbrættet
+    your: dit sandbræt
+    use: Glider meget længere ned ad klitterne.
+  gloves:
+    name: Handsker
+    the: handskerne
+    your: dine handsker
+    use: Ingen flere stik! Hiver kaktusser op.
+  shovel:
+    name: Skovl
+    the: skovlen
+    your: din skovl
+    use: Graver ting op af sandet.
+  buggy:
+    name: Strandbuggy
+    the: strandbuggyen
+    your: din strandbuggy
+    use: Hold en pil nede, kør hurtigere og hurtigere og hop ud fra klitterne!
+  saddle:
+    name: Sadel
+    the: sadlen
+    your: din sadel
+    use: Rid på store dyr.
   map:
     name: Kort
     the: kortet
@@ -1944,6 +2646,9 @@ currency:
   iceDollars:
     word: iskrone
     words: iskroner
+  opals:
+    word: opal
+    words: opaler
 
 pause:
   title: Pause
@@ -2362,6 +3067,9 @@ lands:
   arctic:
     name: Arktis
     inLine: Arktis
+  desert:
+    name: Ørkenen
+    inLine: ørkenen
 surprise:
   hooray: Hurra!
   caughtAll: Du har fanget alle dyrene i {from}!
@@ -2401,6 +3109,7 @@ where:
 grass:
   nordland: det høje græs
   arctic: den dybe sne
+  desert: det tørre græs
 places:
   meadow: på engen
   forest: i skoven
@@ -2418,6 +3127,12 @@ places:
   rookery: ved pingvinkysten mod syd
   antarctic-ice: på havisen mod syd
   southern-ocean: på havet mod syd
+  dunes: i klitterne
+  outback: på den røde slette
+  canyon: i den røde kløft
+  oasis: ved en oase
+  salt-pan: på den hvide saltslette
+  lava-field: på den sorte lava
 about:
   squirrel: 'Det har en busket rød hale. Det gemmer nødder, som det spiser om vinteren.'
   rabbit: 'Den har lange ører og en lille hvid hale. Den tramper i jorden for at advare de andre.'
@@ -2519,6 +3234,56 @@ about:
   elephant-seal: 'Den har en blød, hængende næse, der ligner en lille elefantsnabel. Den kan holde vejret i over en time!'
   blue-whale: 'Den er blågrå med lyse pletter. Det er det største dyr, der nogensinde har levet!'
   leopard-seal: 'Den har pletter ligesom en leopard og et stort, bredt gab. Den synger lange sange under vandet.'
+  fennec-fox: 'Det er verdens mindste ræv, men den har kæmpestore ører. De hjælper den med at holde sig kølig.'
+  jerboa: 'Den hopper på to lange bagben som en lillebitte kænguru. Den lange hale hjælper den med at holde balancen.'
+  thorny-devil: 'Det er en lille øgle med pigge over det hele. Den elsker at spise myrer.'
+  meerkat: 'Den stiller sig op på bagbenene for at holde øje med farer. Den bor sammen med sin store familie.'
+  bilby: 'Den har lange ører som en kanin og en lang, spids snude. Den bærer sin unge i en pung.'
+  budgie: 'Det er en lille grøn og gul papegøje. I Australien flyver den vildt i store flokke.'
+  scarab: 'Det er en blank, sort bille. Den ruller møg sammen til en kugle og skubber den af sted.'
+  desert-locust: 'Det er en stor græshoppe, der kan flyve meget langt. Nogle gange flyver millioner af dem sammen.'
+  peacock-spider: 'Den er så lille som et riskorn. Hannen har en vifte i regnbuens farver og danser en lille dans.'
+  marsupial-mole: 'Den har blød, gylden pels og ingen øjne, man kan se. Den svømmer gennem sandet.'
+  desert-tree-frog: 'Det er en lillebitte frø med klæbrige tæer. Den lever i ørkenen og kommer frem, når det regner.'
+  rock-hyrax: 'Den ligner et stort marsvin. Den sidder i solen på klipperne for at få varmen.'
+  naked-mole-rat: 'Den har næsten ingen hår og to store tænder. Den bor i lange gange under jorden.'
+  sand-cat: 'Det er en lille vild kat, der bor i ørkenen. Den har pels under poterne, ligesom hjemmesko.'
+  echidna: 'Det har pigge som et pindsvin og en lang, tynd snude. Det slikker myrer op med tungen.'
+  wombat: 'Den er rund og stærk og graver lange gange. Dem sover den i, når det er varmt.'
+  bearded-dragon: 'Det er en øgle med et skæg af pigge. Den puster skægget op for at se stor ud.'
+  horned-viper: 'Det er en slange med to små horn. Den gemmer sig i sandet, så kun hovedet stikker op.'
+  woma-python: 'Det er en slange med striber og uden gift. Den kommer frem om natten.'
+  sandgrouse: 'Den ligner lidt en due og bor i ørkenen. Hver dag flyver den ud for at finde vand.'
+  rock-wallaby: 'Det er en lille kænguru, der hopper rundt på stejle klipper. Den lange hale hjælper med balancen.'
+  fat-tailed-scorpion: 'Den har to klosakse og en tyk hale med en brod. Den gemmer sig mellem stenene hele dagen.'
+  namaqua-chameleon: 'Den går på jorden i ørkenen. Den fanger biller med sin lange tunge.'
+  african-bullfrog: 'Det er en kæmpefrø med en kæmpemund. Den sover under jorden, indtil regnen kommer.'
+  dorcas-gazelle: 'Det er en lille gazelle med buede horn. Den kan løbe meget hurtigt.'
+  emu: 'Det er en stor fugl, der ikke kan flyve, men den kan løbe hurtigt. Fjerene ligner hår.'
+  flamingo: 'Den er lyserød og har meget lange ben. Den står tit på kun ét ben.'
+  pelican: 'Den har et kæmpestort næb med en pose af hud under. Den bruger posen som et fiskenet.'
+  dingo: 'Det er en vild hund med rødgul pels og hvide poter. Den hyler meget, men siger næsten aldrig vov.'
+  caracal: 'Det er en kat med lange sorte totter på ørerne. Den kan springe meget højt.'
+  honey-badger: 'Den er lille, men meget modig. Den er sort forneden og hvid på ryggen.'
+  aardvark: 'Det har ører som en kanin og en snude som en gris. Det graver om natten for at finde myrer.'
+  hamadryas-baboon: 'Hannen har en stor sølvgrå kappe af pels. De lever sammen i store flokke.'
+  inland-taipan: 'Den har den stærkeste gift af alle slanger, men den er meget genert. Den gemmer sig for mennesker.'
+  spurred-tortoise: 'Det er en af de største landskildpadder i verden. Den kan veje mere end de fleste voksne!'
+  cheetah: 'Det er det hurtigste dyr på land. Den har sorte striber som tårer i ansigtet.'
+  perentie: 'Det er Australiens største øgle. Den kan blive lige så lang som en sofa.'
+  wedge-tailed-eagle: 'Det er Australiens største rovfugl. Halen har form som en kile.'
+  scimitar-oryx: 'Den er hvid og brun og har meget lange, buede horn. Den lever på varme og tørre steder.'
+  barbary-sheep: 'Det har store buede horn og langt hår på hals og bryst. Det klatrer på stejle klipper.'
+  wild-donkey: 'Det har striber på benene ligesom en zebra. Det kan gå på hårde, skarpe sten.'
+  egyptian-cobra: 'Den kan løfte hovedet højt og brede halsen ud. Så ser den meget stor ud.'
+  nile-monitor: 'Det er en kæmpeøgle, der er meget god til at svømme. Den har gule pletter og en lang hale.'
+  dromedary: 'Det er en kamel med én pukkel. Den kan gå i dagevis i den varme ørken.'
+  red-kangaroo: 'Det er den største kænguru af alle. Den hopper meget hurtigt på sine stærke bagben.'
+  ostrich: 'Det er verdens største fugl. Den kan ikke flyve, men den løber meget hurtigt.'
+  desert-elephant: 'Det er en elefant, der bor i ørkenen. Den går meget langt for at finde vand.'
+  lion: 'Hannen har en stor manke om hovedet. Løver lever sammen i en familieflok.'
+  desert-crocodile: 'Denne krokodille kan leve i ørkenen. Den gemmer sig i en hule, når der ikke er vand.'
+  black-rhino: 'Det har to horn på næsen. Det elsker at rulle sig i mudder.'
 facts:
   robin: 'Rødhalsen følger gerne efter en, der graver i haven. Den hopper helt tæt på og snupper de orme, spaden vender op!'
   arctic-fox: 'Polarræven har pels under poterne, ligesom varme sokker. Så fryser den ikke om fødderne på isen.'
@@ -3133,6 +3898,181 @@ badges:
         supercolony:
           name: 'Superkoloni'
           line: 'Mange kolonier slået sammen til én kæmpe.'
+    glyphs:
+      title: 'Spor i sandet'
+      about: 'Et spor i sandet er et tegn. Kender du tegnene, ved du, hvem der gik forbi.'
+      goal:
+        one: 'Læs dit første egyptiske tal'
+        other: 'Løs {count} opgaver med egyptiske tal'
+      badges:
+        beetle-track:
+          name: 'Billespor'
+          line: 'To rækker af bittesmå prikker.'
+        bird-track:
+          name: 'Fuglespor'
+          line: 'Tre tæer foran, én bagved.'
+        snake-track:
+          name: 'Slangespor'
+          line: 'En bølget streg og slet ingen fødder.'
+        paw-print:
+          name: 'Poteaftryk'
+          line: 'Fire tæer og en trædepude: her gik en ræv.'
+        camel-track:
+          name: 'Kamelspor'
+          line: 'To store tæer ved siden af hinanden.'
+        tracker:
+          name: 'Sporfinder'
+          line: 'Læser hele historien i sandet.'
+    route:
+      title: 'Find vej'
+      about: 'Dyr er gode til at finde den korte vej hjem.'
+      goal:
+        one: 'Find din første vej til oasen'
+        other: 'Find {count} veje til oasen'
+      badges:
+        footprints:
+          name: 'Fodspor'
+          line: 'Følg dine egne skridt tilbage.'
+        landmark:
+          name: 'Kendemærke'
+          line: 'En stor klippe, der er let at kende igen.'
+        desert-ant:
+          name: 'Ørkenmyre'
+          line: 'Tæller sine skridt og løber så lige hjem.'
+        dung-beetle:
+          name: 'Skarnbasse'
+          line: 'Styrer efter Mælkevejen.'
+        homing-pigeon:
+          name: 'Brevdue'
+          line: 'Finder hjem langt, langt væk fra.'
+        elephant:
+          name: 'Elefant'
+          line: 'Den ældste husker, hvor vandet er.'
+    pyramid:
+      title: 'Fødepyramiden'
+      about: 'Mange planter mætter nogle planteædere, og de mætter få rovdyr: livet er en pyramide.'
+      goal:
+        one: 'Løs din første talpyramide'
+        other: 'Løs {count} talpyramider'
+      badges:
+        sunlight:
+          name: 'Sollys'
+          line: 'Al energi begynder her.'
+        plant:
+          name: 'Plante'
+          line: 'Laver sin egen mad af sollys.'
+        plant-eater:
+          name: 'Planteæder'
+          line: 'Skal bruge en hel masse planter.'
+        hunter:
+          name: 'Rovdyr'
+          line: 'Skal bruge en hel masse planteædere.'
+        top-hunter:
+          name: 'Toppen af pyramiden'
+          line: 'Der er få på toppen: ingen jager en løve.'
+        recycler:
+          name: 'Nedbryder'
+          line: 'Laver resterne om til ny jord.'
+    coords:
+      title: 'Revir'
+      about: 'Et dyr kender hvert sted i sit revir.'
+      goal:
+        one: 'Find dit første sted på et gitter'
+        other: 'Find {count} steder på et gitter'
+      badges:
+        burrow:
+          name: 'Hule'
+          line: 'Hjemmet er et hul med mange udgange.'
+        lookout:
+          name: 'Udkigspost'
+          line: 'En høj sten, hvor man kan se det hele fra.'
+        scent-mark:
+          name: 'Duftmærke'
+          line: 'En lugt, der siger: her bor jeg.'
+        waterhole:
+          name: 'Vandhul'
+          line: 'Alle i området kender det sted.'
+        territory:
+          name: 'Territorium'
+          line: 'Et helt område for dig selv.'
+        mental-map:
+          name: 'Kort i hovedet'
+          line: 'Hvert sted huskes, selv i mørke.'
+    mirror:
+      title: 'Naturens mønstre'
+      about: 'Se efter spejle i naturen: mange dyr er ens på begge sider.'
+      goal:
+        one: 'Lav dit første spejlmønster færdigt'
+        other: 'Lav {count} spejlmønstre færdige'
+      badges:
+        ladybird:
+          name: 'Mariehøne'
+          line: 'De samme prikker på begge vinger.'
+        leaf:
+          name: 'Blad'
+          line: 'Fold det på midten: halvdelene passer.'
+        owl-face:
+          name: 'Ugle'
+          line: 'Et rundt ansigt, ens på begge sider.'
+        crab:
+          name: 'Krabbe'
+          line: 'Lige så mange ben til venstre som til højre.'
+        starfish:
+          name: 'Søstjerne'
+          line: 'Fem arme og fem spejllinjer.'
+        snowflake:
+          name: 'Snefnug'
+          line: 'Seks arme, der alle er ens.'
+    percent:
+      title: 'Fuld af vand'
+      about: 'Alle dyr er fulde af vand. Procent siger hvor fulde.'
+      goal:
+        one: 'Løs din første opgave med procent'
+        other: 'Løs {count} opgaver med procent'
+      badges:
+        seed:
+          name: 'Tørt frø'
+          line: 'Cirka 10 % vand. Det venter på regn.'
+        bone:
+          name: 'Knogle'
+          line: 'Cirka 25 % vand, selv om den er hård.'
+        you:
+          name: 'Dig'
+          line: 'Et barn er mere end halvt vand: cirka 60 %.'
+        fish:
+          name: 'Fisk'
+          line: 'Cirka 75 % vand, nede i vandet.'
+        frog:
+          name: 'Frø'
+          line: 'Cirka 80 % vand. Den drikker med huden.'
+        jellyfish:
+          name: 'Vandmand'
+          line: 'Cirka 95 % vand og slet ingen knogler.'
+    chance:
+      title: 'Skildpaddeunger'
+      about: 'Skildpadder får mange unger, for chancen er lille for hver af dem.'
+      goal:
+        one: 'Løs din første opgave om chance'
+        other: 'Løs {count} opgaver om chance'
+      badges:
+        egg:
+          name: 'Æg'
+          line: 'En skildpadde lægger omkring hundrede i sandet.'
+        hatchling:
+          name: 'Unge'
+          line: 'De fleste æg klækkes, hvis ingen ræv finder dem.'
+        dash:
+          name: 'Løbet mod havet'
+          line: 'Ud om natten, når færre fugle kigger.'
+        first-swim:
+          name: 'Den første svømmetur'
+          line: 'Svøm hele natten og dagen, væk fra kysten.'
+        seaweed:
+          name: 'Flydende tang'
+          line: 'Et godt gemmested i nogle år.'
+        grown-turtle:
+          name: 'Voksen skildpadde'
+          line: 'Kun omkring ét æg ud af tusind når hertil.'
     units:
       title: 'Dyrs størrelse'
       about: 'Fra millimeter til 30 meter: dyr findes i alle størrelser.'
@@ -3160,7 +4100,7 @@ badges:
           line: 'Det største dyr, der nogensinde har levet.'
     senses:
       title: 'Supersanser'
-      about: 'Hver ny slags opgave er en ny sans. Ti slags findes i Nordland. Resten venter i Arktis.'
+      about: 'Hver ny slags opgave er en ny sans. Ti slags findes i Nordland. Resten venter i andre lande.'
       goal:
         one: 'Løs én slags opgave'
         other: 'Løs {count} slags opgaver'
@@ -3430,7 +4370,7 @@ badges:
         dog-family:
           name: 'Hundefamilien'
           line: 'Ræve og ulve er fætre til din hund.'
-          goal: 'Fang alle ræve og ulve'
+          goal: 'Fang alle ræve og ulve i Nordland og Arktis'
         parliament-of-owls:
           name: 'Ugleråd'
           line: 'På engelsk kalder man en flok ugler et parlament.'
@@ -3438,7 +4378,7 @@ badges:
         raptor:
           name: 'Rovfugl'
           line: 'Krumt næb, skarpe kløer og superøjne.'
-          goal: 'Fang alle ørnene, musvågen og jagtfalken'
+          goal: 'Fang musvågen, jagtfalken, kongeørnen og havørnen'
         weasel-family:
           name: 'Mårfamilien'
           line: 'Lang krop, korte ben og masser af mod.'
@@ -3446,11 +4386,11 @@ badges:
         rodent:
           name: 'Gnaver'
           line: 'Deres fortænder holder aldrig op med at vokse. (Kaniner er ikke gnavere!)'
-          goal: 'Fang alle gnaverne'
+          goal: 'Fang alle gnaverne i Nordland og Arktis'
         herpetologist:
           name: 'Herpetolog'
           line: 'En forsker i frøer, firben, slanger og skildpadder.'
-          goal: 'Fang alle padder og krybdyr'
+          goal: 'Fang alle padder og krybdyr i Nordland'
         waddle:
           name: 'Vraltegang'
           line: 'Pingviner vralter af sted på land.'
@@ -3478,23 +4418,47 @@ badges:
         no-backbone:
           name: 'Uden rygrad'
           line: 'Krabber, gopler og blæksprutter har slet ingen knogler.'
-          goal: 'Fang alle dyrene uden rygrad'
+          goal: 'Fang alle dyrene uden rygrad i Nordland og Arktis'
         apex-predator:
           name: 'Toprovdyr'
           line: 'Helt øverst i fødekæden.'
-          goal: 'Fang alle toprovdyrene'
+          goal: 'Fang alle toprovdyrene i Nordland og Arktis'
         megafauna:
           name: 'Megafauna'
-          line: 'De allerstørste dyr.'
-          goal: 'Fang alle de allerstørste dyr'
+          line: 'Mega betyder meget stor. Fauna betyder dyr.'
+          goal: 'Fang alle de største dyr i Nordland og Arktis'
         ornithologist:
           name: 'Ornitolog'
           line: 'En fugleforsker. 28 slags fugle!'
-          goal: 'Fang alle fuglene'
+          goal: 'Fang alle fuglene i Nordland og Arktis'
         marine-biologist:
           name: 'Havbiolog'
           line: 'En forsker i havet.'
           goal: 'Fang alle havdyrene'
+        cat-family:
+          name: 'Kattefamilien'
+          line: 'Løven brøler, men geparden spinder som en huskat.'
+          goal: 'Fang alle fire kattedyr i ørkenen'
+        forked-tongue:
+          name: 'Kløvet tunge'
+          line: 'Slanger lugter med tungen.'
+          goal: 'Fang alle fire slanger i ørkenen'
+        cold-blooded:
+          name: 'Vekselvarm'
+          line: 'Øgler ligger i solen for at få varmen.'
+          goal: 'Fang alle fem øgler i ørkenen'
+        joey:
+          name: 'Pungdyr'
+          line: 'En kænguruunge bor i sin mors lomme!'
+          goal: 'Fang alle fem pungdyr i ørkenen'
+        exoskeleton:
+          name: 'Ydre skelet'
+          line: 'Insekter, edderkopper og skorpioner har skelettet udenpå.'
+          goal: 'Fang alle insekter, edderkopper og skorpioner i ørkenen'
+        dust-bath:
+          name: 'Støvbad'
+          line: 'Mange fugle ruller sig i støv for at blive rene!'
+          goal: 'Fang alle syv fugle i ørkenen'
         fauna-of-nordland:
           name: 'Nordlands fauna'
           line: 'Fauna betyder alle dyrene et sted.'
@@ -3503,6 +4467,10 @@ badges:
           name: 'Arktis’ fauna'
           line: 'Alle dyrene på isen og i det kolde hav.'
           goal: 'Fang alle slags dyr i Arktis'
+        fauna-of-the-desert:
+          name: 'Ørkenens fauna'
+          line: 'Alle dyrene i sandet, på klipperne og ved lavaen.'
+          goal: 'Fang alle slags dyr i ørkenen'
     steps:
       title: 'Store rejser'
       about: 'De dyr, der rejser længst, fra en snegl til havternen.'
@@ -3603,8 +4571,8 @@ badges:
       title: 'Redskaber'
       about: 'Nogle dyr bruger også redskaber.'
       goal:
-        one: 'Få dit første redskab'
-        other: 'Få {count} redskaber'
+        one: 'Få dit første redskab i Nordland eller Arktis'
+        other: 'Få {count} redskaber i Nordland og Arktis'
       badges:
         twig:
           name: 'Kvist'
@@ -3617,7 +4585,17 @@ badges:
           line: 'En krage bøjer en pind til en krog.'
         toolmaker:
           name: 'Redskabsmager'
-          line: 'Alle redskaber i alle lande.'
+          line: 'Alle redskaber i Nordland og Arktis.'
+    desert-tools:
+      title: 'Ørkenens redskaber'
+      about: 'Druiden i ørkenen sælger sine egne redskaber.'
+      goal:
+        one: 'Få {count} redskab i ørkenen'
+        other: 'Få alle {count} redskaber i ørkenen'
+      badges:
+        egg-cracker:
+          name: 'Æggeknækker'
+          line: 'En ådselgrib knækker strudseæg med en sten.'
     clearing:
       title: 'Skovens arbejdere'
       about: 'Dyr, der forandrer en skov.'
@@ -3739,6 +4717,22 @@ badges:
           name: 'Fødekæde'
           line: 'Små, mellem, store: alle har en plads.'
           goal: 'Hav et dyr i hver størrelse på dit hold, fra de mindste til de største'
+        oasis:
+          name: 'Oase'
+          line: 'Et grønt sted i ørkenen, hvor der er vand.'
+          goal: 'Flyv til ørkenen for første gang'
+        sandfish:
+          name: 'Sandfisk'
+          line: 'Et firben, der svømmer gennem sandet.'
+          goal: 'Din første glidetur ned ad en klit'
+        flea:
+          name: 'Loppe'
+          line: 'En loppe hopper mere end 100 gange sin egen længde.'
+          goal: 'Dit første hop på en gejser'
+        digging-claws:
+          name: 'Graveklør'
+          line: 'Lange, stærke kløer er de bedste skovle.'
+          goal: 'Grav noget op med skovlen'
 
 skins:
   title: Skins
@@ -3899,6 +4893,7 @@ tips:
   list:
     grass: Vilde dyr gemmer sig i det høje græs. Gå ind i græsset for at møde dem!
     deepSnow: I Arktis gemmer de vilde dyr sig i den dybe sne. Gå ind i sneen for at møde dem!
+    scrub: I ørkenen gemmer de vilde dyr sig i det tørre græs. Gå ind i græsset for at møde dem!
     druid: 'Druiden i teltet gør dine trætte dyr raske igen.'
     christmas: Druiden har en julekalender! Snak med ham og åbn en låge hver dag.
     fastelavn: 'Det er fastelavn! Snak med druiden og slå på hans tønde hver dag.'
@@ -3921,6 +4916,7 @@ tips:
     lead: Dit aktive dyr bestemmer, hvilke vilde dyr der kommer frem. Et lille dyr møder små dyr!
     tokens: Slip dyr fri hos druiden, så takker han dig med mønter. Store dyr giver flere!
     iceDollars: I Arktis takker druiden dig med iskroner. Dine mønter venter på dig i Nordland.
+    opals: 'I ørkenen takker druiden dig med opaler. Dine andre penge venter, hvor du lod dem ligge.'
     shop: Druiden har en butik! Vælg Butik på hans kort for at se, hvad han sælger.
     book:
       keys: Alle dyr, du møder, kommer i din dyrebog. Tryk på Esc og så på Dyrebog!
@@ -3940,6 +4936,15 @@ tips:
     gliderChop: Har du også en økse? Flyv ned på et træ, så fælder du det, når du lander!
     birds: Med en fugl på holdet kan en vild fugl følge efter dig, når du flyver. Kamp i luften!
     jet: Tag din jetpack på og flyv! Du er superhurtig. Ingen fugl kan indhente dig.
+    dunes: Gå op på en klit og glid ned ad den stejle side!
+    sandboard: Med et sandbræt fra druiden glider du meget længere ned ad klitterne!
+    shovel: Stikker der et hjørne op af jorden? Grav det op med en skovl fra druiden!
+    geyser: Kan du se en gejser ved lavaen? Træd op på den, så kaster den dig over på den anden side!
+    buggy: Hold en pil nede i din strandbuggy. Jo mere fart, jo længere hopper du!
+    cactus: Gå uden om kaktusserne. De stikker dit aktive dyr!
+    quicksand: Sidder du fast i kviksand? Bliv ved med at hive! Et stort aktivt dyr hiver dig straks op.
+    mirage: Forsvandt en oase, da du kom tæt på? Kig efter noget, der er begravet der!
+    saddle: Med sadlen kan du ride på en dromedar eller en elefant, når den er aktiv!
     harness: Med seletøjet kan du ride på en kronhjort, en ulv eller en bjørn, når den er aktiv!
     slide: Isen er glat! På isen glider du, indtil noget stopper dig.
     fishing: Knus en isblok på isen med din ishakke, så får du et nyt hul at fiske i!
@@ -3960,7 +4965,8 @@ tips:
       keys: Du får mærker, mens du spiller. Tryk på Esc og så på Mine mærker for at se dem alle!
       touch: Du får mærker, mens du spiller. Tryk på mærkerne øverst til højre for at se dem alle!
     arctic: Fang et dyr af hver slags i Nordland, så har druiden en stor overraskelse til dig!
-    lands: Vælg Flyv hos druiden for at flyve til det andet land. Dine dyr venter på dig!
+    desert: Fang et dyr af hver slags i Arktis, så har druiden en ny overraskelse til dig!
+    lands: Vælg Flyv hos druiden for at flyve til et andet land. Dine dyr venter på dig!
 
 ideas:
   button: Idéer

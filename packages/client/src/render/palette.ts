@@ -1,4 +1,8 @@
-import type { Biome, Outfit, TileKind } from '@mathgame/engine';
+import type { Biome, LandId, TrainerLook as LandLook, Outfit, TileKind } from '@mathgame/engine';
+import { ARCTIC_ANIMAL_COLORS } from './figures/arctic-colors';
+import type { SpeciesColors } from './figures/colors';
+import { DESERT_ANIMAL_COLORS } from './figures/desert/colors';
+import { NORDLAND_COLORS } from './figures/nordland-colors';
 
 /** Flat, saturated, cheerful. Hex values mirror AGENTS/DNA/DESIGN.md § Palette. */
 export const TILE_COLORS: Record<TileKind, number> = {
@@ -20,8 +24,76 @@ export const TILE_COLORS: Record<TileKind, number> = {
 	deepsnow: 0xd6e5f0,
 	ice: 0xaee4f4,
 	iceblock: 0xeef4f8,
-	hole: 0xaee4f4
+	hole: 0xaee4f4,
+	// The Desert: its ground is its biome's (`BIOME_LOOK`), so these are the sand sea's, and
+	// what is the same in every biome.
+	bare: 0xf3dcb0,
+	scrub: 0xdcc084,
+	slip: 0xd79a55,
+	quicksand: 0xb08a58,
+	cactus: 0xf3dcb0,
+	lava: 0xff6a1f,
+	vent: 0x443d45,
+	buried: 0xf3dcb0
 };
+
+/** The Desert's sun hat: its crown, and its brim a shade darker. */
+export const HAT_STRAW = { straw: 0xf3d58a, strawDark: 0xe6bf6c } as const;
+
+/**
+ * The Desert's own colours ([[DESIGN]] § Palette, "The Desert"): pools of a
+ * green blue, red sandstone in bands, basalt nearly black, lava the one thing
+ * that glows, and a dune's steep side darker than its back with pale streaks
+ * of sand running down it.
+ */
+export const DESERT_COLORS = {
+	water: 0x3fbfc4,
+	crest: 0xfff6e2,
+	ripple: 0xe2c48f,
+	crack: 0xd6cfc8,
+	/** The trail on each biome's ground: paler than it, but on the pale sand and salt darker. */
+	trail: {
+		dunes: 0xe3c48f,
+		outback: 0xcf7e59,
+		canyon: 0xdd9c8b,
+		oasis: 0xe2d69e,
+		'salt-pan': 0xe2d8c8,
+		'lava-field': 0x6a5f66
+	},
+	slide: 0xd79a55,
+	streak: 0xf6dca8,
+	quickRing: 0x9a7446,
+	quickDeep: 0x7d5a34,
+	quickBubble: 0xc49a62,
+	wall: 0xb9603f,
+	wallTop: [0xe0a06f, 0xdb9a69, 0xe4a877] as readonly number[],
+	bandDark: 0x95452f,
+	bandPale: 0xe8b184,
+	rock: 0xa6492f,
+	mound: 0x8f3d26,
+	moundLight: 0xa54a2e,
+	basalt: [0x2f2930, 0x3a333b, 0x262128] as readonly number[],
+	volcano: 0x5c4340,
+	lava: 0xff6a1f,
+	lavaBright: 0xffc23d,
+	sinter: 0xe9dcc4,
+	sinterDark: 0xcdbb9c,
+	hole: 0x2a4a52,
+	palm: [0x3f8f3a, 0x4fa044, 0x35823a] as readonly number[],
+	palmTrunk: 0x9a7148,
+	dates: 0xa8521f,
+	acacia: [0x7d9a45, 0x6f8c3e] as readonly number[],
+	acaciaTrunk: 0x6d4a35,
+	cactus: 0x5a9a52,
+	cactusLight: 0x74b062,
+	prickle: 0xf4ecc8,
+	flower: 0xff6fa3,
+	/** The bottom of a hole dug with the shovel. */
+	dug: 0x6f4c30,
+	twig: 0xa67c42,
+	box: 0x8b5a3c,
+	gold: 0xffc94d
+} as const;
 
 /**
  * The Arctic's own colours ([[DESIGN]] § Palette, "The Arctic"): its water a
@@ -74,13 +146,15 @@ export const COLORS = {
 
 /**
  * What a trainer wears that tells one from another: the shirt, and the cap.
- * In The Arctic (`warm`, the land's `warm-hat` look) the cap is a knitted
- * hat of the cap's colour, a white cuff and a bobble on top.
+ * `wears` is how the land they are in dresses them (`LandSpec.look`): the cap
+ * (`bare`, when left out), in The Arctic the `warm-hat`, a knitted hat of
+ * the cap's colour, a white cuff and a bobble on top, or in the Desert the
+ * `sun-hat`, a wide brim with a cloth over the neck.
  */
 export interface TrainerLook {
 	shirt: number;
 	cap: number;
-	warm?: boolean;
+	wears?: LandLook;
 	/**
 	 * The skins worn, by slot ([[PRODUCT]] §4 "Skins", `render/skins.ts`): a
 	 * hat in the cap's place (and the warm hat's), a shirt in the shirt's,
@@ -168,7 +242,13 @@ export const BIOME_LOOK: Record<Biome, BiomeLook> = {
 		ground: ARCTIC_COLORS.deepwater,
 		tallgrass: ARCTIC_COLORS.deepwater,
 		blade: ARCTIC_COLORS.water
-	}
+	},
+	dunes: { ground: TILE_COLORS.bare, tallgrass: TILE_COLORS.scrub, blade: 0xa98a3f },
+	outback: { ground: 0xb65636, tallgrass: 0x9f4c30, blade: 0xd8b24a },
+	canyon: { ground: 0xc9796a, tallgrass: 0xb06a58, blade: 0xa3a14a },
+	oasis: { ground: 0xcfc27e, tallgrass: 0x8fb050, blade: 0x4f8f38 },
+	'salt-pan': { ground: 0xf6f3ee, tallgrass: 0xd9dccb, blade: 0x8fa286 },
+	'lava-field': { ground: 0x443d45, tallgrass: 0x57503f, blade: 0xc4ab58 }
 };
 
 /**
@@ -235,6 +315,27 @@ export const SKI_COLORS = {
 	binding: 0xf4f4f4,
 	pole: 0x3a3f4a,
 	spray: ARCTIC_COLORS.drift
+} as const;
+
+/**
+ * The Desert's sandboard and dune buggy (`vehicles.ts`): the board in the
+ * trainer's coral with a cream stripe, the buggy a sunny yellow on dark tyres,
+ * the sand they throw up, and the water of a geyser's jet.
+ */
+export const BUGGY_COLORS = {
+	board: 0xf0654f,
+	stripe: 0xfff4e6,
+	body: 0xffc23d,
+	lamp: 0xfffbe8,
+	seat: 0x3f6fae,
+	engine: 0x7d858c,
+	bar: 0x4a4f57,
+	tyre: 0x35302f,
+	hub: 0xe9e6e2,
+	flag: 0xf0654f,
+	dust: 0xf1d9a8,
+	jet: 0xa9e3f2,
+	jetPale: 0xf2fbff
 } as const;
 
 /**
@@ -348,156 +449,19 @@ export const BUTTERFLY_COLORS: readonly number[] = [
 /** The stars that twinkle round a caught animal or a winner: the doctor's gold, green and white. */
 export const SPARKLE_COLORS: readonly number[] = [0xf5b83d, 0x56c271, 0xfff4e6];
 
+/** Each land's species' colours, a file per land (`figures/<land>-colors.ts`). */
+const LAND_COLORS: Readonly<Record<LandId, Readonly<Record<string, SpeciesColors>>>> = {
+	nordland: NORDLAND_COLORS,
+	arctic: ARCTIC_ANIMAL_COLORS,
+	desert: DESERT_ANIMAL_COLORS
+};
+
 /**
  * One fur colour per species, plus an accent used for the part that makes
  * the silhouette read (a fox's white tail tip, a rabbit's pink ear). Keyed by
  * the engine's species id.
  */
-export const ANIMAL_COLORS: Record<string, { fur: number; accent: number }> = {
-	squirrel: { fur: 0xc9733a, accent: 0xf2d9b8 },
-	rabbit: { fur: 0xd9cbb8, accent: 0xf5b8c4 },
-	frog: { fur: 0x3aa66a, accent: 0xe3eea4 },
-	fox: { fur: 0xe8762b, accent: 0xfff4e6 },
-	otter: { fur: 0x8a5a3a, accent: 0xdbb98f },
-	deer: { fur: 0xc48a52, accent: 0x6b4a2f },
-	wolf: { fur: 0x7f858f, accent: 0xc5cad2 },
-	bear: { fur: 0x5a3a28, accent: 0xb08560 },
-	// The small animals of #89 wave 1: none the trainer's blue, none a grass green.
-	shrew: { fur: 0x6b4f3f, accent: 0xd9c3a5 },
-	'wood-mouse': { fur: 0xa8743f, accent: 0xf3ece0 },
-	'brown-rat': { fur: 0x7a6a5a, accent: 0xe9a6a6 },
-	hedgehog: { fur: 0x8a6d4e, accent: 0xd8b98f },
-	mole: { fur: 0x2f2b33, accent: 0xf0a5a0 },
-	'common-lizard': { fur: 0x7d6b3a, accent: 0xe8b33c },
-	'common-toad': { fur: 0x9a7445, accent: 0xd9632b },
-	robin: { fur: 0x8a6a4a, accent: 0xe8622c },
-	'stag-beetle': { fur: 0x3b2418, accent: 0x8e3b1f },
-	'roe-deer': { fur: 0xb5703d, accent: 0xf3ece0 },
-	badger: { fur: 0x8c8c8c, accent: 0xf4f1ea },
-	'pine-marten': { fur: 0x6b3f22, accent: 0xf2c14e },
-	stoat: { fur: 0xa86a3a, accent: 0xfff4e6 },
-	adder: { fur: 0x8a8579, accent: 0x2f2a28 },
-	'grey-heron': { fur: 0xa7adb3, accent: 0xe3b341 },
-	'tawny-owl': { fur: 0x9b6a3f, accent: 0xd9b98a },
-	raccoon: { fur: 0x8f8a85, accent: 0x2f2a28 },
-	beaver: { fur: 0x6e4a2e, accent: 0xe0762e },
-	// The big animals of #89 wave 2, the same way.
-	'wild-boar': { fur: 0x4a3a30, accent: 0xefe6d4 },
-	'mute-swan': { fur: 0xf7f5ef, accent: 0xe8762b },
-	'eagle-owl': { fur: 0xb07a3e, accent: 0xf28c1c },
-	lynx: { fur: 0xc49a6c, accent: 0x2f2a28 },
-	wolverine: { fur: 0x4a3325, accent: 0xd9a55b },
-	'golden-eagle': { fur: 0x5a3e26, accent: 0xd9a441 },
-	'white-tailed-eagle': { fur: 0x6e5b47, accent: 0xe8b83a },
-	// The buzzard of #91: brown, with a pale band across its chest.
-	buzzard: { fur: 0x7a5634, accent: 0xe9dcc0 },
-	moose: { fur: 0x4b3a2e, accent: 0xc9b08a },
-	'european-bison': { fur: 0x5e4330, accent: 0x2f2a28 },
-	crab: { fur: 0xe0553f, accent: 0xf7b89a },
-	starfish: { fur: 0xf2894e, accent: 0xffd08a },
-	turtle: { fur: 0x8cc47e, accent: 0x3f7f4c },
-	dolphin: { fur: 0x6f9fc4, accent: 0xe6eef4 },
-	octopus: { fur: 0xb4589e, accent: 0xf0a8d8 },
-	whale: { fur: 0x3d6b9a, accent: 0xdfe8ee },
-	// The sea of #89 wave 3: the lobster blue-black, as it is alive (red only once cooked).
-	'moon-jellyfish': { fur: 0xcfe3f0, accent: 0xb58ad6 },
-	plaice: { fur: 0x9a7b55, accent: 0xe8622c },
-	'lions-mane-jellyfish': { fur: 0xd9572b, accent: 0xf2b04a },
-	lobster: { fur: 0x2b3a55, accent: 0xe8c75a },
-	'harbour-seal': { fur: 0x8f8a7e, accent: 0x3a3632 },
-	'harbour-porpoise': { fur: 0x4a5560, accent: 0xd9dde0 },
-	'grey-seal': { fur: 0x6f7378, accent: 0xc9c4b8 },
-	orca: { fur: 0x1e1e22, accent: 0xf7f5ef },
-	// The Arctic's small land animals (#192 wave 1). The fox, the hare and the ptarmigan in
-	// their white winter coats, each a different white beside the snow, and never Nordland's
-	// fox's red; the lemming in its summer coat with its rusty collar.
-	'arctic-fox': { fur: 0xf2f4f6, accent: 0xb9c6d3 },
-	'arctic-hare': { fur: 0xfbfaf6, accent: 0xf2a7b4 },
-	puffin: { fur: 0x2a2b31, accent: 0xf07a2a },
-	'arctic-lemming': { fur: 0x9b8774, accent: 0xc8783c },
-	'snow-bunting': { fur: 0xf7f3ea, accent: 0x2b2b30 },
-	'rock-ptarmigan': { fur: 0xf6f3ec, accent: 0xd8343a },
-	waxwing: { fur: 0xc39a7c, accent: 0xf2c230 },
-	'adelie-penguin': { fur: 0x23262d, accent: 0xeba7a0 },
-	'snow-petrel': { fur: 0xfcfcfd, accent: 0x26272c },
-	'arctic-tern': { fur: 0xdfe5ea, accent: 0xd8322a },
-	'king-eider': { fur: 0x2a2a2f, accent: 0xf0882a },
-	raven: { fur: 0x1f2028, accent: 0x3d4560 },
-	'barnacle-goose': { fur: 0x9298a0, accent: 0x1f1f24 },
-	'gentoo-penguin': { fur: 0x2a2e36, accent: 0xf2662a },
-	chinstrap: { fur: 0x2a2c33, accent: 0xeba7a0 },
-	// Its big ones (#192 wave 2). The Arctic wolf cream white where Nordland's wolf is grey, the
-	// reindeer grey-brown where the red deer is red, and the polar bear yellowish white where
-	// the bear is brown, so the book's two pages never show one animal twice. The king
-	// penguin's orange is vivid, the emperor's a pale yellow wash: its tell beside the king.
-	reindeer: { fur: 0x8b7c6a, accent: 0xd8c6a2 },
-	'snowy-owl': { fur: 0xfbfaf5, accent: 0xf2c230 },
-	'great-grey-owl': { fur: 0x8d8f93, accent: 0xdcdee1 },
-	'glaucous-gull': { fur: 0xfbfbf8, accent: 0xc6d0d8 },
-	'giant-petrel': { fur: 0x6e665d, accent: 0xe6d29a },
-	'king-penguin': { fur: 0x2e3440, accent: 0xff8a12 },
-	'arctic-wolf': { fur: 0xf1ece0, accent: 0xd3cab6 },
-	gyrfalcon: { fur: 0xe4e8ea, accent: 0xe0b23a },
-	'emperor-penguin': { fur: 0x2a2f3a, accent: 0xf3e2a0 },
-	albatross: { fur: 0xfbfbf8, accent: 0xf0a3a0 },
-	'polar-bear': { fur: 0xf3ecd8, accent: 0x1f1f24 },
-	'musk-ox': { fur: 0x3b2c22, accent: 0xd9ccb0 },
-	// The Arctic's sea and fishing-hole animals (#192 wave 3). Its seals each a coat of their
-	// own (the ringed seal's rings, the harp seal's harp, the hooded seal's blotches, the
-	// Weddell seal's dark coat with pale spots, the crabeater's plain blond, the leopard
-	// seal's spots), none the brown-grey of Nordland's two.
-	'sea-angel': { fur: 0xdfeaf2, accent: 0xe8572c },
-	'polar-cod': { fur: 0x8c8470, accent: 0xd9d6cb },
-	'antarctic-krill': { fur: 0xf08a68, accent: 0xffd1b8 },
-	'arctic-char': { fur: 0x5c6b58, accent: 0xe8602c },
-	lumpsucker: { fur: 0x6f8478, accent: 0xd9733e },
-	'ringed-seal': { fur: 0x7e868e, accent: 0xe4e7ea },
-	icefish: { fur: 0xeef2f2, accent: 0xa9b8be },
-	'harp-seal': { fur: 0xd0d4d8, accent: 0x202228 },
-	wolffish: { fur: 0x6f7d8c, accent: 0x3c4652 },
-	'snow-crab': { fur: 0xc9692f, accent: 0xf2d3a6 },
-	'weddell-seal': { fur: 0x3f4858, accent: 0xaab4c0 },
-	beluga: { fur: 0xf4f4ef, accent: 0xc9cfd3 },
-	'hooded-seal': { fur: 0x9a9fa6, accent: 0x2c2f35 },
-	'minke-whale': { fur: 0x40474f, accent: 0xeef0f1 },
-	toothfish: { fur: 0x3a3a42, accent: 0x77747c },
-	'crabeater-seal': { fur: 0xd9c8a6, accent: 0xb8a582 },
-	walrus: { fur: 0xb57b62, accent: 0xf3ead6 },
-	'bowhead-whale': { fur: 0x1e2026, accent: 0xf2f2ec },
-	'greenland-shark': { fur: 0x5c5850, accent: 0x8f897c },
-	narwhal: { fur: 0x8a9198, accent: 0x343a42 },
-	'elephant-seal': { fur: 0x7a6150, accent: 0x56443a },
-	'blue-whale': { fur: 0x627d95, accent: 0xa6b9c8 },
-	'leopard-seal': { fur: 0x8f959c, accent: 0x34383e }
-};
-
-/**
- * The Arctic's animals' details beyond their fur and accent, each named by
- * species and part ([[DESIGN]] § Palette, the Arctic's animals): a puffin's
- * yellow stripe on its beak, a waxwing's red wax, a hooded seal's red balloon.
- * Keyed by the engine's species id, as `ANIMAL_COLORS` is.
- */
-export const ANIMAL_DETAILS = {
-	puffin: { beakStripe: 0xf2c94c, beakBand: 0x8a8f99 },
-	'snow-bunting': { beak: 0xe0b050 },
-	waxwing: { tail: 0x8a8f99, wing: 0x6f6f78, wax: 0xd23a2a },
-	'snow-petrel': { legs: 0x5b6370 },
-	'king-eider': { breast: 0xf3e3d2, head: 0xa9c4e0, cheek: 0x7fbf8a, bill: 0xd8322a },
-	raven: { eye: 0x8a8f99 },
-	reindeer: { neck: 0xeee6d6 },
-	'great-grey-owl': { ring: 0x5e6167, beak: 0xe8c45a, eye: 0xf2c230 },
-	'glaucous-gull': { bill: 0xf2c230, billSpot: 0xd8322a, legs: 0xf0b0a8 },
-	'giant-petrel': { head: 0x9c958b, billTip: 0x8fa36a, legs: 0x5b6370 },
-	'king-penguin': { feet: 0x2a2a2f, breast: 0xffc04a },
-	'arctic-wolf': { eye: 0xb8862a },
-	gyrfalcon: { beak: 0x5b6370 },
-	'emperor-penguin': { feet: 0x2a2a2f, billStripe: 0xf0a08a },
-	albatross: { legs: 0xd9c3c0 },
-	'musk-ox': { saddle: 0x7a6450, muzzle: 0x9a8c7c },
-	'arctic-char': { spots: 0xf2e6c8 },
-	'hooded-seal': { balloon: 0xd8343a },
-	toothfish: { mouth: 0xb04a4a },
-	'greenland-shark': { parasite: 0xf2e8c8 },
-	narwhal: { tuskRing: 0xd8cdb0 },
-	'leopard-seal': { mouth: 0xc95a5a }
-} as const satisfies Record<string, Record<string, number>>;
+export const ANIMAL_COLORS: Readonly<Record<string, SpeciesColors>> = Object.assign(
+	{},
+	...Object.values(LAND_COLORS)
+);

@@ -760,7 +760,7 @@ out.push(
 out.push(
 	'',
 	`Key: last = last save; right = all answers; lately = the last ${RECENT_ANSWERS} per topic; ` +
-		'book = species caught per unlocked land (N Nordland, A Arctic); at = land and world; team = animals with them; ' +
+		'book = species caught per unlocked land (N Nordland, A Arctic, D Desert); at = land and world; team = animals with them; ' +
 		(before
 			? `since = moved since the snapshot of ${before.day}.`
 			: 'since = first snapshot today, deltas from the next day on.') +

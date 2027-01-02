@@ -16,15 +16,15 @@ import {
  * world is (`generateChunk(seed, cx, cy)`).
  */
 
-/** A land, by id: Nordland and The Arctic. A new land is added to `LAND_IDS` and `LANDS`. */
-export type LandId = 'nordland' | 'arctic';
+/** A land, by id: Nordland, The Arctic and the Desert. A new land is added to `LAND_IDS` and `LANDS`. */
+export type LandId = 'nordland' | 'arctic' | 'desert';
 
 /**
  * Every land, in the order they unlock (`order` in `LANDS`): Nordland first,
- * then The Arctic. A land's place here is its place in the seeds too
+ * then The Arctic, then the Desert. A land's place here is its place in the seeds too
  * (`landSeed`), so a land is only ever added at the end.
  */
-export const LAND_IDS: readonly LandId[] = ['nordland', 'arctic'];
+export const LAND_IDS = ['nordland', 'arctic', 'desert'] as const satisfies readonly LandId[];
 
 /** The land every game starts in, open to everyone: Nordland. */
 export const FIRST_LAND: LandId = 'nordland';

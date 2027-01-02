@@ -58,6 +58,20 @@ export function kindWord(topic: PuzzleTopic): string {
 			return t('battle.kinds.clock');
 		case 'blocks':
 			return t('battle.kinds.blocks');
+		case 'glyphs':
+			return t('battle.kinds.glyphs');
+		case 'route':
+			return t('battle.kinds.route');
+		case 'pyramid':
+			return t('battle.kinds.pyramid');
+		case 'coords':
+			return t('battle.kinds.coords');
+		case 'mirror':
+			return t('battle.kinds.mirror');
+		case 'percent':
+			return t('battle.kinds.percent');
+		case 'chance':
+			return t('battle.kinds.chance');
 		case 'units':
 			return t('battle.kinds.units');
 	}
@@ -112,6 +126,21 @@ export function kindGlyph(topic: PuzzleTopic): string {
 			return '3:00';
 		case 'blocks':
 			return '❒';
+		// The desert's kinds: a sign of the picture each puzzle draws.
+		case 'glyphs':
+			return '∩∩|||';
+		case 'route':
+			return '•–•–•';
+		case 'pyramid':
+			return '△';
+		case 'coords':
+			return '3→2↑';
+		case 'mirror':
+			return '◣|◢';
+		case 'percent':
+			return '%';
+		case 'chance':
+			return '●▲■';
 		// A kind of words: the sign of a unit on a ruler.
 		case 'units':
 			return 'cm';

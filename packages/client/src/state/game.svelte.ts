@@ -55,6 +55,8 @@ class GameView {
 	/** The generator seed of `world` in `land` (`landSeed(land, world)`). */
 	seed = $state<number>(0);
 	pos = $state<GridPos>({ x: 0, y: 0 });
+	/** Where the last move came down, when it was a jump in the dune buggy; else null. */
+	jumpedTo = $state<GridPos | null>(null);
 	/** The way the player faces: `welcome`'s facing, then every move's direction, walked or blocked. */
 	facing = $state<Direction>('down');
 	/**
@@ -117,6 +119,9 @@ class GameView {
 	 */
 	flying = $state(false);
 
+	/** How many more tugs the quicksand under the player takes; 0 when nothing holds them. */
+	sunk = $state(0);
+
 	apply(event: GameEvent): void {
 		switch (event.type) {
 			case 'welcome':
@@ -145,11 +150,13 @@ class GameView {
 				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.chart = Chart.decode(event.chart);
 				this.flying = false;
+				this.sunk = 0;
 				this.mode = 'explore';
 				break;
 			case 'took-off':
 				if (event.playerId !== this.playerId) break;
 				this.flying = true;
+				this.sunk = 0;
 				break;
 			case 'glided':
 				if (event.playerId === this.playerId) this.pos = event.pos;
@@ -173,6 +180,7 @@ class GameView {
 				this.facing = event.facing;
 				this.edits = WorldEdits.decode(event.edits).withChests(new Set(event.chestsGone));
 				this.chart = Chart.decode(event.chart);
+				this.sunk = 0;
 				break;
 			case 'charted':
 				if (event.playerId !== this.playerId) break;
@@ -200,9 +208,18 @@ class GameView {
 			case 'player-moved':
 				if (event.playerId !== this.playerId) break;
 				this.pos = event.pos;
+				this.jumpedTo = event.jump ? event.pos : null;
 				this.facing = event.dir;
 				// A slide on the ice is a step for every tile of it.
 				this.steps += event.tiles ?? 1;
+				break;
+			case 'sank':
+				if (event.playerId === this.playerId) this.sunk = event.tugs;
+				break;
+			case 'sand-tugged':
+				if (event.playerId !== this.playerId) break;
+				this.sunk = event.left;
+				this.facing = event.dir;
 				break;
 			case 'player-blocked':
 				if (event.playerId === this.playerId) this.facing = event.dir;
@@ -211,6 +228,7 @@ class GameView {
 				if (event.playerId !== this.playerId) break;
 				this.pos = event.pos;
 				this.facing = event.dir;
+				this.sunk = 0;
 				break;
 			case 'battle-started':
 				this.mode = 'battle';

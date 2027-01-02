@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { BADGE_FAMILIES, badgeTarget, groupKinds, type BadgeFamily } from '@mathgame/engine';
+	import { BADGE_FAMILIES, groupKinds, type BadgeFamily } from '@mathgame/engine';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { badgeGoal, badgeLine, badgeName, familyTitle } from '../badges/words';
 	import { t } from '../copy';
@@ -52,7 +52,7 @@
 	 */
 	function progressOf(family: BadgeFamily, index: number): { count: number; goal: number } | null {
 		if (family.kind === 'ladder') {
-			const goal = badgeTarget(family.badges[index]!);
+			const goal = family.badges[index]!.at;
 			return { count: Math.min(badges.counts[family.id] ?? 0, goal), goal };
 		}
 		if (family.kind === 'collection') {

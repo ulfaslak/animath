@@ -235,6 +235,14 @@ describe('deep water', () => {
 		expect(spawnPoint(seed)).toEqual({ x: 5, y: 9 });
 		expect(checksum(seed, false)).toBe('ef19df78');
 	});
+
+	it("changed no land in The Desert's first world: kids stand there too", () => {
+		// As for The Arctic above, for the Desert's own generator (`desert.ts`):
+		// check what a change does to saved games before updating the checksum.
+		const seed = landSeed('desert', FIRST_WORLD);
+		expect(spawnPoint(seed)).toEqual({ x: 5, y: 9 });
+		expect(checksum(seed, false)).toBe('aa3ad108');
+	});
 });
 
 describe('getting about', () => {
@@ -251,7 +259,15 @@ describe('getting about', () => {
 		'deepsnow',
 		'ice',
 		'iceblock',
-		'hole'
+		'hole',
+		'bare',
+		'scrub',
+		'slip',
+		'quicksand',
+		'cactus',
+		'lava',
+		'vent',
+		'buried'
 	];
 
 	it('on foot, only ground; with the boat, water of either depth too, and never rock, trees or a tent', () => {
@@ -268,7 +284,11 @@ describe('getting about', () => {
 			'deepwater',
 			'snow',
 			'deepsnow',
-			'ice'
+			'ice',
+			'bare',
+			'scrub',
+			'quicksand',
+			'buried'
 		]);
 	});
 

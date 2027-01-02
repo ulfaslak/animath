@@ -48,7 +48,7 @@ export type DoctorLine =
 	| { say: 'flyLocked'; land: LandId; from: LandId; caught: number; of: number }
 	/** The fare to `land` is up. */
 	| { say: 'fareCount'; land: LandId }
-	/** The surprise trip to `land`, for catching every kind of animal in `from`. */
+	/** The surprise trip, for every kind of animal of `from` caught. */
 	| { say: 'surprise'; from: LandId }
 	/** The ask tab: a puzzle for an animal not caught yet. */
 	| { say: 'askIntro' }

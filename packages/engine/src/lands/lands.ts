@@ -1,6 +1,7 @@
+import { LAND_ANIMALS } from '../animals/catalog.js';
 import { ITEMS, type ItemId } from '../items/catalog.js';
 import { STARTERS } from '../party/starters.js';
-import { generatePuzzle } from '../puzzles/registry.js';
+import { freshPuzzle } from '../puzzles/registry.js';
 import type { Puzzle, PuzzleKind } from '../puzzles/types.js';
 import type { Rng } from '../rng.js';
 import { FIRST_LAND, LAND_IDS, isLandId, type LandId } from './ids.js';
@@ -9,7 +10,7 @@ import { FIRST_LAND, LAND_IDS, isLandId, type LandId } from './ids.js';
  * The lands ([[PRODUCT]] §4 "Lands", #191): each land is a content pack laid
  * over every world number, and this registry is what each pack holds. A new
  * land is a new `LandId` at the end of `LAND_IDS` and one entry here, its
- * species in the catalog, its items in the item catalog, and its generator
+ * species in a file of their own in the catalog (`LAND_ANIMALS`), its items in the item catalog, and its generator
  * (`generate.ts`, chosen by the seed: `landOfSeed`).
  *
  * The rules that read it are here too: which lands a kid has unlocked
@@ -18,13 +19,13 @@ import { FIRST_LAND, LAND_IDS, isLandId, type LandId } from './ids.js';
  */
 
 /** What a land pays in, by id: the words and the look are the client's (`currency.<id>.*`). */
-export type CurrencyId = 'tokens' | 'ice-dollars';
+export type CurrencyId = 'tokens' | 'ice-dollars' | 'opals';
 
 /**
  * How the trainer looks in a land, by key, for the client's figure and for
- * other players (step 4 of #191 draws the warm hat): `bare` is today's trainer.
+ * other players (the warm hat of The Arctic, the sun hat of the Desert): `bare` is Nordland's trainer.
  */
-export type TrainerLook = 'bare' | 'warm-hat';
+export type TrainerLook = 'bare' | 'warm-hat' | 'sun-hat';
 
 export interface LandSpec {
 	id: LandId;
@@ -53,6 +54,11 @@ export interface LandSpec {
 	 * it only names the price.
 	 */
 	shop: Readonly<Partial<Record<ItemId, number>> & { map: number }>;
+	/**
+	 * How much of its money a kid is given on their first arrival there, for good (`fly`): none in
+	 * most lands, and in the Desert the price of its first toy and a little over.
+	 */
+	arrivalMoney: number;
 	/** What it pays in. A land's money is its own, like its party and items. */
 	currency: CurrencyId;
 	/** The puzzle kinds a flight to it asks (`farePuzzle`): a taste of what waits there. */
@@ -61,151 +67,32 @@ export interface LandSpec {
 	look: TrainerLook;
 }
 
-/**
- * Nordland's 50 species, by id, in the catalog's order: every species there
- * was before lands (#89's three waves). Written out rather than read from the
- * catalog, so a later land's species joining the catalog never joins
- * Nordland, and the count a kid works towards (50) never moves under them.
- */
-const NORDLAND_SPECIES: readonly string[] = [
-	'squirrel',
-	'rabbit',
-	'frog',
-	'fox',
-	'otter',
-	'deer',
-	'wolf',
-	'bear',
-	'shrew',
-	'wood-mouse',
-	'brown-rat',
-	'hedgehog',
-	'mole',
-	'common-lizard',
-	'common-toad',
-	'robin',
-	'stag-beetle',
-	'roe-deer',
-	'badger',
-	'pine-marten',
-	'stoat',
-	'adder',
-	'grey-heron',
-	'tawny-owl',
-	'raccoon',
-	'beaver',
-	'buzzard',
-	'wild-boar',
-	'mute-swan',
-	'eagle-owl',
-	'lynx',
-	'wolverine',
-	'golden-eagle',
-	'white-tailed-eagle',
-	'moose',
-	'european-bison',
-	'crab',
-	'starfish',
-	'turtle',
-	'dolphin',
-	'octopus',
-	'whale',
-	'moon-jellyfish',
-	'plaice',
-	'lions-mane-jellyfish',
-	'lobster',
-	'harbour-seal',
-	'harbour-porpoise',
-	'grey-seal',
-	'orca'
-];
+/** Land `id`'s species, by id, in the catalog's order. */
+const speciesOf = (id: LandId): readonly string[] => LAND_ANIMALS[id].map((a) => a.id);
 
-/**
- * The Arctic's species, by id, in catalog order (#192): its 50 arrive in
- * three waves, as Nordland's did, and this list grows with each, the
- * starters first. Wave 1: the small land animals, tiers 1 and 2. Wave 2: the
- * big land animals and birds, tiers 3 to 5. Wave 3: the sea and fishing-hole
- * animals.
- */
-const ARCTIC_SPECIES: readonly string[] = [
-	'arctic-fox',
-	'arctic-hare',
-	'puffin',
-	'arctic-lemming',
-	'snow-bunting',
-	'rock-ptarmigan',
-	'waxwing',
-	'adelie-penguin',
-	'snow-petrel',
-	'arctic-tern',
-	'king-eider',
-	'raven',
-	'barnacle-goose',
-	'gentoo-penguin',
-	'chinstrap',
-	'reindeer',
-	'snowy-owl',
-	'great-grey-owl',
-	'glaucous-gull',
-	'giant-petrel',
-	'king-penguin',
-	'arctic-wolf',
-	'gyrfalcon',
-	'emperor-penguin',
-	'albatross',
-	'polar-bear',
-	'musk-ox',
-	// Wave 3: the sea and fishing-hole animals.
-	'sea-angel',
-	'polar-cod',
-	'antarctic-krill',
-	'arctic-char',
-	'lumpsucker',
-	'ringed-seal',
-	'icefish',
-	'harp-seal',
-	'wolffish',
-	'snow-crab',
-	'weddell-seal',
-	'beluga',
-	'hooded-seal',
-	'minke-whale',
-	'toothfish',
-	'crabeater-seal',
-	'walrus',
-	'bowhead-whale',
-	'greenland-shark',
-	'narwhal',
-	'elephant-seal',
-	'blue-whale',
-	'leopard-seal'
-];
-
-/**
- * The registry, in unlock order. The Arctic opened with #191 step 7, its map,
- * animals and shop built in steps 4 to 6.
- */
-export const LANDS: readonly LandSpec[] = [
-	{
+/** What each land holds. The Arctic opened with #191 step 7, its map, animals and shop built in steps 4 to 6. */
+const SPECS: Readonly<Record<LandId, LandSpec>> = {
+	nordland: {
 		id: 'nordland',
 		order: 0,
 		available: true,
-		species: NORDLAND_SPECIES,
+		species: speciesOf('nordland'),
 		starters: STARTERS,
 		// The prices run on as Fibonacci numbers: 8, 13, 21, 34, and the harness costs what the
 		// paraglider does, the human's call. How long each takes to reach in ordinary play is
 		// [[PRODUCT]] §4's model ("Tokens and the druid's shop").
 		// The map costs what the pickaxe does: a second step of the ladder, in reach early.
 		shop: { axe: 8, pickaxe: 13, map: 13, boat: 21, glider: 34, harness: 34 },
+		arrivalMoney: 0,
 		currency: 'tokens',
 		travelKinds: ['add', 'sub'],
 		look: 'bare'
 	},
-	{
+	arctic: {
 		id: 'arctic',
 		order: 1,
 		available: true,
-		species: ARCTIC_SPECIES,
+		species: speciesOf('arctic'),
 		// One of each ground, as Nordland's three are (#192): open, rocks and water.
 		starters: ['arctic-fox', 'arctic-hare', 'puffin'],
 		// In ice dollars, the same Fibonacci ladder from the start, since a kid arrives with none
@@ -221,6 +108,7 @@ export const LANDS: readonly LandSpec[] = [
 			glider: 89,
 			sled: 89
 		},
+		arrivalMoney: 0,
 		currency: 'ice-dollars',
 		// The Arctic's own kinds (#191 step 2): a taste of what waits there. Named one by one,
 		// since a picture kind or a worded kind may be another land's.
@@ -236,8 +124,28 @@ export const LANDS: readonly LandSpec[] = [
 			'blocks'
 		],
 		look: 'warm-hat'
+	},
+	desert: {
+		id: 'desert',
+		order: 2,
+		available: true,
+		species: speciesOf('desert'),
+		starters: ['fennec-fox', 'thorny-devil', 'budgie'],
+		// In opals, the same Fibonacci ladder. The buggy, the best ride, costs what the paraglider
+		// does: something to save up for.
+		shop: { sandboard: 8, gloves: 8, shovel: 13, map: 13, saddle: 34, buggy: 55, glider: 55 },
+		// The sandboard at once, and the sum 10 − 8 is the first one of the land.
+		arrivalMoney: 10,
+		currency: 'opals',
+		// A taste of the land on a page a kid has never seen: signs to read, a way to find, a place
+		// on a grid. Its other kinds wait there.
+		travelKinds: ['glyphs', 'route', 'coords'],
+		look: 'sun-hat'
 	}
-];
+};
+
+/** The registry, in unlock order. */
+export const LANDS: readonly LandSpec[] = LAND_IDS.map((id) => SPECS[id]);
 
 /** Land `id`'s pack. Throws for an id this build lacks: check with `isLandId` first. */
 export function getLand(id: LandId): LandSpec {
@@ -282,23 +190,23 @@ export function priceIn(land: LandId, item: ItemId): number {
  * had unlocked `unlocked` before: everything in `unlocked` (an unlocked land
  * stays unlocked, even when a land before it grows a species, and an id this
  * build lacks is kept as it is), the first land, and every land whose land
- * before it has every one of its species in `caught`. In unlock order, then
- * the ids this build lacks as they were. The very same array when nothing is
+ * before it has every species in `caught`: the one rule, the same for every
+ * land. In unlock order, then the ids this build lacks as they were. The very same array when nothing is
  * new, so a caller can tell a land just unlocked by identity.
  *
  * A land before another with no species yet (one still being built) unlocks
- * nothing: a kid catches one of every animal there is, never of none.
+ * nothing: it asks for at least one animal, never for none.
  */
 export function unlockLands(
 	unlocked: readonly string[],
 	caught: Iterable<string>
 ): readonly string[] {
-	const set = new Set(caught);
+	const book = [...caught];
 	const open = new Set<string>(unlocked);
 	open.add(FIRST_LAND);
 	for (let i = 1; i < LANDS.length; i++) {
-		const before = LANDS[i - 1]!.species;
-		if (before.length > 0 && before.every((id) => set.has(id))) open.add(LANDS[i]!.id);
+		const { id } = LANDS[i]!;
+		if (caughtOpen(id, book)) open.add(id);
 	}
 	// The very same list when nothing is new and it names each land once (a hand-edited save
 	// can name one twice: it comes back named once).
@@ -310,25 +218,31 @@ export function unlockLands(
 }
 
 /**
- * How far a kid is on the way to unlocking land `to`: the species of the land
- * before it they have caught (`caught`), of all of them (#191: the doctor's
- * travel option shows "37 / 50"). Null for the first land, which is always
- * open, and for an id this build lacks.
+ * How far a kid is on the way to unlocking land `to`: how many species of the
+ * land before it (`from`) they have caught, of all of them (`of`). The
+ * druid's travel option shows "37 / 50". Null for the first land, which is
+ * always open, and for an id this build lacks.
  */
-export function unlockProgress(
-	to: unknown,
-	caught: Iterable<string>
-): { from: LandId; caught: number; of: number } | null {
+export interface UnlockProgress {
+	from: LandId;
+	caught: number;
+	of: number;
+}
+
+export function unlockProgress(to: unknown, caught: Iterable<string>): UnlockProgress | null {
 	if (!isLandId(to)) return null;
 	const at = LANDS.findIndex((l) => l.id === to);
 	if (at <= 0) return null;
 	const before = LANDS[at - 1]!;
 	const set = new Set(caught);
-	return {
-		from: before.id,
-		caught: before.species.filter((id) => set.has(id)).length,
-		of: before.species.length
-	};
+	const have = before.species.filter((id) => set.has(id)).length;
+	return { from: before.id, caught: have, of: before.species.length };
+}
+
+/** Whether the species in `caught` open land `to`: every one of the land before it, which has some. */
+function caughtOpen(to: LandId, caught: Iterable<string>): boolean {
+	const progress = unlockProgress(to, caught);
+	return progress !== null && progress.of > 0 && progress.caught === progress.of;
 }
 
 /**
@@ -357,7 +271,8 @@ export function flyRefusal(
  * land (`land`), in unlock order, a flight may go to (`flyRefusal`: built,
  * unlocked, not the land the tent is in) that the kid has never been to
  * (`visited`: the land they stand in and every land left behind), and whose
- * land before it (`from`) has every one of its species in `caught`. The trip
+ * land before it (`from`) has every species in `caught`, wherever they stand
+ * now. The trip
  * is the reward for that catching, so it costs no fare; it is offered at
  * every visit until the kid has gone there. A land unlocked some other way (a
  * save from the rule before, a species added to the land before since) is
@@ -374,8 +289,7 @@ export function surpriseLand(trip: {
 		const land = LANDS[i]!.id;
 		const before = LANDS[i - 1]!;
 		if (trip.visited.includes(land) || flyRefusal(trip, land) !== null) continue;
-		if (before.species.length === 0 || !before.species.every((id) => trip.caught.includes(id)))
-			continue;
+		if (!caughtOpen(land, trip.caught)) continue;
 		return { land, from: before.id };
 	}
 	return null;
@@ -388,21 +302,13 @@ export function surpriseLand(trip: {
  */
 export const FARE_DIFFICULTY = 3;
 
-/** How often a missed fare's replacement is redrawn to avoid asking the same prompt again. */
-const FARE_REDRAWS = 8;
-
 /**
  * The puzzle a flight to `to` costs: one of its `travelKinds`, at
- * `FARE_DIFFICULTY`. A different prompt from `avoid` (the one just missed)
- * when a few redraws find one.
+ * `FARE_DIFFICULTY`, and another than `avoid`, the one just missed
+ * (`freshPuzzle`).
  */
 export function farePuzzle(rng: Rng, to: LandId, avoid?: string): Puzzle {
-	const kinds = getLand(to).travelKinds;
-	let puzzle = generatePuzzle(rng, FARE_DIFFICULTY, kinds);
-	for (let i = 0; i < FARE_REDRAWS && puzzle.prompt === avoid; i++) {
-		puzzle = generatePuzzle(rng, FARE_DIFFICULTY, kinds);
-	}
-	return puzzle;
+	return freshPuzzle(rng, FARE_DIFFICULTY, getLand(to).travelKinds, avoid);
 }
 
 /**

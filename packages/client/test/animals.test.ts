@@ -104,10 +104,24 @@ describe('figures', () => {
 		expect(volumes.get('white-tailed-eagle')!).toBeGreaterThan(volumes.get('golden-eagle')!);
 		expect(volumes.get('eagle-owl')!).toBeGreaterThan(volumes.get('tawny-owl')!);
 		expect(volumes.get('bear')! / squirrel).toBeGreaterThan(5);
-		// The moose stands tallest on land, over the bear and the red deer's antlers.
+		// The moose stands tallest on land, over the bear and the red deer's antlers, and over the
+		// Desert's elephant, dromedary and ostrich: a taller animal's hat, and the leash thrown at
+		// it, leave the top of a battle's picture (`battle-scene.test.ts`).
 		const height = (id: string) => bounds(buildAnimalMesh(id)).getSize(new THREE.Vector3()).y;
 		for (const { id } of onLand)
 			if (id !== 'moose') expect(height(id), `${id} vs moose`).toBeLessThan(height('moose'));
+		// The elephant is the biggest animal on land.
+		expect(bySize.at(-1)!.id).toBe('desert-elephant');
+		for (const [big, small] of [
+			['red-kangaroo', 'rock-wallaby'],
+			['rock-wallaby', 'jerboa'],
+			['ostrich', 'emu'],
+			['perentie', 'bearded-dragon'],
+			['lion', 'caracal'],
+			['caracal', 'sand-cat'],
+			['fox', 'fennec-fox']
+		] as const)
+			expect(volumes.get(big)!, `${big} vs ${small}`).toBeGreaterThan(volumes.get(small)!);
 		// At sea the blue whale is the biggest, the biggest animal there has ever been, and the
 		// humpback the biggest of Nordland's sea.
 		const blue = volumes.get('blue-whale')!;
@@ -178,7 +192,13 @@ describe('figures', () => {
 			'glaucous-gull',
 			'giant-petrel',
 			'gyrfalcon',
-			'albatross'
+			'albatross',
+			// The Desert's; its emu and its ostrich run, and have no wings to hang.
+			'budgie',
+			'sandgrouse',
+			'flamingo',
+			'pelican',
+			'wedge-tailed-eagle'
 		];
 		// Every bird flies, and only birds (the engine's realms).
 		expect(ANIMALS.filter((a) => a.realms.includes('air')).map((a) => a.id)).toEqual(birds);
@@ -306,13 +326,13 @@ describe('the ?zoo line-up', () => {
 		const world: THREE.Group[] = [];
 		const zoo = new Zoo({ addFigure: (figure) => world.push(figure) }, false);
 		const spawn = spawnPoint(WORLD_SEED);
-		zoo.welcome(WORLD_SEED, spawn);
+		zoo.welcome('nordland', WORLD_SEED, spawn);
 		const lineUp = [...world];
-		expect(lineUp).toHaveLength(ANIMALS.length);
+		expect(lineUp).toHaveLength(getLand('nordland').species.length);
 		// Continue after the Start screen, seven steps on; then a new game from the title.
-		zoo.welcome(WORLD_SEED, { x: spawn.x + 7, y: spawn.y });
-		zoo.welcome(WORLD_SEED, spawn);
-		expect(world).toHaveLength(ANIMALS.length);
+		zoo.welcome('nordland', WORLD_SEED, { x: spawn.x + 7, y: spawn.y });
+		zoo.welcome('nordland', WORLD_SEED, spawn);
+		expect(world).toHaveLength(getLand('nordland').species.length);
 		expect(world.every((figure, i) => figure === lineUp[i])).toBe(true);
 	});
 });

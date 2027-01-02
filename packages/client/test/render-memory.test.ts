@@ -207,10 +207,14 @@ describe('the chunks around the player', () => {
 		const glows = new Set<THREE.BufferGeometry>();
 		const tents = new Set<object>();
 		const arctic = landSeed('arctic', 1);
+		const desert = landSeed('desert', 1);
 		for (const [seed, p] of [
+			[desert, spawnPoint(desert)],
 			[WORLD_SEED, start],
 			[WORLD_SEED, { x: -80, y: -2 }],
-			[arctic, spawnPoint(arctic)]
+			[arctic, spawnPoint(arctic)],
+			// The Desert's flat patches, and its lava.
+			[desert, { x: 83, y: -88 }]
 		] as const) {
 			ring.reset(seed);
 			ring.update(p);

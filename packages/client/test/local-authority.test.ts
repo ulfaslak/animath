@@ -61,7 +61,7 @@ import {
 	moveFrom,
 	worldSeed
 } from '@mathgame/engine';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LocalAuthority, WORLD_SEED, type LocalAuthorityOptions } from '../src/authority/local';
 import { parseParty } from '../src/flags';
 import { game } from '../src/state/game.svelte';
@@ -1275,14 +1275,19 @@ describe('LocalAuthority: the doctor', () => {
 			shop: [
 				'axe',
 				'arctic-axe',
+				'sandboard',
+				'gloves',
 				'pickaxe',
 				'ice-pick',
+				'shovel',
 				'map',
 				'boat',
 				'fishing-rod',
 				'glider',
 				'harness',
 				'skis',
+				'saddle',
+				'buggy',
 				'sled'
 			]
 		});
@@ -3865,6 +3870,83 @@ describe('LocalAuthority: lands (#191)', () => {
 		doctorIntent(s, { type: 'accept-offer' });
 		expect(s.events.some((e) => e.type === 'travelled' && e.land === 'arctic')).toBe(true);
 		expect(s.authority.snapshot().land).toBe('arctic');
+	});
+
+	describe('the Desert, at every kind of The Arctic', () => {
+		const desert = getLand('desert') as { available: boolean };
+		const closed = desert.available;
+		beforeEach(() => {
+			desert.available = true;
+		});
+		afterEach(() => {
+			desert.available = closed;
+		});
+		const arctic = getLand('arctic').species;
+		const nordland = getLand('nordland').species;
+
+		/** A save of a build before the Desert: `n` kinds of The Arctic caught, standing in `land`, the Desert not unlocked. */
+		function oldSave(land: 'nordland' | 'arctic', n: number): Session {
+			const here = { party: [animal('squirrel')], tokens: 3, items: [], worlds: [] };
+			const there = { party: [animal('arctic-fox')], tokens: 3, items: [], worlds: [] };
+			const caught = [...nordland, ...arctic.slice(0, n)];
+			const game: SavedGame = {
+				...newGame(1, animal('squirrel')),
+				...(land === 'nordland' ? here : there),
+				land,
+				// Beside the spawn's tent, facing it.
+				pos: land === 'nordland' ? { x: 5, y: 6 } : { x: 5, y: 8 },
+				facing: land === 'nordland' ? 'down' : 'up',
+				lands: [land === 'nordland' ? { land: 'arctic', ...there } : { land: 'nordland', ...here }],
+				unlocked: ['nordland', 'arctic'],
+				seen: caught,
+				caught
+			};
+			const read = readSave(
+				JSON.parse(JSON.stringify(saveDocument(game, { lineage: 't', seq: 1 })))
+			);
+			if (!read.ok) throw new Error(read.error);
+			const s: Session = { authority: new LocalAuthority(), events: [] };
+			s.authority.subscribe(rulesOf(s.events));
+			s.authority.start({ game: restoreGame(read.save, mint) });
+			return s;
+		}
+
+		it.each(['arctic', 'nordland'] as const)(
+			'offers the trip at the next tent to a kid in %s whose save had them already, and never once they have been',
+			(land) => {
+				const s = oldSave(land, 50);
+				expect(welcome(s).unlocked).toEqual(['nordland', 'arctic', 'desert']);
+				s.authority.dispatch({ type: 'interact' });
+				expect(visit(s).phase).toEqual({ kind: 'offering', land: 'desert', from: 'arctic' });
+				doctorIntent(s, { type: 'accept-offer' });
+				expect(travelled(s)).toMatchObject({ land: 'desert' });
+				const game = s.authority.snapshot();
+				expect(game.land).toBe('desert');
+				expect(game.tokens).toBe(10);
+				expect(game.party).toEqual([]);
+				expect(s.events.at(-1)).toMatchObject({
+					type: 'starter-wanted',
+					starters: ['fennec-fox', 'thorny-devil', 'budgie']
+				});
+				s.authority.dispatch({ type: 'pick-starter', speciesId: 'budgie' });
+				s.authority.dispatch({ type: 'interact' });
+				expect(visit(s).phase.kind).toBe('choose-patient');
+				doctorIntent(s, { type: 'fly', land });
+				answerDoctor(s, true);
+				expect(s.authority.snapshot().land).toBe(land);
+				// Home again, and after a reload there: the trip is the Fly tab's now.
+				const back = reload(s);
+				back.authority.dispatch({ type: 'interact' });
+				expect(visit(back).phase.kind).toBe('choose-patient');
+			}
+		);
+
+		it('offers nothing at 49', () => {
+			const s = oldSave('arctic', 49);
+			expect(welcome(s).unlocked).toEqual(['nordland', 'arctic']);
+			s.authority.dispatch({ type: 'interact' });
+			expect(visit(s).phase.kind).toBe('choose-patient');
+		});
 	});
 });
 

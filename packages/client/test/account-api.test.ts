@@ -461,6 +461,33 @@ describe("the account's save, as the autosave's server", () => {
 		expect(bodies.map((b) => JSON.parse(b) as unknown)).toEqual([small, least, big]);
 	});
 
+	it('sends a save too big for a closing page even so whole and without keepalive, counted in bytes', async () => {
+		const sent: { keepalive: boolean | undefined; body: unknown }[] = [];
+		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+			if (url === me) return reply({ status: 200, json: { user: { name: 'Ida' } } });
+			sent.push({ keepalive: init?.keepalive, body: JSON.parse(String(init?.body)) });
+			return reply({ status: 200, json: { ok: true } });
+		});
+		const server = accountSaveServer(new SessionCheck('Ida'));
+		const edits = ['0,0:0102', '1,0:0102'];
+		const of = (notes: string) =>
+			({
+				...doc,
+				pos: { x: 1, y: 0 },
+				shared: [{ land: 'nordland', world: 7, edits }],
+				notes
+			}) as unknown as SaveWrite;
+		// As many characters: one byte each, then two.
+		const fits = of('o'.repeat(40_000));
+		const over = of('ø'.repeat(40_000));
+		await server.putSave(fits, true);
+		await server.putSave(over, true);
+		expect(sent).toEqual([
+			{ keepalive: true, body: fits },
+			{ keepalive: false, body: over }
+		]);
+	});
+
 	it('names its account in each request to the save routes and in the logout', async () => {
 		const heard: [string, string | null][] = [];
 		vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {

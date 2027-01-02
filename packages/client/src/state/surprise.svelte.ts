@@ -1,10 +1,10 @@
-import { availableLands, type GameEvent, type LandId } from '@mathgame/engine';
+import { LANDS, availableLands, getLand, type GameEvent, type LandId } from '@mathgame/engine';
 import { game } from './game.svelte';
 
 /**
  * The druid's surprise ([[UI_SPEC]] § Explore mode, "The surprise"):
- * the catch that completes a land (one of each of its animals) opens the next
- * one (`unlocked-changed`), and once the kid is back in the world a party
+ * the catch that makes every kind of a land's animals
+ * opens the next one (`unlocked-changed`), and once the kid is back in the world a party
  * plays over it (`party`) saying the druid has a surprise; from then
  * on, the way to the nearest tent shows (`land`, read by `DoctorWay`) until
  * the kid talks to a druid, who offers the trip (the engine's
@@ -19,7 +19,7 @@ export const PARTY_SECONDS = 5;
 export interface SurpriseParty {
 	/** The land caught open. */
 	land: LandId;
-	/** The land whose every animal was caught: where the kid stands. */
+	/** The land whose animals opened it. */
 	from: LandId;
 }
 
@@ -40,8 +40,9 @@ class SurpriseView {
 				const land = availableLands().find(
 					(l) => l !== here && event.unlocked.includes(l) && !game.unlocked.includes(l)
 				);
-				if (!land) break;
-				this.due = { land, from: here };
+				const from = land && LANDS[getLand(land).order - 1]?.id;
+				if (!land || !from) break;
+				this.due = { land, from };
 				this.land = land;
 				break;
 			}

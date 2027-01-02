@@ -333,7 +333,7 @@ describe('a figure drawn in one go measures as its parts did', () => {
 		}
 		// Nordland's eight birds and The Arctic's fifteen (#192), the wolf's and the Arctic wolf's
 		// tails, the octopus's arms, the stag beetle's jaws, the trainer.
-		expect(skinned).toBe(28);
+		expect(skinned).toBe(33);
 		expect(REACH).toBeGreaterThan(1);
 	});
 });
