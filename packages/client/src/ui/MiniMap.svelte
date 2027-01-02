@@ -22,6 +22,9 @@
 
 	$effect(() => mapPictures.subscribe(() => painted++));
 
+	// The whole map's pictures, painted while the kid plays, so it opens filled in.
+	$effect(() => mapPictures.prefill(game.seed, game.edits, game.chart));
+
 	$effect(() => {
 		void painted;
 		if (!canvas) return;

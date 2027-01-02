@@ -35,10 +35,10 @@
 
 	$effect(() => {
 		const stop = mapPictures.subscribe(() => painted++);
+		const close = mapPictures.hurry();
 		return () => {
 			stop();
-			// Nothing on screen asks for the far chunks any more.
-			mapPictures.forgetWanted();
+			close();
 		};
 	});
 
