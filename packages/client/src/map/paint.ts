@@ -106,12 +106,16 @@ export class MapPictures {
 	private frame = 0;
 	/** Where chests are still looked for: the box drawn last. */
 	private sought: { seed: number; box: TileBox } | null = null;
-	/** The chart painted ahead (`prefill`), and its chunks not looked at yet: null once all are. */
+	/**
+	 * The chart painted ahead (`prefill`), the one `left` walks (an earlier one
+	 * while the kid charts more), and its chunks not looked at yet: null once all are.
+	 */
 	private ahead: {
 		seed: number;
 		edits: WorldEdits;
 		chart: Chart;
-		left: ReturnType<Chart['charted']> | null;
+		walked: Chart;
+		left: Iterator<{ cx: number; cy: number }> | null;
 	} | null = null;
 	/** Whether the whole map is open, and its pictures may take most of a frame. */
 	private open = false;
@@ -144,14 +148,27 @@ export class MapPictures {
 
 	/**
 	 * Paint every charted chunk of world `seed` ahead of being shown, a little a
-	 * frame, after everything asked for. Called again as the chart grows.
+	 * frame, after everything asked for, those nearest `from` first. Called again
+	 * as the chart grows.
 	 */
-	prefill(seed: number, edits: WorldEdits, chart: Chart): void {
-		if (this.ahead && this.ahead.seed === seed && this.ahead.chart === chart) {
-			this.ahead.edits = edits;
-			return;
+	prefill(seed: number, edits: WorldEdits, chart: Chart, from: GridPos): void {
+		const { ahead } = this;
+		if (ahead?.seed === seed) {
+			ahead.edits = edits;
+			if (ahead.chart === chart) return;
+			ahead.chart = chart;
+			// A walk under way goes on, and the grown chart is looked through after it.
+			if (!ahead.left) {
+				ahead.left = chart.charted();
+				ahead.walked = chart;
+			}
+		} else {
+			const x = from.x / CHUNK_SIZE - 0.5;
+			const y = from.y / CHUNK_SIZE - 0.5;
+			const far = (c: { cx: number; cy: number }): number => (c.cx - x) ** 2 + (c.cy - y) ** 2;
+			const left = [...chart.charted()].sort((a, b) => far(a) - far(b)).values();
+			this.ahead = { seed, edits, chart, walked: chart, left };
 		}
-		this.ahead = { seed, edits, chart, left: chart.charted() };
 		this.soon();
 	}
 
@@ -225,8 +242,10 @@ export class MapPictures {
 		while (performance.now() < until) {
 			const next = ahead.left.next();
 			if (next.done) {
-				ahead.left = null;
-				return;
+				ahead.left = ahead.walked === ahead.chart ? null : ahead.chart.charted();
+				ahead.walked = ahead.chart;
+				if (!ahead.left) return;
+				continue;
 			}
 			const { cx, cy } = next.value;
 			const key = `${ahead.seed}:${cx},${cy}`;
