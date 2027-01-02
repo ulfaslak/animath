@@ -186,6 +186,7 @@ Short, warm, second person. One idea per line. Words a seven-year-old reads with
 - He is **the druid**, in every line: never "the doctor" alone (the code, and the docs where they name the code, call him the doctor for short). The human named him ([[DECISIONS]] § Gameplay); never a witch, a shaman or any other real people's healer.
 - An animal the druid takes is **set free**, the human's words for it: made better, it goes home to the wild ("Bye bye, Fox! It feels much better now."). Never "released", "given away", "traded" or "sold"; the tokens are the druid's thank-you, not a price. Wild animals are grumpy because they are "a little bit sick", never ill, hurt or mean.
 - No sarcasm, no "oops", no "error". No text the game can't stand behind if a kid reads it aloud.
+- What the game says of a real animal is true and has a source: each `trivia.*` line in `en.yaml` ends with its own, in a comment. Nothing about blood spilt, hurt or dying, and a number a kid can picture ("as much as four grown-ups").
 
 Every line exists in each language the game speaks ([[DECISIONS]] § Copy and languages). Each language is written, not translated word for word: say what a kid who speaks it would say.
 

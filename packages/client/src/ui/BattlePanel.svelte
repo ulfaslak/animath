@@ -639,7 +639,7 @@
 {:else if battle.screen === 'result'}
 	<!-- All of it is the button: a tap anywhere goes on, as Enter does (and waits as Enter waits). -->
 	<button type="button" class="result" data-press="Enter" {@attach unfocusable}>
-		<span class="card result-card">
+		<span class="card result-card" class:caught={battle.outcome === 'caught'}>
 			{#if celebration}
 				<Celebration kind={celebration} name={opponent ? nameOf(opponent) : ''} />
 			{/if}
@@ -1309,6 +1309,19 @@
 		}
 		.detail {
 			font-size: 16px;
+		}
+		/* A catch's name, headline and trivia, whole on the lowest phone. */
+		.result-card.caught {
+			padding: 16px 32px 20px;
+		}
+		.caught .result-title {
+			font-size: 30px;
+		}
+		.caught .result-text {
+			margin-top: 6px;
+		}
+		.caught .button {
+			margin-top: 12px;
 		}
 		/* The reminder beside Go!, in as many lines as it takes, never on a row of its own. */
 		.footer.choosing {
