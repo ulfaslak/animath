@@ -1,4 +1,5 @@
 import {
+	FIRST_LAND,
 	STARTERS,
 	WorldEdits,
 	sharedAt,
@@ -540,8 +541,7 @@ export class TitleController {
 		title.starter = index;
 		this.guard.show();
 		// A land's starters stand on its own ground: The Arctic's on snow.
-		const snowy = title.land !== null && getLand(title.land).look === 'warm-hat';
-		this.scenery.showStarters(title.starters, snowy);
+		this.scenery.showStarters(title.starters, title.land ?? FIRST_LAND);
 		this.scenery.select(index);
 		title.spots = this.scenery.spots();
 	}

@@ -5,7 +5,7 @@ import { game } from './state/game.svelte';
 
 /**
  * What a land pays in, in the language on screen ([[PRODUCT]] §4 "Lands"):
- * Nordland's tokens, The Arctic's ice dollars. A sentence about money reads
+ * Nordland's tokens, The Arctic's ice dollars, the Desert's opals. A sentence about money reads
  * `{money.word}` for one and `{money.words}` for more, so the same line says
  * "12 tokens" in Nordland and "12 ice dollars" in The Arctic.
  */
@@ -13,7 +13,8 @@ import { game } from './state/game.svelte';
 /** Each currency's group in the copy files (`currency.<key>.*`). */
 const KEYS: Readonly<Record<CurrencyId, string>> = {
 	tokens: 'tokens',
-	'ice-dollars': 'iceDollars'
+	'ice-dollars': 'iceDollars',
+	opals: 'opals'
 };
 
 /** The money of `land` (the land on screen by default) as a line's `{money.form}` param. */

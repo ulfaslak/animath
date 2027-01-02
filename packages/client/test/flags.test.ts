@@ -1,6 +1,7 @@
 import {
 	FIRST_WORLD,
 	ITEM_IDS,
+	LAND_IDS,
 	RARITIES,
 	SKIN_IDS,
 	getAnimal,
@@ -134,7 +135,7 @@ describe('URL switches', () => {
 		expect(arctic).toMatchObject({
 			land: 'arctic',
 			world: FIRST_WORLD,
-			unlocked: ['nordland', 'arctic']
+			unlocked: [...LAND_IDS]
 		});
 		expect(arctic.pos).toEqual(spawnPoint(landSeed('arctic', FIRST_WORLD)));
 		expect(arctic.party.map((a) => a.speciesId)).toEqual(['arctic-fox']);
@@ -170,7 +171,7 @@ describe('URL switches', () => {
 
 	it('?items= takes item ids, each once, and an id the catalog lacks is no switch', () => {
 		expect(parseItems('harness,boat,harness')).toEqual(['harness', 'boat']);
-		for (const bad of [null, '', ',', 'saddle', 'harness,saddle']) {
+		for (const bad of [null, '', ',', 'teapot', 'harness,teapot']) {
 			expect(parseItems(bad), String(bad)).toBeNull();
 		}
 		expect(readFlags('?items=boat').throwaway).toBe(true);

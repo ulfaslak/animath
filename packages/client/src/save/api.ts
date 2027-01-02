@@ -31,7 +31,10 @@ export type ServerWrite =
 /** The account's save on the server, which the browser's session cookie names. */
 export interface SaveServer {
 	getSave(timeoutMs?: number): Promise<ServerRead>;
-	/** `keepalive` lets the request outlive the page (`pagehide`); `sendBeacon` cannot send a header. */
+	/**
+	 * `keepalive` lets the request outlive the page (`pagehide`), for a save small enough
+	 * for one; `sendBeacon` cannot send a header.
+	 */
 	putSave(doc: SaveWrite, keepalive?: boolean): Promise<ServerWrite>;
 }
 

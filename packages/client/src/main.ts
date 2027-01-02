@@ -129,7 +129,7 @@ const doctorWay = new DoctorWay(renderer, () => clearBoxes(document, '.doctor-ar
 const prizeCard = new PrizeCard();
 // A trip to another world plays its transition, and sends `travel` under its cover.
 const travelController = new TravelController(authority, renderer);
-// `?zoo` lines up one of every species by the spawn tile (a check for the meshes),
+// `?zoo` lines up one of every species of the land by the spawn tile (a check for the meshes),
 // once for the page; `?zoo=tired` lays them down to rest, `?zoo=hats` puts hats on them.
 const zoo = flags.zoo
 	? new Zoo(
@@ -432,7 +432,7 @@ function deliver(event: GameEvent): void {
 	}
 	// The first game of the page puts the `?zoo` line-up up; Continue after the
 	// Start screen, or a new game from the title, finds it standing.
-	if (event.type === 'welcome') zoo?.welcome(event.seed, event.pos);
+	if (event.type === 'welcome') zoo?.welcome(event.land, event.seed, event.pos);
 }
 
 // A flight to another land plays its plane (`plane/controller.ts`): the screens hear the land

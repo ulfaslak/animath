@@ -1,4 +1,5 @@
 import {
+	FIRST_LAND,
 	WorldEdits,
 	canFightIn,
 	editedTileAt,
@@ -7,6 +8,7 @@ import {
 	tileAtWorld,
 	type Direction,
 	type GridPos,
+	type LandId,
 	type Outfit,
 	type TileKind
 } from '@mathgame/engine';
@@ -56,8 +58,8 @@ export interface TitleView3D {
 		boat?: boolean,
 		outfit?: Outfit
 	): void;
-	/** The starter stage, these species in a row, the first lit; snowy for a snowy land's (#191). */
-	showStarters(species: readonly string[], snowy?: boolean): void;
+	/** The starter stage of `land` (the first by default), these species in a row, the first lit. */
+	showStarters(species: readonly string[], land?: LandId): void;
 	/** Light a starter. */
 	select(index: number): void;
 	/** A starter was picked: it hops for joy. */
@@ -80,8 +82,8 @@ export class TitleScenery implements TitleView3D {
 	private figures: THREE.Group[] = [];
 	private center: GridPos = { x: 0, y: 0 };
 	private t = 0;
-	private meadow: StarterScene | null = null;
-	private snowStage: StarterScene | null = null;
+	/** Each land's starter stage, built when first shown. */
+	private stages = new Map<LandId, StarterScene>();
 	/** The starter stage on screen, or the last one shown. */
 	private stage: StarterScene | null = null;
 
@@ -132,10 +134,9 @@ export class TitleScenery implements TitleView3D {
 		this.update(0);
 	}
 
-	showStarters(species: readonly string[], snowy = false): void {
-		const stage = snowy
-			? (this.snowStage ??= new StarterScene(true))
-			: (this.meadow ??= new StarterScene());
+	showStarters(species: readonly string[], land: LandId = FIRST_LAND): void {
+		const stage = this.stages.get(land) ?? new StarterScene(land);
+		this.stages.set(land, stage);
 		this.stage = stage;
 		stage.show(species);
 		this.renderer.setStage(stage);

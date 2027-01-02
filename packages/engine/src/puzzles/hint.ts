@@ -8,6 +8,11 @@ import {
 	type PuzzleFace
 } from './face.js';
 import { DOUBLE } from './generators/double.js';
+import { GLYPHS, GLYPH_WORTH } from './generators/glyphs.js';
+import { MIRROR, mirrorTiles, type MirrorTiles } from './generators/mirror.js';
+import { PERCENT } from './generators/percent.js';
+import { CHANCE } from './generators/chance.js';
+import { ROUTE_MAPS } from './generators/route.js';
 
 /**
  * One piece of a hint's sum: a number, a sign, the unknown (`?`, or `□` on
@@ -30,11 +35,14 @@ export type HintToken = number | '+' | '−' | '×' | '÷' | '=' | '?' | '□' |
  *   one before ("+3 +5 +7" over 1, 4, 9, 16): the next jump is the puzzle.
  * - `dots`: a sum small enough to count, `a` dots and `b` more, or `a` dots
  *   with `b` of them taken away (`take`).
+ * - `ways`: each way through a map as the lengths to add up ("15 + 5" under
+ *   "15 + 15"): comparing them is the puzzle.
  */
 export type PuzzleHint =
 	| { form: 'equation'; tokens: readonly HintToken[] }
 	| { form: 'gaps'; gaps: readonly number[] }
-	| { form: 'dots'; a: number; b: number; take: boolean };
+	| { form: 'dots'; a: number; b: number; take: boolean }
+	| { form: 'ways'; ways: readonly (readonly number[])[] };
 
 /**
  * The hint for a puzzle, or null when there is none: the sum is already as
@@ -80,6 +88,19 @@ export function puzzleHint(face: PuzzleFace): PuzzleHint | null {
 			return unitsHint(at(0), at(1), at(2), at(3));
 		case 'blocks':
 			return blocksHint(at(0), at(1), at(2), at(3));
+		case 'glyphs':
+			return glyphsHint(at(0), face.numbers.slice(1, 5), at(5));
+		case 'route':
+			return routeHint(at(0), face.numbers.slice(2));
+		case 'pyramid':
+			return pyramidHint(at(0), at(1), face.numbers.slice(2));
+		case 'mirror':
+			return mirrorHint(at(0), mirrorTiles(face.numbers));
+		case 'percent':
+			return percentHint(at(0), at(1), at(2));
+		case 'chance':
+			return chanceHint(at(0), at(1), at(2), at(3), at(4));
+		case 'coords':
 		case 'barchart':
 		case 'clock':
 			return null;
@@ -473,4 +494,124 @@ function blocksHint(how: number, l: number, w: number, n: number): PuzzleHint | 
 	return same(
 		Array.from({ length: count }, () => each).flatMap((x, i) => (i > 0 ? ['+', x] : [x]))
 	);
+}
+
+/**
+ * Egyptian signs as their worth, the biggest first: 2 coils, 12 arches and
+ * 4 strokes are (2 × 100) + (12 × 10) + 4, a sign there is one of its worth
+ * alone. What is missing up to a total is the total with each of them taken
+ * away: 500 − 300 − 40 − 2.
+ */
+function glyphsHint(how: number, signs: readonly number[], total: number): PuzzleHint | null {
+	const there = signs.flatMap((n, i) => (n > 0 ? [{ n, worth: GLYPH_WORTH[i]! }] : []));
+	if (how === GLYPHS.missing)
+		return same([total, ...there.flatMap(({ n, worth }): HintToken[] => ['−', n * worth])]);
+	return same(
+		joined(
+			there.map(({ n, worth }): HintToken[] =>
+				worth === 1 ? [n] : n === 1 ? [worth] : [n, '×', worth]
+			),
+			'+'
+		)
+	);
+}
+
+/** The most ways a hint writes out: eight would be a page to read, not a help. */
+const MAX_WAYS = 4;
+
+/**
+ * A map of one road breaks down as adding does, the first two legs of three
+ * first; one of a few ways is each way's legs to add up, in the map's order
+ * and never which is best; one of eight ways has no hint.
+ */
+function routeHint(map: number, legs: readonly number[]): PuzzleHint | null {
+	const ways = ROUTE_MAPS[map]!.ways.map((way) => way.map((leg) => legs[leg]!));
+	const [only] = ways as [number[]];
+	if (ways.length > 1) return ways.length > MAX_WAYS ? null : { form: 'ways', ways };
+	const [a, b, c] = only as [number, number, number?];
+	return c === undefined ? addHint(a, b) : same(['(', a, '+', b, ')', '+', c]);
+}
+
+/**
+ * A number pyramid, by what it shows. Up: two stones as adding does; three
+ * as the two over them, (4 + 3) + (3 + 6). Down to the middle stone of the
+ * bottom: the top less the stone under it is the other one under it, less
+ * the corner. Down to the far corner: both stones under the top, each from
+ * what is known. From the top and both corners the middle is in the top
+ * twice: ? + ? is what is left.
+ */
+function pyramidHint(rows: number, asked: number, stones: readonly number[]): PuzzleHint | null {
+	const [l, m, r, over, right, top] = stones as [number, number, number, number, number, number];
+	if (rows === 2) return addHint(l, m);
+	if (top === 0) return same(['(', l, '+', m, ')', '+', '(', m, '+', r, ')']);
+	// The one stone under the top that shows, and the corner that does.
+	const under = over + right;
+	if (under === 0) return equation(['?', '+', '?', '=', top, '−', l, '−', r]);
+	const corner = l + r;
+	if (asked === 1) return same(['(', top, '−', under, ')', '−', corner]);
+	return same(['(', top, '−', under, ')', '−', '(', under, '−', corner, ')']);
+}
+
+/**
+ * A mirror pattern with one whole side: the other has as many fewer as are
+ * missing (8 − 5); the tiles on a slanted line are on neither. Two lines and
+ * one whole quarter: as many again in each of the others (4 + 4 + 4). An
+ * empty side, or holes on both, are counted: no hint.
+ */
+function mirrorHint(how: number, { whole, sides }: MirrorTiles): PuzzleHint | null {
+	if (!sides.includes(whole)) return null;
+	if (how === MIRROR.both) return same([whole, '+', whole, '+', whole]);
+	const other = Math.min(...sides);
+	return other === 0 ? null : same([whole, '−', other]);
+}
+
+/**
+ * Percent. Squares are their full rows and the rest ((4 × 10) + 3); the ones
+ * with no flower are 100 less the others. A part of an amount goes by the
+ * nearest easy part, a half, a quarter, a tenth or a twentieth, as many
+ * times as it takes: 30% of 60 is (60 ÷ 10) × 3.
+ */
+function percentHint(how: number, p: number, amount: number): PuzzleHint {
+	if (how === PERCENT.bare) return same([100, '−', p]);
+	if (how !== PERCENT.part) {
+		const rows = Math.floor(p / 10);
+		return same(rows > 1 ? ['(', rows, '×', 10, ')', '+', p % 10] : [10, '+', p % 10]);
+	}
+	const easy = p === 50 ? 50 : p % 25 === 0 ? 25 : p % 10 === 0 ? 10 : 5;
+	const one: HintToken[] = [amount, '÷', 100 / easy];
+	return same(p === easy ? one : ['(', ...one, ')', '×', p / easy]);
+}
+
+/**
+ * Chance: every stone that is not a circle added up (6 + 5), less the
+ * circles there are already (7 + 5) − 2, or with the ones to be sure of
+ * (3 + 8) + 2, the worst luck first; how many times the bag is gone through,
+ * or what one stone is in percent, times the circles ((36 ÷ 6) × 4). The
+ * chances out of a bag are counted: no hint.
+ */
+function chanceHint(
+	how: number,
+	circles: number,
+	triangles: number,
+	squares: number,
+	n: number
+): PuzzleHint | null {
+	const rest: HintToken[] = squares > 0 ? [triangles, '+', squares] : [triangles];
+	const grouped = joined([rest], '+');
+	const total = circles + triangles + squares;
+	switch (how) {
+		case CHANCE.not:
+			return same(rest);
+		case CHANCE.even:
+			return same([...grouped, '−', circles]);
+		case CHANCE.sure:
+			return same([...grouped, '+', n]);
+		case CHANCE.expect:
+		case CHANCE.percent: {
+			const one: HintToken[] = [how === CHANCE.expect ? n : 100, '÷', total];
+			return same(circles === 1 ? one : ['(', ...one, ')', '×', circles]);
+		}
+		default:
+			return null;
+	}
 }

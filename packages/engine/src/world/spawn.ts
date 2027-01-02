@@ -1,8 +1,9 @@
-import { landOfSeed } from '../lands/ids.js';
+import { DESERT_ORIGIN } from './desert.js';
+import { landOfSeed, type LandId } from '../lands/ids.js';
 import { TENT_LATTICE, onTentLattice, tileAtWorld, travelKindAt } from './generate.js';
 import { nearestTent } from './tents.js';
-import { MAX_SLIDE } from './slide.js';
-import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } from './types.js';
+import { DELTA, travel } from './travel.js';
+import { isPlainGround, isWalkable, step, type Direction, type GridPos } from './types.js';
 
 /**
  * Where a world begins ([[PRODUCT]] §4 "World"): the spawn, where a new game
@@ -24,10 +25,12 @@ import { isIce, isPlainGround, isWalkable, step, type Direction, type GridPos } 
 /** Where The Arctic's spawn is looked for from: the clearing's edge south of the tent at (5, 7), on the shore. */
 export const ARCTIC_ORIGIN: GridPos = { x: 5, y: 9 };
 
-/** Where the spawn of the world of `seed` is looked for from: its land's origin. */
-function originOf(seed: number): GridPos {
-	return landOfSeed(seed) === 'arctic' ? ARCTIC_ORIGIN : { x: 0, y: 0 };
-}
+/** Where the spawn is looked for from, land by land. */
+const ORIGINS: Readonly<Record<LandId, Readonly<GridPos>>> = {
+	nordland: { x: 0, y: 0 },
+	arctic: ARCTIC_ORIGIN,
+	desert: DESERT_ORIGIN
+};
 
 /** A doctor's tent is at most this many steps from the spawn, on foot. */
 export const SPAWN_DOCTOR_STEPS = 12;
@@ -80,8 +83,9 @@ export function* seekSpawn(seed: number): Search<GridPos> {
 }
 
 function* findSpawn(seed: number): Search<GridPos> {
-	const o = originOf(seed);
-	const nearest = yield* nearestGrass(seed, o);
+	const land = landOfSeed(seed);
+	const o = ORIGINS[land];
+	const nearest = yield* nearestGrass(seed, land, o);
 	// The nearest grass tile of all, when it will do: World 1's (−2, 6).
 	if (nearest && (yield* suits(seed, nearest))) return nearest;
 	// Otherwise the grass tiles a few steps from each tent, nearest tents first, until no
@@ -95,7 +99,7 @@ function* findSpawn(seed: number): Search<GridPos> {
 		if (best && ring(best) < ring(tent) - SPAWN_DOCTOR_STEPS - 1) break;
 		if (tileAtWorld(seed, tent.x, tent.y).kind !== 'tent') continue;
 		yield;
-		for (const pos of grassNear(seed, tent)) candidates.set(`${pos.x},${pos.y}`, pos);
+		for (const pos of grassNear(seed, land, tent)) candidates.set(`${pos.x},${pos.y}`, pos);
 		best = null;
 		for (const pos of [...candidates.values()].sort(order)) {
 			const key = `${pos.x},${pos.y}`;
@@ -111,14 +115,14 @@ function* findSpawn(seed: number): Search<GridPos> {
 }
 
 /** The first plain ground in square rings round the origin `o`, within 64 tiles: the spawn rule before numbered worlds. */
-function* nearestGrass(seed: number, o: GridPos): Search<GridPos | null> {
+function* nearestGrass(seed: number, land: LandId, o: GridPos): Search<GridPos | null> {
 	for (let r = 0; r < 64; r++) {
 		yield;
 		for (let dy = -r; dy <= r; dy++) {
 			for (let dx = -r; dx <= r; dx++) {
 				if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
 				const [x, y] = [o.x + dx, o.y + dy];
-				if (isPlainGround(tileAtWorld(seed, x, y).kind)) return { x, y };
+				if (isPlainGround(land, tileAtWorld(seed, x, y).kind)) return { x, y };
 			}
 		}
 	}
@@ -137,7 +141,7 @@ function* suits(seed: number, pos: GridPos): Search<boolean> {
  * `SPAWN_DOCTOR_STEPS` steps away on foot: a walk out from the walkable
  * tiles beside it, the way `nearestTent` walks in.
  */
-function grassNear(seed: number, tent: GridPos): GridPos[] {
+function grassNear(seed: number, land: LandId, tent: GridPos): GridPos[] {
 	const seen = new Set<string>();
 	let edge: GridPos[] = [];
 	for (const dir of DIRECTIONS) {
@@ -149,7 +153,7 @@ function grassNear(seed: number, tent: GridPos): GridPos[] {
 	const grass: GridPos[] = [];
 	for (let steps = 0; edge.length > 0; steps++) {
 		for (const pos of edge)
-			if (isPlainGround(tileAtWorld(seed, pos.x, pos.y).kind)) grass.push(pos);
+			if (isPlainGround(land, tileAtWorld(seed, pos.x, pos.y).kind)) grass.push(pos);
 		if (steps === SPAWN_DOCTOR_STEPS) break;
 		const next: GridPos[] = [];
 		for (const pos of edge) {
@@ -169,11 +173,11 @@ function grassNear(seed: number, tent: GridPos): GridPos[] {
 /**
  * Whether at least `SPAWN_ROOM` places, `pos` among them, can be reached
  * from `pos` on foot, a move at a time as a kid moves: onto the ice a move is
- * the whole slide (as `moveFrom` slides), so only the places a slide stops
+ * the whole slide (`travel`), so only the places a slide stops
  * on count, and a lake a kid can only slide across is no room.
  */
 function* hasRoom(seed: number, pos: GridPos): Search<boolean> {
-	const kindAt = (p: GridPos) => travelKindAt(seed, p.x, p.y);
+	const kindAt = (x: number, y: number) => travelKindAt(seed, x, y);
 	const seen = new Set<string>([`${pos.x},${pos.y}`]);
 	let edge: GridPos[] = [pos];
 	let reached = 1;
@@ -183,13 +187,10 @@ function* hasRoom(seed: number, pos: GridPos): Search<boolean> {
 		for (const p of edge) {
 			if (++looked % STRETCH === 0) yield;
 			for (const dir of DIRECTIONS) {
-				let n = step(p, dir);
-				if (!isWalkable(kindAt(n))) continue;
-				for (let tiles = 1; isIce(kindAt(n)) && tiles < MAX_SLIDE; tiles++) {
-					const on = step(n, dir);
-					if (!isWalkable(kindAt(on))) break;
-					n = on;
-				}
+				const tiles = travel(kindAt, p.x, p.y, dir);
+				if (tiles === 0) continue;
+				const d = DELTA[dir];
+				const n = { x: p.x + d.x * tiles, y: p.y + d.y * tiles };
 				const key = `${n.x},${n.y}`;
 				if (seen.has(key)) continue;
 				seen.add(key);

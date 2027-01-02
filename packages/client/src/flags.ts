@@ -30,8 +30,8 @@ import type { LocalAuthorityOptions } from './authority/local';
  */
 interface Flags {
 	/**
-	 * `?zoo`: one of every species stands by the spawn tile, to check the
-	 * figures; `?zoo=tired` lays every one of them down to rest, as a tired
+	 * `?zoo`: one of every species of the land (`?land=`) stands by the spawn
+	 * tile, to check the figures; `?zoo=tired` lays every one of them down to rest, as a tired
 	 * animal lies in a battle; `?zoo=hats` puts the library's hats on them in
 	 * turn, `?zoo=crown` that hat on every one. A throwaway game. `null` without the switch.
 	 */

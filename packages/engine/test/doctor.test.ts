@@ -220,7 +220,7 @@ describe('startDoctorVisit', () => {
 			// In Nordland by default, nothing unlocked past it, and only the lands built open.
 			land: 'nordland',
 			unlocked: ['nordland'],
-			open: ['nordland', 'arctic'],
+			open: ['nordland', 'arctic', 'desert'],
 			book: EMPTY_BOOK,
 			today: null,
 			doors: [],
@@ -603,6 +603,11 @@ describe('the shop', () => {
 			'fishing-rod',
 			'skis',
 			'sled',
+			'sandboard',
+			'gloves',
+			'shovel',
+			'buggy',
+			'saddle',
 			'map'
 		]);
 		for (const land of LANDS) {
@@ -633,6 +638,17 @@ describe('the shop', () => {
 			glider: 89,
 			sled: 89
 		});
+		// The Desert's, in opals, and what a newcomer there is given: the sandboard, and 2 over.
+		expect(getLand('desert').shop).toEqual({
+			sandboard: 8,
+			gloves: 8,
+			shovel: 13,
+			map: 13,
+			buggy: 21,
+			saddle: 34,
+			glider: 55
+		});
+		expect(LANDS.map((land) => land.arrivalMoney)).toEqual([0, 0, 10]);
 		// Every land sells a map of itself, whatever else its druid has (`LandSpec.shop`).
 		for (const land of LANDS) expect(shopFor(land.id), land.id).toContain('map');
 		// An item a land does not sell costs what it does where it is sold (the `?shop` look).
@@ -649,6 +665,10 @@ describe('the shop', () => {
 		// harness rides a big lead (`canRide`, drawn by the client's follower). The arctic
 		// axe and the ice pick clear spruces and ice blocks. The fishing rod fishes, on sale
 		// since #192's third wave gave the holes animals to hook (`arctic-shop.test.ts`). The
+		// gloves keep a cactus from pricking and pull it up (`world/cactus.ts`), the shovel digs
+		// (`world/digging.ts`) and the saddle is the Desert's harness (`canRide`). The
+		// sandboard runs on past a dune's foot (`world/board.ts`) and the buggy speeds and jumps
+		// (`world/buggy.ts`). The
 		// map charts what the kid sees, shown in the corner and on the map page (`chart.test.ts`).
 		expect(itemsForSale()).toEqual([
 			'axe',
@@ -661,6 +681,11 @@ describe('the shop', () => {
 			'fishing-rod',
 			'skis',
 			'sled',
+			'sandboard',
+			'gloves',
+			'shovel',
+			'buggy',
+			'saddle',
 			'map'
 		]);
 		expect(shopFor('nordland')).toEqual(['axe', 'pickaxe', 'map', 'boat', 'glider', 'harness']);
@@ -1102,8 +1127,11 @@ function playVisit(seed: number, party: AnimalInstance[], accuracy: number, toke
 				// Any animals at all, even every one of them (which is refused) or none.
 				const ids = state.party.filter(() => rng.chance(0.4)).map((a) => a.id);
 				intent = { type: 'hand-over', ids };
-			} else if (roll < 0.5) intent = { type: 'buy', itemId: rng.pick(ITEM_IDS) };
-			else if (hurt.length > 0) intent = { type: 'pick-patient', partyIndex: rng.pick(hurt) };
+			} else if (roll < 0.5) {
+				// Now and then one they own already, which is refused.
+				const again = state.items.length > 0 && rng.chance(0.25);
+				intent = { type: 'buy', itemId: rng.pick(again ? state.items : ITEM_IDS) };
+			} else if (hurt.length > 0) intent = { type: 'pick-patient', partyIndex: rng.pick(hurt) };
 			else intent = rng.chance(0.3) ? { type: 'leave' } : { type: 'back' };
 		}
 		const s = apply(state, intent, seed);
@@ -1232,7 +1260,7 @@ describe('replay', () => {
 			shop: shopFor('nordland'),
 			land: 'nordland',
 			unlocked: ['nordland'],
-			open: ['nordland', 'arctic'],
+			open: ['nordland', 'arctic', 'desert'],
 			book: EMPTY_BOOK,
 			today: null,
 			doors: [],
@@ -1357,7 +1385,7 @@ describe('the surprise trip (`surpriseLand`)', () => {
 				{
 					land: 'arctic',
 					unlocked: LAND_IDS,
-					open: ['nordland', 'arctic'],
+					open: ['nordland', 'arctic', 'desert'],
 					book: bookOf([], nordland)
 				},
 				null

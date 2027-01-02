@@ -1,4 +1,5 @@
 import {
+	biomeLand,
 	editedTileAt,
 	isIce,
 	isWater,
@@ -36,6 +37,27 @@ export function tileIn(world: WorldAt, x: number, y: number): Tile {
 		: editedTileAt(world.seed, world.edits, x, y);
 }
 
+/** How deep a trainer stands in quicksand: to the waist. */
+export const QUICK_DEPTH = 0.34;
+/** How deep the dune buggy settles there once it stands still: over its axles. At speed it skims the sand. */
+export const BOG_DEPTH = 0.18;
+/** Seconds it takes to settle. */
+const BOG_SECONDS = 0.25;
+
+/** How far a buggy has settled, 0 to 1, `dt` seconds on from `bog`, as it stands still on quicksand or not. */
+export function settle(
+	bog: number,
+	dt: number,
+	world: WorldAt,
+	from: GridPos,
+	to: GridPos,
+	progress: number
+): number {
+	const still = progress >= 1 || (from.x === to.x && from.y === to.y);
+	const held = still && tileIn(world, to.x, to.y).kind === 'quicksand';
+	return Math.min(1, Math.max(0, bog + (held ? dt : -dt) / BOG_SECONDS));
+}
+
 /** Seconds a trainer takes for one step, tile to tile (Game Boy pace is ~0.25). */
 export const STEP_SECONDS = 0.18;
 /**
@@ -51,6 +73,23 @@ export const SLIDE_SECONDS = 0.11;
  * (#191: about 0.18 s, then 0.13 s, then 0.09 s).
  */
 export const SKI_SECONDS: readonly number[] = [STEP_SECONDS, STEP_SECONDS, 0.13, 0.09];
+
+/** Seconds a walked step takes up a dune in the Desert, and down one. */
+export const UPHILL_SECONDS = 0.24;
+export const DOWNHILL_SECONDS = 0.14;
+
+/**
+ * Seconds a walked step takes from `from` to `to`: in the Desert slower up
+ * the dunes and quicker down them, and the same everywhere else. Carried on
+ * a lead's back (`mounted`) the kid climbs at the pace of the flat.
+ */
+export function walkSeconds(world: WorldAt, from: GridPos, to: GridPos, mounted: boolean): number {
+	const there = tileIn(world, to.x, to.y);
+	const desert = biomeLand(there.biome) === 'desert';
+	const rise = desert ? there.height - tileIn(world, from.x, from.y).height : 0;
+	if (rise > 0) return mounted ? STEP_SECONDS : UPHILL_SECONDS;
+	return rise < 0 ? DOWNHILL_SECONDS : STEP_SECONDS;
+}
 
 /**
  * Whether going from `from` to `to` is sliding: onto the ice, over it or off
@@ -72,7 +111,7 @@ const CALM_HOP = 0.05;
  * Where a trainer is `progress` (0..1) of the way through a step from one
  * tile to the next in world `seed`, and how far their boat is under them
  * (`afloat`: 0 on their back, 1 afloat; always 0 without a boat). The feet
- * are on the ground, or out on the water on the boat's floor; a step hops,
+ * are on the ground, waist-deep in quicksand, or out on the water on the boat's floor; a step hops,
  * higher into the boat or out of it, and out on the water they glide. On a
  * mount's back (`ride`, how far they sit there, 0 to 1) the mount does the
  * hopping, so they don't. On skis at speed (`glide`) they glide as on the
@@ -96,7 +135,8 @@ export function trainerStep(
 	const z = from.y + (to.y - from.y) * t;
 	const groundAt = (p: GridPos) => {
 		const tile = tileIn(world, p.x, p.y);
-		return groundTop(tile) + (boatOwned && isWater(tile.kind) ? BOAT_STAND : 0);
+		const sunk = tile.kind === 'quicksand' && !glide ? QUICK_DEPTH : 0;
+		return groundTop(tile) - sunk + (boatOwned && isWater(tile.kind) ? BOAT_STAND : 0);
 	};
 	const yFrom = groundAt(from);
 	const y = yFrom + (groundAt(to) - yFrom) * t;

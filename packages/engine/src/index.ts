@@ -43,7 +43,6 @@ export {
 export {
 	badgeCount,
 	badgeCounts,
-	badgeTarget,
 	badgesHeld,
 	earnBadges,
 	groupCaught,
@@ -51,7 +50,13 @@ export {
 	type BadgeCounts,
 	type BadgeProgress
 } from './badges/earn.js';
-export { battleMoment, catchMoments, rideMoment, tripMoment } from './badges/moments.js';
+export {
+	battleMoment,
+	catchMoments,
+	moveMoments,
+	rideMoment,
+	tripMoment
+} from './badges/moments.js';
 export {
 	EMPTY_TALLY,
 	addToTally,
@@ -99,6 +104,12 @@ export type { HintToken, PuzzleHint } from './puzzles/hint.js';
 export { BARCHART } from './puzzles/generators/barchart.js';
 export { CLOCK } from './puzzles/generators/clock.js';
 export { DOUBLE } from './puzzles/generators/double.js';
+export { GLYPHS, GLYPH_WORTH } from './puzzles/generators/glyphs.js';
+export { ROUTE, ROUTE_MAPS } from './puzzles/generators/route.js';
+export { COORDS } from './puzzles/generators/coords.js';
+export { MIRROR } from './puzzles/generators/mirror.js';
+export { PERCENT } from './puzzles/generators/percent.js';
+export { CHANCE } from './puzzles/generators/chance.js';
 export { SHAPE } from './puzzles/generators/shape.js';
 
 export type {
@@ -339,6 +350,7 @@ export {
 	step,
 	tileRealm
 } from './world/types.js';
+export { biomeLand } from './world/biomes.js';
 export { ARCTIC_BAND, ICE_RUN, LEAD_FREE, TENT_CLEARING, poleAt } from './world/arctic.js';
 export { MAX_SLIDE, moveFrom } from './world/slide.js';
 export type { Moved } from './world/slide.js';
@@ -388,7 +400,8 @@ export {
 	priceIn,
 	shopFor,
 	unlockLands,
-	unlockProgress
+	unlockProgress,
+	type UnlockProgress
 } from './lands/lands.js';
 export type { CurrencyId, FlyRefusal, LandSpec, TrainerLook } from './lands/lands.js';
 export { fly } from './lands/fly.js';
@@ -469,6 +482,16 @@ export {
 	walksBack
 } from './world/skis.js';
 export type { Ski, SkiMoved } from './world/skis.js';
+export { BOARD_MOST, boardOn, wentDownSlip } from './world/board.js';
+export { HIGH_CREST, JUMP_LEVEL, ROUGH_CARRY, buggyCoast, buggyMove } from './world/buggy.js';
+export type { BuggyMoved } from './world/buggy.js';
+export { PRICK_SHARE, prickAhead, prickLoss } from './world/cactus.js';
+export type { Prick } from './world/cactus.js';
+export { TUGS, sinkInto, tug } from './world/quicksand.js';
+export type { Tug } from './world/quicksand.js';
+export { ANIMAL_SHARE, MIRAGE_OPALS, FOUND_OPALS, buriedNear, findAt } from './world/digging.js';
+export type { Find } from './world/digging.js';
+export { MIRAGE_FULL, MIRAGE_GONE, isMirage, mirageShows, nearestMirage } from './world/mirage.js';
 export { BITE_CHANCE, castLine, holeAhead, holeTable, rollCast } from './world/fishing.js';
 export type { CastSite, Catch } from './world/fishing.js';
 export type { ClearRejection, ClearStep, Clearable, Cleared, Clearer } from './world/clearing.js';

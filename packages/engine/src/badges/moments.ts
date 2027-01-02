@@ -1,6 +1,7 @@
 import { canRide, getAnimal } from '../animals/catalog.js';
 import type { AnimalInstance, Realm } from '../animals/types.js';
 import { leadIndex } from '../party/bundles.js';
+import type { TileKind } from '../world/types.js';
 import type { BadgeMoment } from './catalog.js';
 
 /**
@@ -45,6 +46,18 @@ export function catchMoments(
 		moments.push('firsts.ant-strength');
 	}
 	if (fished) moments.push('firsts.kingfisher');
+	return moments;
+}
+
+/**
+ * A move over `tiles`, every tile it entered: down a dune's steep side, which
+ * nobody walks but slides down, is Sandfish; thrown by a geyser is Flea. In
+ * the air over a dune (`jumped`, the buggy's) is no slide.
+ */
+export function moveMoments(tiles: readonly TileKind[], jumped = false): BadgeMoment[] {
+	const moments: BadgeMoment[] = [];
+	if (!jumped && tiles.includes('slip')) moments.push('firsts.sandfish');
+	if (tiles.includes('vent')) moments.push('firsts.flea');
 	return moments;
 }
 

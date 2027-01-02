@@ -42,8 +42,9 @@ export type BadgeCount =
 	| 'visits'
 	/** Worlds been to, in every land. */
 	| 'worlds'
-	/** Tools owned, in every land. */
+	/** Tools owned, each land's apart: Nordland's and The Arctic's together, and the Desert's. */
 	| 'tools'
+	| 'desert-tools'
 	/** The tally (`Tally`): leash throws that caught, wild battles won, friendly matches played, tiles cleared, days played. */
 	| 'catches'
 	| 'wins'
@@ -53,20 +54,24 @@ export type BadgeCount =
 
 /**
  * The kinds of animal a collection asks for: every one of a list, at least
- * one of each list, every kind of a size, every sea animal (one that lives in
- * the water alone), or every kind of a land.
+ * one of each list, every sea animal (one that lives in the water alone), or
+ * every kind of a land. What a badge asks for never grows with a new land, or a
+ * kid who had nearly all of it would be far from it again: a new land's animals
+ * get collections of their own.
  */
 export type BadgeGroup =
 	| { readonly every: readonly string[] }
 	| { readonly oneOfEach: readonly (readonly string[])[] }
-	| { readonly tier: number }
 	| { readonly realm: 'sea' }
 	| { readonly land: LandId };
 
-/** A ladder's step: the number it asks for, or `'all'`, every one there is (every tool of every land). */
+/**
+ * A ladder's step: the number it asks for. Written out, never "every one there
+ * is": that would move a kid's goal away with each new land.
+ */
 export interface LadderBadge {
 	readonly id: string;
-	readonly at: number | 'all';
+	readonly at: number;
 }
 
 export type BadgeFamily =
@@ -90,7 +95,7 @@ export type BadgeFamily =
 /**
  * The firsts the authority catches as they happen: nothing in a save proves
  * them afterwards. The other firsts (`imprinting`, `latin-name`, `tundra`,
- * `food-chain`) are read from the game's state like any ladder.
+ * `food-chain`, `oasis`) are read from the game's state like any ladder.
  */
 export type BadgeMoment =
 	| 'firsts.social-animal'
@@ -100,7 +105,10 @@ export type BadgeMoment =
 	| 'firsts.thermal'
 	| 'firsts.symbiosis'
 	| 'firsts.kingfisher'
-	| 'firsts.ant-strength';
+	| 'firsts.ant-strength'
+	| 'firsts.sandfish'
+	| 'firsts.flea'
+	| 'firsts.digging-claws';
 
 export const BADGE_MOMENTS: readonly BadgeMoment[] = [
 	'firsts.social-animal',
@@ -110,7 +118,10 @@ export const BADGE_MOMENTS: readonly BadgeMoment[] = [
 	'firsts.thermal',
 	'firsts.symbiosis',
 	'firsts.kingfisher',
-	'firsts.ant-strength'
+	'firsts.ant-strength',
+	'firsts.sandfish',
+	'firsts.flea',
+	'firsts.digging-claws'
 ];
 
 /** Every family, in the order the kid's page shows them, each family's badges easiest first. */
@@ -390,6 +401,97 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 		]
 	},
 	{
+		id: 'glyphs',
+		kind: 'ladder',
+		count: 'topic:glyphs',
+		badges: [
+			{ id: 'glyphs.beetle-track', at: 1 },
+			{ id: 'glyphs.bird-track', at: 10 },
+			{ id: 'glyphs.snake-track', at: 50 },
+			{ id: 'glyphs.paw-print', at: 100 },
+			{ id: 'glyphs.camel-track', at: 500 },
+			{ id: 'glyphs.tracker', at: 1000 }
+		]
+	},
+	{
+		id: 'route',
+		kind: 'ladder',
+		count: 'topic:route',
+		badges: [
+			{ id: 'route.footprints', at: 1 },
+			{ id: 'route.landmark', at: 10 },
+			{ id: 'route.desert-ant', at: 50 },
+			{ id: 'route.dung-beetle', at: 100 },
+			{ id: 'route.homing-pigeon', at: 500 },
+			{ id: 'route.elephant', at: 1000 }
+		]
+	},
+	{
+		id: 'pyramid',
+		kind: 'ladder',
+		count: 'topic:pyramid',
+		badges: [
+			{ id: 'pyramid.sunlight', at: 1 },
+			{ id: 'pyramid.plant', at: 10 },
+			{ id: 'pyramid.plant-eater', at: 50 },
+			{ id: 'pyramid.hunter', at: 100 },
+			{ id: 'pyramid.top-hunter', at: 500 },
+			{ id: 'pyramid.recycler', at: 1000 }
+		]
+	},
+	{
+		id: 'coords',
+		kind: 'ladder',
+		count: 'topic:coords',
+		badges: [
+			{ id: 'coords.burrow', at: 1 },
+			{ id: 'coords.lookout', at: 10 },
+			{ id: 'coords.scent-mark', at: 50 },
+			{ id: 'coords.waterhole', at: 100 },
+			{ id: 'coords.territory', at: 500 },
+			{ id: 'coords.mental-map', at: 1000 }
+		]
+	},
+	{
+		id: 'mirror',
+		kind: 'ladder',
+		count: 'topic:mirror',
+		badges: [
+			{ id: 'mirror.ladybird', at: 1 },
+			{ id: 'mirror.leaf', at: 10 },
+			{ id: 'mirror.owl-face', at: 50 },
+			{ id: 'mirror.crab', at: 100 },
+			{ id: 'mirror.starfish', at: 500 },
+			{ id: 'mirror.snowflake', at: 1000 }
+		]
+	},
+	{
+		id: 'percent',
+		kind: 'ladder',
+		count: 'topic:percent',
+		badges: [
+			{ id: 'percent.seed', at: 1 },
+			{ id: 'percent.bone', at: 10 },
+			{ id: 'percent.you', at: 50 },
+			{ id: 'percent.fish', at: 100 },
+			{ id: 'percent.frog', at: 500 },
+			{ id: 'percent.jellyfish', at: 1000 }
+		]
+	},
+	{
+		id: 'chance',
+		kind: 'ladder',
+		count: 'topic:chance',
+		badges: [
+			{ id: 'chance.egg', at: 1 },
+			{ id: 'chance.hatchling', at: 10 },
+			{ id: 'chance.dash', at: 50 },
+			{ id: 'chance.first-swim', at: 100 },
+			{ id: 'chance.seaweed', at: 500 },
+			{ id: 'chance.grown-turtle', at: 1000 }
+		]
+	},
+	{
 		id: 'units',
 		kind: 'ladder',
 		count: 'topic:units',
@@ -553,7 +655,9 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			},
 			{
 				id: 'collections.raptor',
-				group: { every: ['buzzard', 'golden-eagle', 'white-tailed-eagle', 'gyrfalcon'] }
+				group: {
+					every: ['buzzard', 'golden-eagle', 'white-tailed-eagle', 'gyrfalcon']
+				}
 			},
 			{
 				id: 'collections.weasel-family',
@@ -561,11 +665,15 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			},
 			{
 				id: 'collections.rodent',
-				group: { every: ['squirrel', 'wood-mouse', 'brown-rat', 'beaver', 'arctic-lemming'] }
+				group: {
+					every: ['squirrel', 'wood-mouse', 'brown-rat', 'beaver', 'arctic-lemming']
+				}
 			},
 			{
 				id: 'collections.herpetologist',
-				group: { every: ['frog', 'common-toad', 'common-lizard', 'adder', 'turtle'] }
+				group: {
+					every: ['frog', 'common-toad', 'common-lizard', 'adder', 'turtle']
+				}
 			},
 			{
 				id: 'collections.waddle',
@@ -690,7 +798,27 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 					]
 				}
 			},
-			{ id: 'collections.megafauna', group: { tier: 5 } },
+			{
+				id: 'collections.megafauna',
+				group: {
+					every: [
+						'bear',
+						'moose',
+						'european-bison',
+						'whale',
+						'orca',
+						'polar-bear',
+						'musk-ox',
+						'walrus',
+						'bowhead-whale',
+						'greenland-shark',
+						'narwhal',
+						'elephant-seal',
+						'blue-whale',
+						'leopard-seal'
+					]
+				}
+			},
 			{
 				id: 'collections.ornithologist',
 				group: {
@@ -727,8 +855,45 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 				}
 			},
 			{ id: 'collections.marine-biologist', group: { realm: 'sea' } },
+			{
+				id: 'collections.cat-family',
+				group: { every: ['sand-cat', 'caracal', 'cheetah', 'lion'] }
+			},
+			{
+				id: 'collections.forked-tongue',
+				group: { every: ['horned-viper', 'woma-python', 'inland-taipan', 'egyptian-cobra'] }
+			},
+			{
+				id: 'collections.cold-blooded',
+				group: {
+					every: ['thorny-devil', 'bearded-dragon', 'namaqua-chameleon', 'perentie', 'nile-monitor']
+				}
+			},
+			{
+				id: 'collections.joey',
+				group: { every: ['bilby', 'marsupial-mole', 'wombat', 'rock-wallaby', 'red-kangaroo'] }
+			},
+			{
+				id: 'collections.exoskeleton',
+				group: { every: ['scarab', 'desert-locust', 'peacock-spider', 'fat-tailed-scorpion'] }
+			},
+			{
+				id: 'collections.dust-bath',
+				group: {
+					every: [
+						'budgie',
+						'sandgrouse',
+						'emu',
+						'flamingo',
+						'pelican',
+						'wedge-tailed-eagle',
+						'ostrich'
+					]
+				}
+			},
 			{ id: 'collections.fauna-of-nordland', group: { land: 'nordland' } },
-			{ id: 'collections.fauna-of-the-arctic', group: { land: 'arctic' } }
+			{ id: 'collections.fauna-of-the-arctic', group: { land: 'arctic' } },
+			{ id: 'collections.fauna-of-the-desert', group: { land: 'desert' } }
 		]
 	},
 	{
@@ -785,8 +950,16 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			{ id: 'tools.twig', at: 1 },
 			{ id: 'tools.stone', at: 3 },
 			{ id: 'tools.hook', at: 5 },
-			{ id: 'tools.toolmaker', at: 'all' }
+			// Every tool of Nordland and The Arctic.
+			{ id: 'tools.toolmaker', at: 14 }
 		]
+	},
+	{
+		id: 'desert-tools',
+		kind: 'ladder',
+		count: 'desert-tools',
+		// Every tool of the Desert.
+		badges: [{ id: 'desert-tools.egg-cracker', at: 7 }]
 	},
 	{
 		id: 'clearing',
@@ -840,7 +1013,11 @@ export const BADGE_FAMILIES: readonly BadgeFamily[] = [
 			{ id: 'firsts.kingfisher' },
 			{ id: 'firsts.tundra' },
 			{ id: 'firsts.ant-strength' },
-			{ id: 'firsts.food-chain' }
+			{ id: 'firsts.food-chain' },
+			{ id: 'firsts.oasis' },
+			{ id: 'firsts.sandfish' },
+			{ id: 'firsts.flea' },
+			{ id: 'firsts.digging-claws' }
 		]
 	}
 ];

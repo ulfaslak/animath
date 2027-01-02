@@ -3,7 +3,7 @@ import { canFightIn, getAnimal, skiesOf } from '../animals/catalog.js';
 import type { AnimalInstance, Biome, Realm, Tier } from '../animals/types.js';
 import type { LandId } from '../lands/ids.js';
 import { getLand } from '../lands/lands.js';
-import { biomeLand } from '../world/biomes.js';
+import { BIOME_WILDS, biomeLand } from '../world/biomes.js';
 import {
 	WILD_RADIUS,
 	encounterTable,
@@ -36,24 +36,9 @@ export function revealChoices(land: LandId, book: AnimalBook): readonly string[]
 	return missing;
 }
 
-/** The deep water out at sea, met from the boat: Nordland's sea, the Arctic's two oceans. */
-const OPEN_SEAS: readonly Biome[] = ['sea', 'arctic-ocean', 'southern-ocean'];
-
-/** The ice a fishing hole is cut in, where the animals of the water alone under it bite. */
-const HOLE_ICE: readonly Biome[] = ['frozen-lake', 'arctic-ice', 'antarctic-ice'];
-
-/**
- * The biomes whose encounter tile is on land: tall grass (the river's reeds
- * too) in Nordland, deep snow in The Arctic. A frozen lake has none (its
- * drifts are plain snow), and the open seas' is deep water.
- */
-function hasGrass(biome: Biome): boolean {
-	return !OPEN_SEAS.includes(biome) && biome !== 'frozen-lake';
-}
-
 /**
  * Where a species is met, by the encounter rules (`encounterTable`,
- * `holeTable`, `skyTableAt`), each list in the order of its habitats or skies:
+ * `holeTable`, `skyTableAt`) and its biomes (`BIOME_WILDS`), each list in the order of its habitats or skies:
  * - `grass`: the biomes in whose tall grass (deep snow in The Arctic) it comes
  *   out, for a species that walks;
  * - `sea`: the open seas on whose deep water it comes out, from the boat, for
@@ -77,9 +62,9 @@ export function meetingPlaces(speciesId: string): MeetingPlaces {
 	const walks = spec.realms.includes('land');
 	const swims = spec.realms.includes('water');
 	return {
-		grass: walks ? spec.habitats.filter(hasGrass) : [],
-		sea: swims ? spec.habitats.filter((b) => OPEN_SEAS.includes(b)) : [],
-		ice: swims && !walks ? spec.habitats.filter((b) => HOLE_ICE.includes(b)) : [],
+		grass: walks ? spec.habitats.filter((b) => BIOME_WILDS[b].grass) : [],
+		sea: swims ? spec.habitats.filter((b) => BIOME_WILDS[b].sea) : [],
+		ice: swims && !walks ? spec.habitats.filter((b) => BIOME_WILDS[b].holes) : [],
 		sky: spec.realms.includes('air') ? [...skiesOf(spec)] : []
 	};
 }

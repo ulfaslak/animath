@@ -6,7 +6,7 @@ import {
 } from '../animals/types.js';
 import { puzzleDifficulty } from '../puzzles/difficulty.js';
 import { bonusOf, type TopicBonus } from '../puzzles/record.js';
-import { generatePuzzle, puzzleTopics } from '../puzzles/registry.js';
+import { freshPuzzle, puzzleTopics } from '../puzzles/registry.js';
 import type { Puzzle } from '../puzzles/types.js';
 import type { Rng } from '../rng.js';
 import { attackDamage } from './damage.js';
@@ -32,17 +32,19 @@ export function attackRefusal(
 /**
  * The puzzle `spec`'s attack `attackIndex` asks at `level`: at the difficulty
  * of the attacker's tier, attack and level (`puzzleDifficulty`), of a kind the
- * attack can ask. Draws from `rng` exactly as `generatePuzzle` does.
+ * attack can ask, and another than `avoid`, the prompt the same kid was asked
+ * last (`freshPuzzle`).
  */
 export function attackPuzzle(
 	rng: Rng,
 	spec: AnimalSpec,
 	attackIndex: number,
-	level: AttackLevel
+	level: AttackLevel,
+	avoid?: string
 ): Puzzle {
 	const attack = spec.attacks[attackIndex - 1];
 	if (!attack) throw new Error(`${spec.id} has no attack ${attackIndex}`);
-	return generatePuzzle(rng, puzzleDifficulty(spec.tier, attackIndex, level), attack.kinds);
+	return freshPuzzle(rng, puzzleDifficulty(spec.tier, attackIndex, level), attack.kinds, avoid);
 }
 
 /**
@@ -58,9 +60,10 @@ export function escapePuzzle(
 	rng: Rng,
 	wild: AnimalSpec,
 	own: AnimalSpec,
-	failedBefore: boolean
+	failedBefore: boolean,
+	avoid?: string
 ): Puzzle {
-	return attackPuzzle(rng, failedBefore && own.tier < wild.tier ? own : wild, 1, 1);
+	return attackPuzzle(rng, failedBefore && own.tier < wild.tier ? own : wild, 1, 1, avoid);
 }
 
 /**

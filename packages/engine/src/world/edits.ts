@@ -1,8 +1,16 @@
-import { BIOME_POLE } from '../animals/types.js';
+import { biomeLand } from './biomes.js';
 import type { TileBox } from './chart.js';
 import { chestsInBox, isChestSpot, knownChestsInBox } from './chests.js';
 import { generateChunk, tileAtWorld } from './generate.js';
-import { CHUNK_SIZE, type Chunk, type ClearableKind, type GridPos, type Tile } from './types.js';
+import {
+	CHUNK_SIZE,
+	PLAIN_GROUND,
+	type Chunk,
+	type ClearableKind,
+	type GridPos,
+	type Tile,
+	type TileKind
+} from './types.js';
 
 /**
  * World edits: tiles cleared with a tool, trees chopped down with the axe
@@ -11,8 +19,8 @@ import { CHUNK_SIZE, type Chunk, type ClearableKind, type GridPos, type Tile } f
  * An overlay on the seeded world, which stays a pure function of its seed:
  * `editedTileAt(seed, edits, x, y)` is the world as the players have left it.
  *
- * An edit only ever turns a tree or a rock into plain ground (`grass`, The
- * Arctic's `snow`), or an ice block into what it stood on (snow, a fishing
+ * An edit only ever turns a tree, a rock, a cactus or something buried into
+ * plain ground (`PLAIN_GROUND`), or an ice block into what it stood on (snow, a fishing
  * hole, water), with `cleared` saying what stood there. A position whose
  * seeded tile is anything else stays exactly as it is whatever the overlay
  * holds, so no edit can make water, a tent or tall grass walkable, or change
@@ -387,9 +395,9 @@ export class WorldEdits {
 }
 
 /**
- * A tile as a cleared tile is: plain ground where a tree or a rock stood (snow
- * in a biome of The Arctic's, grass in Nordland's), the same biome and
- * height, and `cleared` saying what stood there. Where an ice block stood,
+ * A tile as a cleared tile is: its land's plain ground where a tree, a rock, a
+ * cactus or something buried was (`PLAIN_GROUND`), the same biome
+ * and height, and `cleared` saying what stood there. Where an ice block stood,
  * what it stood on (`under`): snow on land, a fishing hole on the ice (#191:
  * the ice pick never leaves plain ice, so no slide ever stops on the ice),
  * the shallows out on the water. Any other tile comes back as it is: an edit
@@ -402,10 +410,15 @@ export function clearedTile(tile: Tile): Tile {
 		const height = under === 'snow' ? tile.height : 0;
 		return { kind, biome: tile.biome, height, cleared: 'iceblock', under };
 	}
-	if (tile.kind !== 'tree' && tile.kind !== 'rock') return tile;
-	const was: ClearableKind = tile.kind;
-	const kind = BIOME_POLE[tile.biome] === null ? 'grass' : 'snow';
+	const was: ClearableKind | null = clearedGround(tile.kind);
+	if (was === null) return tile;
+	const kind = PLAIN_GROUND[biomeLand(tile.biome)];
 	return { kind, biome: tile.biome, height: tile.height, cleared: was };
+}
+
+/** `kind` when a tool leaves plain ground where it stood, else null. */
+function clearedGround(kind: TileKind): ClearableKind | null {
+	return kind === 'tree' || kind === 'rock' || kind === 'cactus' || kind === 'buried' ? kind : null;
 }
 
 /** The tile at (x, y) in the world of `seed`, as `edits` leave it. */

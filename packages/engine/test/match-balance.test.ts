@@ -118,7 +118,8 @@ describe('friendly-match balance', () => {
 		// #89 play as the prototype's three did, and so do its big ones. A match is between two
 		// kids in one land, so it pits one land's animals only; The Arctic's (#192) play as
 		// Nordland's do, tier for tier, as far as its waves have come.
-		for (const { id, species } of LANDS) {
+		// A land whose animals are still to come has none to pit.
+		for (const { id, species } of LANDS.filter((l) => l.species.length > 0)) {
 			const land = (tier: number) =>
 				ANIMALS.filter(
 					(a) => a.tier === tier && a.realms.includes('land') && species.includes(a.id)

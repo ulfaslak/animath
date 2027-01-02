@@ -18,6 +18,7 @@ import type { ChestRef } from './chests/marks.js';
 import type { ChestEvent, ChestIntent, ChestState } from './chests/visit.js';
 import type { Traits } from './skins/powers.js';
 import type { TakeOffRejection } from './world/flight.js';
+import type { Find } from './world/digging.js';
 import type { ClearableKind, Direction, GridPos } from './world/types.js';
 import type { TravelRejection } from './world/worlds.js';
 
@@ -37,7 +38,8 @@ export type Intent =
 	/**
 	 * A step the way `dir` points, while the arrow is held (each sent once the
 	 * last is down). On The Arctic's snow with skis it is a ski step
-	 * (`skiMove`): speed builds while one way is held.
+	 * (`skiMove`): speed builds while one way is held. Held by quicksand it is a
+	 * tug and no step (`sand-tugged`).
 	 */
 	| { type: 'move'; dir: Direction }
 	/**
@@ -52,8 +54,9 @@ export type Intent =
 	 * opens a doctor visit (`canTalkToDoctor`); a tree, a rock or an ice block
 	 * is cleared with its tool (`clearTile`: `tile-cleared`, or `tool-needed`
 	 * without the tool); a fishing hole is fished with the fishing rod
-	 * (`castLine`: `line-cast`, or `tool-needed` without it); anything else is
-	 * `nothing-to-interact`.
+	 * (`castLine`: `line-cast`, or `tool-needed` without it); something buried,
+	 * ahead or underfoot, is dug up with the shovel (`tile-cleared`, then
+	 * `dug-up`, or `tool-needed`); anything else is `nothing-to-interact`.
 	 */
 	| { type: 'interact' }
 	| { type: 'battle'; intent: BattleIntent }
@@ -363,7 +366,7 @@ export type GameEvent =
 	| { type: 'starter-refused'; reason: 'not-wanted' | 'not-a-starter' | 'not-text' }
 	/**
 	 * The lands unlocked grew (`unlockLands`): the kid caught the last kind
-	 * a land asked for. The whole list, in unlock order. Sent right after the
+	 * a land asks for (`opensAt`). The whole list, in unlock order. Sent right after the
 	 * `book-changed` that did it.
 	 */
 	| { type: 'unlocked-changed'; unlocked: string[] }
@@ -379,6 +382,12 @@ export type GameEvent =
 	 * On skis (`skiMove`, `coast`) `speeds` gives the speed level each tile
 	 * was crossed at, 0 a walk to `TOP`, for the screen to pace them; `coast`
 	 * marks the glide after the arrow was let go.
+	 *
+	 * In the Desert the tiles of a move can go down a dune's steep side or over
+	 * a pair of geysers (`travel`), which the client reads from their kinds.
+	 * What it can't read there is told: `board`, the slide ran on past the
+	 * foot on the sandboard (`boardOn`); `jump`, the buggy left the crest and
+	 * flew from there to `pos` (`buggyMove`).
 	 */
 	| {
 			type: 'player-moved';
@@ -388,8 +397,25 @@ export type GameEvent =
 			tiles?: number;
 			speeds?: number[];
 			coast?: true;
+			board?: true;
+			jump?: true;
 	  }
 	| { type: 'player-blocked'; playerId: string; dir: Direction }
+	/**
+	 * The kid walked into a cactus without the gloves (right after the
+	 * `player-blocked`): their lead, `animalId`, lost `lost` HP and has `hp`
+	 * left, never under 1 (`prickAhead`). Once until they move on. A
+	 * `party-changed` follows.
+	 */
+	| { type: 'cactus-pricked'; playerId: string; animalId: string; lost: number; hp: number }
+	/** The kid came to stand on quicksand, however they got there: it takes `tugs` moves to come free. */
+	| { type: 'sank'; playerId: string; tugs: number }
+	/**
+	 * A `move` while the quicksand held them: a tug the way `dir` points and no
+	 * step. `left` more free them; at 0 the next `move` goes. `carrier`: the
+	 * lead, big enough to carry a kid, that pulled them out at once.
+	 */
+	| { type: 'sand-tugged'; playerId: string; dir: Direction; left: number; carrier?: string }
 	/**
 	 * The map charted more of the world the player is in (`Chart.around`): a
 	 * move, a placing, a tile flown or a landing took them near cells not yet
@@ -530,7 +556,8 @@ export type GameEvent =
 	/**
 	 * `interact` cleared the tile the player faces (`clearTile`): the tree at
 	 * `pos` chopped down with the axe, the rock broken with the pickaxe, or
-	 * the ice block broken with the ice pick. It is plain ground from now on,
+	 * the ice block broken with the ice pick, the cactus pulled up with the
+	 * gloves, or what was buried dug up with the shovel (`dug-up` follows). It is plain ground from now on,
 	 * or what the block stood on (`clearedTile`). `regrown` are the chunks whose cleared
 	 * tiles grew back to keep the save small (far away, and nearly always
 	 * none). Apply both to the world on screen (`WorldEdits.with`, `without`).
@@ -544,6 +571,13 @@ export type GameEvent =
 			regrown: ChunkRef[];
 	  }
 	/**
+	 * What the shovel dug up at `pos` (`findAt`): opals, theirs at once (a
+	 * `belongings-changed` follows), or an animal, whose battle follows
+	 * (`battle-started`); with nobody in the team able to fight, it only ran
+	 * off (`ranOff`).
+	 */
+	| { type: 'dug-up'; playerId: string; pos: GridPos; find: Find; ranOff?: true }
+	/**
 	 * Others changed the world the player is in: in each of `chunks`, exactly
 	 * the tiles of `cleared` (`WorldEdits`' text form) are cleared now, the
 	 * player's own among them. `live`: somebody did it this moment.
@@ -556,8 +590,8 @@ export type GameEvent =
 			live: boolean;
 	  }
 	/**
-	 * `interact` while facing a tree, a rock or an ice block without the tool
-	 * it takes, or a fishing hole (`hole`) without the fishing rod. Nothing
+	 * `interact` while facing something to clear (`ClearableKind`) without the
+	 * tool it takes, or a fishing hole (`hole`) without the fishing rod. Nothing
 	 * changed; the client may say that the doctor sells one.
 	 */
 	| { type: 'tool-needed'; playerId: string; kind: ClearableKind | 'hole'; tool: ItemId }

@@ -32,6 +32,11 @@ export type CueName =
 	| 'chop'
 	| 'crack'
 	| 'shatter'
+	| 'prick'
+	| 'gloop'
+	| 'pop'
+	| 'dig'
+	| 'shimmer'
 	| 'cast'
 	| 'splash'
 	| 'travel'
@@ -39,6 +44,9 @@ export type CueName =
 	| 'jet'
 	| 'land'
 	| 'squawk'
+	| 'slide'
+	| 'motor'
+	| 'geyser'
 	| 'plane'
 	| 'hint'
 	| 'badge';
@@ -252,6 +260,75 @@ export const CUES: Record<CueName, Cue> = {
 				attack: 0.01,
 				vibrato: { rate: 14, depth: 0.25 }
 			}
+		]
+	},
+	/** A cactus pricks: a springy bounce, and a small squeak after it. */
+	prick: {
+		voices: [
+			{
+				at: 0,
+				dur: 0.3,
+				wave: 'sine',
+				freq: 300,
+				to: 420,
+				gain: 0.3,
+				attack: 0.008,
+				vibrato: { rate: 18, depth: 0.25 }
+			},
+			{ at: 0.16, dur: 0.14, wave: 'triangle', freq: 1100, to: 1700, gain: 0.14, attack: 0.02 }
+		]
+	},
+	/** Quicksand takes hold, or gives a little at a tug: one thick bubble. */
+	gloop: {
+		voices: [
+			{ at: 0, dur: 0.2, wave: 'sine', freq: 170, to: 330, gain: 0.36, attack: 0.03 },
+			{
+				at: 0.02,
+				dur: 0.16,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.12,
+				attack: 0.04,
+				filter: { type: 'lowpass', freq: 500, to: 900 }
+			}
+		]
+	},
+	/** Free of it: a round pop, upwards. */
+	pop: {
+		voices: [
+			{ at: 0, dur: 0.11, wave: 'sine', freq: 320, to: 950, gain: 0.4, attack: 0.004 },
+			pluck(0.07, G5, 0.16, 0.16)
+		]
+	},
+	/** The shovel in the sand: a scrape down, and one throwing it aside. */
+	dig: {
+		voices: [
+			{
+				at: 0,
+				dur: 0.17,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.34,
+				attack: 0.02,
+				filter: { type: 'bandpass', freq: 1900, to: 900, q: 0.9 }
+			},
+			{
+				at: 0.16,
+				dur: 0.26,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.22,
+				attack: 0.05,
+				filter: { type: 'bandpass', freq: 1200, to: 2600, q: 0.8 }
+			}
+		]
+	},
+	/** A mirage comes apart: three high glassy notes, barely there. */
+	shimmer: {
+		voices: [
+			pluck(0, E6, 0.5, 0.07, 'sine'),
+			pluck(0.1, D6, 0.5, 0.06, 'sine'),
+			pluck(0.2, G6, 0.6, 0.05, 'sine')
 		]
 	},
 	/** The doctor heals: a sparkle of high bells over a warm note. */
@@ -509,6 +586,64 @@ export const CUES: Record<CueName, Cue> = {
 			},
 			pluck(0.06, G5, 0.14, 0.12, 'sine'),
 			pluck(0.13, C6, 0.2, 0.12, 'sine')
+		]
+	},
+	/** Down a dune's steep side: a long, dry hiss of sand that thins out. */
+	slide: {
+		voices: [
+			{
+				at: 0,
+				dur: 0.75,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.24,
+				attack: 0.06,
+				hold: 0.15,
+				filter: { type: 'bandpass', freq: 3200, to: 1100, q: 0.7 }
+			},
+			{ at: 0, dur: 0.5, wave: 'sine', freq: 620, to: 300, gain: 0.05, attack: 0.05 }
+		]
+	},
+	/** The buggy picks up speed: a short, soft purr that rises (played higher the faster it goes). */
+	motor: {
+		voices: [
+			{
+				at: 0,
+				dur: 0.42,
+				wave: 'triangle',
+				freq: 95,
+				to: 165,
+				gain: 0.26,
+				attack: 0.04,
+				hold: 0.12,
+				vibrato: { rate: 24, depth: 0.12 }
+			},
+			{
+				at: 0,
+				dur: 0.36,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.07,
+				attack: 0.05,
+				filter: { type: 'lowpass', freq: 420, to: 800 }
+			}
+		]
+	},
+	/** A geyser throws the kid: a burble, then a rush of water up, and a whistle that rises with them. */
+	geyser: {
+		voices: [
+			{ at: 0, dur: 0.14, wave: 'sine', freq: 170, to: 330, gain: 0.28, attack: 0.01 },
+			{
+				at: 0.05,
+				dur: 0.95,
+				wave: 'noise',
+				freq: 0,
+				gain: 0.3,
+				attack: 0.05,
+				hold: 0.2,
+				filter: { type: 'bandpass', freq: 600, to: 2600, q: 0.7 }
+			},
+			{ at: 0.1, dur: 0.6, wave: 'sine', freq: 420, to: 1150, gain: 0.09, attack: 0.08 }
 		]
 	},
 	/**

@@ -28,7 +28,21 @@ export type PuzzleKind =
  * fare names its kinds one by one.
  */
 export type PictureKind =
-	'thermometer' | 'kroner' | 'fraction' | 'shape' | 'barchart' | 'clock' | 'numberline' | 'blocks';
+	| 'thermometer'
+	| 'kroner'
+	| 'fraction'
+	| 'shape'
+	| 'barchart'
+	| 'clock'
+	| 'numberline'
+	| 'blocks'
+	| 'glyphs'
+	| 'route'
+	| 'pyramid'
+	| 'coords'
+	| 'mirror'
+	| 'percent'
+	| 'chance';
 
 export const PICTURE_KINDS: readonly PictureKind[] = [
 	'thermometer',
@@ -38,7 +52,14 @@ export const PICTURE_KINDS: readonly PictureKind[] = [
 	'barchart',
 	'clock',
 	'numberline',
-	'blocks'
+	'blocks',
+	'glyphs',
+	'route',
+	'pyramid',
+	'coords',
+	'mirror',
+	'percent',
+	'chance'
 ];
 
 export function isPictureKind(kind: PuzzleKind): kind is PictureKind {
@@ -106,6 +127,13 @@ export type PuzzleTopic =
 	| 'balance'
 	| 'clock'
 	| 'blocks'
+	| 'glyphs'
+	| 'route'
+	| 'pyramid'
+	| 'coords'
+	| 'mirror'
+	| 'percent'
+	| 'chance'
 	| 'units';
 
 export const ALL_PUZZLE_TOPICS: readonly PuzzleTopic[] = [
@@ -128,6 +156,13 @@ export const ALL_PUZZLE_TOPICS: readonly PuzzleTopic[] = [
 	'balance',
 	'clock',
 	'blocks',
+	'glyphs',
+	'route',
+	'pyramid',
+	'coords',
+	'mirror',
+	'percent',
+	'chance',
 	'units'
 ];
 

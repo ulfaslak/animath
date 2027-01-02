@@ -704,6 +704,56 @@ Flying three times as fast broke four things that only worked at the old speed, 
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
 
+### 2027-01-01 — feat/desert-hazards — a new kind of clearing counted by everything that counted the old ones [not codified]
+
+- **Pulling up a cactus earned the Woodpecker badge** ("Chop a tree or break a rock"): the tally counted every `clearTile`, and two new clearable kinds joined it unseen. Found by reading the frame after the first cactus. Fixed: the tally leaves the cactus out, with a test.
+- **The designed finds paid up to twice what the fastest small-animal farming does**: 1.0 to 1.4 opals a minute, and 2.5 with a tired team, found by simulating before the finds were fixed. Fixed: smaller finds, more animals ([[PRODUCT]] §4).
+- **Two parts built side by side met only on screen**: a driven buggy is drawn as gliding, and what glides never sinks, so a buggy held by quicksand stood on top of it and rose into the air at each tug. Every test of both parts passed; found by looking at a frame of the two together. Fixed: a buggy standing still there settles to its axles.
+- **A test that compared a constant with itself**: the size of a find was checked against `FOUND_OPALS`, so no raise could fail it. Found while planning its negative control. Fixed: the numbers the simulation used are written out.
+
+To become `[learned]`: in CLAUDE.md Phase 2's "Duplicated rosters", that a new `ClearableKind` also greps for who counts `tile-cleared`.
+
+### 2026-12-31 — feat/desert-ground — One land's rule asked of every land's tiles [not codified]
+
+`isMassif` (a rock that is ground risen, in The Desert) asked a rock's height and not its land, and `groundColor` and the map's `mapColor` call it for every land: Nordland's mountains and the Arctic's fells came out in red sandstone. Every test, the type check and every picture taken (all of The Desert) passed. Found by comparing checksums of the old lands' drawn chunks with the build before. Fixed with `biomeLand`, and `desert-look.test.ts` holds the old lands' rocks to their own colours.
+
+To become `[learned]`: a test that pins a checksum of some drawn chunks of each shipped land, or, in CLAUDE.md Phase 2, that a new land's look is checked with a picture of each old land.
+
+### 2027-01-01 — the desert's seven puzzle kinds — a picture or a step right in one place, wrong in another `[not codified]`
+
+Seven kinds were built one after another from the same pattern. What self-testing found:
+
+- **A ladder step that asked the step below's puzzle.** On the shortest way's maps with a track between the roads, the track was as long as a road's leg, so the best way took it in 7–13% of puzzles: three steps were an easier one with more numbers on it. The pictures looked right. Found by counting, at each step, which way is the best one. Fixed: the track is shorter, and the best way takes it in three puzzles of five.
+- **A new case put between a case and the return it falls through to.** The mirror's hint was put in under `case 'coords':`, so a place on a grid got a rug's hint. `hint.test.ts` caught it, and caught it again at the next kind, put in by the same script.
+- **Words measured in one language.** "100 %" has a space in Danish and was cut at the picture's edge; the English question about not getting a circle was a line too long for a phone, where the Danish one fitted.
+- **A card passed by eye, failed by the repo's own measure.** The grid's side numbers were 15.3 px on a phone, under the 16 px `scripts/doctor-fit.mjs` asks for. The preview page has no such rule.
+- **A list that grew under a rule that asks for all of it** (cold review). The badges for some of every kind of puzzle read the whole list of topics, so seven topics no animal asked yet took a kid at 9 of 10 back to 0. The badge's own test solved every topic there is, so it could not see it.
+- **A test's exemption wider than its example** (cold review). `hint.test.ts` let any hint with a bracket of two different numbers show its answer, so (4 + 5) − 4 for 5 passed.
+- **A class name the card styles from outside.** The percent picture's ring was `.ask`, the question line's own class. `picture-classes.test.ts` caught it in the full run, two kinds later; the short runs had left that file out.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a new kind's ladder is tested for what its puzzles turn on (which way is best, which side is whole), not only for its numbers, and that its `doctor-fit.mjs` cases are run as soon as it has a picture.
+
+### 2027-01-01 — feat/desert-animals — a figure right on its own sheet, wrong where a kid meets it `[not codified]`
+
+Fifty figures were drawn and checked on a sheet from the front, the side and behind. Looked at in a battle, in a hat and ridden, some were still wrong:
+
+- **The kid's own long animals ran off the screen.** The crocodile's and the Nile monitor's tails were cut by the left edge: no test measures how long a figure may be, only how tall.
+- **A hat hid the whole animal.** The bullfrog's hat anchor was a ball as wide as its body.
+- **A limit made up from a look.** Three figures stood up to an eighth over the moose, "as tall as a battle shows", judged from screenshots with no hat and no leash. Hats went 57 px over the top and the leash popped off at the edge: `battle-scene.test.ts` had the limit all along, and only the tests named after figures had been run.
+- **A kid's goal moved away.** The Desert's animals were put into nine badges kids were already collecting, one of them by a rule ("every kind of the biggest size") that nobody had to touch: 4 of 5 would have become 4 of 18. Found by a cold review; the new catalogue was checked, never an old kid's progress against it. `badges.test.ts` now holds each list as it came out.
+- **A horn went through the rider**, and a tail's brush hung free of its tail.
+- **A balance number on the edge passed by its seeds.** In a friendly match tier 3 beat tier 4 in 8.2% of 12,000 matches, against a limit of 8.3%, and the pinned test's 1,000 matches gave 8.6%. Fixed by more health for tier 4, not by other seeds.
+
+To become `[learned]`: a test that every species, as the kid's own, is inside the picture through the battle's own camera at 1024×768 (its length alone does not say: the elephant is longer than the crocodile was).
+
+### 2027-01-01 — feat/desert-world — a state that held only while moving outlived the move `[not codified]`
+
+- **A buggy let go on quicksand at top speed stood on it and never sank.** "Crossing it too fast to sink" was a fact about one tile, and the three ways a crossing ends (letting go, a tree in the way, any other key) each had to end it. The tests drove on and never stopped there.
+- **A friend's ride was guessed from what they own**: everyone with the buggy was drawn jumping, slow slides too. What a page can't work out from the tiles goes on the wire.
+- **Geysers were paired by kind of tile, whichever pair they belonged to**, and the test looked only near the origin of 15 worlds.
+
+To become `[learned]`: in CLAUDE.md Phase 2's edges, that a state which spares the kid something is tested at every way it can end.
+
 ### 2026-12-21 — the balance's picture (fix/arctic-walls, PR #284) — a picture laid out on the faces seen in a few screenshots, not on every face the ladder makes, and its text measured at one phone size, not by the fit script at all of them `[not codified]`
 
 - **A drawing checked on the faces that happened to come up** (self-testing). The pan balance centred each side's weights on its plate; the screenshots at difficulties 3, 7 and 9 looked right, and only a later difficulty-10 face ("3 × □ − 13") showed its long weight reaching into the needle between the plates. Fixed: a side never crosses its plate's inner edge, and the layout moved out of the component into `balance-layout.ts`, whose test lays out 200 faces the engine makes at every difficulty. To become `[learned]`: a line under Phase 2's "Rendered layout, not just the DOM" that a picture drawn from a face is laid out over every face its ladder makes, in a test of a pure layout function, not judged from a few random frames.

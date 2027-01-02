@@ -8,6 +8,7 @@
 	 */
 	import { scale } from 'svelte/transition';
 	import { t } from '../copy';
+	import { tipParams } from '../tips';
 	import { TIP_KEY } from '../explore/tip-card';
 	import { unfocusable } from '../input/press';
 	import { touch } from '../input/touch.svelte';
@@ -21,7 +22,7 @@
 			<span class="mark" aria-hidden="true">?</span>
 			<div class="words">
 				<div class="title">{t('tips.title')}</div>
-				<div class="text">{t(tip.shown)}</div>
+				<div class="text">{t(tip.shown, tipParams(tip.shown))}</div>
 				<button type="button" class="more" data-press={TIP_KEY} {@attach unfocusable}>
 					{#if !touch.on}<kbd>?</kbd>{/if}{t('tips.more')}
 				</button>

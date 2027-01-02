@@ -298,6 +298,22 @@ const STATES = {
 	// battle's at 4), and the biggest box with its longest question.
 	'heal-blocks': heal('blocks(0, 9, 5, 1)', 45, 'blocks', 4),
 	'heal-blocks-box': heal('blocks(0, 6, 5, 6)', 180, 'blocks', 8),
+	// Egyptian numbers: the longest question, four signs in the key, the longest hint.
+	'heal-glyphs': heal('glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs', 10),
+	// The shortest way: four ways of two-digit legs, the longest hint; and the longest question.
+	'heal-route': heal('route(4, 0, 95, 80, 75, 90, 15, 0, 0, 0)', 165, 'route', 9),
+	'heal-route-gap': heal('route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route', 8),
+	// Number pyramids: three digits on top, and the longest hint.
+	'heal-pyramid': heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8),
+	// Places on a grid: the longest question, three places with a minus each.
+	'heal-coords': heal('coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords', 10),
+	// Mirror patterns: the widest rug.
+	'heal-mirror': heal('mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror', 5),
+	// Percent: the biggest amount; and the longest question, over the squares.
+	'heal-percent': heal('percent(3, 90, 200)', 180, 'percent', 10),
+	'heal-percent-bare': heal('percent(2, 87, 100)', 13, 'percent', 5),
+	// Chance: the longest question over a full bag.
+	'heal-chance': heal('chance(1, 5, 6, 6, 0)', 12, 'chance', 3),
 	// The longest measuring sums a heal asks (a tier-5 animal heals at 8): "3 minutter og 55 sekunder = ? sekunder".
 	'heal-units': heal('units(1, 3, 3, 55)', 235, 'units', 8),
 	'heal-units-hours': heal('units(1, 2, 4, 59)', 299, 'units', 8),
@@ -308,6 +324,12 @@ const STATES = {
 	'heal-hint-balance': hinted(heal('21 + □ = 23 + 20', 22, 'balance', 3)),
 	'heal-hint-numberline': hinted(heal('numberline(0, 1000, 10, 5, 7, 1)', 7500, 'numberline', 3)),
 	'heal-hint-blocks': hinted(heal('blocks(0, 9, 5, 1)', 45, 'blocks', 4)),
+	'heal-hint-glyphs': hinted(heal('glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs', 10)),
+	'heal-hint-route': hinted(heal('route(4, 0, 95, 80, 75, 90, 15, 0, 0, 0)', 165, 'route', 9)),
+	'heal-hint-pyramid': hinted(heal('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8)),
+	'heal-hint-mirror': hinted(heal('mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror', 5)),
+	'heal-hint-percent': hinted(heal('percent(3, 90, 200)', 180, 'percent', 10)),
+	'heal-hint-chance': hinted(heal('chance(1, 5, 6, 6, 0)', 12, 'chance', 3)),
 	'heal-hint-correct': right(hinted(heal('1620 ÷ 18 = ?', 90))),
 	'heal-picture-miss': wrong(heal('barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart', 3), {
 		say: 'notQuite'
@@ -336,7 +358,14 @@ const STATES = {
 			['barchart(2, 1, 0, 2, 4, 3, 10, 10, 10, 0)', 13, 'barchart'],
 			['clock(0, 11, 30, 0, 0)', 690, 'clock'],
 			['numberline(0, 1000, 10, 5, 7, 1)', 7500, 'numberline'],
-			['blocks(0, 6, 5, 6)', 180, 'blocks']
+			['blocks(0, 6, 5, 6)', 180, 'blocks'],
+			['glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs'],
+			['route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route'],
+			['pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid'],
+			['coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords'],
+			['mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror'],
+			['percent(3, 90, 200)', 180, 'percent'],
+			['chance(1, 5, 6, 6, 0)', 12, 'chance']
 		].map(([prompt, answer, kind]) => [
 			`heal-reward-${kind}`,
 			right(heal(prompt, answer, kind, 3), {
@@ -444,6 +473,13 @@ const STATES = {
 	'ask-units': ask('units(1, 3, 3, 55)', 235, 'units', 8),
 	// The tip for an uncaught polar bear: the biggest box and the longest ice-block question, the story over it.
 	'ask-blocks': ask('blocks(0, 6, 5, 6)', 180, 'blocks', 8),
+	'ask-glyphs': ask('glyphs(1, 2, 6, 6, 6, 4000)', 1334, 'glyphs', 10),
+	'ask-route': ask('route(3, 1, 30, 29, 18, 30, 12, 25, 0, 0)', 22, 'route', 8),
+	'ask-pyramid': ask('pyramid(3, 2, 25, 0, 0, 50, 0, 100)', 25, 'pyramid', 8),
+	'ask-coords': ask('coords(7, 2, 2, 5, 5, 100, 252, 314, 561, 733, 846)', 2, 'coords', 10),
+	'ask-mirror': ask('mirror(0, 8, 6, 195, 195, 131, 3, 1, 0, 0, 0)', 4, 'mirror', 5),
+	'ask-percent': ask('percent(3, 90, 200)', 180, 'percent', 10),
+	'ask-chance': ask('chance(1, 5, 6, 6, 0)', 12, 'chance', 3),
 	'ask-correct': right(ask('1620 ÷ 18 = ?', 90)),
 	// Met two ways and big: a line for the sea, one for the ice, and the far line.
 	'ask-told-shark': told('greenland-shark', 'arctic'),

@@ -87,6 +87,14 @@ function wrong(face: PuzzleFace, answer: number, hint: PuzzleHint): string | nul
 			}
 			return (hint.take ? hint.a - hint.b : hint.a + hint.b) === answer ? null : 'dots';
 		}
+		case 'ways': {
+			// Every way worked out: the shortest, or how much longer the longest is, is the answer.
+			if (hint.ways.length < 2) return 'nothing to compare';
+			if (hint.ways.flat().some((leg) => leg < 1)) return 'a leg worth nothing';
+			const long = hint.ways.map((way) => way.reduce((sum, leg) => sum + leg, 0));
+			const best = Math.min(...long);
+			return (face.numbers[1] === 1 ? Math.max(...long) - best : best) === answer ? null : 'ways';
+		}
 		case 'equation': {
 			const tokens = hint.tokens;
 			const eq = tokens.indexOf('=');
@@ -141,6 +149,20 @@ function wrong(face: PuzzleFace, answer: number, hint: PuzzleHint): string | nul
 					else if (depth === 0 && typeof t === 'number' && Math.abs(t) === Math.abs(answer)) {
 						const without = known.map((u, j) => (j === k ? 0 : u));
 						if (evaluate(without, true) === 0) return 'the answer, with nothing beside it';
+					}
+				}
+			}
+			// Nor with what is left cancelling out round an answer inside a pill, whatever its pills
+			// hold: (4 + 5) − 4 for 5, (46 − 23) − (23 − 13) for 13.
+			if (answer !== 0 && !known.some((t) => t === '×' || t === '÷')) {
+				let depth = 0;
+				for (let k = 0; k < known.length; k++) {
+					const t = known[k];
+					if (t === '(') depth++;
+					else if (t === ')') depth--;
+					else if (depth > 0 && typeof t === 'number' && Math.abs(t) === Math.abs(answer)) {
+						const without = known.map((u, j) => (j === k ? 0 : u));
+						if (evaluate(without, true) === 0) return 'the answer, and the rest cancels';
 					}
 				}
 			}
@@ -219,9 +241,15 @@ describe('puzzleHint', () => {
 		// Every kind with sums has a hint for most puzzles at every difficulty (the fewest at
 		// difficulty 2, where a 10 makes about a third of the sums freebies: 10 + 7, 17 − 10); a
 		// clock and a bar chart ask the kid to read a picture, and a row of ice blocks to count
-		// it, which no sum makes easier.
+		// it, which no sum makes easier; a map of eight ways has too many to write out; a place on a grid is read too; and a rug's empty side, or holes on both of its sides, are counted; and a bag's circles are counted.
 		const read = (key: string) =>
-			key.startsWith('clock') || key.startsWith('barchart') || key === 'blocks 1';
+			key.startsWith('clock') ||
+			key.startsWith('barchart') ||
+			key === 'blocks 1' ||
+			key === 'route 10' ||
+			key.startsWith('coords') ||
+			['mirror 1', 'mirror 2', 'mirror 6', 'mirror 8', 'mirror 10'].includes(key) ||
+			['chance 1', 'chance 2'].includes(key);
 		const few = Object.entries(shown).filter(([key, share]) =>
 			read(key) ? share !== 0 : share < 0.6
 		);

@@ -75,6 +75,12 @@ export interface BattleState {
 	 * before it existed.
 	 */
 	escapeFailed?: true;
+	/**
+	 * The prompt of the last puzzle answered in this battle, an attack's or an
+	 * escape's: the next is another one (`freshPuzzle`). Missing until then,
+	 * and in a battle saved before it existed.
+	 */
+	asked?: string;
 	phase: BattlePhase;
 }
 

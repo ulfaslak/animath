@@ -643,8 +643,16 @@ export class PresenceController {
 			facing: game.facing,
 			lead: following(game.party, game.realm === 'water'),
 			boat: game.items.includes('boat'),
-			...(game.items.includes('harness') ? { harness: true as const } : {}),
+			// The Desert's saddle is the harness by another name.
+			...(game.items.includes('harness') || game.items.includes('saddle')
+				? { harness: true as const }
+				: {}),
 			...(game.items.includes('skis') ? { skis: true as const } : {}),
+			...(game.items.includes('sandboard') ? { board: true as const } : {}),
+			...(game.items.includes('buggy') ? { buggy: true as const } : {}),
+			...(game.jumpedTo?.x === game.pos.x && game.jumpedTo.y === game.pos.y
+				? { jump: true as const }
+				: {}),
 			...(game.items.includes('sled') ? { sled: true as const } : {}),
 			// What the trainer wears, so the others see it on them: only what this build draws.
 			...(Object.keys(readOutfit(game.outfit)).length > 0 ? { look: readOutfit(game.outfit) } : {}),

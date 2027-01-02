@@ -8,13 +8,23 @@ import { step, type ClearableKind, type Direction, type GridPos, type TileKind }
  * the axe chops down a tree, the pickaxe breaks a rock, and the tile is plain
  * ground from then on; in The Arctic its own axe chops down a spruce, and the
  * ice pick breaks an ice block, which leaves what it stood on (snow, a
- * fishing hole in the ice, or water: `world/edits.ts`). The player stands
+ * fishing hole in the ice, or water: `world/edits.ts`). In the Desert the
+ * gloves pull up a cactus, and the shovel digs up something buried (what lies
+ * there: `world/digging.ts`). The player stands
  * next to the tile and faces it, as they face a tent to talk to the doctor;
  * `interact` does it. Or they come down on a tree or a rock from the glider
  * (`clearLanding`, `world/flight.ts`); never on an ice block, which is never
  * a landing tile. Nothing else can be cleared: not tall grass, sand, water or
  * a tent, and not a tile already cleared.
  */
+
+/** The tools that are the same wherever what they clear stands. */
+const EVERYWHERE = {
+	rock: 'pickaxe',
+	iceblock: 'ice-pick',
+	cactus: 'gloves',
+	buried: 'shovel'
+} as const;
 
 /**
  * The tool each kind of tile takes, land by land: a tree takes the land's own
@@ -24,8 +34,10 @@ import { step, type ClearableKind, type Direction, type GridPos, type TileKind }
  * owned there, so that land's rocks stay.
  */
 const CLEARING_TOOLS: Readonly<Record<LandId, Readonly<Record<ClearableKind, ItemId>>>> = {
-	nordland: { tree: 'axe', rock: 'pickaxe', iceblock: 'ice-pick' },
-	arctic: { tree: 'arctic-axe', rock: 'pickaxe', iceblock: 'ice-pick' }
+	nordland: { ...EVERYWHERE, tree: 'axe' },
+	arctic: { ...EVERYWHERE, tree: 'arctic-axe' },
+	// Its druid sells no axe and no pickaxe: the palms and the red rocks stay.
+	desert: { ...EVERYWHERE, tree: 'axe' }
 };
 
 /** The tool a tile of kind `kind` takes in the world of `seed` (its land: `landOfSeed`). */
@@ -34,7 +46,13 @@ export function clearingTool(seed: number, kind: ClearableKind): ItemId {
 }
 
 export function isClearable(kind: TileKind): kind is ClearableKind {
-	return kind === 'tree' || kind === 'rock' || kind === 'iceblock';
+	return (
+		kind === 'tree' ||
+		kind === 'rock' ||
+		kind === 'iceblock' ||
+		kind === 'cactus' ||
+		kind === 'buried'
+	);
 }
 
 /** A tile a tool could clear: where it is, what it is, and the tool it takes. */
@@ -119,8 +137,8 @@ export function clearTile(
  * standing on it: the one other way a tile is cleared. The same rule as
  * `clearTile` but for where the player is: a tree or a rock not yet cleared,
  * and its tool owned; the save is trimmed round the landing tile. Anything
- * else (an ice block too, which no glide comes down on) is a refusal that
- * changes nothing.
+ * else is a refusal that changes nothing: no glide comes down on an ice block
+ * or a cactus, and something buried under a landing stays buried.
  */
 export function clearLanding(
 	seed: number,
@@ -131,7 +149,8 @@ export function clearLanding(
 	if (!Number.isSafeInteger(pos?.x) || !Number.isSafeInteger(pos?.y)) {
 		return { ok: false, reason: 'nothing-to-clear' };
 	}
-	if (editedTileAt(seed, edits, pos.x, pos.y).kind === 'iceblock') {
+	const { kind } = editedTileAt(seed, edits, pos.x, pos.y);
+	if (kind !== 'tree' && kind !== 'rock') {
 		return { ok: false, reason: 'nothing-to-clear' };
 	}
 	return clearAt(seed, edits, player, pos, pos);

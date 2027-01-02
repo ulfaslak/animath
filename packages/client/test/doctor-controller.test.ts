@@ -1329,10 +1329,10 @@ describe('flying from the druid', () => {
 		return { authority, events, run, press, counted };
 	}
 
-	it("a new game sees The Arctic on Fly, locked, and how far it is: its team's kinds, caught", () => {
+	it("a new game sees the other lands on Fly, locked, The Arctic first, and how far it is: its team's kinds, caught", () => {
 		const t = flyer([], ['nordland'], false);
 		expect(doctor.screen).toBe('list');
-		expect(doctor.lands).toEqual(['arctic']);
+		expect(doctor.lands).toEqual(['arctic', 'desert']);
 		expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
 		expect(doctor.unlocked).toEqual(['nordland']);
 		t.press(tabKey('fly'));
@@ -1346,7 +1346,8 @@ describe('flying from the druid', () => {
 			land: 'arctic',
 			from: 'nordland',
 			caught: 2,
-			of: 50
+			of: 50,
+			all: true
 		});
 		expect(t.events.slice(before)).toEqual([]);
 	});
@@ -1354,7 +1355,7 @@ describe('flying from the druid', () => {
 	it('a land still locked is listed, greyed, and picking it says how far the kid is: no fare, no flight', () => {
 		const nordland = getLand('nordland').species;
 		const t = flyer(nordland.slice(0, 37), ['nordland']);
-		expect(doctor.lands).toEqual(['arctic']);
+		expect(doctor.lands).toEqual(['arctic', 'desert']);
 		expect(doctorTabs(doctor.lands)).toEqual(['heal', 'home', 'shop', 'ask', 'fly']);
 		t.press('ArrowLeft');
 		expect(doctor.tab).toBe('fly');
@@ -1374,7 +1375,8 @@ describe('flying from the druid', () => {
 			land: 'arctic',
 			from: 'nordland',
 			caught: t.counted,
-			of: 50
+			of: 50,
+			all: true
 		});
 		expect(doctorWords(doctor.line!)).toContain(String(t.counted));
 		// Nothing went to the authority: no fare was asked.
@@ -1387,7 +1389,7 @@ describe('flying from the druid', () => {
 		expect(doctor.screen).toBe('offer');
 		expect(doctor.offer).toBe('arctic');
 		expect(doctor.confirm).toBe(1);
-		expect(doctor.line).toEqual({ say: 'surprise', from: 'nordland' });
+		expect(doctor.line).toEqual({ say: 'surprise', from: 'nordland', all: true });
 		expect(doctorWords(doctor.line!)).toContain('Nordland');
 		// A mashed Enter from the tent does nothing until the quiet moment has passed.
 		const before = t.events.length;

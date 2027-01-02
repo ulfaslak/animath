@@ -59,7 +59,8 @@ function kid(rng: Rng, land: LandId, level: number, slope: number, answers: numb
 
 const KINDS: Record<LandId, PuzzleKind[]> = {
 	nordland: ['mul', 'div', 'sequence', 'missing', 'double', 'sqrt'],
-	arctic: ['thermometer', 'kroner', 'fraction', 'barchart', 'clock', 'units']
+	arctic: ['thermometer', 'kroner', 'fraction', 'barchart', 'clock', 'units'],
+	desert: ['glyphs', 'route', 'pyramid', 'coords', 'mirror', 'percent', 'chance']
 };
 
 /** Of `kids` simulated kids, the share who open their chest, and the mean difficulty asked. */

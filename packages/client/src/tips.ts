@@ -1,8 +1,12 @@
 import {
+	FIRST_LAND,
+	LAND_IDS,
+	availableLands,
 	canFightIn,
 	festivalUp,
 	getLand,
 	traitsOf,
+	unlockProgress,
 	type FestivalId,
 	type LandId,
 	type Outfit
@@ -41,6 +45,8 @@ export interface TipContext {
 	told: readonly string[];
 	/** The lands unlocked. */
 	unlocked: readonly string[];
+	/** The lands the game flies to (`availableLands`): one still being built is not among them. */
+	open: readonly LandId[];
 	/** The world the kid is in, and the one their game began in. */
 	world: number;
 	home: number;
@@ -66,13 +72,44 @@ const kinds = (c: TipContext) => new Set(c.party).size;
 /** Some kind of the land the kid is in is not caught yet. */
 const missing = (c: TipContext) => getLand(c.land).species.some((id) => !c.caught.includes(id));
 
+/** The tips that are each land's own. */
+interface LandTips {
+	/** Where its wild animals hide. */
+	wild: string;
+	/** What its money is for. */
+	money: string;
+}
+
+/** What to do first in a land with something new to do: right after where its animals hide. */
+const FIRST_FUN: readonly Tip[] = [
+	{ id: 'dunes', when: (c) => c.land === 'desert' },
+	{ id: 'sandboard', when: (c) => c.land === 'desert' && !owns(c, 'sandboard') },
+	{ id: 'shovel', when: (c) => c.land === 'desert' && !owns(c, 'shovel') }
+];
+
+/** The land no other comes after. */
+type LastLand = typeof LAND_IDS extends readonly [...LandId[], infer L] ? L : never;
+
+/**
+ * Each land's tips, with `next`: that another land comes after it, told once
+ * the game flies there and until it is unlocked. Only the last land has none,
+ * so the type check asks for one as soon as a land is added after it.
+ */
+const LAND_TIPS: {
+	readonly [L in LandId]: LandTips & { next: L extends LastLand ? null : string };
+} = {
+	nordland: { wild: 'grass', money: 'tokens', next: 'arctic' },
+	arctic: { wild: 'deepSnow', money: 'iceDollars', next: 'desert' },
+	desert: { wild: 'scrub', money: 'opals', next: null }
+};
+
 /**
  * Every tip, the most useful to a new player first: a tip not shown yet
  * comes in this order. Each is true in today's build ([[CHEATSHEET]]).
  */
 export const TIPS: readonly Tip[] = [
-	{ id: 'grass', when: (c) => c.land === 'nordland' },
-	{ id: 'deepSnow', when: (c) => c.land === 'arctic' },
+	...LAND_IDS.map((land): Tip => ({ id: LAND_TIPS[land].wild, when: (c) => c.land === land })),
+	...FIRST_FUN,
 	{ id: 'druid' },
 	{ id: 'christmas', when: (c) => c.festival === 'christmas' },
 	{ id: 'fastelavn', when: (c) => c.festival === 'fastelavn' },
@@ -87,8 +124,7 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'active', keys: true, when: (c) => kinds(c) >= 2 },
 	{ id: 'switch', when: (c) => c.party.length >= 2 },
 	{ id: 'lead', when: (c) => kinds(c) >= 2 },
-	{ id: 'tokens', when: (c) => c.land === 'nordland' },
-	{ id: 'iceDollars', when: (c) => c.land === 'arctic' },
+	...LAND_IDS.map((land): Tip => ({ id: LAND_TIPS[land].money, when: (c) => c.land === land })),
 	{ id: 'shop', when: (c) => c.items.length === 0 },
 	{ id: 'book', keys: true },
 	{ id: 'ask', when: missing },
@@ -113,6 +149,12 @@ export const TIPS: readonly Tip[] = [
 		when: (c) => owns(c, 'glider') && c.skins.includes('jetpack')
 	},
 	{ id: 'harness', when: (c) => owns(c, 'harness') },
+	{ id: 'geyser', when: (c) => c.land === 'desert' },
+	{ id: 'buggy', when: (c) => owns(c, 'buggy') },
+	{ id: 'cactus', when: (c) => c.land === 'desert' && !owns(c, 'gloves') },
+	{ id: 'quicksand', when: (c) => c.land === 'desert' },
+	{ id: 'mirage', when: (c) => c.land === 'desert' },
+	{ id: 'saddle', when: (c) => owns(c, 'saddle') },
 	{ id: 'slide', when: (c) => c.land === 'arctic' },
 	{ id: 'fishing', when: (c) => c.land === 'arctic' && owns(c, 'ice-pick') },
 	{ id: 'skis', when: (c) => c.land === 'arctic' && owns(c, 'skis') },
@@ -123,8 +165,15 @@ export const TIPS: readonly Tip[] = [
 	{ id: 'whosHere', keys: true, when: (c) => c.others > 0 },
 	{ id: 'challenge', keys: true },
 	{ id: 'badges', keys: true },
-	{ id: 'arctic', when: (c) => c.land === 'nordland' && !c.unlocked.includes('arctic') },
-	{ id: 'lands', when: (c) => c.unlocked.includes('arctic') }
+	...LAND_IDS.flatMap((land, i): Tip[] => {
+		const { next } = LAND_TIPS[land];
+		const to = LAND_IDS[i + 1];
+		if (next === null || to === undefined) return [];
+		return [
+			{ id: next, when: (c) => c.land === land && c.open.includes(to) && !c.unlocked.includes(to) }
+		];
+	}),
+	{ id: 'lands', when: (c) => LAND_IDS.some((l) => l !== FIRST_LAND && c.unlocked.includes(l)) }
 ];
 
 /** Whether tip `tip` applies to the kid in `context`. */
@@ -161,6 +210,16 @@ export function tipKey(id: string, touch: boolean): string {
 	const tip = TIPS.find((t) => t.id === id);
 	if (!tip?.keys) return `tips.list.${id}`;
 	return `tips.list.${id}.${touch ? 'touch' : 'keys'}`;
+}
+
+/**
+ * What the words under a tip's copy `key` read: `of`, for a tip towards the next land, how
+ * many different animals that land asks for (the engine's `opensAt`).
+ */
+export function tipParams(key: string): { of?: number } {
+	const at = LAND_IDS.findIndex((land) => `tips.list.${LAND_TIPS[land].next}` === key);
+	const progress = at < 0 ? null : unlockProgress(LAND_IDS[at + 1], []);
+	return progress ? { of: progress.of } : {};
 }
 
 /** The `localStorage` key the tips shown are kept under, on this device. */
@@ -207,6 +266,7 @@ export function tipContext(): TipContext {
 		caught: game.caught,
 		told: game.told,
 		unlocked: game.unlocked,
+		open: availableLands(),
 		world: game.world,
 		home: game.home,
 		others: presence.roster.length,

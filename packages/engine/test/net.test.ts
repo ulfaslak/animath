@@ -509,6 +509,19 @@ describe('the wire protocol', () => {
 		}
 	});
 
+	it('reads a jump only where there was one, and nothing else in its place', () => {
+		const spot = { x: 0, y: 0, facing: 'down', lead: null, boat: false, buggy: true } as const;
+		const where = { t: 'where', world: 7, land: 'desert', ...spot, busy: 'explore' } as const;
+		const peer = { t: 'peer', pid: 'abcdef123', name: 'Ada', ...spot, busy: 'explore' } as const;
+		expect(parseClientMessage({ ...where, jump: true })).toEqual({ ...where, jump: true });
+		expect(parseServerMessage({ ...peer, jump: true })).toEqual({ ...peer, jump: true });
+		expect(parseClientMessage({ ...where, jump: false })).toEqual(where);
+		for (const junk of [null, 'true', 1, {}]) {
+			expect(parseClientMessage({ ...where, jump: junk }), String(junk)).toBeNull();
+			expect(parseServerMessage({ ...peer, jump: junk }), String(junk)).toBeNull();
+		}
+	});
+
 	it('reads the harness only when it is owned, from a page from before it too, and nothing else in its place', () => {
 		const where = {
 			t: 'where',
@@ -605,11 +618,12 @@ describe('the wire protocol', () => {
 		// neither: 13; doubling and halving, Nordland's `double`: 14; the Arctic's units: 15;
 		// Nordland's number line: 16; the Arctic's ice blocks: 17; skins, which added
 		// neither, so every page open on an older build reloads into the calendar's skin doors: 18;
-		// the shared landscape's messages, which added neither: 19; treasure chests, neither too: 20; a wild animal's hat: 21.
+		// the shared landscape's messages, which added neither: 19; treasure chests, neither too: 20; a wild animal's hat: 21;
+		// the desert's puzzle kinds and its 50 animals, all in one: 22.
 		expect(
 			{ version: PROTOCOL_VERSION, species: ANIMALS.length, kinds: ALL_PUZZLE_KINDS.length },
 			'a new species or puzzle kind bumps PROTOCOL_VERSION'
-		).toEqual({ version: 21, species: 100, kinds: 18 });
+		).toEqual({ version: 22, species: 150, kinds: 25 });
 	});
 
 	it('bounds worlds, coordinates, names and rosters', () => {
