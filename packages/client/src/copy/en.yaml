@@ -3861,6 +3861,160 @@ facts:
   badger: 'It likes a clean bed! It throws the old grass out of its home and carries fresh grass in.'
   great-grey-owl: 'It looks huge, but it is nearly all feathers. It weighs about as much as a carton of milk!'
   eagle-owl: 'It cannot move its eyes. So it turns its head instead, almost all the way round!'
+# One true, surprising thing about each animal: on the card when it is caught, and for good on
+# its own card after (the animal book, and the pause menu's). Short, plain words, and neither
+# what about.* says nor what facts.* keeps for the druid's doors. Each ends with its source.
+trivia:
+  squirrel: 'It can run down a tree head first! It turns its back feet round to hold on.' # https://en.wikipedia.org/wiki/Squirrel
+  rabbit: 'It can see nearly all the way round without turning its head.' # https://en.wikipedia.org/wiki/Rabbit
+  frog: 'It can sleep all winter at the bottom of a pond. It breathes through its skin!' # https://en.wikipedia.org/wiki/Common_frog
+  fox: 'Its babies have blue eyes. They turn golden when the cubs are about a month old.' # https://en.wikipedia.org/wiki/Red_fox
+  otter: 'It wears two coats! The soft fur inside keeps it warm, and the long hairs outside protect it.' # https://en.wikipedia.org/wiki/Otter
+  deer: 'Its antlers can grow 2.5 centimetres in just one day!' # https://en.wikipedia.org/wiki/Red_deer
+  wolf: 'You can hear its howl more than 5 kilometres away!' # https://en.wikipedia.org/wiki/Wolf
+  bear: 'Its babies are born in the winter den while mum is asleep. A newborn cub weighs only about half a kilo!' # https://en.wikipedia.org/wiki/Brown_bear
+  shrew: 'It shrinks in winter! Even its head gets smaller. Then it does not need so much food.' # https://en.wikipedia.org/wiki/Common_shrew
+  wood-mouse: 'When it finds lots of seeds, it carries them home and saves them for later.' # https://en.wikipedia.org/wiki/Wood_mouse
+  brown-rat: 'It chirps with joy when you tickle it! But the sound is too high for our ears.' # https://en.wikipedia.org/wiki/Brown_rat
+  hedgehog: 'It can have 6,000 spines on its back!' # https://en.wikipedia.org/wiki/European_hedgehog
+  mole: 'It has an extra thumb on each front paw. That makes its paws into good spades!' # https://en.wikipedia.org/wiki/Mole_(animal)
+  common-lizard: 'Most lizards lay eggs, but this one gives birth to tiny live babies.' # https://en.wikipedia.org/wiki/Viviparous_lizard
+  common-toad: 'It can get very old. One kept by people lived for 50 years!' # https://en.wikipedia.org/wiki/Common_toad
+  robin: 'A young robin has no red chest. It is brown with spots all over!' # https://en.wikipedia.org/wiki/European_robin
+  stag-beetle: 'It lives under the ground for years as a fat white grub. As a beetle it only lives for one summer.' # https://ptes.org/campaigns/stag-beetles/
+  roe-deer: 'The mum often has two fawns at once, and they are born with spots.' # https://en.wikipedia.org/wiki/Roe_deer
+  badger: 'Badgers have toilets! They dig them outside, so their home stays clean.' # https://en.wikipedia.org/wiki/European_badger
+  pine-marten: 'It can pull its claws in a little, almost like a cat.' # https://en.wikipedia.org/wiki/European_pine_marten
+  stoat: 'Its tail tip stays black in winter. Hawks look at the tip, and then they often miss the stoat!' # https://www.nwf.org/Magazines/National-Wildlife/1992/Living-Hungry
+  adder: 'In spring the males wrestle to see who is strongest. It looks like a dance!' # https://en.wikipedia.org/wiki/Vipera_berus
+  grey-heron: 'When it flies, it folds its long neck into the shape of an S.' # https://en.wikipedia.org/wiki/Grey_heron
+  tawny-owl: 'One of its ears sits higher than the other. That helps it hear just where a mouse is!' # https://en.wikipedia.org/wiki/Tawny_owl
+  raccoon: 'It is good at puzzles! It can remember how to solve one for three years.' # https://en.wikipedia.org/wiki/Raccoon
+  beaver: 'Its teeth are orange because there is iron in them. That makes them extra strong!' # https://en.wikipedia.org/wiki/Beaver
+  buzzard: "Its call sounds a bit like a cat's miaow!" # https://snl.no/musv%C3%A5k
+  wild-boar: 'It can jump almost one and a half metres up in the air!' # https://en.wikipedia.org/wiki/Wild_boar
+  mute-swan: "It is Denmark's national bird!" # https://en.wikipedia.org/wiki/Mute_swan
+  eagle-owl: 'Its wings can be 188 centimetres across. That is more than most grown-ups are tall!' # https://en.wikipedia.org/wiki/Eurasian_eagle-owl
+  lynx: 'There are four kinds of lynx in the world, and this is the biggest one.' # https://en.wikipedia.org/wiki/Eurasian_lynx
+  wolverine: 'It has a special tooth at the back of its mouth. With it, it can bite into frozen food!' # https://en.wikipedia.org/wiki/Wolverine
+  golden-eagle: 'It can dive through the air at 240 kilometres an hour. That is faster than most trains!' # https://en.wikipedia.org/wiki/Golden_eagle
+  white-tailed-eagle: 'Its nest can be 2 metres deep. A grown-up could stand in it!' # https://en.wikipedia.org/wiki/White-tailed_eagle
+  moose: 'It can dive to eat plants at the bottom of a lake. No other deer can do that!' # https://en.wikipedia.org/wiki/Moose
+  european-bison: 'Once there were none left in the wild. All the ones alive today come from just 12 animals!' # https://blog.nature.org/2017/08/22/remarkable-story-how-bison-returned-europe/
+  crab: 'It has ten legs! The two at the front are its claws.' # https://en.wikipedia.org/wiki/Decapoda
+  starfish: 'It walks on lots of tiny tube feet under its arms. They are full of water!' # https://en.wikipedia.org/wiki/Starfish
+  turtle: 'A tortoise can hide inside its shell, but a sea turtle cannot pull its head in.' # https://en.wikipedia.org/wiki/Sea_turtle
+  dolphin: 'Every dolphin has its own whistle. It works almost like a name!' # https://en.wikipedia.org/wiki/Signature_whistle
+  octopus: 'Its blood is blue, because there is copper in it!' # https://en.wikipedia.org/wiki/Octopus
+  whale: 'It blows a ring of bubbles around small fish. The bubbles trap them like a net!' # https://en.wikipedia.org/wiki/Humpback_whale
+  moon-jellyfish: 'It is made of almost nothing but water!' # https://en.wikipedia.org/wiki/Jellyfish
+  plaice: 'It starts life with one eye on each side. Then one eye moves round to join the other!' # https://en.wikipedia.org/wiki/Flatfish
+  lions-mane-jellyfish: 'The biggest one ever measured was more than 2 metres wide.' # https://en.wikipedia.org/wiki/Lion%27s_mane_jellyfish
+  lobster: 'Its two claws have different jobs. One crushes, and the other cuts.' # https://en.wikipedia.org/wiki/Homarus_gammarus
+  harbour-seal: 'Its pup can swim and dive when it is only a few hours old!' # https://en.wikipedia.org/wiki/Harbor_seal
+  harbour-porpoise: 'It is a super fisher. It can hunt 550 little fish in one hour!' # https://en.wikipedia.org/wiki/Harbour_porpoise
+  grey-seal: 'A big male can weigh 300 kilos. That is as much as four grown-ups!' # https://en.wikipedia.org/wiki/Grey_seal
+  orca: 'It is a kind of dolphin. In fact, it is the biggest dolphin in the world!' # https://en.wikipedia.org/wiki/Orca
+  arctic-fox: 'It can have up to 25 babies at once!' # https://en.wikipedia.org/wiki/Arctic_fox
+  arctic-hare: 'It digs holes in the snow to sleep in. There it stays warm!' # https://en.wikipedia.org/wiki/Arctic_hare
+  puffin: 'It digs a tunnel in the ground for its nest. There it lays just one egg.' # https://en.wikipedia.org/wiki/Atlantic_puffin
+  arctic-lemming: 'It digs tunnels under the snow, with bedrooms and even toilets!' # https://en.wikipedia.org/wiki/Lemming
+  snow-bunting: 'No other little songbird has been seen so far north!' # https://en.wikipedia.org/wiki/Snow_bunting
+  rock-ptarmigan: 'It does not sing like other birds. It croaks!' # https://en.wikipedia.org/wiki/Rock_ptarmigan
+  waxwing: 'In one day it can eat berries that weigh twice as much as the bird itself!' # https://en.wikipedia.org/wiki/Bohemian_waxwing
+  adelie-penguin: 'Its name comes from a woman called Adèle. She was married to a French explorer.' # https://en.wikipedia.org/wiki/Ad%C3%A9lie_penguin
+  snow-petrel: 'Only three kinds of bird have been seen at the South Pole, and this is one of them!' # https://en.wikipedia.org/wiki/Snow_petrel
+  arctic-tern: 'In its whole life it flies as far as to the Moon and back three times!' # https://en.wikipedia.org/wiki/Arctic_tern
+  king-eider: 'In winter they gather on the sea. There can be 100,000 birds in one flock!' # https://en.wikipedia.org/wiki/King_eider
+  raven: 'It can play tricks! It pretends to hide its food in one place, to fool the others.' # https://en.wikipedia.org/wiki/Common_raven
+  barnacle-goose: 'Some of them fly all the way from the Arctic to Denmark to spend the winter.' # https://en.wikipedia.org/wiki/Barnacle_goose
+  gentoo-penguin: 'It builds its nest out of stones. It gets very cross if another penguin takes one!' # https://en.wikipedia.org/wiki/Gentoo_penguin
+  chinstrap: 'It has funny nicknames: the bearded penguin and the stonecracker penguin!' # https://en.wikipedia.org/wiki/Chinstrap_penguin
+  reindeer: 'Its nose works like a heater. It warms the cold air before it goes down to the lungs.' # https://en.wikipedia.org/wiki/Reindeer
+  snowy-owl: 'It can eat 1,600 lemmings in one year!' # https://www.allaboutbirds.org/guide/Snowy_Owl
+  great-grey-owl: 'It dives into the snow to catch mice. It can go in so deep that you almost cannot see it!' # https://en.wikipedia.org/wiki/Great_grey_owl
+  glaucous-gull: 'Long ago, people called it the burgomaster. That is an old word for a mayor!' # https://en.wikipedia.org/wiki/Glaucous_gull
+  giant-petrel: 'It smells so bad that its nickname is the stinker!' # https://en.wikipedia.org/wiki/Giant_petrel
+  king-penguin: 'Long ago, explorers thought the fluffy brown chicks were another animal. They called them woolly penguins!' # https://nzbirdsonline.org.nz/species/king-penguin
+  arctic-wolf: 'In the middle of winter the sun never comes up where it lives. It hunts in the dark!' # https://en.wikipedia.org/wiki/Arctic_wolf
+  gyrfalcon: 'It uses the same nests again and again. One nest in Greenland is about 2,500 years old!' # https://www.hnn.us/article/92566
+  emperor-penguin: 'It can dive more than 500 metres down and stay under water for 20 minutes!' # https://en.wikipedia.org/wiki/Emperor_penguin
+  albatross: 'When a young one flies out to sea, it can be six years before it comes home again!' # https://en.wikipedia.org/wiki/Wandering_albatross
+  polar-bear: 'It can smell a seal through a metre of hard snow!' # https://npolar.no/en/?p=30674
+  musk-ox: 'In the ice age it lived at the same time as the woolly mammoths!' # https://en.wikipedia.org/wiki/Muskox
+  sea-angel: 'It has a shell when it hatches. After a few days it throws the shell away!' # https://en.wikipedia.org/wiki/Sea_angel
+  polar-cod: 'It is small, but it feeds the Arctic. Lots of seals, whales and birds live on it.' # https://en.wikipedia.org/wiki/Boreogadus_saida
+  antarctic-krill: 'They swim in giant swarms. There can be 30,000 in a box of water one metre wide, deep and tall!' # https://en.wikipedia.org/wiki/Antarctic_krill
+  arctic-char: 'No other freshwater fish lives so far north.' # https://en.wikipedia.org/wiki/Arctic_char
+  lumpsucker: 'It has a job! On fish farms it keeps the salmon clean by eating the little pests on their skin.' # https://en.wikipedia.org/wiki/Cyclopterus
+  ringed-seal: 'It uses its strong claws to keep a breathing hole open in ice almost 2 metres thick!' # https://en.wikipedia.org/wiki/Ringed_seal
+  icefish: 'Its blood is not red. It has no colour at all, just like water!' # https://en.wikipedia.org/wiki/Channichthyidae
+  harp-seal: "Its mum's milk is very fatty. The pup gets 2 kilos heavier every day!" # https://en.wikipedia.org/wiki/Harp_seal
+  wolffish: 'The dad looks after the eggs. He can guard them for four months!' # https://en.wikipedia.org/wiki/Atlantic_wolffish
+  snow-crab: 'With its legs spread out, a big male can be 90 centimetres wide!' # https://animaldiversity.org/accounts/Chionoecetes_opilio
+  weddell-seal: 'It gnaws at the ice with its teeth to keep its breathing hole open.' # https://www.antarctica.gov.au/about-antarctica/animals/seals/weddell-seal/
+  beluga: 'It is born grey! It only turns all white when it is seven to nine years old.' # https://en.wikipedia.org/wiki/Beluga_whale
+  hooded-seal: 'It can dive more than a kilometre down in the sea!' # https://en.wikipedia.org/wiki/Hooded_seal
+  minke-whale: 'It may be named after a Norwegian called Meincke. He thought it was a blue whale!' # https://en.wikipedia.org/wiki/Minke_whale
+  toothfish: 'It can grow more than 1.7 metres long. That is as long as a grown-up!' # https://en.wikipedia.org/wiki/Antarctic_toothfish
+  crabeater-seal: 'There are more of them than of any other seal in the world. There are millions!' # https://en.wikipedia.org/wiki/Crabeater_seal
+  walrus: 'When a male gets old, he can turn almost pink!' # https://en.wikipedia.org/wiki/Walrus
+  bowhead-whale: 'It can break through thick ice with its big head to come up and breathe!' # https://en.wikipedia.org/wiki/Bowhead_whale
+  greenland-shark: 'It is about 150 years old before it can have babies!' # https://en.wikipedia.org/wiki/Greenland_shark
+  narwhal: 'It gets lighter and lighter all its life. A very old one is almost white!' # https://en.wikipedia.org/wiki/Narwhal
+  elephant-seal: 'It is the biggest seal in the world. A male can weigh more than 3,000 kilos!' # https://en.wikipedia.org/wiki/Southern_elephant_seal
+  blue-whale: 'Its heart can weigh 180 kilos. That is more than two grown-ups!' # https://en.wikipedia.org/wiki/Blue_whale
+  leopard-seal: 'One of them once tried to feed a diver! It kept bringing him food for four days.' # https://en.wikipedia.org/wiki/Leopard_seal
+  fennec-fox: 'It can hear small animals moving under the sand, just by listening with its big ears.' # https://en.wikipedia.org/wiki/Fennec_fox
+  jerboa: 'It can jump up to 3 metres in one hop. That is as long as a small car!' # https://en.wikipedia.org/wiki/Lesser_Egyptian_jerboa
+  thorny-devil: 'It can drink with its feet! Water runs along tiny grooves in its skin, all the way up to its mouth.' # https://en.wikipedia.org/wiki/Thorny_devil
+  meerkat: 'It can close its ears when it digs, so the sand stays out.' # https://en.wikipedia.org/wiki/Meerkat
+  bilby: 'Its pouch opens at the back. That way the baby does not get sand on its head when mum digs!' # https://en.wikipedia.org/wiki/Greater_bilby
+  budgie: 'Wild budgies are always green and yellow. People have bred the blue and white ones.' # https://en.wikipedia.org/wiki/Budgerigar
+  scarab: 'In old Egypt, people thought a god rolled the sun across the sky, just like a scarab rolls its ball.' # https://en.wikipedia.org/wiki/Scarabaeus_sacer
+  desert-locust: 'In a big group, the young ones are pink. When they grow up, they turn bright yellow.' # https://en.wikipedia.org/wiki/Desert_locust
+  peacock-spider: 'It can see ultraviolet light. That is a kind of light our eyes cannot see!' # https://en.wikipedia.org/wiki/Maratus_volans
+  marsupial-mole: 'It looks like a mole, but a kangaroo is a much closer relative. It has a pouch for its babies!' # https://en.wikipedia.org/wiki/Southern_marsupial_mole
+  desert-tree-frog: "It sometimes moves into people's houses. You can find it in the sink, or even in the toilet!" # https://en.wikipedia.org/wiki/Desert_tree_frog
+  rock-hyrax: 'It is a relative of the elephant! It even has two tiny tusks.' # https://en.wikipedia.org/wiki/Rock_hyrax
+  naked-mole-rat: 'It can run backwards just as fast as forwards!' # https://en.wikipedia.org/wiki/Naked_mole-rat
+  sand-cat: 'The fur under its paws keeps them from burning on hot sand. It also makes its tracks very hard to follow.' # https://en.wikipedia.org/wiki/Sand_cat
+  echidna: 'It lays eggs, but it also gives its babies milk. Very few animals do both!' # https://en.wikipedia.org/wiki/Short-beaked_echidna
+  wombat: 'It is famous for its poo: the poo is shaped like cubes!' # https://en.wikipedia.org/wiki/Wombat
+  bearded-dragon: 'It has a third eye on top of its head. It can only see light and dark, not pictures.' # https://en.wikipedia.org/wiki/Central_bearded_dragon
+  horned-viper: 'In old Egypt, a picture of this snake was the letter F!' # https://en.wikipedia.org/wiki/Cerastes_cerastes
+  woma-python: 'It wiggles the thin tip of its tail. Hungry animals think it is a worm and come close.' # https://animals.sandiegozoo.org/node/550
+  sandgrouse: 'The dad brings water home in his tummy feathers. The chicks drink from his feathers!' # https://en.wikipedia.org/wiki/Namaqua_sandgrouse
+  rock-wallaby: 'It almost never drinks. It gets its water from plants and rests in cool caves.' # https://en.wikipedia.org/wiki/Black-flanked_rock-wallaby
+  fat-tailed-scorpion: 'Shine a special ultraviolet lamp on a scorpion, and it glows in the dark!' # https://en.wikipedia.org/wiki/Scorpion
+  namaqua-chameleon: 'It can be two colours at once: dark on one side and light on the other!' # https://en.wikipedia.org/wiki/Namaqua_chameleon
+  african-bullfrog: 'If the pool is drying out, the dad digs a canal so his tadpoles can swim to a bigger one.' # https://en.wikipedia.org/wiki/African_bullfrog
+  dorcas-gazelle: 'It can stand on its back legs to reach leaves in the trees.' # https://en.wikipedia.org/wiki/Dorcas_gazelle
+  emu: 'The dad sits on the eggs for eight weeks. He hardly eats or drinks the whole time!' # https://en.wikipedia.org/wiki/Emu
+  flamingo: 'It eats with its head upside down!' # https://en.wikipedia.org/wiki/Flamingo
+  pelican: 'It has the longest beak of any bird. It can be half a metre long!' # https://en.wikipedia.org/wiki/Australian_pelican
+  dingo: 'It can turn its paws like hands. Some dingoes have even opened doors!' # https://en.wikipedia.org/wiki/Dingo
+  caracal: 'Its name comes from Turkish words that mean "black ear".' # https://en.wikipedia.org/wiki/Caracal
+  honey-badger: 'Its skin is so loose that it can turn around inside it!' # https://en.wikipedia.org/wiki/Honey_badger
+  aardvark: 'It can eat 50,000 insects in one night!' # https://en.wikipedia.org/wiki/Aardvark
+  hamadryas-baboon: 'The babies are black when they are born. They get lighter when they are about a year old.' # https://en.wikipedia.org/wiki/Hamadryas_baboon
+  inland-taipan: 'It changes colour with the seasons. It is dark in winter to get warm and lighter in summer.' # https://en.wikipedia.org/wiki/Inland_taipan
+  spurred-tortoise: 'It can dig a tunnel 15 metres deep to get away from the heat.' # https://en.wikipedia.org/wiki/African_spurred_tortoise
+  cheetah: 'It chirps like a bird, and it purrs like a cat.' # https://en.wikipedia.org/wiki/Cheetah
+  perentie: 'It can run on just its two back legs, like a little dinosaur!' # https://en.wikipedia.org/wiki/Perentie
+  wedge-tailed-eagle: 'Its wings can be 2.8 metres across. That is wider than a car!' # https://en.wikipedia.org/wiki/Wedge-tailed_eagle
+  scimitar-oryx: 'There were none left in the wild. But zoos took care of some, and now they live free in Chad again!' # https://en.wikipedia.org/wiki/Scimitar_oryx
+  barbary-sheep: 'It can jump over 2 metres up without running first. That is higher than a door!' # https://en.wikipedia.org/wiki/Barbary_sheep
+  wild-donkey: 'You can hear its call from 3 kilometres away!' # https://en.wikipedia.org/wiki/African_wild_ass
+  egyptian-cobra: 'The kings of old Egypt had a cobra on their crowns.' # https://en.wikipedia.org/wiki/Egyptian_cobra
+  nile-monitor: 'It is the longest lizard in Africa. The biggest ones are over 2 metres long!' # https://en.wikipedia.org/wiki/Nile_monitor
+  dromedary: 'There is no water in the hump. It is full of fat, like a packed lunch on its back!' # https://en.wikipedia.org/wiki/Dromedary
+  red-kangaroo: 'It can jump 8 or 9 metres in one hop. That is as long as two cars!' # https://en.wikipedia.org/wiki/Red_kangaroo
+  ostrich: 'Its eyes are 5 centimetres wide. No other land animal has bigger eyes!' # https://en.wikipedia.org/wiki/Common_ostrich
+  desert-elephant: 'It digs wells in dry rivers with its feet and trunk. Other animals drink there too!' # https://pachydermjournal.org/index.php/pachyderm/article/download/325/282
+  lion: 'It rests for about 20 hours every day!' # https://en.wikipedia.org/wiki/Lion
+  desert-crocodile: 'In old Egypt, people kept a holy crocodile in a temple and gave it jewellery!' # https://en.wikipedia.org/wiki/West_African_crocodile
+  black-rhino: 'Its top lip is pointed and can grab leaves, almost like a finger.' # https://en.wikipedia.org/wiki/Black_rhinoceros
 puzzles:
   # "My puzzles": every kind of puzzle, with how many of it the kid has
   # solved. Never how many they tried or missed. The pause menu's row (on the

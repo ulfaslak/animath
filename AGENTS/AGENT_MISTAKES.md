@@ -760,3 +760,9 @@ To become `[learned]`: in CLAUDE.md Phase 2's edges, that a state which spares t
 - **A speed-up written as one number** (cold review): "ten times as quick" came from a few runs in a row, the old ones first. Old and new by turns gave 6 to 11. Fixed in the prose.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a speed-up is measured old and new by turns, in CPU time, and written as a range.
+
+### 2027-01-02 — feat/animal-trivia — a card measured without one of its lines `[not codified]`
+
+- **The catch's card was first measured by setting the screen's state by hand, without the closing line a real catch brings** ("Fox joins your team!"). It fitted the smallest phone by 6 px, so a real one would have been cut. Found by catching an animal for real. The card is smaller on a phone now, and was measured again, whole, for every species.
+
+To become `[learned]`: `scripts/fit.mts` measures the catch's card too, after a real catch.

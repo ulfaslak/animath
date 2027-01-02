@@ -229,6 +229,8 @@ describe('copy files', () => {
 		// tall grass. Plain text, all but the places' list, which `where.*` fills in.
 		const keys = [
 			...ANIMALS.map((a) => `about.${a.id}`),
+			// On the catch's card, and on the animal's own after.
+			...ANIMALS.map((a) => `trivia.${a.id}`),
 			...Object.keys(BIOME_POLE).map((biome) => `places.${biome}`),
 			...LAND_IDS.map((land) => `grass.${land}`)
 		];
@@ -240,8 +242,26 @@ describe('copy files', () => {
 		}
 		const known = new Set(keys);
 		for (const key of english.keys()) {
-			if (/^(about|places|grass)\./.test(key) && !known.has(key))
+			if (/^(about|trivia|places|grass)\./.test(key) && !known.has(key))
 				problems.push(`en.yaml has ${key}, but nothing names it`);
+		}
+		expect(problems).toEqual([]);
+	});
+
+	it("an animal's trivia is its own in every language: no other animal's, and not what the druid tells", () => {
+		const problems: string[] = [];
+		for (const [lang, own] of messages) {
+			const told = new Map<string, string>();
+			for (const [key, message] of own)
+				if (/^(about|facts|trivia)\./.test(key)) {
+					const text = textsOf(message).join();
+					const twin = told.get(text);
+					if (twin !== undefined) problems.push(`${lang}.yaml ${key} says what ${twin} says`);
+					told.set(text, key);
+				}
+			// Checked in each language itself: at run time one missing would show in English.
+			for (const { id } of ANIMALS)
+				if (!own.has(`trivia.${id}`)) problems.push(`${lang}.yaml has no trivia for ${id}`);
 		}
 		expect(problems).toEqual([]);
 	});

@@ -312,7 +312,7 @@ A line an authority sends (`message`) is declared in the engine's `LINES` (`pack
 The rules, all enforced by `copy-files.test.ts`:
 
 - **Placeholders.** `{name}` prints a string or number param as it is. `{animal.a}` picks the `a` form of an object param (`{ name: 'Ræv', a: 'en ræv' }`); a plain string param, such as a nickname, stands for every form. A key reads the same params in every language, and a `t()` or `line()` call passes exactly those.
-- **Species.** Every catalog species has all seven forms (`name`, `a`, `the`, `wild`, `aWild`, `theWild`, `bare`) and a name for each attack, in every language. A new species or attack in the engine fails the tests until its words are written.
+- **Species.** Every catalog species has all seven forms (`name`, `a`, `the`, `wild`, `aWild`, `theWild`, `bare`), a name for each attack, what it is like (`about.*`) and its trivia (`trivia.*`, with its source: [[DESIGN]] § Voice and copy), in every language. A new species or attack in the engine fails the tests until its words are written.
 - **Plurals.** A group of CLDR forms, chosen by the `count` param: `one: '{count} point'` and `other: '{count} points'`. English and Danish use exactly `one` and `other`; each language's forms are checked against `Intl.PluralRules`.
 - **Capitals.** A species form that starts a sentence (the start of the line, or after `.`, `!` or `?`) gets a capital first letter, so forms are written the way they read mid-sentence: `et vildt egern`. A plain string — a nickname — is never changed.
 - **YAML.** Quote a line that starts with `{` (`'{animal.aWild} dukker op!'`), or YAML reads a map. Every value is text: quote one that is only a number or `true`. A repeated key fails the build. `yes` and `no` are plain words (YAML 1.2).

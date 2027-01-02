@@ -34,6 +34,7 @@
 	import { match } from '../state/match.svelte';
 	import ActionPreview, { type Preview } from './ActionPreview.svelte';
 	import AttackTile from './AttackTile.svelte';
+	import { triviaWords } from '../where';
 	import Celebration from './Celebration.svelte';
 	import HpBar from './HpBar.svelte';
 	import MatchLeave from './MatchLeave.svelte';
@@ -638,13 +639,17 @@
 {:else if battle.screen === 'result'}
 	<!-- All of it is the button: a tap anywhere goes on, as Enter does (and waits as Enter waits). -->
 	<button type="button" class="result" data-press="Enter" {@attach unfocusable}>
-		<span class="card result-card">
+		<span class="card result-card" class:caught={battle.outcome === 'caught'}>
 			{#if celebration}
 				<Celebration kind={celebration} name={opponent ? nameOf(opponent) : ''} />
 			{/if}
 			<span class="result-title">{headline}</span>
 			{#if battle.closing}
 				<span class="result-text">{messageWords(battle.closing)}</span>
+			{/if}
+			{#if battle.outcome === 'caught' && opponent}
+				<!-- Something to read about the new friend, for a kid who wants to: the button waits no longer for it. -->
+				<span class="result-text trivia">{triviaWords(opponent.speciesId)}</span>
 			{/if}
 			<span class="button" class:idle={!battle.ready}>
 				{t('battle.result.button')}
@@ -1304,6 +1309,19 @@
 		}
 		.detail {
 			font-size: 16px;
+		}
+		/* A catch's name, headline and trivia, whole on the lowest phone. */
+		.result-card.caught {
+			padding: 16px 32px 20px;
+		}
+		.caught .result-title {
+			font-size: 30px;
+		}
+		.caught .result-text {
+			margin-top: 6px;
+		}
+		.caught .button {
+			margin-top: 12px;
 		}
 		/* The reminder beside Go!, in as many lines as it takes, never on a row of its own. */
 		.footer.choosing {

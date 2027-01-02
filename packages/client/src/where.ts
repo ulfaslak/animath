@@ -106,6 +106,11 @@ export function factWords(speciesId: string): string {
 	return t(`facts.${speciesId}`);
 }
 
+/** One more true thing about an animal the kid has caught: on the catch's card, and on the animal's own after. */
+export function triviaWords(speciesId: string): string {
+	return t(`trivia.${speciesId}`);
+}
+
 /** The land a species lives in. */
 export function landOf(speciesId: string): LandId {
 	return LAND_IDS.find((land) => getLand(land).species.includes(speciesId)) ?? LAND_IDS[0]!;
