@@ -111,15 +111,20 @@ interface Picture {
 /** Pictures kept, the least lately drawn forgotten first: a few megabytes at most. */
 const KEPT = 6000;
 
-/** How long a frame may spend painting chunks, in milliseconds: generating one takes one or two. */
+/** How long a frame may spend painting what is on screen while the kid plays, in milliseconds. */
 const PAINT_BUDGET_MS = 6;
+/** The same while the whole map is open and part of what it shows is missing: filling it in comes first. */
+const OPEN_BUDGET_MS = 24;
+/** The same for the charted chunks nothing shows yet (`prefill`): too little to feel in a walk. */
+const AHEAD_BUDGET_MS = 2;
 
 /**
- * Pictures of chunks, painted a few a frame. Generating a chunk takes a
- * millisecond or two, and the whole map may want thousands, so a chunk not
- * painted yet is asked for (`picture` gives null) and painted on a later
- * frame, the ones asked for first first; whoever subscribed then draws again.
- * A chunk a clearing changed is painted again at once.
+ * Pictures of chunks, painted a few a frame. The whole map may want
+ * thousands, too many for one frame, so a chunk not painted yet is asked for
+ * (`picture` gives null) and painted on a later frame, the ones asked for
+ * first first; whoever subscribed then draws again. What is charted is also
+ * painted ahead while the kid plays (`prefill`), so the whole map mostly
+ * opens painted. A chunk a clearing changed is painted again at once.
  */
 export class MapPictures {
 	private cache = new Map<string, Picture>();
@@ -128,6 +133,19 @@ export class MapPictures {
 	private frame = 0;
 	/** Where chests are still looked for: the box drawn last. */
 	private sought: { seed: number; box: TileBox } | null = null;
+	/**
+	 * The chart painted ahead (`prefill`), the one `left` walks (an earlier one
+	 * while the kid charts more), and its chunks not looked at yet: null once all are.
+	 */
+	private ahead: {
+		seed: number;
+		edits: WorldEdits;
+		chart: Chart;
+		walked: Chart;
+		left: Iterator<{ cx: number; cy: number }> | null;
+	} | null = null;
+	/** Whether the whole map is open, and the pictures it asks for may take most of a frame. */
+	private open = false;
 
 	/** The picture of chunk `(cx, cy)` of world `seed` as `edits` leave it, or null while it waits its turn. */
 	picture(seed: number, edits: WorldEdits, cx: number, cy: number): Picture | null {
@@ -151,15 +169,51 @@ export class MapPictures {
 			return hit;
 		}
 		this.wanted.set(key, { seed, edits, cx, cy });
-		if (this.frame === 0) this.frame = requestAnimationFrame(() => this.paint());
+		this.soon();
 		return null;
+	}
+
+	/**
+	 * Paint every charted chunk of world `seed` ahead of being shown, a little a
+	 * frame, after everything asked for, those nearest `from` first. Called again
+	 * as the chart grows: what it gained comes last, in the chart's order.
+	 */
+	prefill(seed: number, edits: WorldEdits, chart: Chart, from: GridPos): void {
+		const { ahead } = this;
+		if (ahead?.seed === seed) {
+			ahead.edits = edits;
+			if (ahead.chart === chart) return;
+			ahead.chart = chart;
+			// A walk under way goes on, and the grown chart is looked through after it.
+			if (!ahead.left) {
+				ahead.left = chart.charted();
+				ahead.walked = chart;
+			}
+		} else {
+			const x = from.x / CHUNK_SIZE - 0.5;
+			const y = from.y / CHUNK_SIZE - 0.5;
+			const far = (c: { cx: number; cy: number }): number => (c.cx - x) ** 2 + (c.cy - y) ** 2;
+			const left = [...chart.charted()].sort((a, b) => far(a) - far(b)).values();
+			this.ahead = { seed, edits, chart, walked: chart, left };
+		}
+		this.soon();
+	}
+
+	/** The whole map opened: paint faster, until the function returned is called as it closes. */
+	hurry(): () => void {
+		this.open = true;
+		return () => {
+			this.open = false;
+			// Nothing on screen asks for the far chunks any more.
+			this.forgetWanted();
+		};
 	}
 
 	/** Look for the treasure chests in `box`, a little a frame, whoever subscribed told of the ones found. */
 	seek(seed: number, box: TileBox): void {
 		if (seekChests(seed, box, 0)) return;
 		this.sought = { seed, box };
-		if (this.frame === 0) this.frame = requestAnimationFrame(() => this.paint());
+		this.soon();
 	}
 
 	/** `listener` hears whenever pictures were painted. The function returned stops it. */
@@ -168,15 +222,20 @@ export class MapPictures {
 		return () => this.listeners.delete(listener);
 	}
 
-	/** Nothing asked for is painted any more: the whole map closed. */
+	/** Nothing asked for is painted any more: the whole map looks elsewhere, or closed. */
 	forgetWanted(): void {
 		this.wanted.clear();
 		this.sought = null;
 	}
 
+	private soon(): void {
+		if (this.frame === 0) this.frame = requestAnimationFrame(() => this.paint());
+	}
+
 	private paint(): void {
 		this.frame = 0;
-		const until = performance.now() + PAINT_BUDGET_MS;
+		const start = performance.now();
+		const until = start + (this.open ? OPEN_BUDGET_MS : PAINT_BUDGET_MS);
 		let painted = 0;
 		for (const [key, want] of this.wanted) {
 			this.wanted.delete(key);
@@ -186,20 +245,39 @@ export class MapPictures {
 			}
 			if (performance.now() > until) break;
 		}
-		for (const key of this.cache.keys()) {
-			if (this.cache.size <= KEPT) break;
-			this.cache.delete(key);
-		}
 		if (this.sought) {
 			const { seed, box } = this.sought;
 			const before = knownChestsInBox(seed, box).length;
 			do {
 				if (seekChests(seed, box, 1)) this.sought = null;
-			} while (this.sought && performance.now() < until);
+			} while (this.sought && performance.now() < start + PAINT_BUDGET_MS);
 			if (knownChestsInBox(seed, box).length > before) painted++;
 		}
-		if (this.wanted.size > 0 || this.sought) this.frame = requestAnimationFrame(() => this.paint());
+		if (this.wanted.size === 0) this.paintAhead(start + AHEAD_BUDGET_MS);
+		for (const key of this.cache.keys()) {
+			if (this.cache.size <= KEPT) break;
+			this.cache.delete(key);
+		}
+		if (this.wanted.size > 0 || this.sought || this.ahead?.left) this.soon();
 		if (painted > 0) for (const listener of this.listeners) listener();
+	}
+
+	/** Charted chunks nobody asked for yet, until `until`: nothing on screen shows them, so nobody is told. */
+	private paintAhead(until: number): void {
+		const { ahead } = this;
+		if (!ahead?.left) return;
+		while (performance.now() < until) {
+			const next = ahead.left.next();
+			if (next.done) {
+				ahead.left = ahead.walked === ahead.chart ? null : ahead.chart.charted();
+				ahead.walked = ahead.chart;
+				if (!ahead.left) return;
+				continue;
+			}
+			const { cx, cy } = next.value;
+			const key = `${ahead.seed}:${cx},${cy}`;
+			if (!this.cache.has(key)) this.cache.set(key, paintChunk(ahead.seed, ahead.edits, cx, cy));
+		}
 	}
 }
 

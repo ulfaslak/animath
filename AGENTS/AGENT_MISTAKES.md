@@ -753,3 +753,10 @@ To become `[learned]`: a test that every species, as the kid's own, is inside th
 - **Geysers were paired by kind of tile, whichever pair they belonged to**, and the test looked only near the origin of 15 worlds.
 
 To become `[learned]`: in CLAUDE.md Phase 2's edges, that a state which spares the kid something is tested at every way it can end.
+
+### 2027-01-02 — PR #299 — A budget raised for work on screen also paid for work nobody sees; a speed in prose from one machine state [not codified]
+
+- **A larger share of a frame, given to everything in the queue** (cold review): painting got 24 ms a frame while the whole map is open, so that what it shows fills in, and the chunks painted ahead and the chest search got it too, so a drag stuttered for frames with nothing on screen to gain. Fixed: only what the map shows gets it, pinned in `map-pictures.test.ts`.
+- **A speed-up written as one number** (cold review): "ten times as quick" came from a few runs in a row, the old ones first. Old and new by turns gave 6 to 11. Fixed in the prose.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a speed-up is measured old and new by turns, in CPU time, and written as a range.
