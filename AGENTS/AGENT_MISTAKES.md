@@ -703,3 +703,10 @@ Flying three times as fast broke four things that only worked at the old speed, 
 - **A rule changed by what is worn, told only where it is chosen** (cold review): a won skin is put on at once, so a kid stopped meeting birds with nothing on the prize card saying why, and a tip still promised them. Fixed: the prize card and the set's card say what the skin does, and the tip asks the same `traitsOf`.
 
 To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a changed speed is tested with messages at `MIN_GAP_MS` and at a low frame rate.
+
+### 2027-01-02 — PR #299 — A budget raised for work on screen also paid for work nobody sees; a speed in prose from one machine state [not codified]
+
+- **A larger share of a frame, given to everything in the queue** (cold review): painting got 24 ms a frame while the whole map is open, so that what it shows fills in, and the chunks painted ahead and the chest search got it too, so a drag stuttered for frames with nothing on screen to gain. Fixed: only what the map shows gets it, pinned in `map-pictures.test.ts`.
+- **A speed-up written as one number** (cold review): "ten times as quick" came from a few runs in a row, the old ones first. Old and new by turns gave 6 to 11. Fixed in the prose.
+
+To become `[learned]`: in [[DEVELOPMENT]] § Testing ideology, that a speed-up is measured old and new by turns, in CPU time, and written as a range.

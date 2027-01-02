@@ -6,6 +6,7 @@
 	 * tents' marks. It follows them tile by tile. A tap or a click opens the
 	 * whole map (`MAP_KEY`), as M does.
 	 */
+	import { untrack } from 'svelte';
 	import { t } from '../copy';
 	import { flags } from '../flags';
 	import { MAP_KEY, unfocusable } from '../input/press';
@@ -21,6 +22,12 @@
 	let painted = $state(0);
 
 	$effect(() => mapPictures.subscribe(() => painted++));
+
+	// The whole map's pictures, painted while the kid plays, so it opens filled in.
+	$effect(() => {
+		const { seed, edits, chart } = game;
+		untrack(() => mapPictures.prefill(seed, edits, chart, game.pos));
+	});
 
 	$effect(() => {
 		void painted;
