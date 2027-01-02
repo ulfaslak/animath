@@ -30,18 +30,11 @@ export type TrainerLook = 'bare' | 'warm-hat' | 'sun-hat';
 export interface LandSpec {
 	id: LandId;
 	/**
-	 * Its place in the unlock chain, from 0: land N + 1 unlocks once enough
-	 * species of land N are caught (`opensAt`, `unlockLands`). The same as its
-	 * place in `LAND_IDS`.
+	 * Its place in the unlock chain, from 0: land N + 1 unlocks once every
+	 * species of land N is caught (`unlockLands`). The same as its place in
+	 * `LAND_IDS`.
 	 */
 	order: number;
-	/**
-	 * How many different species of the land before it a kid must have caught
-	 * for this one to unlock: a number, or `'all'` of them. The one place the
-	 * rule is set: what checks it and what tells a kid about it both read
-	 * `unlockProgress`. The first land is always open, whatever it says.
-	 */
-	opensAt: number | 'all';
 	/**
 	 * Built and open to players. A land whose map, animals and shop are not
 	 * built yet is in the registry, so saves, seeds and presence know it, but
@@ -49,7 +42,7 @@ export interface LandSpec {
 	 * game the `?lands` switch opens, which is saved nowhere.
 	 */
 	available: boolean;
-	/** Its species, by id: what the animal book's tab for the land lists, and what counts towards the next land (its `opensAt`). */
+	/** Its species, by id: what the animal book's tab for the land lists, and what unlocks the next land. */
 	species: readonly string[];
 	/** The species a kid picks their first animal of the land from, by id: tier 1, fighting on land. */
 	starters: readonly string[];
@@ -82,7 +75,6 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 	nordland: {
 		id: 'nordland',
 		order: 0,
-		opensAt: 0,
 		available: true,
 		species: speciesOf('nordland'),
 		starters: STARTERS,
@@ -99,7 +91,6 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 	arctic: {
 		id: 'arctic',
 		order: 1,
-		opensAt: 'all',
 		available: true,
 		species: speciesOf('arctic'),
 		// One of each ground, as Nordland's three are (#192): open, rocks and water.
@@ -134,18 +125,15 @@ const SPECS: Readonly<Record<LandId, LandSpec>> = {
 		],
 		look: 'warm-hat'
 	},
-	// Being built: its animals, tools and puzzles come in waves, and no flight goes there until
-	// they are all in.
 	desert: {
 		id: 'desert',
 		order: 2,
-		// Half of The Arctic's 50: its last kinds are slow to find ([[DECISIONS]] § Lands).
-		opensAt: 25,
 		available: true,
 		species: speciesOf('desert'),
 		starters: ['fennec-fox', 'thorny-devil', 'budgie'],
-		// In opals, the same Fibonacci ladder.
-		shop: { sandboard: 8, gloves: 8, shovel: 13, map: 13, buggy: 21, saddle: 34, glider: 55 },
+		// In opals, the same Fibonacci ladder. The buggy, the best ride, costs what the paraglider
+		// does: something to save up for.
+		shop: { sandboard: 8, gloves: 8, shovel: 13, map: 13, saddle: 34, buggy: 55, glider: 55 },
 		// The sandboard at once, and the sum 10 − 8 is the first one of the land.
 		arrivalMoney: 10,
 		currency: 'opals',
@@ -201,9 +189,9 @@ export function priceIn(land: LandId, item: ItemId): number {
  * The lands unlocked, for a kid who has caught the species in `caught` and
  * had unlocked `unlocked` before: everything in `unlocked` (an unlocked land
  * stays unlocked, even when a land before it grows a species, and an id this
- * build lacks is kept as it is), the first land, and every land with as many
- * species of the land before it in `caught` as it asks (`opensAt`). In unlock order, then
- * the ids this build lacks as they were. The very same array when nothing is
+ * build lacks is kept as it is), the first land, and every land whose land
+ * before it has every species in `caught`: the one rule, the same for every
+ * land. In unlock order, then the ids this build lacks as they were. The very same array when nothing is
  * new, so a caller can tell a land just unlocked by identity.
  *
  * A land before another with no species yet (one still being built) unlocks
@@ -231,17 +219,14 @@ export function unlockLands(
 
 /**
  * How far a kid is on the way to unlocking land `to`: how many species of the
- * land before it (`from`) they have caught, of the ones it asks for (`of`,
- * from its `opensAt`; `all`: every one there is, which is told in other
- * words). The druid's travel option shows "37 / 50". Caught more than it asks
- * is as many as it asks. Null for the first land, which is always open, and
- * for an id this build lacks.
+ * land before it (`from`) they have caught, of all of them (`of`). The
+ * druid's travel option shows "37 / 50". Null for the first land, which is
+ * always open, and for an id this build lacks.
  */
 export interface UnlockProgress {
 	from: LandId;
 	caught: number;
 	of: number;
-	all: boolean;
 }
 
 export function unlockProgress(to: unknown, caught: Iterable<string>): UnlockProgress | null {
@@ -249,19 +234,15 @@ export function unlockProgress(to: unknown, caught: Iterable<string>): UnlockPro
 	const at = LANDS.findIndex((l) => l.id === to);
 	if (at <= 0) return null;
 	const before = LANDS[at - 1]!;
-	const { opensAt } = LANDS[at]!;
-	const there = before.species.length;
-	// Never more than there are, so a land is always within reach.
-	const of = opensAt === 'all' ? there : Math.min(opensAt, there);
 	const set = new Set(caught);
 	const have = before.species.filter((id) => set.has(id)).length;
-	return { from: before.id, caught: Math.min(have, of), of, all: of === there };
+	return { from: before.id, caught: have, of: before.species.length };
 }
 
-/** Whether the species in `caught` open land `to`: as many of the land before it as it asks for, and at least one. */
+/** Whether the species in `caught` open land `to`: every one of the land before it, which has some. */
 function caughtOpen(to: LandId, caught: Iterable<string>): boolean {
 	const progress = unlockProgress(to, caught);
-	return progress !== null && progress.of > 0 && progress.caught >= progress.of;
+	return progress !== null && progress.of > 0 && progress.caught === progress.of;
 }
 
 /**
@@ -290,8 +271,8 @@ export function flyRefusal(
  * land (`land`), in unlock order, a flight may go to (`flyRefusal`: built,
  * unlocked, not the land the tent is in) that the kid has never been to
  * (`visited`: the land they stand in and every land left behind), and whose
- * land before it (`from`) has as many of its species in `caught` as the land
- * asks (`opensAt`), wherever they stand now. The trip
+ * land before it (`from`) has every species in `caught`, wherever they stand
+ * now. The trip
  * is the reward for that catching, so it costs no fare; it is offered at
  * every visit until the kid has gone there. A land unlocked some other way (a
  * save from the rule before, a species added to the land before since) is

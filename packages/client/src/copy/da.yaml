@@ -2340,14 +2340,12 @@ doctor:
   fly:
     intro: Vil du flyve et nyt sted hen? Hver tur koster én opgave.
     locked: For at flyve til {land} skal du fange mindst ét af hvert af de {of} dyr fra {from}. Du har {caught} indtil nu!
-    lockedSome: For at flyve til {land} skal du fange {of} forskellige dyr i {from}. Du har {caught} indtil nu!
     count: Løs den her, så flyver du til {land}!
     progress: '{caught} / {of}'
     open: Én opgave
     story: Flyet til {land} koster én opgave!
     title: Flyv til {land}!
     how: Fang mindst ét af hvert af de {of} dyr fra {from}, så kan du flyve derhen.
-    howSome: Fang {of} forskellige dyr i {from}, så kan du flyve derhen.
     soFar: '{caught} / {of} fanget'
     fare: Turen koster én opgave.
     stays: Dine dyr og ting her venter på dig, til du kommer tilbage.
@@ -2356,7 +2354,6 @@ doctor:
     touch: Tryk på et land for at flyve derhen
   surprise:
     line: Wow! Du har udforsket hele {from} og fanget ét af hvert dyr. Jeg har en overraskelse til dig!
-    lineSome: Wow! Du har fanget så mange forskellige dyr i {from}. Jeg har en overraskelse til dig!
     question: Vil du flyve til {land}?
     detail: Flyet er min gave. Ingen opgave denne gang!
     notNow: Ikke nu
@@ -3076,7 +3073,6 @@ lands:
 surprise:
   hooray: Hurra!
   caughtAll: Du har fanget alle dyrene i {from}!
-  caughtSome: Du har fanget {of} forskellige dyr i {from}!
 book:
   title: Dyrebog
   row: '{caught}/{all}'
@@ -4969,7 +4965,7 @@ tips:
       keys: Du får mærker, mens du spiller. Tryk på Esc og så på Mine mærker for at se dem alle!
       touch: Du får mærker, mens du spiller. Tryk på mærkerne øverst til højre for at se dem alle!
     arctic: Fang et dyr af hver slags i Nordland, så har druiden en stor overraskelse til dig!
-    desert: Fang {of} forskellige dyr i Arktis, så har druiden en ny overraskelse til dig!
+    desert: Fang et dyr af hver slags i Arktis, så har druiden en ny overraskelse til dig!
     lands: Vælg Flyv hos druiden for at flyve til et andet land. Dine dyr venter på dig!
 
 ideas:

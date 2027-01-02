@@ -644,8 +644,8 @@ describe('the shop', () => {
 			gloves: 8,
 			shovel: 13,
 			map: 13,
-			buggy: 21,
 			saddle: 34,
+			buggy: 55,
 			glider: 55
 		});
 		expect(LANDS.map((land) => land.arrivalMoney)).toEqual([0, 0, 10]);
@@ -1129,7 +1129,7 @@ function playVisit(seed: number, party: AnimalInstance[], accuracy: number, toke
 				intent = { type: 'hand-over', ids };
 			} else if (roll < 0.5) {
 				// Now and then one they own already, which is refused.
-				const again = state.items.length > 0 && rng.chance(0.25);
+				const again = state.items.length > 0 && rng.chance(0.5);
 				intent = { type: 'buy', itemId: rng.pick(again ? state.items : ITEM_IDS) };
 			} else if (hurt.length > 0) intent = { type: 'pick-patient', partyIndex: rng.pick(hurt) };
 			else intent = rng.chance(0.3) ? { type: 'leave' } : { type: 'back' };
@@ -1149,7 +1149,7 @@ describe('replay', () => {
 		for (const [i, a] of ids.entries()) {
 			const party = partyOf([a, 0], [ids[(i + 3) % ids.length]!, 1], ['squirrel', 5], [a]);
 			for (let seed = 0; seed < 5; seed++) {
-				const tokens = [0, 7, 21, 60][seed % 4]!;
+				const tokens = [0, 7, 21, 200][seed % 4]!;
 				const first = playVisit(seed, party, 0.6, tokens);
 				const again = playVisit(seed, party, 0.6, tokens);
 				// Compared as they are, keys and all; a difference is shown in full below.

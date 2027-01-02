@@ -31,7 +31,7 @@
  *   caught=49     how many of Nordland's species they have caught (its first ones, in the
  *                 registry's order; 0 by default): all 50 unlock The Arctic, and 49 leave one
  *                 catch to the druid's surprise; caught=all-shrew is every one but the shrew
- *   caught-arctic=24  how many of The Arctic's species they have caught, the same way: 25
+ *   caught-arctic=49  how many of The Arctic's species they have caught, the same way: all 50
  *                 unlock the Desert
  *   wild=brown-rat:1  the game opens in a battle against this wild animal, at this HP (full
  *                 when left out), its lead the party's first; on the water for an animal that
